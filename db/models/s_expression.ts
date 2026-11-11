@@ -18,6 +18,7 @@ import {
   RELATIONSHIP,
   SELF_REPORTED_QUALIFIER,
   STATUS_ATTRIBUTE,
+  TAKING_MEDICATION,
 } from '../../shared/snomed_concepts.ts'
 import isKeyOf from '../../util/isKeyOf.ts'
 import isObjectLike from '../../util/isObjectLike.ts'
@@ -580,8 +581,8 @@ function attribute(
 }
 
 // The cutoff datetime that a time_ago duration refers to, evaluated at query
-// time. Duration units are already plural lowercase, so they drop straight
-// into a Postgres interval.
+// time. Duration units are singular lowercase ('hour'), which Postgres accepts
+// as-is in an interval.
 function timeAgoCutoff({ value, units }: EventTimeComparison['duration']) {
   return sql<Date>`now() - ${`${value} ${units}`}::interval`
 }
@@ -754,6 +755,22 @@ export const EXPRESSION_BUILDERS = {
   },
   measurement,
   condition,
+  /*
+    A medication the patient said they take, from any encounter while still on record: that
+    medication or a more specific one (a clinical drug under the generic, say). How they take it,
+    what for and the brand do not narrow it.
+  */
+  taking_medication(trx, { patient_id, patient_encounter_id }, { medication }) {
+    return baseQuery(trx, {
+      patient_id,
+      patient_encounter_id,
+      root_snomed_concept: { atom: 'snomed_concept', name: TAKING_MEDICATION.name, category: TAKING_MEDICATION.category },
+      specific_snomed_concept: medication.snomed_concept,
+      existence: 'Yes',
+      history: 'active',
+    })
+      .innerJoin('patient_medications', 'patient_medications.id', 'patient_records_aggregated.id')
+  },
   '>'(trx, patient, node) {
     if (node.type === 'measurement') {
       const { measurement: m, value } = node

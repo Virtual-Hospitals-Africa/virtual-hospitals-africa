@@ -43,7 +43,8 @@ export async function up(db: Kysely<DB>) {
             col.references('snomed_concept.id').onDelete(
               'cascade',
             ),
-        ),
+        )
+        .addColumn('notes', 'text'),
   )
 
   await createPointerTable(
@@ -83,8 +84,37 @@ export async function up(db: Kysely<DB>) {
           'cascade',
         )))
 
+  // A medication the patient is taking or should be taking. The same id is also in
+  // patient_findings when self-reported (the patient told us they are taking it) or, in future,
+  // patient_evaluations (a clinician believes they should be taking it).
+  // medication_id is the specific manufactured (brand) medication, when known.
+  await createPointerTable(db, 'patient_medications', {
+    references: 'patient_records',
+    primary_key_type: 'uuid',
+  }, (qb) => qb.addColumn('medication_id', 'uuid', (col) => col.references('medications.id').onDelete('cascade')))
+
+  // How the patient takes a medication, in order: several when it changed, as with a tapering dose.
+  // Each row keeps its dosage, frequency, duration and start together, so they stay paired.
+  await db.schema.createTable('patient_medication_schedules')
+    .addColumn('id', 'uuid', (col) => col.primaryKey().defaultTo(sql`gen_random_uuid()`))
+    .addColumn('patient_medication_id', 'uuid', (col) => col.notNull().references('patient_medications.id').onDelete('cascade'))
+    .addColumn('order', 'smallint', (col) => col.notNull())
+    .addColumn('dosage', 'decimal', (col) => col.check(sql`dosage > 0`))
+    .addColumn('dosage_units', 'text')
+    .addColumn('frequency_snomed_concept_id', 'bigint', (col) => col.references('snomed_concept.id').onDelete('cascade'))
+    .addColumn('duration', 'integer', (col) => col.check(sql`duration > 0`))
+    .addColumn('duration_unit', 'text', (col) => col.check(sql`duration_unit in ('second', 'minute', 'hour', 'day', 'week', 'month', 'year')`))
+    .addColumn('start_date', 'date')
+    .addUniqueConstraint('patient_medication_schedule_order', ['patient_medication_id', 'order'])
+    .addCheckConstraint('schedule_dosage_has_units', sql`(dosage is null) = (dosage_units is null)`)
+    .addCheckConstraint('schedule_duration_has_unit', sql`(duration is null) = (duration_unit is null)`)
+    .addCheckConstraint('schedule_says_something', sql`num_nonnulls(dosage, frequency_snomed_concept_id, duration, start_date) > 0`)
+    .execute()
+
+  // Measurements point at patient_records, not patient_findings, so that an attribute of a record
+  // (e.g. the dosage of a medication) can be a measurement without itself being a finding.
   await createPointerTable(db, 'patient_measurements', {
-    references: 'patient_findings',
+    references: 'patient_records',
     primary_key_type: 'uuid',
   }, (qb) =>
     qb.addColumn('value', 'decimal', (col) => col.notNull())
@@ -343,6 +373,8 @@ export async function down(db: Kysely<DB>) {
   await db.schema.dropTable('patient_finding_media_images').execute()
   await db.schema.dropTable('patient_symptoms').execute()
   await db.schema.dropTable('patient_measurements').execute()
+  await db.schema.dropTable('patient_medication_schedules').execute()
+  await db.schema.dropTable('patient_medications').execute()
   await db.schema.dropTable('patient_chief_complaints').execute()
   await db.schema.dropTable('patient_findings').execute()
   await db.schema.dropTable('patient_procedures').execute()

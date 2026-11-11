@@ -65,7 +65,7 @@
   adult
   ;; "generalised rash which appeared within 3 months of starting a new medication"
   (and (clinical_finding (snomed_concept "Generalized rash" "disorder"))
-       (<= (onset (clinical_finding (snomed_concept "New medication commenced" "finding"))) (time_ago 3 months)))
+       (<= (onset (clinical_finding (snomed_concept "New medication commenced" "finding"))) (time_ago 3 month)))
 )
 ;; Page 82 red box bullet 3: "Diffuse rash appearing within 3 months of starting a new medication
 ;; and any of the following, serious drug reaction likely". Lives here because page 82 hands the
@@ -78,7 +78,7 @@
   )
   adult
   (and (clinical_finding (snomed_concept "Generalized rash" "disorder"))
-       (<= (onset (clinical_finding (snomed_concept "New medication commenced" "finding"))) (time_ago 3 months))
+       (<= (onset (clinical_finding (snomed_concept "New medication commenced" "finding"))) (time_ago 3 month))
        ;; Shock is not asked here, so only SBP < 80 stands for it in this rule; the Urgent rule
        ;; below also takes a recorded or probable shock.
        (or (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 80)

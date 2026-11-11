@@ -2690,7 +2690,7 @@ export type RenderedFullSnomedConcept = {
 
 export type RenderedAttribute = IntermediateBaseRecord & {
   displays: RecordDisplays
-  value: RecordValueSnomedConcept | RecordValueEvent
+  value: RecordValueSnomedConcept | RecordValueEvent | RecordValueMeasurement
 }
 
 export type RecordValueEvent = { type: 'event'; datetime: Date | string }
@@ -3438,11 +3438,6 @@ export type RecommendedMedicineGroup = {
   }[]
 }
 
-export type RecommendedMedicineOptionWithPermissions = {
-  option: RecommendedMedicineOption
-  permissions: TaskPermissions
-}
-
 export type PerSize = 'kg' | 'm2' | { kg: number }
 
 export type TimeUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year'
@@ -3454,6 +3449,11 @@ export type TimeSpecification = {
 
 export type ExactTimeSpecification = TimeSpecification & {
   value: number
+}
+
+export type RecommendedMedicineOptionWithPermissions = {
+  option: RecommendedMedicineOption
+  permissions: TaskPermissions
 }
 
 export type MedicineGroupWithPermissions = {
