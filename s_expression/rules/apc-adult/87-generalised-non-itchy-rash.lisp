@@ -104,7 +104,7 @@
     (clinical_finding (snomed_concept "Syphilis titer not detected" "finding"))
     (clinical_finding (snomed_concept "Human immunodeficiency virus not detected" "finding"))
     ;; at risk of HIV in the past 6 weeks
-    (<= (onset (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Human immunodeficiency virus" "organism"))) (time_ago 6 weeks))
+    (<= (onset (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Human immunodeficiency virus" "organism"))) (time_ago 6 week))
   )
 )
 (system_diagnosis_rule
@@ -121,7 +121,7 @@
     (clinical_finding (snomed_concept "Human immunodeficiency virus not detected" "finding"))
     ;; not at risk of HIV in the past 6 weeks: exposure answered No, or the exposure was at least 6 weeks ago
     (or (no (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Human immunodeficiency virus" "organism")))
-        (>= (onset (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Human immunodeficiency virus" "organism"))) (time_ago 6 weeks))
+        (>= (onset (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Human immunodeficiency virus" "organism"))) (time_ago 6 week))
     )
   )
 )

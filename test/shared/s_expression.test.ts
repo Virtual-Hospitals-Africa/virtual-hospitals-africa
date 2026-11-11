@@ -103,7 +103,7 @@ describe('shared/s_expression.ts', () => {
 
   it('parses an event time comparison whose onset subject is an active condition', () => {
     const parsed = parseExpressionExpectingAtom(
-      `(>= (onset (active (condition (snomed_concept "Constipation" "finding")))) (time_ago 24 hours))`,
+      `(>= (onset (active (condition (snomed_concept "Constipation" "finding")))) (time_ago 24 hour))`,
       '>=',
     )
     assert(parsed.type === 'event_time_comparison')
@@ -127,11 +127,11 @@ describe('shared/s_expression.ts', () => {
           possible: false,
         },
       },
-      duration: { value: 24, units: 'hours' },
+      duration: { value: 24, units: 'hour' },
     })
     assertEquals(
       inverseSExpression(parsed),
-      `(>= (onset (active (condition (snomed_concept "Constipation" "finding")))) (time_ago 24 hours))`,
+      `(>= (onset (active (condition (snomed_concept "Constipation" "finding")))) (time_ago 24 hour))`,
     )
   })
 
@@ -283,7 +283,7 @@ saw: "active_condition"`,
     it('points to the expression given too many arguments, not into an argument that parses fine', () => {
       const result = asResult(() =>
         parseWithSchema(
-          `(>= (onset (active (condition (snomed_concept "Fever" "finding"))) (time_ago 2 weeks)))`,
+          `(>= (onset (active (condition (snomed_concept "Fever" "finding"))) (time_ago 2 week)))`,
           schemas.any_query_single,
         )
       )
@@ -299,7 +299,7 @@ saw: "active_condition"`,
           (snomed_concept "Fever" "finding")
         )
       )
-      (time_ago 2 weeks)
+      (time_ago 2 week)
     )
   )
 

@@ -67,7 +67,7 @@
            (clinical_finding (snomed_concept "Limitation of joint movement" "finding"))
        )
        (no (clinical_finding (snomed_concept "Traumatic injury" "disorder")))
-       (<= (onset (clinical_finding (snomed_concept "Pain of joint" "finding"))) (time_ago 6 weeks))
+       (<= (onset (clinical_finding (snomed_concept "Pain of joint" "finding"))) (time_ago 6 week))
   )
   (check_for
     ;; Recent genital discharge or painless non-itchy skin rash?
@@ -87,7 +87,7 @@
            (clinical_finding (snomed_concept "Limitation of joint movement" "finding"))
        )
        (no (clinical_finding (snomed_concept "Traumatic injury" "disorder")))
-       (<= (onset (clinical_finding (snomed_concept "Pain of joint" "finding"))) (time_ago 6 weeks))
+       (<= (onset (clinical_finding (snomed_concept "Pain of joint" "finding"))) (time_ago 6 week))
        (no (clinical_finding (snomed_concept "Vaginal discharge" "finding")))
        (no (clinical_finding (snomed_concept "Urethral discharge" "finding")))
        (no (clinical_finding (snomed_concept "Eruption" "morphologic abnormality") (qualifier (snomed_concept "Painless" "qualifier value"))))
@@ -125,7 +125,7 @@
       (clinical_finding (snomed_concept "Pain of joint" "finding"))
       (clinical_finding (finding_site (snomed_concept "Joint structure" "body structure")))
     )
-    (<= (onset (clinical_finding (snomed_concept "Traumatic injury" "disorder"))) (time_ago 48 hours))
+    (<= (onset (clinical_finding (snomed_concept "Traumatic injury" "disorder"))) (time_ago 48 hour))
   )
 )
 (system_diagnosis_rule
@@ -136,7 +136,7 @@
   )
   adult
   ;; Red box: injury in past 48 hours and severe pain/swelling or deformity
-  (and (<= (onset (clinical_finding (snomed_concept "Traumatic injury" "disorder"))) (time_ago 48 hours))
+  (and (<= (onset (clinical_finding (snomed_concept "Traumatic injury" "disorder"))) (time_ago 48 hour))
        (or (clinical_finding (snomed_concept "Pain of joint" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
            (clinical_finding (snomed_concept "Joint swelling" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
            (clinical_finding (snomed_concept "Deformity" "finding"))
@@ -173,7 +173,7 @@
            (clinical_finding (snomed_concept "Limitation of joint movement" "finding"))
        )
        (no (clinical_finding (snomed_concept "Traumatic injury" "disorder")))
-       (>= (onset (clinical_finding (snomed_concept "Pain of joint" "finding"))) (time_ago 6 weeks))
+       (>= (onset (clinical_finding (snomed_concept "Pain of joint" "finding"))) (time_ago 6 week))
   )
 )
 (system_diagnosis_rule
@@ -191,7 +191,7 @@
            (clinical_finding (snomed_concept "Limitation of joint movement" "finding"))
        )
        (no (clinical_finding (snomed_concept "Traumatic injury" "disorder")))
-       (<= (onset (clinical_finding (snomed_concept "Pain of joint" "finding"))) (time_ago 6 weeks))
+       (<= (onset (clinical_finding (snomed_concept "Pain of joint" "finding"))) (time_ago 6 week))
        (or (clinical_finding (snomed_concept "Vaginal discharge" "finding"))
            (clinical_finding (snomed_concept "Urethral discharge" "finding"))
            (and (clinical_finding (snomed_concept "Eruption" "morphologic abnormality") (qualifier (snomed_concept "Painless" "qualifier value")))
@@ -236,7 +236,7 @@
     ;; Flowchart: Q2 = No, Q3 = No, Q5 = Yes (sudden onset of 1-3 warm, extremely painful, red, swollen joints).
     ;; Q4 = No: no genital discharge and no painless rash ("non-itchy" not part of the No branch). "1-3" joints not modelled.
     (and (no (clinical_finding (snomed_concept "Traumatic injury" "disorder")))
-         (<= (onset (clinical_finding (snomed_concept "Pain of joint" "finding"))) (time_ago 6 weeks))
+         (<= (onset (clinical_finding (snomed_concept "Pain of joint" "finding"))) (time_ago 6 week))
          (no (clinical_finding (snomed_concept "Vaginal discharge" "finding")))
          (no (clinical_finding (snomed_concept "Urethral discharge" "finding")))
          (no (clinical_finding (snomed_concept "Eruption" "morphologic abnormality") (qualifier (snomed_concept "Painless" "qualifier value"))))

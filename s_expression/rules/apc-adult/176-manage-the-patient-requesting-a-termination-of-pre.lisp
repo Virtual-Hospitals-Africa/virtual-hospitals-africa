@@ -7,7 +7,7 @@
 (task
   "Check for complications after a termination of pregnancy"
   adult
-  (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+  (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
   (check_for
     ;; Q1: adnexal mass, guarding/rebound abdominal tenderness, foul-smelling discharge
     ;; (temperature, SBP, pulse and respiratory rate are vitals)
@@ -21,7 +21,7 @@
 (task
   "Check for ectopic pregnancy after a termination of pregnancy"
   adult
-  (and (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+  (and (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
        (clinical_finding (snomed_concept "Mass of uterine adnexa" "finding")))
   (check_for
     (clinical_finding (snomed_concept "Cervical os closed" "finding"))
@@ -32,7 +32,7 @@
 (task
   "Check for incomplete termination of pregnancy"
   adult
-  (and (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+  (and (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
        (no (clinical_finding (snomed_concept "Mass of uterine adnexa" "finding")))
        (no (clinical_finding (snomed_concept "Abdominal guarding" "finding")))
        (no (clinical_finding (snomed_concept "Rebound tenderness" "finding")))
@@ -54,7 +54,7 @@
   adult
   ;; Red box: "If adnexal mass, ectopic pregnancy likely"; probable once the cervix is closed and the uterus small
   (and
-    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
     (clinical_finding (snomed_concept "Mass of uterine adnexa" "finding"))
   )
 )
@@ -67,7 +67,7 @@
   adult
   ;; Red box: "If adnexal mass, ectopic pregnancy likely", with the question's "(closed cervix and small uterus)"
   (and
-    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
     (clinical_finding (snomed_concept "Mass of uterine adnexa" "finding"))
     (clinical_finding (snomed_concept "Cervical os closed" "finding"))
     (clinical_finding (snomed_concept "Small uterus" "finding"))
@@ -82,7 +82,7 @@
   adult
   ;; "Is there an enlarged uterus or open cervical os with bleeding/products of conception visible? Yes to either, incomplete TOP likely."
   (and
-    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
     (or
       (clinical_finding (snomed_concept "Enlarged uterus" "finding"))
       (and
@@ -102,7 +102,7 @@
   adult
   Urgent
   (and
-    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
     (clinical_finding (snomed_concept "Mass of uterine adnexa" "finding"))
     (clinical_finding (snomed_concept "Cervical os closed" "finding"))
     (clinical_finding (snomed_concept "Small uterus" "finding"))
@@ -114,7 +114,7 @@
   adult
   Urgent
   (and
-    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
     (clinical_finding (snomed_concept "Abdominal guarding" "finding"))
   )
 )
@@ -124,7 +124,7 @@
   adult
   Urgent
   (and
-    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
     (clinical_finding (snomed_concept "Rebound tenderness" "finding"))
   )
 )
@@ -134,7 +134,7 @@
   adult
   Urgent
   (and
-    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
     (clinical_finding (snomed_concept "Offensive vaginal discharge" "finding"))
   )
 )
@@ -144,7 +144,7 @@
   adult
   Urgent
   (and
-    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
     (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38)
   )
 )
@@ -154,7 +154,7 @@
   adult
   Urgent
   (and
-    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
     (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 80)
   )
 )
@@ -164,7 +164,7 @@
   adult
   Urgent
   (and
-    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
     (>= (measurement (snomed_concept "Pulse, function" "observable entity") bpm) 100)
   )
 )
@@ -174,7 +174,7 @@
   adult
   Urgent
   (and
-    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 days))
+    (<= (onset (clinical_finding (snomed_concept "Induced termination of pregnancy" "disorder"))) (time_ago 14 day))
     (>= (measurement (snomed_concept "Respiratory rate" "observable entity") bpm) 30)
   )
 )

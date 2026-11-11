@@ -31,7 +31,6 @@ export const Select = forwardRef(
     }: SelectProps,
     ref: Ref<HTMLSelectElement>,
   ) => {
-    console.log('m', rest)
     return (
       <LabeledInput
         name={name}

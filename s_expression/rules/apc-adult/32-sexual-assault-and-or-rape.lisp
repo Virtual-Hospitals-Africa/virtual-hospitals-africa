@@ -28,8 +28,8 @@
     (or (clinical_finding (snomed_concept "Sexual assault" "event"))
         (clinical_finding (snomed_concept "Rape" "event")))
     (clinical_finding (snomed_concept "Female" "finding"))
-    (or (<= (onset (clinical_finding (snomed_concept "Sexual assault" "event"))) (time_ago 5 days))
-        (<= (onset (clinical_finding (snomed_concept "Rape" "event"))) (time_ago 5 days)))
+    (or (<= (onset (clinical_finding (snomed_concept "Sexual assault" "event"))) (time_ago 5 day))
+        (<= (onset (clinical_finding (snomed_concept "Rape" "event"))) (time_ago 5 day)))
   )
 )
 ;; ... or last 3 days if man
@@ -41,8 +41,8 @@
     (or (clinical_finding (snomed_concept "Sexual assault" "event"))
         (clinical_finding (snomed_concept "Rape" "event")))
     (clinical_finding (snomed_concept "Male" "finding"))
-    (or (<= (onset (clinical_finding (snomed_concept "Sexual assault" "event"))) (time_ago 3 days))
-        (<= (onset (clinical_finding (snomed_concept "Rape" "event"))) (time_ago 3 days)))
+    (or (<= (onset (clinical_finding (snomed_concept "Sexual assault" "event"))) (time_ago 3 day))
+        (<= (onset (clinical_finding (snomed_concept "Rape" "event"))) (time_ago 3 day)))
   )
 )
 

@@ -40,8 +40,8 @@
   adult
   (and (or (clinical_finding (snomed_concept "Nasal discharge" "finding"))
            (clinical_finding (snomed_concept "Nasal congestion" "finding")))
-       (or (<= (onset (clinical_finding (snomed_concept "Sore throat" "finding"))) (time_ago 3 days))
-           (<= (onset (active (condition (snomed_concept "Fever" "finding")))) (time_ago 3 days))))
+       (or (<= (onset (clinical_finding (snomed_concept "Sore throat" "finding"))) (time_ago 3 day))
+           (<= (onset (active (condition (snomed_concept "Fever" "finding")))) (time_ago 3 day))))
   (check_for
     (clinical_finding (snomed_concept "Chill" "finding"))
   )
@@ -63,7 +63,7 @@
 (task
   "Check for allergic rhinitis in nose symptoms for more than 4 weeks"
   adult
-  (>= (onset (clinical_finding (snomed_concept "Nose finding" "finding"))) (time_ago 4 weeks))
+  (>= (onset (clinical_finding (snomed_concept "Nose finding" "finding"))) (time_ago 4 week))
   (check_for
     (clinical_finding (snomed_concept "Sneezing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
     (clinical_finding (snomed_concept "Itching" "finding") (finding_site (snomed_concept "Nasal structure" "body structure")) (qualifier (snomed_concept "Recurrent" "qualifier value")))
@@ -103,8 +103,8 @@
     (or (clinical_finding (snomed_concept "Nasal discharge" "finding"))
         (clinical_finding (snomed_concept "Nasal congestion" "finding")))
     ;; Sore throat or fever for less than 3 days
-    (or (<= (onset (clinical_finding (snomed_concept "Sore throat" "finding"))) (time_ago 3 days))
-        (<= (onset (active (condition (snomed_concept "Fever" "finding")))) (time_ago 3 days)))
+    (or (<= (onset (clinical_finding (snomed_concept "Sore throat" "finding"))) (time_ago 3 day))
+        (<= (onset (active (condition (snomed_concept "Fever" "finding")))) (time_ago 3 day)))
     ;; Any of: temperature >= 38, chills, nausea, sore muscles? -> No
     (< (measurement (snomed_concept "Body temperature" "observable entity") °C) 38)
     (no (clinical_finding (snomed_concept "Chill" "finding")))
@@ -124,8 +124,8 @@
     (or (clinical_finding (snomed_concept "Nasal discharge" "finding"))
         (clinical_finding (snomed_concept "Nasal congestion" "finding")))
     ;; Sore throat or fever for less than 3 days
-    (or (<= (onset (clinical_finding (snomed_concept "Sore throat" "finding"))) (time_ago 3 days))
-        (<= (onset (active (condition (snomed_concept "Fever" "finding")))) (time_ago 3 days)))
+    (or (<= (onset (clinical_finding (snomed_concept "Sore throat" "finding"))) (time_ago 3 day))
+        (<= (onset (active (condition (snomed_concept "Fever" "finding")))) (time_ago 3 day)))
     ;; Any of: temperature >= 38, chills, nausea, sore muscles? -> Yes
     (or (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38)
         (clinical_finding (snomed_concept "Chill" "finding"))
@@ -161,7 +161,7 @@
   adult
   ;; Recurrent sneezing or itchy/runny/blocked nose most days for > 4 weeks
   (and
-    (>= (onset (clinical_finding (snomed_concept "Nose finding" "finding"))) (time_ago 4 weeks))
+    (>= (onset (clinical_finding (snomed_concept "Nose finding" "finding"))) (time_ago 4 week))
     (or (clinical_finding (snomed_concept "Sneezing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
         (clinical_finding (snomed_concept "Itching" "finding") (finding_site (snomed_concept "Nasal structure" "body structure")) (qualifier (snomed_concept "Recurrent" "qualifier value")))
         (clinical_finding (snomed_concept "Nasal discharge" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
