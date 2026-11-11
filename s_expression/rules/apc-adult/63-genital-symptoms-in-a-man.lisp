@@ -119,7 +119,7 @@
   ;; "> 4 hours": the database accepts only >= and <= in onset comparisons
   (and
     (clinical_finding (snomed_concept "Prolonged erection of penis" "finding"))
-    (>= (onset (clinical_finding (snomed_concept "Prolonged erection of penis" "finding"))) (time_ago 4 hours))
+    (>= (onset (clinical_finding (snomed_concept "Prolonged erection of penis" "finding"))) (time_ago 4 hour))
   )
 )
 (system_diagnosis_rule

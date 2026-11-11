@@ -28,7 +28,7 @@ const COUGH_S_EXPRESSION = normalForm('(clinical_finding (snomed_concept "Cough"
 const CONSTIPATION_FINDING = normalForm('(clinical_finding (snomed_concept "Constipation" "finding"))')
 const FEVER_S_EXPRESSION = normalForm('(clinical_finding (snomed_concept "Fever" "finding"))')
 const OBSTIPATION_ONSET_S_EXPRESSION =
-  `(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hours))`
+  `(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hour))`
 const LOW_RESPIRATORY_RATE_S_EXPRESSION = `(< (measurement (snomed_concept "Respiratory rate" "observable entity") bpm) 9)`
 
 const RESPIRATORY_RATE_8 = `(= (measurement (snomed_concept "Respiratory rate" "observable entity") bpm) 8)`

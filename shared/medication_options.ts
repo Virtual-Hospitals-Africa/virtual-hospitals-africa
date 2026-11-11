@@ -1,0 +1,243 @@
+import type { MedicinalProductOption } from '../types.ts'
+import {
+  AS_REQUIRED,
+  EVERY_EVENING,
+  EVERY_MORNING,
+  FOUR_TIMES_DAILY,
+  ONCE_A_DAY_AT_BEDTIME,
+  ONCE_A_WEEK,
+  ONCE_DAILY,
+  ONCE_MONTHLY,
+  THREE_TIMES_DAILY,
+  TWICE_A_DAY,
+} from './snomed_concepts.ts'
+import { DURATION_UNITS } from './medications.ts'
+import type { Lang, MedicationMeasurement, SnomedConcept, TakingMedicationSchedule } from './s_expression_schemas.ts'
+
+// How often a medication is taken, as the SNOMED concepts a medication's frequency may be
+export const MEDICATION_FREQUENCIES = [
+  ONCE_DAILY,
+  TWICE_A_DAY,
+  THREE_TIMES_DAILY,
+  FOUR_TIMES_DAILY,
+  EVERY_MORNING,
+  EVERY_EVENING,
+  ONCE_A_DAY_AT_BEDTIME,
+  ONCE_A_WEEK,
+  ONCE_MONTHLY,
+  AS_REQUIRED,
+]
+
+export type DurationUnit = typeof DURATION_UNITS[number]
+
+export function strengthsKey(strengths: MedicationMeasurement[]): string {
+  return strengths.map(({ value, units }) => `${value}${units}`).join('/')
+}
+
+// What a medication records as its strength: that of each ingredient, in the options' ingredient order
+function strengthsOf(option: MedicinalProductOption): MedicationMeasurement[] {
+  return option.ingredients.map((ingredient) => ingredient.strength)
+}
+
+function distinct<T>(items: T[], key: (item: T) => string): T[] {
+  const seen = new Set<string>()
+  return items.filter((item) => {
+    const item_key = key(item)
+    if (seen.has(item_key)) return false
+    seen.add(item_key)
+    return true
+  })
+}
+
+function present<T>(item: T | null): item is T {
+  return item !== null
+}
+
+function only<T>(items: T[]): T | null {
+  return items.length === 1 ? items[0] : null
+}
+
+function asConcept({ name, category }: SnomedConcept): Lang['snomed_concept'] {
+  return { atom: 'snomed_concept', name, category }
+}
+
+export type MedicationChoices = {
+  // What there is to choose between. A list of one is no choice: it is implied.
+  forms: SnomedConcept[]
+  strengths: MedicationMeasurement[][]
+  routes: SnomedConcept[]
+  // What is in effect: the one implied, else the one chosen, else null
+  form: SnomedConcept | null
+  strength: MedicationMeasurement[] | null
+  route: SnomedConcept | null
+  // What a dose is counted in ("tablet", "mL"), when what is in effect settles it
+  dosage_units: string | null
+}
+
+type Chosen = {
+  form: string | null
+  // As strengthsKey gives
+  strength: string | null
+  route: string | null
+}
+
+/*
+  A medicinal product comes in the forms, strengths and routes of the clinical drugs descended
+  from it (its options). Each choice narrows the next: the strengths on offer are those of the
+  form in effect, and the routes those of the form and strength in effect. Where only one remains
+  there is nothing to ask: it is implied by the medicinal product and what was already chosen.
+*/
+export function medicationChoices(options: MedicinalProductOption[], chosen: Chosen): MedicationChoices {
+  const forms = distinct(options.map((option) => option.form).filter(present), (form) => form.name)
+  const form = only(forms) ?? forms.find((candidate) => candidate.name === chosen.form) ?? null
+  const of_form = form ? options.filter((option) => option.form?.name === form.name) : options
+
+  const strengths = distinct(of_form.map(strengthsOf).filter((option_strengths) => option_strengths.length), strengthsKey)
+  const strength = only(strengths) ?? strengths.find((candidate) => strengthsKey(candidate) === chosen.strength) ?? null
+  const of_strength = strength ? of_form.filter((option) => strengthsKey(strengthsOf(option)) === strengthsKey(strength)) : of_form
+
+  const routes = distinct(of_strength.map((option) => option.route).filter(present), (route) => route.name)
+  const route = only(routes) ?? routes.find((candidate) => candidate.name === chosen.route) ?? null
+  const of_route = route ? of_strength.filter((option) => option.route?.name === route.name) : of_strength
+
+  return {
+    forms,
+    strengths,
+    routes,
+    form,
+    strength,
+    route,
+    dosage_units: only(distinct(of_route.map((option) => option.dosage_units).filter(present), (units) => units)),
+  }
+}
+
+// What a medication says about its form, route and strengths, beyond its concept
+type Specifics = {
+  form: SnomedConcept | null
+  route: SnomedConcept | null
+  strengths: MedicationMeasurement[]
+}
+
+function matching(options: MedicinalProductOption[], { form, route, strengths }: Specifics): MedicinalProductOption[] {
+  return options.filter((option) =>
+    (!form || option.form?.name === form.name) &&
+    (!route || option.route?.name === route.name) &&
+    (!strengths.length || strengthsKey(strengthsOf(option)) === strengthsKey(strengths))
+  )
+}
+
+// The form, route and strengths every option agrees on, each null (or empty) where they differ or there are no options
+function agreed(options: MedicinalProductOption[]): Specifics {
+  const forms = distinct(options.map((option) => option.form), (form) => form?.name ?? '')
+  const routes = distinct(options.map((option) => option.route), (route) => route?.name ?? '')
+  const strengths = distinct(options.map(strengthsOf), strengthsKey)
+  return {
+    form: only(forms) ?? null,
+    route: only(routes) ?? null,
+    strengths: only(strengths) ?? [],
+  }
+}
+
+// The options a medication's concept covers: the one clinical drug, those of the medicinal product form, or all of them
+function optionsUnder(snomed_concept: Lang['medication']['snomed_concept'], options: MedicinalProductOption[]): MedicinalProductOption[] {
+  switch (snomed_concept.category) {
+    case 'clinical drug':
+      return options.filter((option) => option.clinical_drug.name === snomed_concept.name)
+    case 'medicinal product form':
+      return options.filter((option) => option.medicinal_product_form?.name === snomed_concept.name)
+    case 'medicinal product':
+      return options
+  }
+}
+
+/*
+  The medication as specifically as the form, route and strengths in effect pin it down. When
+  they leave one option, it is that clinical drug. When the options left are all of one medicinal
+  product form ("... in oral dose form"), it is that. Otherwise it is the medicinal product picked.
+  The form, route and strengths are then recorded only where the concept does not already say
+  them, that is where the options it covers differ.
+*/
+export function mostSpecificMedication(
+  options: MedicinalProductOption[],
+  { medicinal_product_name, medication_id, ...in_effect }: Specifics & {
+    // The medicinal product picked in the search, as in "Product containing only amoxicillin"
+    medicinal_product_name: string
+    medication_id: string | null
+  },
+): Lang['medication'] {
+  const remaining = matching(options, in_effect)
+  const clinical_drug = only(remaining)?.clinical_drug
+  const medicinal_product_form = remaining.length ? only(distinct(remaining.map((option) => option.medicinal_product_form), (form) => form?.name ?? '')) : null
+
+  const snomed_concept: Lang['medication']['snomed_concept'] = clinical_drug
+    ? { atom: 'snomed_concept', name: clinical_drug.name, category: 'clinical drug' }
+    : medicinal_product_form
+    ? { atom: 'snomed_concept', name: medicinal_product_form.name, category: 'medicinal product form' }
+    : { atom: 'snomed_concept', name: medicinal_product_name, category: 'medicinal product' }
+
+  const implied = agreed(optionsUnder(snomed_concept, options))
+  return {
+    atom: 'medication',
+    snomed_concept,
+    form: in_effect.form && !implied.form ? asConcept(in_effect.form) : null,
+    route: in_effect.route && !implied.route ? asConcept(in_effect.route) : null,
+    strengths: implied.strengths.length ? [] : in_effect.strengths,
+    medication_id,
+  }
+}
+
+/*
+  The inverse of mostSpecificMedication, to describe a medication in full: as the medicinal product,
+  with the form, route and strengths its concept and what it records imply filled back in. Without
+  its options a medication is left as recorded.
+*/
+export function withImplied(
+  medication: Lang['medication'],
+  options: MedicinalProductOption[],
+  medicinal_product_name: string,
+): Lang['medication'] {
+  const under = optionsUnder(medication.snomed_concept, options)
+  if (!under.length) return medication
+  const implied = agreed(matching(under, medication))
+  const form = medication.form ?? implied.form
+  const route = medication.route ?? implied.route
+  return {
+    ...medication,
+    snomed_concept: { atom: 'snomed_concept', name: medicinal_product_name, category: 'medicinal product' },
+    form: form && asConcept(form),
+    route: route && asConcept(route),
+    strengths: medication.strengths.length ? medication.strengths : implied.strengths,
+  }
+}
+
+// One schedule as entered in its inputs, each blank when not given
+export type EnteredSchedule = {
+  dosage: string
+  dosage_units: string
+  // The name of one of MEDICATION_FREQUENCIES
+  frequency: string
+  duration: string
+  duration_units: DurationUnit
+  // YYYY-MM-DD
+  start: string
+}
+
+// Units are words separated by single spaces, as in "tablet" or "oral drop"
+function asUnits(units: string): string | null {
+  return units.replaceAll(/["\\]/g, '').trim().replaceAll(/\s+/g, ' ').slice(0, 32).trim() || null
+}
+
+// The schedule entered, or null when nothing was
+export function enteredSchedule(entered: EnteredSchedule): TakingMedicationSchedule | null {
+  const dosage_value = parseFloat(entered.dosage)
+  const dosage_units = asUnits(entered.dosage_units)
+  const frequency = MEDICATION_FREQUENCIES.find((concept) => concept.name === entered.frequency)
+  const duration = entered.duration.trim()
+  const schedule: TakingMedicationSchedule = {
+    dosage: dosage_value > 0 && dosage_units ? { value: dosage_value, units: dosage_units } : null,
+    frequency: frequency ? asConcept(frequency) : null,
+    duration: /^\d+$/.test(duration) && parseInt(duration) > 0 ? { value: parseInt(duration), units: entered.duration_units } : null,
+    start: /^\d{4}-\d{2}-\d{2}$/.test(entered.start) ? entered.start : null,
+  }
+  return schedule.dosage || schedule.frequency || schedule.duration || schedule.start ? schedule : null
+}

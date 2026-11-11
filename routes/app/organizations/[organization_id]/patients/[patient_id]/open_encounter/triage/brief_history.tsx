@@ -19,8 +19,8 @@ import { patient_record_providers } from '../../../../../../../../db/models/pati
 import { assertOr400 } from '../../../../../../../../util/assertOr.ts'
 import { redirectToRoutePatientIfEmergency, TriagePage } from './_middleware.tsx'
 import { events } from '../../../../../../../../db/models/events.ts'
-import { parseWithSchema } from '../../../../../../../../shared/s_expression.ts'
-import { insertable_finding_base, InsertableFindingBase } from '../../../../../../../../shared/s_expression_schemas.ts'
+import { parseWithSchema, sExpressionZodValidator } from '../../../../../../../../shared/s_expression.ts'
+import { insertable_finding_base, InsertableFindingBase, Lang, taking_medication } from '../../../../../../../../shared/s_expression_schemas.ts'
 import { snomed_concept_finding_like } from '../../../../../../../../db/models/snomed_concept_finding_like.ts'
 import { patient_records_any_top_level } from '../../../../../../../../db/models/patient_records_any_top_level.ts'
 import { SearchResult } from '../../../../../../../../db/models/_base.ts'
@@ -65,6 +65,8 @@ export const TriageBriefHistorySchema = z.object({
   common_conditions: CommonConditionSchema,
   additional_chronic_conditions: AllergiesSchema.optional(),
   allergies: AllergiesSchema.optional(),
+  // The medications the patient says they are taking, each a (taking_medication ...)
+  taking_medications: sExpressionZodValidator(taking_medication).array().optional(),
 })
 
 function mostRecentRecords({ state }: TriageContext) {
@@ -115,6 +117,20 @@ function existingAllergies({ state }: TriageContext) {
   )
 }
 
+function existingMedications({ state }: TriageContext) {
+  const { trx, encounter, patient_id, health_worker_id } = state
+  return patient_findings.findAll(trx, {
+    patient_id,
+    self_reported_medications: 'only',
+  }).then((records) =>
+    patient_record_providers.hydrateIntermediateRecords(trx, {
+      records,
+      encounter,
+      health_worker_id,
+    })
+  )
+}
+
 function selfReportedStatusSExpression(
   condition_snomed_concept: { s_expression: string },
   existence: Existence,
@@ -150,7 +166,9 @@ export const handler = postHandler(
       active_records: activeRecords(ctx),
     })
 
-    const findings_to_insert: InsertableFindingBase[] = []
+    // patient_findings.insertMany puts the medications in after the rest, so one taken for a
+    // condition reported alongside it is related to that condition's record
+    const findings_to_insert: Array<InsertableFindingBase | Lang['taking_medication']> = [...form_values.taking_medications || []]
     const altered_records: { record_id: string; condition_key: CommonConditionKey }[] = []
 
     for (const [condition_key, condition] of entries(form_values.common_conditions)) {
@@ -268,11 +286,12 @@ export async function TriageBriefHistoryPage(
 
   assert(completedPersonal(patient))
 
-  const { most_recent_findings, active_records, additional_chronic_conditions, existing_allergies } = await promiseProps({
+  const { most_recent_findings, active_records, additional_chronic_conditions, existing_allergies, existing_medications } = await promiseProps({
     most_recent_findings: mostRecentRecords(ctx),
     active_records: activeRecords(ctx),
     additional_chronic_conditions: additionalChronicConditions(ctx),
     existing_allergies: existingAllergies(ctx),
+    existing_medications: existingMedications(ctx),
   })
 
   return (
@@ -280,6 +299,7 @@ export async function TriageBriefHistoryPage(
       most_recent_findings={most_recent_findings}
       additional_chronic_conditions={additional_chronic_conditions}
       existing_allergies={existing_allergies}
+      existing_medications={existing_medications}
       sex={patient.sex}
       organization_id={organization_employment.id}
       resolving={{ patient_encounter_id, findings_route: `${open_encounter_pathname}/findings`, active_records }}

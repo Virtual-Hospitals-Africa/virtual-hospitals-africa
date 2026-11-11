@@ -15,7 +15,7 @@ import { ATTRIBUTE, CLINICAL_FINDING, FINDING_SITE } from '../../shared/snomed_c
 // Seeded via the system_priority_evaluation "Urgent: constipation with no stools or flatus for
 // 24 hours" (page 60) and the strangulated groin hernia rules (page 42)
 const OBSTIPATION_ONSET_S_EXPRESSION =
-  `(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hours))`
+  `(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hour))`
 
 const BITE_WOUND_S_EXPRESSION = normalForm('(clinical_finding (snomed_concept "Bite - wound" "disorder"))')
 
@@ -123,7 +123,7 @@ describeParallel('due_to tagging and tables', () => {
 
   // From 28-anaphylaxis.lisp, as compiled. normalForm does not take a comparison.
   const ITCHING_NASAL_ONSET_OVER_4_WEEKS =
-    '(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Itching" "finding") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Nasal structure" "body structure")))) (time_ago 4 weeks))'
+    '(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Itching" "finding") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Nasal structure" "body structure")))) (time_ago 4 week))'
 
   describeParallel('due_to tables', () => {
     itParallel('stores the exclusion of Wound excluding Bite - wound on due_to_findings', async () => {

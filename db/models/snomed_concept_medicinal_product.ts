@@ -135,14 +135,6 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, { search, all_countries }: Search
 
 type SearchRow = Awaited<ReturnType<ReturnType<typeof baseQuery>['executeTakeFirstOrThrow']>>
 
-export function activeIngredientsDisplay(medicinal_product_name: string): string {
-  return medicinal_product_name
-    .replace(/^Product containing (only |precisely )?/i, '')
-    .replace(/ in .* dose form$/i, '')
-    .replaceAll(/,? and /g, ' + ')
-    .replaceAll(', ', ' + ')
-}
-
 function formatResult(row: SearchRow): MedicinalProductSearchResult {
   return row
 }

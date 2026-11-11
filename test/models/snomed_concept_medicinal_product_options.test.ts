@@ -27,6 +27,11 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
         name: 'Product containing precisely amoxicillin 500 milligram/1 each conventional release oral tablet',
         category: 'clinical drug',
       },
+      medicinal_product_form: {
+        snomed_concept_id: '778317004',
+        name: 'Product containing only amoxicillin in oral dose form',
+        category: 'medicinal product form',
+      },
       form: { name: 'Tablet', category: 'basic dose form' },
       route: { name: 'Oral', category: 'intended site' },
       ingredients: [{ snomed_concept_id: AMOXICILLIN, name: 'Amoxicillin', category: 'substance', strength: { value: 500, units: 'mg' } }],
@@ -76,6 +81,11 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
         name:
           'Product containing precisely amoxicillin 500 milligram and clavulanic acid (as clavulanate potassium) 125 milligram/1 each conventional release oral tablet',
         category: 'clinical drug',
+      },
+      medicinal_product_form: {
+        snomed_concept_id: '778315007',
+        name: 'Product containing only amoxicillin and clavulanic acid in oral dose form',
+        category: 'medicinal product form',
       },
       form: { name: 'Tablet', category: 'basic dose form' },
       route: { name: 'Oral', category: 'intended site' },

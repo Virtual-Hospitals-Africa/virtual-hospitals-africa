@@ -1,5 +1,5 @@
 import { ExpressionBuilder, sql } from 'kysely'
-import type { ExactTimeSpecification, RenderedSnomedConcept, TrxOrDbOrQueryCreator } from '../../types.ts'
+import type { MedicinalProductOption, MedicinalProductOptionIngredient, TrxOrDbOrQueryCreator } from '../../types.ts'
 import type { DB, SnomedCategory, SnomedInferredCanonicalNameAndCategory, SnomedRelationship } from '../../db.d.ts'
 import { base } from './_base.ts'
 import { asText, jsonArrayFrom, jsonObjectFrom } from '../helpers.ts'
@@ -26,22 +26,6 @@ import assertHasProperty from '../../util/assertHasProperty.ts'
 type SearchTerms = {
   medicinal_product_id?: string
   medicinal_product_name?: string
-}
-
-export type MedicinalProductOptionIngredient = RenderedSnomedConcept & {
-  strength: { value: number; units: string }
-}
-
-// One precise form of a medicinal product, from a clinical drug descended from it
-export type MedicinalProductOption = {
-  clinical_drug: RenderedSnomedConcept
-  form: { name: string; category: SnomedCategory } | null
-  route: { name: string; category: SnomedCategory } | null
-  // The active ingredients, ordered by name, each with its own strength in this clinical drug
-  ingredients: MedicinalProductOptionIngredient[]
-  // What a single dose is counted in, e.g. "tablet" or "mL"
-  dosage_units: string | null
-  per_time?: ExactTimeSpecification | null
 }
 
 // Abbreviations for the units SNOMED measures strength in. Anything else is used as named.
@@ -144,6 +128,25 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, { medicinal_product_id, medicinal
       'clinical_drug.name as clinical_drug_name',
       jsonObjectFrom(doseFormAttribute(eb, HAS_BASIC_DOSE_FORM)).as('form'),
       jsonObjectFrom(doseFormAttribute(eb, HAS_DOSE_FORM_INTENDED_SITE)).as('route'),
+      // Between the medicinal product and this clinical drug, as in "Product containing only amoxicillin in oral dose form"
+      jsonObjectFrom(
+        eb.selectFrom('snomed_concept_active_descendants_realized as form_ancestors')
+          .innerJoin(
+            'snomed_inferred_canonical_name_and_category as medicinal_product_form',
+            (join) =>
+              join.onRef('medicinal_product_form.id', '=', 'form_ancestors.ancestor_id')
+                .on('medicinal_product_form.category', '=', 'medicinal product form'),
+          )
+          .whereRef('form_ancestors.descendant_id', '=', 'clinical_drug.id')
+          .where('medicinal_product_form.name', 'like', 'Product containing only %')
+          .select((eb_form) => [
+            asText(eb_form, 'medicinal_product_form.id').as('snomed_concept_id'),
+            'medicinal_product_form.name',
+            'medicinal_product_form.category',
+          ])
+          .orderBy('medicinal_product_form.name')
+          .limit(1),
+      ).as('medicinal_product_form'),
       eb.selectFrom('snomed_relationship as has_unit_of_presentation')
         .innerJoin('snomed_inferred_canonical_name_and_category as unit_of_presentation', 'unit_of_presentation.id', 'has_unit_of_presentation.destination_id')
         .whereRef('has_unit_of_presentation.source_id', '=', 'clinical_drug.id')
@@ -247,6 +250,7 @@ function formatResult(row: OptionRow): MedicinalProductOption {
       name: row.clinical_drug_name,
       category: 'clinical drug',
     },
+    medicinal_product_form: row.medicinal_product_form,
     form: row.form,
     route: row.route,
     ingredients: ingredients.map((ingredient): MedicinalProductOptionIngredient => ({

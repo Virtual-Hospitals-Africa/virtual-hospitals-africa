@@ -96,7 +96,7 @@
 (task
   "Check for causes of cough under 2 weeks"
   adult
-  (and (<= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
+  (and (<= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
        (no (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))))
   (check_for
     ;; Crackles or bronchial breathing on auscultation?
@@ -113,8 +113,8 @@
 (task
   "Check for causes of long or recurrent cough or difficulty breathing"
   adult
-  (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
-      (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 weeks))
+  (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
+      (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 week))
       (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
       (clinical_finding (snomed_concept "Difficulty breathing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
   (check_for
@@ -136,8 +136,8 @@
   "Check for PJP in HIV with long or recurrent cough"
   adult
   (and
-    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
-        (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 weeks))
+    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
+        (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 week))
         (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
         (clinical_finding (snomed_concept "Difficulty breathing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
     ;; "HIV with CD4 < 200": known HIV, from the patient's record
@@ -150,8 +150,8 @@
   "Check for weight loss in smoker with long or recurrent cough"
   adult
   (and
-    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
-        (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 weeks))
+    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
+        (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 week))
         (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
         (clinical_finding (snomed_concept "Difficulty breathing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
     (or (clinical_finding (snomed_concept "Smoker" "finding"))
@@ -216,7 +216,7 @@
   )
   adult
   (and
-    (<= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
     (no (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
     (no (clinical_finding (snomed_concept "Respiratory crackles" "finding")))
     (no (clinical_finding (snomed_concept "Bronchial breathing" "finding")))
@@ -230,7 +230,7 @@
   )
   adult
   (and
-    (<= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
     (no (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
     (no (clinical_finding (snomed_concept "Respiratory crackles" "finding")))
     (no (clinical_finding (snomed_concept "Bronchial breathing" "finding")))
@@ -248,7 +248,7 @@
   )
   adult
   (and
-    (<= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
     (no (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
     (or (clinical_finding (snomed_concept "Respiratory crackles" "finding"))
         (clinical_finding (snomed_concept "Bronchial breathing" "finding")))
@@ -263,8 +263,8 @@
   )
   adult
   (and
-    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
-        (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 weeks))
+    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
+        (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 week))
         (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
         (clinical_finding (snomed_concept "Difficulty breathing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
     (or (clinical_finding (snomed_concept "Itching" "finding") (finding_site (snomed_concept "Nasal structure" "body structure")))
@@ -279,8 +279,8 @@
     possible
   )
   adult
-  (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
-      (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 weeks))
+  (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
+      (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 week))
       (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
       (clinical_finding (snomed_concept "Difficulty breathing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
 )
@@ -291,8 +291,8 @@
     possible
   )
   adult
-  (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
-      (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 weeks))
+  (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
+      (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 week))
       (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
       (clinical_finding (snomed_concept "Difficulty breathing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
 )
@@ -304,8 +304,8 @@
   )
   adult
   (and
-    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
-        (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 weeks))
+    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
+        (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 week))
         (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
         (clinical_finding (snomed_concept "Difficulty breathing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
     (active (condition (snomed_concept "Human immunodeficiency virus infection" "disorder")))
@@ -321,8 +321,8 @@
   )
   adult
   (and
-    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
-        (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 weeks))
+    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
+        (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 week))
         (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
         (clinical_finding (snomed_concept "Difficulty breathing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
     (or (clinical_finding (snomed_concept "Habitual snoring" "finding"))
@@ -337,7 +337,7 @@
   )
   adult
   (and
-    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
+    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
         (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
     (clinical_finding (snomed_concept "Upper respiratory infection" "disorder"))
     (no (clinical_finding (snomed_concept "Difficulty breathing" "finding")))
@@ -351,8 +351,8 @@
   )
   adult
   (and
-    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 weeks))
-        (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 weeks))
+    (or (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 week))
+        (>= (onset (clinical_finding (snomed_concept "Difficulty breathing" "finding"))) (time_ago 2 week))
         (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
         (clinical_finding (snomed_concept "Difficulty breathing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
     (or (clinical_finding (snomed_concept "Smoker" "finding"))
@@ -370,7 +370,7 @@
   (and
     (or (clinical_finding (snomed_concept "Smoker" "finding"))
         (clinical_finding (snomed_concept "Ex-smoker" "finding")))
-    (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 years))
+    (>= (onset (clinical_finding (snomed_concept "Cough" "finding"))) (time_ago 2 year))
   )
 )
 

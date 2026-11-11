@@ -2623,6 +2623,24 @@ export type RenderedSnomedConcept = {
   category: SnomedCategory
 }
 
+export type MedicinalProductOptionIngredient = RenderedSnomedConcept & {
+  strength: { value: number; units: string }
+}
+
+// One precise form of a medicinal product, from a clinical drug descended from it
+export type MedicinalProductOption = {
+  clinical_drug: RenderedSnomedConcept
+  // The medicinal product form the clinical drug is one of, as in "Product containing only amoxicillin in oral dose form"
+  medicinal_product_form: RenderedSnomedConcept | null
+  form: { name: string; category: SnomedCategory } | null
+  route: { name: string; category: SnomedCategory } | null
+  // The active ingredients, ordered by name, each with its own strength in this clinical drug
+  ingredients: MedicinalProductOptionIngredient[]
+  // What a single dose is counted in, e.g. "tablet" or "mL"
+  dosage_units: string | null
+  per_time?: ExactTimeSpecification | null
+}
+
 export type RenderedFullSnomedConcept = {
   id: string
   name: string
@@ -2668,7 +2686,7 @@ export type RenderedFullSnomedConcept = {
 
 export type RenderedAttribute = IntermediateBaseRecord & {
   displays: RecordDisplays
-  value: RecordValueSnomedConcept | RecordValueEvent
+  value: RecordValueSnomedConcept | RecordValueEvent | RecordValueMeasurement
 }
 
 export type RecordValueEvent = { type: 'event'; datetime: Date | string }
@@ -3416,11 +3434,6 @@ export type RecommendedMedicineGroup = {
   }[]
 }
 
-export type RecommendedMedicineOptionWithPermissions = {
-  option: RecommendedMedicineOption
-  permissions: TaskPermissions
-}
-
 export type PerSize = 'kg' | 'm2' | { kg: number }
 
 export type TimeUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year'
@@ -3432,6 +3445,11 @@ export type TimeSpecification = {
 
 export type ExactTimeSpecification = TimeSpecification & {
   value: number
+}
+
+export type RecommendedMedicineOptionWithPermissions = {
+  option: RecommendedMedicineOption
+  permissions: TaskPermissions
 }
 
 export type MedicineGroupWithPermissions = {

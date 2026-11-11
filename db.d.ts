@@ -1199,6 +1199,18 @@ export interface PatientMedications {
   medication_id: string | null
 }
 
+export interface PatientMedicationSchedules {
+  dosage: Numeric | null
+  dosage_units: string | null
+  duration: number | null
+  duration_unit: string | null
+  frequency_snomed_concept_id: Int8 | null
+  id: Generated<string>
+  order: number
+  patient_medication_id: string
+  start_date: Timestamp | null
+}
+
 export interface PatientPrescriptionMedications {
   id: string
   medication_id: string
@@ -2057,6 +2069,7 @@ export interface DB {
   patient_insurance: PatientInsurance
   patient_kin: PatientKin
   patient_measurements: PatientMeasurements
+  patient_medication_schedules: PatientMedicationSchedules
   patient_medications: PatientMedications
   patient_prescription_medication_schedules: PatientPrescriptionMedicationSchedules
   patient_prescription_medications: PatientPrescriptionMedications
