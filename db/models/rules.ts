@@ -4,6 +4,7 @@ import { asText, jsonBuildObject, literalString } from '../helpers.ts'
 
 import { EventTimeComparison, Lang, QueryableEvidenceNode } from '../../shared/s_expression_schemas.ts'
 import uniq from '../../util/uniq.ts'
+import { uniqBy } from '../../util/uniqBy.ts'
 import { allEvidenceToLookFor, EvidenceNode, s_expression_evidence } from './s_expression_evidence.ts'
 import compactMap from '../../util/compactMap.ts'
 import { base, identity } from './_base.ts'
@@ -159,7 +160,7 @@ export const rules = base({
       arrayIsEmpty(positive_records) ? [] : rules.findAll(trx, { ...search, patient_record_ids: positive_records }),
       arrayIsEmpty(due_tos_awaiting_a_no) ? [] : rules.findAll(trx, { ...search, due_to_ids: due_tos_awaiting_a_no }),
     ])
-    const rules_matching_some_record = [...new Map([...by_positive_records, ...by_negative_records].map((rule) => [rule.id, rule])).values()]
+    const rules_matching_some_record = uniqBy([...by_positive_records, ...by_negative_records], 'id')
 
     return applicableRules(await withNegativeEvidence(trx, { patient_id, patient_encounter_id }, rules_matching_some_record))
   },
@@ -255,64 +256,82 @@ async function dueToIdsAskingForNo(trx: TrxOrDbOrQueryCreator, negative_record_i
   return rows.map(({ id }) => id)
 }
 
+// A (no X) clause of a rule
+type NoClause = {
+  s_expression: string
+  node: Lang['finding']
+}
+
+function noClausesOfRule(rule: { description: string }): NoClause[] {
+  const no_clauses: NoClause[] = []
+  for (const node of allEvidenceToLookFor(getRuleByDescription(rule.description).due_to)) {
+    if (node.atom !== 'finding' || node.existence !== 'No') continue
+    no_clauses.push({ s_expression: inverseSExpression(node), node })
+  }
+  return no_clauses
+}
+
+// (no X) as X
+function asYes(node: Lang['finding']): Lang['finding'] {
+  return { ...node, existence: 'Yes', value_snomed_concept: null }
+}
+
 /*
-  Adds, to each rule's evidence, the valid No records answering its (no X) clauses. The match is
+  The No records answering each clause, by the clause's s_expression. The match is
   s_expression_evidence's: exact on the concept, so a No to a narrower concept says nothing of the
-  broader one. An unanswered question is not a No. A No is set aside when a Yes for the same thing
-  is on record in this encounter, or is the hypothetical record being considered.
+  broader one. A clause is left out when a Yes for the same thing is on record in this encounter,
+  or is the hypothetical record being considered.
 */
-async function withNegativeEvidence<Rule extends { description: string; evidence: Evidence }>(
+async function noRecordsAnswering(
+  trx: TrxOrDbOrQueryCreator,
+  patient: { patient_id: string; patient_encounter_id: string },
+  no_clauses: NoClause[],
+  hypothetical_s_expressions: Set<string>,
+): Promise<Map<string, string[]>> {
+  const clauses = no_clauses.map((clause) => ({ ...clause, yes_node: asYes(clause.node) }))
+  const results = await s_expression_evidence.evaluateMultiple(
+    trx,
+    patient,
+    clauses.flatMap(({ node, yes_node }) => [node, yes_node]),
+  )
+
+  const no_records = new Map<string, string[]>()
+  for (const { s_expression, node, yes_node } of clauses) {
+    const no_result = results.get(node)
+    const answered_no = no_result?.satisfies
+    const also_answered_yes = results.get(yes_node)?.satisfies || hypothetical_s_expressions.has(inverseSExpression(yes_node))
+    if (answered_no && !also_answered_yes) no_records.set(s_expression, no_result!.contributing_records)
+  }
+  return no_records
+}
+
+/*
+  Adds to each rule's evidence the No records answering its (no X) clauses.
+  An unanswered question is not a No, so it adds nothing.
+*/
+async function withNegativeEvidence<Rule extends { id: string; description: string; evidence: Evidence }>(
   trx: TrxOrDbOrQueryCreator,
   patient: { patient_id: string; patient_encounter_id: string },
   rules_with_evidence: Rule[],
   hypothetical_s_expressions: Set<string> = new Set(),
 ): Promise<Rule[]> {
-  const negatives_of_rule = new Map<Rule, string[]>()
-  const negatives = new Map<string, Lang['finding']>()
-  for (const rule of rules_with_evidence) {
-    const of_rule: string[] = []
-    for (const node of allEvidenceToLookFor(getRuleByDescription(rule.description).due_to)) {
-      if (node.atom !== 'finding' || node.existence !== 'No') continue
-      const s_expression = inverseSExpression(node)
-      negatives.set(s_expression, node)
-      of_rule.push(s_expression)
-    }
-    if (of_rule.length) negatives_of_rule.set(rule, of_rule)
-  }
-  if (!negatives.size) return rules_with_evidence
+  const no_clauses_by_rule_id = new Map(rules_with_evidence.map((rule) => [rule.id, noClausesOfRule(rule)]))
+  const no_clauses = uniqBy([...no_clauses_by_rule_id.values()].flat(), 's_expression')
+  if (arrayIsEmpty(no_clauses)) return rules_with_evidence
 
-  const pairs = [...negatives].map(([s_expression, negative]) => {
-    const positive: Lang['finding'] = { ...negative, existence: 'Yes', value_snomed_concept: null }
-    return { s_expression, negative, positive }
+  const no_records = await noRecordsAnswering(trx, patient, no_clauses, hypothetical_s_expressions)
+
+  return rules_with_evidence.map((rule) => {
+    const no_evidence = no_clauses_by_rule_id.get(rule.id)!.flatMap(({ s_expression }) =>
+      (no_records.get(s_expression) ?? []).map((patient_record_id) => ({
+        patient_record_id,
+        s_expression,
+        history: false,
+        always_applies_if_present: false,
+      }))
+    )
+    return { ...rule, evidence: [...rule.evidence, ...no_evidence] }
   })
-  const results = await s_expression_evidence.evaluateMultiple(
-    trx,
-    patient,
-    pairs.flatMap(({ negative, positive }) => [negative, positive]),
-  )
-
-  const no_records = new Map<string, string[]>()
-  for (const { s_expression, negative, positive } of pairs) {
-    const no = results.get(negative)
-    if (!no?.satisfies || results.get(positive)?.satisfies) continue
-    if (hypothetical_s_expressions.has(inverseSExpression(positive))) continue
-    no_records.set(s_expression, no.contributing_records)
-  }
-
-  return rules_with_evidence.map((rule) => ({
-    ...rule,
-    evidence: [
-      ...rule.evidence,
-      ...(negatives_of_rule.get(rule) ?? []).flatMap((s_expression) =>
-        (no_records.get(s_expression) ?? []).map((patient_record_id) => ({
-          patient_record_id,
-          s_expression,
-          history: false,
-          always_applies_if_present: false,
-        }))
-      ),
-    ],
-  }))
 }
 
 function applicableRules<
