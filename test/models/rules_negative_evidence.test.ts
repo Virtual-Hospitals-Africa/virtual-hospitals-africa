@@ -7,6 +7,7 @@ import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest
 import { InsertedRecord, patient_findings } from '../../db/models/patient_findings.ts'
 import { markEnteredInError } from '../../db/models/patient_records_base.ts'
 import { rules } from '../../db/models/rules.ts'
+import { system_priority_evaluations } from '../../db/models/system_priority_evaluations.ts'
 import { parseWithSchema } from '../../shared/s_expression.ts'
 import { measurement_comparator } from '../../shared/s_expression_schemas.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
@@ -15,8 +16,7 @@ import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
   A rule can require that something was asked about and answered No: (no X). These tests use a
   real rule from APC 2026 page 48, whose red box includes "BP >= 180/110 and not pregnant".
 */
-const EYE_BP_NOT_PREGNANT =
-  'Urgent: eye/vision symptoms with systolic blood pressure ≥ 180 mmHg or diastolic blood pressure ≥ 110 mmHg and no pregnancy'
+const EYE_BP_NOT_PREGNANT = 'Urgent: eye/vision symptoms with systolic blood pressure ≥ 180 mmHg or diastolic blood pressure ≥ 110 mmHg and no pregnancy'
 
 const RED_EYE = '(clinical_finding (snomed_concept "Red eye" "finding"))'
 const PREGNANT = '(clinical_finding (snomed_concept "Pregnancy" "finding"))'
@@ -93,6 +93,22 @@ describeParallel('rules that require a recorded No', () => {
 
     const no = await record(encounter, { findings: [NOT_PREGNANT] })
     assertEquals(await firesEyeBpRule(encounter, no.records), true)
+  })
+
+  itParallel('records the urgent priority when the No arrives', async () => {
+    const encounter = await newEncounter()
+    await record(encounter, { findings: [RED_EYE], measurements: [SYSTOLIC_190] })
+    const no = await record(encounter, { findings: [NOT_PREGNANT] })
+    const message = await system_priority_evaluations.insertSystemPriorityEvaluationsIfNotAlreadyIdentified(db, {
+      listener_id: 'test',
+      listener_name: 'test',
+      patient_id: encounter.patient_id,
+      patient_encounter_id: encounter.patient_encounter_id,
+      patient_age_determination: 'adult',
+      procedure_id: no.procedure_id,
+      records: no.records,
+    })
+    assert(message.startsWith('Inserted'), message)
   })
 
   itParallel('fires when the No is recorded before the rest of the evidence', async () => {
