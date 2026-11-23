@@ -2,9 +2,9 @@ import { sql } from 'kysely'
 import { AgeDetermination, ApplicableRule, ApplicableRuleEffect, NewRecordsToConsiderWithSatisfyingDueToIds, TrxOrDbOrQueryCreator } from '../../types.ts'
 import { asText, jsonBuildObject, literalString } from '../helpers.ts'
 
-import { EventTimeComparison, QueryableEvidenceNode } from '../../shared/s_expression_schemas.ts'
+import { EventTimeComparison, Lang, QueryableEvidenceNode } from '../../shared/s_expression_schemas.ts'
 import uniq from '../../util/uniq.ts'
-import { EvidenceNode } from './s_expression_evidence.ts'
+import { allEvidenceToLookFor, EvidenceNode, s_expression_evidence } from './s_expression_evidence.ts'
 import compactMap from '../../util/compactMap.ts'
 import { base, identity } from './_base.ts'
 import { jsonArrayFrom } from '../helpers.ts'
@@ -16,6 +16,7 @@ import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import { getRuleByDescription } from '../../shared/rules.ts'
 import type { HypotheticalDueToMatch } from './due_to.ts'
+import { NO_QUALIFIER } from '../../shared/snomed_concepts.ts'
 
 type RuleType = 'task' | 'system_priority_evaluation' | 'system_diagnosis_rule'
 
@@ -146,18 +147,21 @@ export const rules = base({
     const positive_records: string[] = compactMap(records, (r) => {
       if (r.existence === 'Yes') return r.id
     })
-
-    if (arrayIsEmpty(positive_records)) return 'Skipped: no positive findings'
-
-    const rules_matching_some_finding = await rules.findAll(trx, {
-      patient_id,
-      patient_encounter_id,
-      patient_age_determination,
-      patient_record_ids: positive_records,
-      type,
+    const negative_records: string[] = compactMap(records, (r) => {
+      if (r.existence === 'No') return r.id
     })
+    const due_tos_awaiting_a_no = await dueToIdsAskingForNo(trx, negative_records)
 
-    return applicableRules(rules_matching_some_finding)
+    if (arrayIsEmpty(positive_records) && arrayIsEmpty(due_tos_awaiting_a_no)) return 'Skipped: no positive findings'
+
+    const search = { patient_id, patient_encounter_id, patient_age_determination, type }
+    const [by_positive_records, by_negative_records] = await Promise.all([
+      arrayIsEmpty(positive_records) ? [] : rules.findAll(trx, { ...search, patient_record_ids: positive_records }),
+      arrayIsEmpty(due_tos_awaiting_a_no) ? [] : rules.findAll(trx, { ...search, due_to_ids: due_tos_awaiting_a_no }),
+    ])
+    const rules_matching_some_record = [...new Map([...by_positive_records, ...by_negative_records].map((rule) => [rule.id, rule])).values()]
+
+    return applicableRules(await withNegativeEvidence(trx, { patient_id, patient_encounter_id }, rules_matching_some_record))
   },
 
   /*
@@ -195,7 +199,14 @@ export const rules = base({
       .select(['rule_due_to.rule_id', 'rule_due_to.due_to_id', 'rule_due_to.always_applies_if_present'])
       .execute()
 
-    return applicableRules(rules_matching.map((rule) => ({
+    const with_negative_evidence = await withNegativeEvidence(
+      trx,
+      { patient_id, patient_encounter_id },
+      rules_matching,
+      new Set(matched_due_tos.map((match) => match.s_expression)),
+    )
+
+    return applicableRules(with_negative_evidence.map((rule) => ({
       ...rule,
       evidence: [
         ...rule.evidence,
@@ -221,6 +232,88 @@ type Evidence = {
   history: boolean
   s_expression: string
 }[]
+
+/*
+  Negative records are deliberately not tagged with due_tos when inserted (see
+  patient_findings.insertManyNegative), so a rule requiring (no X) is handled here instead.
+
+  Which due_tos ask for a No to the concept of one of these records. This only decides which
+  rules to look at: withNegativeEvidence then checks qualifiers and attributes.
+*/
+async function dueToIdsAskingForNo(trx: TrxOrDbOrQueryCreator, negative_record_ids: string[]): Promise<string[]> {
+  if (arrayIsEmpty(negative_record_ids)) return []
+  const rows = await trx.selectFrom('patient_records')
+    .innerJoin('due_to_findings', (join) =>
+      join
+        .onRef('due_to_findings.specific_snomed_concept_id', '=', 'patient_records.specific_snomed_concept_id')
+        .onRef('due_to_findings.root_snomed_concept_id', '=', 'patient_records.root_snomed_concept_id'))
+    .where('patient_records.id', 'in', negative_record_ids)
+    .where('due_to_findings.value_snomed_concept_id', '=', NO_QUALIFIER.id)
+    .select('due_to_findings.id')
+    .distinct()
+    .execute()
+  return rows.map(({ id }) => id)
+}
+
+/*
+  Adds, to each rule's evidence, the valid No records answering its (no X) clauses. The match is
+  s_expression_evidence's: exact on the concept, so a No to a narrower concept says nothing of the
+  broader one. An unanswered question is not a No. A No is set aside when a Yes for the same thing
+  is on record in this encounter, or is the hypothetical record being considered.
+*/
+async function withNegativeEvidence<Rule extends { description: string; evidence: Evidence }>(
+  trx: TrxOrDbOrQueryCreator,
+  patient: { patient_id: string; patient_encounter_id: string },
+  rules_with_evidence: Rule[],
+  hypothetical_s_expressions: Set<string> = new Set(),
+): Promise<Rule[]> {
+  const negatives_of_rule = new Map<Rule, string[]>()
+  const negatives = new Map<string, Lang['finding']>()
+  for (const rule of rules_with_evidence) {
+    const of_rule: string[] = []
+    for (const node of allEvidenceToLookFor(getRuleByDescription(rule.description).due_to)) {
+      if (node.atom !== 'finding' || node.existence !== 'No') continue
+      const s_expression = inverseSExpression(node)
+      negatives.set(s_expression, node)
+      of_rule.push(s_expression)
+    }
+    if (of_rule.length) negatives_of_rule.set(rule, of_rule)
+  }
+  if (!negatives.size) return rules_with_evidence
+
+  const pairs = [...negatives].map(([s_expression, negative]) => {
+    const positive: Lang['finding'] = { ...negative, existence: 'Yes', value_snomed_concept: null }
+    return { s_expression, negative, positive }
+  })
+  const results = await s_expression_evidence.evaluateMultiple(
+    trx,
+    patient,
+    pairs.flatMap(({ negative, positive }) => [negative, positive]),
+  )
+
+  const no_records = new Map<string, string[]>()
+  for (const { s_expression, negative, positive } of pairs) {
+    const no = results.get(negative)
+    if (!no?.satisfies || results.get(positive)?.satisfies) continue
+    if (hypothetical_s_expressions.has(inverseSExpression(positive))) continue
+    no_records.set(s_expression, no.contributing_records)
+  }
+
+  return rules_with_evidence.map((rule) => ({
+    ...rule,
+    evidence: [
+      ...rule.evidence,
+      ...(negatives_of_rule.get(rule) ?? []).flatMap((s_expression) =>
+        (no_records.get(s_expression) ?? []).map((patient_record_id) => ({
+          patient_record_id,
+          s_expression,
+          history: false,
+          always_applies_if_present: false,
+        }))
+      ),
+    ],
+  }))
+}
 
 function applicableRules<
   Rule extends { id: string; description: string; evidence: Evidence; rule_effect: ApplicableRuleEffect },
