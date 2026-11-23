@@ -1,0 +1,145 @@
+import { afterAll } from 'std/testing/bdd.ts'
+import { assertEquals } from 'std/assert/assert_equals.ts'
+import { assert } from 'std/assert/assert.ts'
+import db from '../../db/db.ts'
+import { describeParallel, itParallel } from 'test/_helpers/testParallel.ts'
+import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from 'test/_helpers/workflows.ts'
+import { InsertedRecord, patient_findings } from '../../db/models/patient_findings.ts'
+import { markEnteredInError } from '../../db/models/patient_records_base.ts'
+import { rules } from '../../db/models/rules.ts'
+import { parseWithSchema } from '../../shared/s_expression.ts'
+import { measurement_comparator } from '../../shared/s_expression_schemas.ts'
+import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
+
+/*
+  A rule can require that something was asked about and answered No: (no X). These tests use a
+  real rule from APC 2026 page 48, whose red box includes "BP >= 180/110 and not pregnant".
+*/
+const EYE_BP_NOT_PREGNANT =
+  'Urgent: eye/vision symptoms with systolic blood pressure ≥ 180 mmHg or diastolic blood pressure ≥ 110 mmHg and no pregnancy'
+
+const RED_EYE = '(clinical_finding (snomed_concept "Red eye" "finding"))'
+const PREGNANT = '(clinical_finding (snomed_concept "Pregnancy" "finding"))'
+const NOT_PREGNANT = `(no ${PREGNANT})`
+const SYSTOLIC_190 = parseWithSchema(
+  '(= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 190)',
+  measurement_comparator,
+)
+
+type Encounter = Awaited<ReturnType<typeof insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest>>
+
+function newEncounter() {
+  return insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
+}
+
+async function record(
+  { patient_id, patient_encounter_id, employee }: Encounter,
+  { findings = [], measurements = [] }: { findings?: string[]; measurements?: (typeof SYSTOLIC_190)[] },
+) {
+  const inserted = await patient_findings.insertMany(db, {
+    patient_id,
+    patient_encounter_id,
+    patient_encounter_employee_id: employee.patient_encounter_employee_id,
+    employment_id: employee.employee_id,
+    patient_age_determination: 'adult',
+    procedure: {
+      create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id,
+    },
+    findings,
+    measurements,
+  })
+  return { procedure_id: inserted.procedure_id, records: [...inserted.findings, ...inserted.measurements] }
+}
+
+async function urgentRulesFiring({ patient_id, patient_encounter_id }: Encounter, records: InsertedRecord[]) {
+  const applicable = await rules.getApplicableBasedOnNewRecords(db, {
+    patient_id,
+    patient_encounter_id,
+    patient_age_determination: 'adult',
+    records,
+  }, 'system_priority_evaluation')
+  return typeof applicable === 'string' ? [] : applicable.map((rule) => rule.description)
+}
+
+async function firesEyeBpRule(encounter: Encounter, records: InsertedRecord[]) {
+  return (await urgentRulesFiring(encounter, records)).includes(EYE_BP_NOT_PREGNANT)
+}
+
+// A SNOMED descendant of Pregnancy, to check that "No" to it says nothing about Pregnancy itself
+async function descendantOfPregnancy() {
+  const row = await db.selectFrom('snomed_concept_active_descendants_realized as d')
+    .innerJoin('snomed_inferred_canonical_name_and_category as ancestor', 'ancestor.id', 'd.ancestor_id')
+    .innerJoin('snomed_inferred_canonical_name_and_category as descendant', 'descendant.id', 'd.descendant_id')
+    .where('ancestor.name', '=', 'Pregnancy')
+    .where('ancestor.category', '=', 'finding')
+    .where('descendant.category', '=', 'finding')
+    .whereRef('d.descendant_id', '!=', 'd.ancestor_id')
+    .where('descendant.name', 'not like', '%"%')
+    .orderBy('descendant.name')
+    .select('descendant.name')
+    .limit(1)
+    .executeTakeFirst()
+  assert(row, 'Pregnancy has no descendant with category finding')
+  return `(no (clinical_finding (snomed_concept "${row.name}" "finding")))`
+}
+
+describeParallel('rules that require a recorded No', () => {
+  afterAll(() => db.destroy())
+
+  itParallel('fires when the No is recorded after the rest of the evidence', async () => {
+    const encounter = await newEncounter()
+    const first = await record(encounter, { findings: [RED_EYE], measurements: [SYSTOLIC_190] })
+    assertEquals(await firesEyeBpRule(encounter, first.records), false)
+
+    const no = await record(encounter, { findings: [NOT_PREGNANT] })
+    assertEquals(await firesEyeBpRule(encounter, no.records), true)
+  })
+
+  itParallel('fires when the No is recorded before the rest of the evidence', async () => {
+    const encounter = await newEncounter()
+    await record(encounter, { findings: [NOT_PREGNANT] })
+    const rest = await record(encounter, { findings: [RED_EYE], measurements: [SYSTOLIC_190] })
+    assertEquals(await firesEyeBpRule(encounter, rest.records), true)
+  })
+
+  itParallel('does not treat an unanswered question as No', async () => {
+    const encounter = await newEncounter()
+    const { records } = await record(encounter, { findings: [RED_EYE], measurements: [SYSTOLIC_190] })
+    assertEquals(await firesEyeBpRule(encounter, records), false)
+  })
+
+  itParallel('does not fire when the answer is Yes', async () => {
+    const encounter = await newEncounter()
+    const { records } = await record(encounter, { findings: [RED_EYE, PREGNANT], measurements: [SYSTOLIC_190] })
+    assertEquals(await firesEyeBpRule(encounter, records), false)
+  })
+
+  itParallel('does not fire when a Yes is also on record for the same thing', async () => {
+    const encounter = await newEncounter()
+    await record(encounter, { findings: [NOT_PREGNANT] })
+    await record(encounter, { findings: [PREGNANT] })
+    const { records } = await record(encounter, { findings: [RED_EYE], measurements: [SYSTOLIC_190] })
+    assertEquals(await firesEyeBpRule(encounter, records), false)
+  })
+
+  itParallel('does not count a No that was entered in error', async () => {
+    const encounter = await newEncounter()
+    const no = await record(encounter, { findings: [NOT_PREGNANT] })
+    await markEnteredInError(db, {
+      patient_id: encounter.patient_id,
+      patient_encounter_id: encounter.patient_encounter_id,
+      employment_id: encounter.employee.employee_id,
+      procedure_id: no.procedure_id,
+      altered_record_ids: no.records.map(({ id }) => id),
+    })
+    const { records } = await record(encounter, { findings: [RED_EYE], measurements: [SYSTOLIC_190] })
+    assertEquals(await firesEyeBpRule(encounter, records), false)
+  })
+
+  itParallel('does not read a No for a narrower concept as a No for the broader one', async () => {
+    const encounter = await newEncounter()
+    await record(encounter, { findings: [await descendantOfPregnancy()] })
+    const { records } = await record(encounter, { findings: [RED_EYE], measurements: [SYSTOLIC_190] })
+    assertEquals(await firesEyeBpRule(encounter, records), false)
+  })
+})
