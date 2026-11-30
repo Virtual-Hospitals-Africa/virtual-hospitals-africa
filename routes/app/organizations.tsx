@@ -16,7 +16,6 @@ const KIND_OPTIONS = [
   { value: 'virtual', label: 'Virtual' },
 ] as const
 
-
 export default HealthWorkerHomePage(async function Organizations(ctx: LoggedInHealthWorkerContext) {
   const search = ctx.url.searchParams.get('search') || undefined
   const category = ctx.url.searchParams.get('category') || null
@@ -24,9 +23,9 @@ export default HealthWorkerHomePage(async function Organizations(ctx: LoggedInHe
   const kind = ctx.url.searchParams.get('kind') as 'physical' | 'virtual' | null
   const page = searchPage(ctx)
   const accept = ctx.req.headers.get('accept') || ''
-    if (!accept.includes('text/html')) {
-      return json_handler.GET(ctx)
-    }
+  if (!accept.includes('text/html')) {
+    return json_handler.GET(ctx)
+  }
 
   const [{ results, has_next_page }, category_rows, country_rows] = await Promise.all([
     organizations.search(
