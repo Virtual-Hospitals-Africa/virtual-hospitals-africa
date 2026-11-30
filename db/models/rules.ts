@@ -262,6 +262,10 @@ type NoClause = {
   node: Lang['finding']
 }
 
+/*
+  The rule's own (no X) clauses, the findings it needs recorded as absent. It does not follow a
+  clause into a diagnosis or another rule, so a No needed there is not collected here.
+*/
 function noClausesOfRule(rule: { description: string }): NoClause[] {
   const no_clauses: NoClause[] = []
   for (const node of allEvidenceToLookFor(getRuleByDescription(rule.description).due_to)) {
@@ -271,23 +275,32 @@ function noClausesOfRule(rule: { description: string }): NoClause[] {
   return no_clauses
 }
 
-// (no X) as X
+/*
+  The finding a (no X) clause asks about, as a Yes, used to look for a Yes that contradicts the No.
+  The value is cleared and nothing else about the finding changes.
+*/
 function asYes(node: Lang['finding']): Lang['finding'] {
   return { ...node, existence: 'Yes', value_snomed_concept: null }
 }
 
+// A (no X) clause with what this encounter has on record for it
+type EvaluatedNoClause = NoClause & {
+  no_record_ids: string[]
+  answered_yes: boolean
+}
+
 /*
-  The No records answering each clause, by the clause's s_expression. The match is
-  s_expression_evidence's: exact on the concept, so a No to a narrower concept says nothing of the
-  broader one. A clause is left out when a Yes for the same thing is on record in this encounter,
-  or is the hypothetical record being considered.
+  Looks up, for each clause, the No records answering it and whether a Yes for the same thing
+  is on record in this encounter or is the hypothetical record being considered. The match is
+  s_expression_evidence's: exact on the concept, so a No to a narrower concept says nothing of
+  the broader one. An unanswered question has no No records.
 */
-async function noRecordsAnswering(
+async function evaluateNoClauses(
   trx: TrxOrDbOrQueryCreator,
   patient: { patient_id: string; patient_encounter_id: string },
   no_clauses: NoClause[],
   hypothetical_s_expressions: Set<string>,
-): Promise<Map<string, string[]>> {
+): Promise<EvaluatedNoClause[]> {
   const clauses = no_clauses.map((clause) => ({ ...clause, yes_node: asYes(clause.node) }))
   const results = await s_expression_evidence.evaluateMultiple(
     trx,
@@ -295,12 +308,32 @@ async function noRecordsAnswering(
     clauses.flatMap(({ node, yes_node }) => [node, yes_node]),
   )
 
+  return clauses.map(({ yes_node, ...clause }) => {
+    const no_result = results.get(clause.node)
+    const yes_on_record = !!results.get(yes_node)?.satisfies
+    const yes_being_considered = hypothetical_s_expressions.has(inverseSExpression(yes_node))
+    return {
+      ...clause,
+      no_record_ids: no_result?.satisfies ? no_result.contributing_records : [],
+      answered_yes: yes_on_record || yes_being_considered,
+    }
+  })
+}
+
+// A No is set aside when the same thing was also answered Yes
+function withoutClausesContradictedByAYes(clauses: EvaluatedNoClause[]): EvaluatedNoClause[] {
+  return clauses.filter((clause) => !clause.answered_yes)
+}
+
+/*
+  The No records answering each clause, by the clause's s_expression. Clauses that no No answers
+  are left out.
+*/
+function noRecordsByClause(clauses: EvaluatedNoClause[]): Map<string, string[]> {
   const no_records = new Map<string, string[]>()
-  for (const { s_expression, node, yes_node } of clauses) {
-    const no_result = results.get(node)
-    const answered_no = no_result?.satisfies
-    const also_answered_yes = results.get(yes_node)?.satisfies || hypothetical_s_expressions.has(inverseSExpression(yes_node))
-    if (answered_no && !also_answered_yes) no_records.set(s_expression, no_result!.contributing_records)
+  for (const clause of clauses) {
+    if (arrayIsEmpty(clause.no_record_ids)) continue
+    no_records.set(clause.s_expression, clause.no_record_ids)
   }
   return no_records
 }
@@ -319,10 +352,11 @@ async function withNegativeEvidence<Rule extends { id: string; description: stri
   const no_clauses = uniqBy([...no_clauses_by_rule_id.values()].flat(), 's_expression')
   if (arrayIsEmpty(no_clauses)) return rules_with_evidence
 
-  const no_records = await noRecordsAnswering(trx, patient, no_clauses, hypothetical_s_expressions)
+  const evaluated_clauses = await evaluateNoClauses(trx, patient, no_clauses, hypothetical_s_expressions)
+  const no_records = noRecordsByClause(withoutClausesContradictedByAYes(evaluated_clauses))
 
   return rules_with_evidence.map((rule) => {
-    const no_evidence = no_clauses_by_rule_id.get(rule.id)!.flatMap(({ s_expression }) =>
+    const no_evidence = (no_clauses_by_rule_id.get(rule.id) ?? []).flatMap(({ s_expression }) =>
       (no_records.get(s_expression) ?? []).map((patient_record_id) => ({
         patient_record_id,
         s_expression,
