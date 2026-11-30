@@ -23,7 +23,6 @@ import {
   CheckedWarningSign,
   findChecked,
   sameSign,
-  shouldClearSearchAfterSave,
   signsToDisplay,
   tableCategories,
   ToggleableWarningSign,
