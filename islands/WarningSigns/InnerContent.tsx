@@ -19,15 +19,7 @@ import Search from '../Search.tsx'
 import { SelectedChips } from '../SelectedRecordChip.tsx'
 import { WarningSignsHiddenInputs } from './HiddenInputs.tsx'
 import { WarningSignsPriorityTable } from './PriorityTable.tsx'
-import {
-  CheckedWarningSign,
-  findChecked,
-  sameSign,
-  signsToDisplay,
-  tableCategories,
-  ToggleableWarningSign,
-  uniqueIdentifier,
-} from './shared.ts'
+import { CheckedWarningSign, findChecked, sameSign, signsToDisplay, tableCategories, ToggleableWarningSign, uniqueIdentifier } from './shared.ts'
 import { FindingSiteFilter } from './FindingSiteFilter.tsx'
 import { savedRecordId, warningSignsFormValues } from './form_values.ts'
 import { parseSExpressionAsInsertableFinding } from '../../shared/parseSExpressionAsInsertableFinding.ts'
