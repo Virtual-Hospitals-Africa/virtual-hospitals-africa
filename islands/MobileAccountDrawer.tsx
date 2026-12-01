@@ -41,7 +41,7 @@ export function MobileAccountDrawer({
         onClick={() => {
           open.value = true
         }}
-        className='flex size-9 shrink-0 items-center justify-center'
+        className='flex size-10 shrink-0 items-center justify-center'
       >
         <Avatar
           src={avatar_url}
