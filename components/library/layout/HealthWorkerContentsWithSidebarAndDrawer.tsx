@@ -36,8 +36,9 @@ export default function HealthWorkerContentsWithSidebarAndDrawer<T>(
     <div className='max-w-screen h-screen flex flex-row overflow-hidden'>
       <AlertListener initial_url={url} />
       {sidebar}
-      <div className='flex flex-row flex-1 overflow-hidden'>
-        <section className={cls('flex flex-col flex-1 overflow-hidden', compact_mobile && 'max-md:bg-white')}>
+      {/* Below md the section's children and the drawer share one column, so the drawer's patient row (order-1) sits between the header and the contents (order-2). */}
+      <div className={cls('flex flex-row flex-1 overflow-hidden', !!drawer && 'max-md:flex-col', compact_mobile && 'max-md:bg-white')}>
+        <section className={cls('flex flex-col flex-1 overflow-hidden', !!drawer && 'max-md:contents', compact_mobile && 'max-md:bg-white')}>
           <Header
             title={title}
             variant='home page'
@@ -46,7 +47,7 @@ export default function HealthWorkerContentsWithSidebarAndDrawer<T>(
             mobile_header_action={mobile_header_action}
             compact_mobile={compact_mobile}
           />
-          <div className={cls('flex-1 flex flex-col overflow-y-auto', compact_mobile && 'max-md:bg-white')}>
+          <div className={cls('flex-1 flex flex-col overflow-y-auto', !!drawer && 'max-md:order-2', compact_mobile && 'max-md:bg-white')}>
             {children}
           </div>
           {footer}
