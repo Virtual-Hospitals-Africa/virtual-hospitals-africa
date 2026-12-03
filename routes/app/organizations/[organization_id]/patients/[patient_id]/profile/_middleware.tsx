@@ -106,7 +106,7 @@ export const PatientProfilePage = (
         drawer,
         children: (
           <>
-            <div className='container mx-6 my-4'>
+            <div className='container mx-6 my-4 max-md:w-auto max-md:min-w-0'>
               <Person
                 person={{
                   ...patient,
@@ -142,6 +142,7 @@ export const PatientProfilePage = (
                 }}
               />
               <Tabs
+                scroll_active_into_view
                 tabs={tabs.map((tab) => ({
                   tab,
                   href: replaceParams(
