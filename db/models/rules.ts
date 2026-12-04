@@ -12,7 +12,7 @@ import { jsonArrayFrom } from '../helpers.ts'
 import { arrayIsEmpty } from '../../util/arraySize.ts'
 import { assert } from 'std/assert/assert.ts'
 
-import { activeConditionAsOr } from '../../shared/s_expression_active_condition_as_or.ts'
+import { conditionAsOr } from '../../shared/s_expression_condition_as_or.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import { getRuleByDescription } from '../../shared/rules.ts'
@@ -441,8 +441,8 @@ export function evaluateEvidence(due_to: QueryableEvidenceNode, evidence: Eviden
     case 'diagnosis':
       return evaluateSingle(diagnosisToEvaluation(due_to), evidence)
 
-    case 'active_condition':
-      return evaluateEvidence(activeConditionAsOr(due_to), evidence)
+    case 'condition':
+      return evaluateEvidence(conditionAsOr(due_to), evidence)
 
     case '<':
     case '<=':

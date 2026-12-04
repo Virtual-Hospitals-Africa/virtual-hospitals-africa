@@ -573,7 +573,7 @@ export const due_to = {
     Which due_tos a diagnosis the rules would record, but have not, would satisfy. The certainty
     is part of the match: (diagnosis X possible) and (diagnosis X probable) are different due_tos,
     and an active_condition due_to expands to probable and definite (and possible, equivocal only
-    when flagged), see shared/s_expression_active_condition_as_or.ts.
+    when flagged), see shared/s_expression_condition_as_or.ts.
   */
   forHypotheticalDiagnosis(
     trx: TrxOrDbOrQueryCreator,

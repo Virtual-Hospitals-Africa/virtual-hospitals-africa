@@ -184,6 +184,8 @@ export async function up(db: Kysely<DB>) {
           'boolean',
           (col) => col.notNull(),
         )
+        .addColumn('system_priority_evaluation_id', 'varchar(255)', (col) => col.references('system_priority_evaluations.id').onDelete('cascade'))
+        .addColumn('system_diagnosis_rule_id', 'varchar(255)', (col) => col.references('system_diagnosis_rules.id').onDelete('cascade'))
         // more such relations can be declared using patient_record_relations,
         // but evaluations are always made because of at least one other record
         .addColumn(
@@ -196,7 +198,29 @@ export async function up(db: Kysely<DB>) {
           sql`(
             by_system or (employment_id is not null and procedure_id is not null)
           )`,
-        ),
+        )
+        .addCheckConstraint(
+          'evaluation_is_system_priority',
+          sql`(
+            by_system or (system_priority_evaluation_id is null)
+          )`,
+        )
+        .addCheckConstraint(
+          'evaluation_is_system_diagnosis_rule',
+          sql`(
+            by_system or (system_diagnosis_rule_id is null)
+          )`,
+        )
+        .addCheckConstraint(
+          'evaluation_is_not_both_system_priority_and_diagnosis_rule',
+          sql`(
+            not (
+              (system_priority_evaluation_id is not null) and 
+              (system_diagnosis_rule_id is not null)
+            )
+          )`,
+        )
+      ,
   )
 
   await createPointerTable(

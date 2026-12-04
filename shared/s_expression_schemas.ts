@@ -61,7 +61,7 @@ type NonQueryableBaseLang = {
   timestamp_of_event: {
     atom: 'timestamp_of_event'
     event_snomed_concept: Lang['snomed_concept']
-    subject: (InsertableFinding & { atom: 'finding' }) | Lang['active_condition']
+    subject: (InsertableFinding & { atom: 'finding' }) | Lang['condition']
   }
 
   // Represents a task rule definition. Its procedure is what is to be done
@@ -108,6 +108,9 @@ type QueryableMultiBaseLang = {
   }
 }
 
+export type RecordHistory = 'ever' | 'this_encounter'
+export type FindingOrConditionHistory = 'active' | RecordHistory
+
 type QueryableSingleBaseLang =
   & {
     finding: {
@@ -118,7 +121,7 @@ type QueryableSingleBaseLang =
       attributes: Lang['attribute'][]
       excluding: Lang['excluding'][]
       exact: boolean
-      history: boolean
+      history: FindingOrConditionHistory
       existence: Existence | 'Any'
     }
     procedure: {
@@ -137,7 +140,7 @@ type QueryableSingleBaseLang =
         role: 'doctor' | 'nurse' | 'specialist' | 'shcp'
         specialty?: string
       }>
-      history: boolean
+      history: RecordHistory
     }
     evaluation: {
       root_snomed_concept: Lang['snomed_concept'] | null
@@ -146,7 +149,7 @@ type QueryableSingleBaseLang =
       evaluates: null | Lang['evaluates']
       qualifiers: Lang['qualifier'][]
       attributes: Lang['attribute'][]
-      history: boolean
+      history: RecordHistory
     }
     attribute: {
       root_snomed_concept: Lang['snomed_concept']
@@ -164,11 +167,13 @@ type QueryableSingleBaseLang =
     measurement: {
       snomed_concept: Lang['snomed_concept']
       units: Units
-      history: false
+      history: RecordHistory
     }
-    active_condition: {
+    condition: {
       snomed_concept: Lang['snomed_concept']
+      history: FindingOrConditionHistory
       possible: boolean
+      negative: boolean
     }
   }
   & {
@@ -395,7 +400,7 @@ export const finding_base: z.ZodType<Lang['finding']> = z.lazy(() =>
         attributes,
         excluding,
         exact: false,
-        history: false,
+        history: 'this_encounter' as const,
         existence: asExistence(value_snomed_concept),
       }
     },
@@ -460,7 +465,7 @@ export const clinical_finding: z.ZodType<NonNullableProperty<Lang['finding'], 'r
         attributes,
         excluding,
         exact: false,
-        history: false,
+        history: 'this_encounter' as const,
         existence: asExistence(value_snomed_concept),
       }
     },
@@ -473,14 +478,22 @@ export const positive_finding: z.ZodType<Lang['finding']> = z.lazy(() => finding
 
 export const finding: z.ZodType<Lang['finding']> = z.lazy(() => positive_finding.or(no_finding)).describe('finding')
 
-export const no_finding: z.ZodType<Lang['finding']> = z.lazy(() =>
+export const no: z.ZodType<Lang['finding' | 'condition']> = z.lazy(() =>
   z.object({
     atom: z.literal('no'),
-    args: z.tuple([positive_finding]),
-  }).transform(({ args: [finding] }) => {
-    assert(!finding.value_snomed_concept, 'Attempt to overwrite value_snomed_concept with (no)')
+    args: z.tuple([positive_finding.or(active_condition).or(history).or(condition)]),
+  }).transform(({ args: [finding_or_condition] }) => {
+    if (finding_or_condition.atom === 'condition') {
+      assert(!finding_or_condition.possible, 'possible only makes sense when loosening the bounds of positive conditions to look for')
+      assert(!finding_or_condition.negative, 'already negative')
+      return {
+        ...finding_or_condition,
+        negative: true,
+      }
+    }
+    assert(!finding_or_condition.value_snomed_concept, 'Attempt to overwrite value_snomed_concept with (no)')
     return {
-      ...finding,
+      ...finding_or_condition,
       value_snomed_concept: {
         atom: 'snomed_concept' as const,
         ...NO_QUALIFIER,
@@ -488,7 +501,15 @@ export const no_finding: z.ZodType<Lang['finding']> = z.lazy(() =>
       existence: 'No' as const,
     }
   })
-).describe('no_finding')
+).describe('no')
+
+export const no_finding: z.ZodType<Lang['finding']> = z.lazy(() => no)
+  .refine((finding) => finding.atom === 'finding', {
+    message: 'root_snomed_concept is required for an insertable finding',
+    path: ['args'],
+  })
+  .transform((finding) => finding as Lang['finding'])
+  .describe('no_finding')
 
 const time_unit = z.enum([
   'seconds',
@@ -628,7 +649,7 @@ export const evaluation: z.ZodType<Lang['evaluation']> = z.lazy(() =>
         qualifiers,
         evaluates,
         attributes,
-        history: false,
+        history: 'this_encounter' as const,
       }
     },
   )
@@ -766,23 +787,41 @@ export const measurement: z.ZodType<Lang['measurement']> = z.lazy(() =>
     atom,
     snomed_concept,
     units,
-    history: false as const,
+    history: 'this_encounter' as const,
   }))
 ).describe('measurement')
 
-export const active_condition: z.ZodType<Lang['active_condition']> = z.lazy(
+export const condition: z.ZodType<Lang['condition']> = z.lazy(
   () =>
     z.object({
-      atom: z.literal('active_condition'),
+      atom: z.literal('condition'),
       args: z.tuple([snomed_concept, z.literal('possible').optional()]),
     }).transform(({ atom, args: [snomed_concept, possible] }) => ({
       atom,
       snomed_concept,
+      history: 'active' as const,
       possible: !!possible,
+      negative: false,
     })),
 ).describe('active_condition')
 
-export const allergy: z.ZodType<InsertableFindingBase & { history: true }> = z.lazy(
+// TODO remove as redundant
+export const active_condition: z.ZodType<Lang['condition']> = z.lazy(
+  () =>
+    z.object({
+      atom: z.literal('active_condition'),
+      args: z.tuple([snomed_concept, z.literal('possible').optional()]),
+    }).transform(({ args: [snomed_concept, possible] }) => ({
+      atom: 'condition' as const,
+      snomed_concept,
+      history: 'active' as const,
+      possible: !!possible,
+      negative: false,
+    })),
+).describe('active_condition')
+
+// As a shorthand, when talking about allergies we are asking about those that are active by default
+export const allergy: z.ZodType<InsertableFindingBase & { history: 'active' }> = z.lazy(
   () =>
     z.object({
       atom: z.literal('allergy'),
@@ -819,7 +858,7 @@ export const allergy: z.ZodType<InsertableFindingBase & { history: true }> = z.l
         }]
         : [],
       exact: false,
-      history: true as const,
+      history: 'active' as const,
       existence: 'Yes' as const,
     })),
 ).describe('allergy')
@@ -876,7 +915,7 @@ export const procedure_base: z.ZodType<Lang['procedure']> = z.lazy(() =>
             qualifiers,
             attributes,
             value: maybe_link,
-            history: false,
+            history: 'this_encounter' as const,
           }
         },
       ),
@@ -905,7 +944,7 @@ export const check_for: z.ZodType<Lang['procedure']> = z.lazy(
       },
       qualifiers: [],
       attributes: [],
-      history: false,
+      history: 'this_encounter' as const,
       value: check_for.map((node) => ({
         ...node,
         existence: 'Any' as const,
@@ -930,7 +969,7 @@ export const measure: z.ZodType<Lang['procedure']> = z.lazy(
       },
       qualifiers: [],
       attributes: [],
-      history: false,
+      history: 'this_encounter' as const,
       value: measurement_nodes,
     })),
 ).describe('measure')
@@ -973,7 +1012,7 @@ export const manage: z.ZodType<Lang['procedure']> = z.lazy(
       },
       qualifiers: [],
       attributes: [],
-      history: false,
+      history: 'this_encounter' as const,
       value: snomed_concept,
       ...(permissions.length ? { permissions } : {}),
     })),
@@ -1057,25 +1096,32 @@ export const insertable_event_time_comparison: z.ZodType<InsertableEventTimeComp
 
 export const comparator = z.lazy(() => measurement_comparator.or(event_time_comparison)).describe('comparator')
 
-export const history_finding: z.ZodType<Lang['finding'] & { history: true }> = z.lazy(() =>
+export const history: z.ZodType<
+  | Lang['finding'] & { history: 'ever' }
+  | Lang['condition'] & { history: 'ever' }
+> = z.lazy(() =>
   z.object({
     atom: z.literal('history'),
-    args: z.tuple([finding]),
+    args: z.tuple([finding.or(condition).or(allergy)]),
   }).transform(({ args: [finding] }) => ({
     ...finding,
-    history: true as const,
+    history: 'ever' as const,
   }))
-).describe('history_finding')
+).describe('history')
 
-// export const history_evaluation: z.ZodType<Lang['evaluation'] & { history: true }> = z.lazy(() =>
-//   z.object({
-//     atom: z.literal('history'),
-//     args: z.tuple([evaluation]),
-//   }).transform(({ args: [evaluation] }) => ({
-//     ...evaluation,
-//     history: true as const,
-//   }))
-// ).describe('history_evaluation')
+export const history_finding: z.ZodType<
+  Lang['finding'] & { history: 'ever' }
+> = z.lazy(() => history)
+  .refine(
+    (finding) => finding.atom === 'finding',
+    {
+      message: 'history_finding must be a finding',
+      path: ['args'],
+    },
+  )
+  // .refine doesn't do type winnowing
+  .transform((finding) => finding as Lang['finding'] & { history: 'ever' })
+  .describe('history_finding')
 
 export const exact: z.ZodType<Lang['finding'] & { exact: true }> = z.lazy(() =>
   z.object({
@@ -1278,12 +1324,13 @@ export const any_query_single: z.ZodType<QueryableSingleNode> = z.lazy(() =>
   z.union([
     event,
     finding,
-    no_finding,
+    no,
     evaluation,
     diagnosis,
     procedure,
     measurement,
     active_condition,
+    condition,
     measurement_comparator,
     event_time_comparison,
     qualifier,
@@ -1300,6 +1347,7 @@ export const any_query_evidence: z.ZodType<QueryableEvidenceNode> = z.lazy(() =>
     procedure,
     measurement,
     active_condition,
+    condition,
     measurement_comparator,
     event_time_comparison,
     qualifier,

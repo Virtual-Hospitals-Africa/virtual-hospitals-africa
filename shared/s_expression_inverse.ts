@@ -155,10 +155,20 @@ export function inverseSExpression(node: AnyNode): string {
       return `(measurement ${snomedConceptToString(node.snomed_concept)} ${node.units})`
     }
 
-    case 'active_condition': {
-      const parts: string[] = ['active_condition', snomedConceptToString(node.snomed_concept)]
+    case 'condition': {
+      const parts: string[] = [snomedConceptToString(node.snomed_concept)]
       if (node.possible) parts.push('possible')
-      return `(${parts.join(' ')})`
+      const joined_parts = `${parts.join(' ')}`
+      switch (node.history) {
+        case 'active': return `(active_condition ${joined_parts})`
+        case 'ever': return `(history (condition ${joined_parts}))`
+        case 'this_encounter': return `(condition ${joined_parts})`
+        default: {
+          const _exhaustive: never = node
+          // deno-lint-ignore no-explicit-any
+          throw new Error(`Unknown history type: ${(_exhaustive as any).history}`)
+        }
+      }
     }
 
     case 'timestamp_of_event': {

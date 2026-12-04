@@ -65,7 +65,6 @@ import {
 } from './snomed_concepts.ts'
 import values from '../util/values.ts'
 
-
 export const VITAL_MEASUREMENTS_SHARED_SNOMED_CONCEPTS = {
   height: BODY_HEIGHT,
   weight: BODY_WEIGHT,
@@ -77,7 +76,6 @@ export const VITAL_MEASUREMENTS_SHARED_SNOMED_CONCEPTS = {
   blood_oxygen_saturation: HEMOGLOBIN_SATURATION_WITH_OXYGEN,
   blood_glucose: BLOOD_GLUCOSE_STATUS,
 }
-
 
 export const VITAL_MEASUREMENTS_SNOMED_CONCEPTS = {
   ...VITAL_MEASUREMENTS_SHARED_SNOMED_CONCEPTS,
