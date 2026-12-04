@@ -336,6 +336,13 @@ function CardFieldHasContent<T extends Row>(
   return value != null && value !== false && value !== '' && (!Array.isArray(value) || value.length > 0)
 }
 
+function cardPrimaryLinkHref(value: unknown): string | undefined {
+  if (!isObjectLike(value)) return undefined
+  if (value.type === 'a' && isObjectLike(value.props) && isString(value.props.href)) return value.props.href
+  if (isString(value.href)) return value.href
+  return undefined
+}
+
 function CardWithContents<T extends Row>(
   { row, row_index, columns, orientation }: {
     row: T
@@ -344,10 +351,20 @@ function CardWithContents<T extends Row>(
     orientation: 'vertical' | 'horizontal'
   },
 ) {
+  const primary_href = columns
+    .filter((column) => column.type !== 'actions' && column.card_primary)
+    .map((column) => cardPrimaryLinkHref(column.cell_contents[row_index]))
+    .find((href) => href !== undefined)
+
   return (
-    <Card className='border-1' orientation={orientation}>
+    <Card className={primary_href ? 'border-1 relative' : 'border-1'} orientation={orientation}>
       {columns.filter((column) => column.type !== 'actions' && column.card_primary && CardFieldHasContent(column, row_index)).length > 0 && (
-        <div className='flex flex-col items-center rounded-md bg-indigo-50 p-3 text-sm font-semibold text-indigo-900 [&_div]:!text-sm [&_div]:!font-semibold [&_div]:!text-indigo-900 [&_a]:!font-semibold [&_a]:!text-indigo-900'>
+        <div
+          className={cls(
+            'flex flex-col items-center rounded-md bg-indigo-50 p-3 text-sm font-semibold text-indigo-900 [&_div]:!text-sm [&_div]:!font-semibold [&_div]:!text-indigo-900 [&_a]:!font-semibold [&_a]:!text-indigo-900',
+            primary_href && '[&_a]:after:absolute [&_a]:after:inset-0',
+          )}
+        >
           {columns.filter((column) => column.type !== 'actions' && column.card_primary && CardFieldHasContent(column, row_index)).map((column) => (
             column.type === 'person'
               ? <Person key={column.label} person={column.cell_contents[row_index] as PersonData} no_avatar={column.no_avatar} layout='row' />
@@ -380,7 +397,7 @@ function CardWithContents<T extends Row>(
         <div
           key={column.label}
           // Styles the card's action links and buttons as primary buttons. Keep in one place for future mobile card refactors.
-          className='mt-3 flex justify-center [&>div]:w-full [&_a]:w-full [&_a]:justify-center [&_a]:bg-indigo-600 [&_a]:text-white [&_a]:font-semibold [&_a]:rounded-lg [&_a]:!px-4 [&_a]:!py-2 [&_button]:w-full [&_button]:justify-center [&_button]:bg-indigo-600 [&_button]:text-white [&_button]:font-semibold [&_button]:rounded-lg [&_button]:!px-4 [&_button]:!py-2'
+          className='mt-3 relative z-10 flex justify-center [&>div]:w-full [&_a]:w-full [&_a]:justify-center [&_a]:bg-indigo-600 [&_a]:text-white [&_a]:font-semibold [&_a]:rounded-lg [&_a]:!px-4 [&_a]:!py-2 [&_button]:w-full [&_button]:justify-center [&_button]:bg-indigo-600 [&_button]:text-white [&_button]:font-semibold [&_button]:rounded-lg [&_button]:!px-4 [&_button]:!py-2'
         >
           <TableCellInnerContents
             row={row}
