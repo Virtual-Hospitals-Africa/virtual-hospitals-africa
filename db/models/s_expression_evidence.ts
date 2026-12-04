@@ -5,14 +5,14 @@ import { literalString } from '../helpers.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { Lang, MeasurementComparison, QueryableEvidenceNode } from '../../shared/s_expression_schemas.ts'
 
-export type EvidenceNode = Lang['finding' | 'evaluation' | 'diagnosis' | 'active_condition'] | MeasurementComparison
+export type EvidenceNode = Lang['finding' | 'evaluation' | 'diagnosis' | 'condition'] | MeasurementComparison
 
 export function* allEvidenceToLookFor(node: QueryableEvidenceNode): Generator<EvidenceNode> {
   switch (node.atom) {
     case 'finding':
     case 'evaluation':
     case 'diagnosis':
-    case 'active_condition':
+    case 'condition':
       yield node
       break
     case '<':
@@ -36,13 +36,10 @@ export function* allEvidenceToLookFor(node: QueryableEvidenceNode): Generator<Ev
   }
 }
 
-
 export function* allPositiveEvidenceToLookFor(node: QueryableEvidenceNode): Generator<EvidenceNode> {
   for (const evidence of allEvidenceToLookFor(node)) {
     yield (
-      'existence' in evidence && evidence.existence === 'No'
-        ? { ...evidence, existence: 'Yes', value_snomed_concept: null }
-        : evidence
+      'existence' in evidence && evidence.existence === 'No' ? { ...evidence, existence: 'Yes', value_snomed_concept: null } : evidence
     )
   }
 }
@@ -139,7 +136,7 @@ export const s_expression_evidence = {
         case 'finding':
         case 'evaluation':
         case 'diagnosis':
-        case 'active_condition':
+        case 'condition':
           return evaluateSingle(evidence)
 
         case '<':
@@ -250,7 +247,7 @@ export const s_expression_evidence = {
         case 'finding':
         case 'evaluation':
         case 'diagnosis':
-        case 'active_condition':
+        case 'condition':
           return evaluateSingle(evidence)
 
         case '<':

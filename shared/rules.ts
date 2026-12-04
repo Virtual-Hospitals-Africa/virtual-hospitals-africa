@@ -2,7 +2,7 @@ import { assert } from 'std/assert/assert.ts'
 import { AgeDetermination, Comparator } from '../db.d.ts'
 
 import { diagnosisToEvaluation } from './diagnosis.ts'
-import { activeConditionAsOr } from './s_expression_active_condition_as_or.ts'
+import { conditionAsOr } from './s_expression_condition_as_or.ts'
 import { inverseSExpression } from './s_expression_inverse.ts'
 import { EventTimeComparison, Lang, QueryableEvidenceNode } from './s_expression_schemas.ts'
 import findMatching from '../util/findMatching.ts'
@@ -87,7 +87,7 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
       }]
     }
     case 'active_condition': {
-      return dueToInsert(activeConditionAsOr(due_to))
+      return dueToInsert(conditionAsOr(due_to))
     }
     case 'evaluation': {
       assert(due_to.specific_snomed_concept, `Must have a specific_snomed_concept\n${inverseSExpression(due_to)}`)

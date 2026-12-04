@@ -20,7 +20,12 @@ import { assert } from 'std/assert/assert.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import { allEvidenceToLookFor, allPositiveEvidenceToLookFor } from '../../db/models/s_expression_evidence.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
-import { ALL_ASSESSMENT_OPTIONS_PARSED, VITALS_SHARED_SNOMED_CONCEPT_NAMES, VITALS_COMPUTED_SNOMED_CONCEPT_NAMES, VITALS_COMPUTED_SNOMED_CONCEPTS } from '../../shared/vitals.ts'
+import {
+  ALL_ASSESSMENT_OPTIONS_PARSED,
+  VITALS_COMPUTED_SNOMED_CONCEPT_NAMES,
+  VITALS_COMPUTED_SNOMED_CONCEPTS,
+  VITALS_SHARED_SNOMED_CONCEPT_NAMES,
+} from '../../shared/vitals.ts'
 import { isCheckFor } from '../../db/models/additional_tasks.ts'
 import compactMap from '../../util/compactMap.ts'
 import { allConceptsToLookFor } from '../../shared/s_expression_concepts.ts'
@@ -202,7 +207,11 @@ describe('s_expression', () => {
           )
           return [file_path, ...description_error_messages.flat()].join('\n')
         })
-        throw new Error(['Findings we checked for that are not used as part of any system_diagnosis_rule or system_priority_evaluation', ...file_path_error_messages].join('\n\n'))
+        throw new Error(
+          ['Findings we checked for that are not used as part of any system_diagnosis_rule or system_priority_evaluation', ...file_path_error_messages].join(
+            '\n\n',
+          ),
+        )
       }
 
       async function* checkedForButNeverUsedAsEvidence() {

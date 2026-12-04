@@ -57,6 +57,7 @@ function markInvalid(
     root_snomed_concept_id: EVALUATION_ACTION.id,
     specific_snomed_concept_id: RECORD_NOW_INVALID[snomed_concept].id,
   }))
+
   const evaluations = zip(altered_record_ids, records).map(([altered_record_id, { id }]) => ({
     id,
     employment_id,
@@ -65,6 +66,10 @@ function markInvalid(
     by_system: by_system || false,
   })).toArray()
 
+  /* TODO revisit this - a diagnosis could still be valid based on _other_ evidence
+     Options to resolve this might include:
+      - leaving the diagnoses in place (here), firing a mark invalid event and then having 
+  */
   return trx.with('affected_diagnoses', () =>
     patient_evaluations.distinctIds(
       trx,

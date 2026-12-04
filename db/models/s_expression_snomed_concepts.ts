@@ -5,7 +5,7 @@ import { isAtom, parseWithSchema } from '../../shared/s_expression.ts'
 import { any_query_single, AnyNode, Lang } from '../../shared/s_expression_schemas.ts'
 import type { DB } from '../../db.d.ts'
 import isKeyOf from '../../util/isKeyOf.ts'
-import { activeConditionAsOr } from '../../shared/s_expression_active_condition_as_or.ts'
+import { conditionAsOr } from '../../shared/s_expression_condition_as_or.ts'
 
 export function snomedConceptId(
   snomed_concept: Lang['snomed_concept'],
@@ -82,7 +82,7 @@ const PREDICATE_BUILDERS = {
   //   return sql<boolean>`(${sql.join(predicates, sql` AND `)})`
   // },
   active_condition(column_ref, active_condition) {
-    return internalBuildExpressionPredicate(column_ref, activeConditionAsOr(active_condition))
+    return internalBuildExpressionPredicate(column_ref, conditionAsOr(active_condition))
   },
 } satisfies {
   [T in PredicateAtom]: (
