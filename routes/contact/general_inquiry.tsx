@@ -11,7 +11,7 @@ export default function GeneralInquiryPage({ url }: PageProps) {
       rationale={
         <>
           We'd love to hear from you — whether you're curious about
-          <ul class='text-lg list-disc list-inside'>
+          <ul class='text-lg list-disc list-outside pl-5'>
             <li>how the platform works or could work for you</li>
             <li>partnering with us in any capacity</li>
             <li>anything else on your mind</li>

@@ -26,17 +26,17 @@ export default function ContactPage(
       url={props.url}
       title={`${props.title} | Virtual Hospitals Africa`}
     >
-      <div class='overflow-hidden bg-white py-32'>
-        <div class='mx-auto max-w-7xl px-6 lg:flex lg:px-8'>
-          <div class='flex gap-6'>
-            <div>
+      <div class='min-w-0 overflow-hidden bg-white py-32'>
+        <div class='mx-auto min-w-0 max-w-7xl px-6 lg:flex lg:px-8'>
+          <div class='flex w-full min-w-0 flex-col gap-6 lg:flex-row'>
+            <div class='w-full min-w-0 lg:w-auto'>
               <PageHeader className='h1'>{props.title}</PageHeader>
-              <div class='lg:col-end-1 lg:w-full lg:max-w-lg lg:pb-8'>
+              <div class='min-w-0 lg:col-end-1 lg:w-full lg:max-w-lg lg:pb-8'>
                 {props.message}
                 <Form
                   method='POST'
                   action='/interest'
-                  className='w-full mt-4 min-w-112.5'
+                  className='mt-4 w-full min-w-0'
                 >
                   <HiddenInput name='entrypoint' value={entrypoint} />
 
@@ -57,7 +57,7 @@ export default function ContactPage(
                 </Form>
               </div>
             </div>
-            <div class='flex flex-wrap items-start justify-end gap-6 sm:gap-8 lg:contents'>
+            <div class='hidden lg:contents'>
               <div class='w-0 flex-auto lg:ml-auto lg:w-auto lg:flex-none lg:self-start'>
                 <img
                   src='https://live.staticflickr.com/8877/29095571713_eb20065354_b.jpg'

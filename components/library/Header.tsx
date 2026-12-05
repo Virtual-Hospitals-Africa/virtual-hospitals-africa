@@ -52,8 +52,8 @@ function HeaderBase(
 function HeaderWithoutNav() {
   return (
     <HeaderBase>
-      <a href='/' className='py-8'>
-        <LogoWithFullText variant='indigo' className='pt-6 w-60' />
+      <a href='/' className='py-8 max-md:py-2'>
+        <LogoWithFullText variant='indigo' className='w-60 pt-6 max-md:w-36 max-md:pt-0' />
       </a>
     </HeaderBase>
   )

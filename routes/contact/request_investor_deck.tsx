@@ -11,7 +11,7 @@ export default function RequestInvestorDeckPage({ url }: PageProps) {
       rationale={
         <>
           Get the full picture on Virtual Hospitals Africa, including
-          <ul class='text-lg list-disc list-inside'>
+          <ul class='text-lg list-disc list-outside pl-5'>
             <li>the problem we're solving and why now</li>
             <li>our clinical model, traction, and roadmap</li>
             <li>the opportunity across Sub-Saharan Africa</li>
