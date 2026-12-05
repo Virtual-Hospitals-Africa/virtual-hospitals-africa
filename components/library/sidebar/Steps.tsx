@@ -142,23 +142,23 @@ export function WorkflowStepsMobileNav(
       key={active_step?.step}
       aria-label='Workflow steps'
       className={cls(
-        'w-full min-w-0 shrink-0 md:hidden',
-        compact ? 'mt-4 overflow-x-hidden bg-white' : 'overflow-x-auto border-b border-gray-200 bg-white',
+        'w-full min-w-0 shrink-0 snap-x snap-mandatory overflow-x-auto md:hidden',
+        compact ? 'mt-4 bg-white' : 'border-b border-gray-200 bg-white',
       )}
     >
-      <ul className={cls('flex w-full items-stretch', compact ? 'gap-1.5' : 'gap-x-1 px-0 py-2')}>
+      <ul className={cls('flex w-max min-w-full items-stretch', compact ? 'gap-1.5' : 'gap-x-1 px-0 py-2')}>
         {steps.map((link) => {
           const active = link === active_step
           const Icon = STEP_ICONS[link.step] ?? DEFAULT_STEP_ICON
           const label = link.title.replaceAll(' & ', '\u00A0& ')
           return (
-            <li key={link.step} className={cls('flex flex-1', compact ? 'min-w-0' : 'min-w-min')}>
+            <li key={link.step} className='flex min-w-[72px] flex-1 shrink-0 snap-start'>
               <a
                 href={hrefForStep(link.route, params, url)}
                 aria-current={active ? 'page' : undefined}
                 className={cls(
-                  'group flex h-full w-full flex-col items-center text-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600',
-                  compact ? 'min-w-0 gap-1 pb-0.5 text-indigo-700' : 'min-w-min gap-1 px-0',
+                  'group flex h-full w-full flex-col items-center gap-1 px-1.5 text-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600',
+                  compact && 'pb-0.5 text-indigo-700',
                   !compact && (active ? 'font-medium text-indigo-700' : 'text-gray-500 hover:text-gray-700'),
                   compact && (active ? 'opacity-100' : 'opacity-60'),
                 )}
@@ -174,16 +174,15 @@ export function WorkflowStepsMobileNav(
                     aria-hidden='true'
                   />
                 )}
-                {compact
-                  ? (
-                    <span className='text-[10px] font-bold leading-[12px]'>
-                      {label.split(' ').map((line) => <span key={line} className='block'>{line}</span>)}
-                    </span>
-                  )
-                  : (
-                    // Keep "&" with the previous word so it wraps as "Height &" / "Weight".
-                    <span className='text-[11px] leading-tight'>{label}</span>
+                {/* Keep "&" with the previous word so long labels wrap as "Height &" / "Weight". */}
+                <span
+                  className={cls(
+                    'max-w-28 text-balance',
+                    compact ? 'text-[10px] font-bold leading-[12px]' : 'text-[11px] leading-tight',
                   )}
+                >
+                  {label}
+                </span>
                 {!compact && (
                   <span
                     aria-hidden='true'
