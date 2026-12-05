@@ -34,7 +34,6 @@ export default function HealthWorkerContentsWithSidebarAndDrawer<T>(
 ) {
   return (
     <div className='max-w-screen h-screen flex flex-row overflow-hidden'>
-      <AlertListener initial_url={url} />
       {sidebar}
       <div className='flex flex-row flex-1 overflow-hidden'>
         <section className={cls('flex flex-col flex-1 overflow-hidden', compact_mobile && 'max-md:bg-white')}>
@@ -46,6 +45,7 @@ export default function HealthWorkerContentsWithSidebarAndDrawer<T>(
             mobile_header_action={mobile_header_action}
             compact_mobile={compact_mobile}
           />
+          <AlertListener initial_url={url} below_mobile_header />
           <div className={cls('flex-1 flex flex-col overflow-y-auto', compact_mobile && 'max-md:bg-white')}>
             {children}
           </div>

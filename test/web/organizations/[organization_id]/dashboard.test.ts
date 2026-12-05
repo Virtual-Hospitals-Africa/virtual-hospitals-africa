@@ -43,4 +43,18 @@ describe('/app/organizations/[organization_id]/dashboard', () => {
     assertEquals($('input[name="to"][type="date"]').length, 1)
     assertEquals($('button[type="submit"]').length >= 1, true)
   })
+
+  itUsesTrxAnd('renders flash messages directly below the mobile header', async () => {
+    const { fetchOk } = await addTestEmployeeWithSession(db, {
+      role: 'nurse',
+      organization_id: ORG,
+    })
+    const response = await fetchOk(`/app/organizations/${ORG}/dashboard?success=Saved`)
+    const $ = cheerio.load(await response.text())
+    const alert_listener = $('#alert-listener')
+    assertEquals(alert_listener.length, 1)
+    assert(alert_listener.text().includes('Saved'))
+    assert(alert_listener.prevAll('header.md\\:hidden').length, 'alert should follow the mobile header')
+    assert(alert_listener.hasClass('md:fixed'), 'desktop alert should stay fixed')
+  })
 })
