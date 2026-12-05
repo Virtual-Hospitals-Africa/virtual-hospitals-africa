@@ -9,13 +9,15 @@ type MeasurementInputProps = Omit<VitalMeasurementFormInputDefition, 'vital' | '
   value?: Maybe<string>
 }
 
+const INTEGER_ONLY_UNITS = new Set(['bpm', 'mmHg', '%'])
+
 export default function MeasurementInput(
   { name, label, units, value, s_expression, required }: MeasurementInputProps,
 ) {
   return (
     <>
       <TextInput
-        inputmode='numeric'
+        inputmode={INTEGER_ONLY_UNITS.has(units) ? 'numeric' : 'decimal'}
         required={required}
         id={name}
         name={`${name}.value`}

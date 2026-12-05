@@ -38,6 +38,7 @@ export default function VitalsInputRow(
           className={cls(
             'flex items-center',
             input_width,
+            'max-md:w-full',
           )}
         >
           {input}
