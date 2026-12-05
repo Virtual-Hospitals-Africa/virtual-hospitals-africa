@@ -5,6 +5,7 @@ import { assert } from 'std/assert/assert.ts'
 import { PRIORITY_UPDATE_EVENT } from '../../islands/DrawerPatientCard.tsx'
 import { higherPriority, Priority, PRIORITY_COLORS } from '../../shared/priorities.ts'
 import cls from '../../util/cls.ts'
+import { ChevronDownIcon } from '../library/icons/heroicons/mini.tsx'
 
 const SWIPE_DISTANCE_PX = 48
 const SWIPE_VELOCITY_PX_PER_MS = 0.45
@@ -18,7 +19,8 @@ type Drag = {
 }
 
 // From md up the wrapper is display:contents, so the server-rendered patient
-// drawer remains the desktop side column. Below md it is a fixed bottom sheet.
+// drawer remains the desktop side column. Below md it is a patient row that
+// opens a fixed bottom sheet.
 export function PatientDrawerBottomSheet(
   { patient_name, patient_detail, priority_name, children }: {
     patient_name: string | null
@@ -29,7 +31,6 @@ export function PatientDrawerBottomSheet(
 ) {
   const expanded = useSignal(false)
   const priority = useSignal(priority_name)
-  const sheet_ref = useRef<HTMLDivElement>(null)
   const details_ref = useRef<HTMLDivElement>(null)
   const drag = useRef<Drag | null>(null)
   const suppress_click = useRef(false)
@@ -124,66 +125,60 @@ export function PatientDrawerBottomSheet(
     expanded.value = !expanded.value
   }
 
+  // Below md the wrapper sits in flow under the header (see the drawer ordering in
+  // HealthWorkerContentsWithSidebarAndDrawer), so the toggle is the header's patient row.
   return (
-    <div
-      ref={sheet_ref}
-      data-expanded={expanded.value ? 'true' : 'false'}
-      className={cls(
-        'patient-drawer-sheet md:contents',
-        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:flex max-md:flex-col max-md:overflow-hidden max-md:rounded-t-2xl',
-        'max-md:shadow-[0_-8px_24px_rgba(30,27,24,0.12)]',
-        expanded.value ? 'max-md:bg-white' : priority_color.bg,
-      )}
-    >
+    <div className='md:contents max-md:order-1 max-md:shrink-0 max-md:border-b max-md:border-gray-200 max-md:bg-white'>
       <button
         id='patient-drawer-sheet-toggle'
         type='button'
         aria-expanded={expanded.value ? 'true' : 'false'}
         aria-controls='patient-drawer'
-        aria-label={expanded.value ? 'Collapse patient details' : undefined}
-        onClick={onClick}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={finishDrag}
-        onPointerCancel={cancelDrag}
-        className={cls(
-          'md:hidden w-full shrink-0 touch-none cursor-pointer select-none border-0 bg-transparent p-0 text-left',
-          !expanded.value && 'pb-[env(safe-area-inset-bottom)]',
-        )}
+        onClick={() => expanded.value = !expanded.value}
+        className='md:hidden flex w-full min-w-0 cursor-pointer items-center gap-2 border-0 bg-transparent px-4 py-2 text-left'
       >
-        <span className='flex justify-center pt-2.5 pb-2' aria-hidden='true'>
-          <span className='block h-1 w-10 rounded-full bg-gray-900/25' />
+        <span className='min-w-0 flex-1 truncate text-sm leading-5'>
+          <span className='font-semibold text-gray-900'>{patient_name || 'Unnamed patient'}</span>
+          {patient_detail && <span className='ml-1.5 text-gray-500'>{patient_detail}</span>}
         </span>
-        {!expanded.value && (
-          <span className='flex items-start justify-between gap-3 px-4 pb-3'>
-            <span className='min-w-0'>
-              <span className="block truncate font-['Inter:Semi_Bold',sans-serif] text-[18px] font-semibold leading-6.5 text-gray-800">
-                {patient_name || 'Unnamed patient'}
-              </span>
-              {patient_detail && (
-                <span className='mt-0.5 block truncate text-xs text-[#29313d]'>
-                  {patient_detail}
-                </span>
-              )}
-            </span>
-            <span
-              className={cls(
-                "shrink-0 font-['Inter:Semi_Bold',sans-serif] text-[18px] font-semibold leading-6",
-                priority_color.text,
-              )}
-            >
-              {priority.value ?? 'Undetermined'}
-            </span>
-          </span>
-        )}
+        <span
+          id='patient-drawer-priority-chip'
+          className={cls(
+            'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold',
+            priority_color.bg,
+            priority_color.text,
+          )}
+        >
+          {priority.value ?? 'Undetermined'}
+        </span>
+        <ChevronDownIcon className='size-4 shrink-0 text-gray-500' aria-hidden='true' />
       </button>
       <div
         ref={details_ref}
+        data-expanded={expanded.value ? 'true' : 'false'}
         className={cls(
-          'md:contents',
-          expanded.value ? 'max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col max-md:pb-[env(safe-area-inset-bottom)]' : 'max-md:hidden',
+          'patient-drawer-sheet md:contents',
+          expanded.value
+            ? 'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:flex max-md:flex-col max-md:overflow-hidden max-md:rounded-t-2xl max-md:bg-white max-md:pb-[env(safe-area-inset-bottom)] max-md:shadow-[0_-8px_24px_rgba(30,27,24,0.12)]'
+            : 'max-md:hidden',
         )}
       >
+        {expanded.value && (
+          <button
+            type='button'
+            aria-expanded='true'
+            aria-controls='patient-drawer'
+            aria-label='Collapse patient details'
+            onClick={onClick}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={finishDrag}
+            onPointerCancel={cancelDrag}
+            className='md:hidden flex w-full shrink-0 touch-none cursor-pointer select-none justify-center border-0 bg-transparent pt-2.5 pb-2'
+          >
+            <span className='block h-1 w-10 rounded-full bg-gray-900/25' aria-hidden='true' />
+          </button>
+        )}
         {children}
       </div>
     </div>
