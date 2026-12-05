@@ -39,7 +39,7 @@ export type InputProps =
       max?: undefined
     }
     | {
-      inputmode: 'numeric'
+      inputmode: 'numeric' | 'decimal'
       min?: number
       max?: number
     }

@@ -141,7 +141,7 @@ function DayInput(
   return (
     <>
       <div className='pt-4 text-sm font-medium leading-6 text-gray-900 w-max'>
-        <label className='flex gap-1'>
+        <label className='flex gap-1 max-md:min-h-11 max-md:min-w-11 max-md:items-center'>
           <input
             type='checkbox'
             checked={checked}
@@ -214,7 +214,7 @@ export default function AvailabilityForm(
           />
         )
         : null}
-      <FormButtons />
+      <FormButtons className='max-md:*:w-full' />
     </Form>
   )
 }
