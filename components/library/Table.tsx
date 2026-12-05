@@ -83,6 +83,7 @@ type TableProps<T extends Row> = {
   tableClassName?: string
   cardOrientation?: 'vertical' | 'horizontal'
   mobile_card_view?: boolean
+  card_actions?: boolean
   pagination?: {
     page: number
     has_next_page: boolean
@@ -344,11 +345,12 @@ function cardPrimaryLinkHref(value: unknown): string | undefined {
 }
 
 function CardWithContents<T extends Row>(
-  { row, row_index, columns, orientation }: {
+  { row, row_index, columns, orientation, card_actions }: {
     row: T
     row_index: number
     columns: ColumnWithContents<T>[]
     orientation: 'vertical' | 'horizontal'
+    card_actions: boolean
   },
 ) {
   const primary_href = columns
@@ -393,7 +395,7 @@ function CardWithContents<T extends Row>(
           </div>
         ))}
       </div>
-      {columns.filter((column) => column.type === 'actions').map((column) => (
+      {card_actions && columns.filter((column) => column.type === 'actions').map((column) => (
         <div
           key={column.label}
           // Styles the card's action links and buttons as primary buttons. Keep in one place for future mobile card refactors.
@@ -411,7 +413,8 @@ function CardWithContents<T extends Row>(
 }
 
 export default function Table<T extends Row>(
-  { id, columns, rows, className, EmptyState, pagination, tableClassName, cardOrientation = 'vertical', mobile_card_view = true }: TableProps<T>,
+  { id, columns, rows, className, EmptyState, pagination, tableClassName, cardOrientation = 'vertical', mobile_card_view = true, card_actions = true }:
+    TableProps<T>,
 ): JSX.Element {
   if (rows.length === 0) {
     return <EmptyState />
@@ -430,6 +433,7 @@ export default function Table<T extends Row>(
               row_index={row_index}
               columns={columns_with_contents}
               orientation={cardOrientation}
+              card_actions={card_actions}
             />
           ))}
         </div>

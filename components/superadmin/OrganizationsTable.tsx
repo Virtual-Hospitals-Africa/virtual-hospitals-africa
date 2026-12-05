@@ -54,6 +54,7 @@ export default function OrganizationsTable({ organizations }: { organizations: R
       columns={columns}
       rows={organizations}
       mobile_card_view
+      card_actions={false}
       EmptyState={() => (
         <EmptyState
           header='No organizations'
