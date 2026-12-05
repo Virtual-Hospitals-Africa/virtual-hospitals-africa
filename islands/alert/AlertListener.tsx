@@ -39,8 +39,11 @@ export function showAlertMessage(detail: AlertInput) {
 
 export function AlertListener({
   initial_url,
+  below_mobile_header,
 }: {
   initial_url: URL
+  // Must be rendered directly after the Header: below md the alert sits in flow rather than fixed
+  below_mobile_header?: boolean
 }) {
   const alert = useSignal(
     initialAlert(initial_url),
@@ -58,7 +61,12 @@ export function AlertListener({
   }, [])
 
   return (
-    <div id='alert-listener' className='fixed top-12 z-50 w-full place-items-center'>
+    <div
+      id='alert-listener'
+      className={below_mobile_header
+        ? 'max-md:px-4 max-md:pb-2 max-md:empty:hidden md:fixed md:top-12 md:z-50 md:w-full md:place-items-center'
+        : 'fixed top-12 z-50 w-full place-items-center'}
+    >
       <AlertMessage alert={alert} />
     </div>
   )
