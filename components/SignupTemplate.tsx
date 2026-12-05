@@ -33,7 +33,7 @@ export default function SignupTemplate({ url, title, h1, entrypoint, rationale }
         <Form
           method='POST'
           action='/interest'
-          className='w-full mt-4'
+          className='mt-4 w-full min-w-0'
         >
           <FormRow>
             <TextInput name='name' required />

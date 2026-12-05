@@ -11,7 +11,7 @@ export default function BookADemoPage({ url }: PageProps) {
       rationale={
         <>
           See Virtual Hospitals Africa in action — a live walkthrough of
-          <ul class='text-lg list-disc list-inside'>
+          <ul class='text-lg list-disc list-outside pl-5'>
             <li>the web app your health workers use day-to-day</li>
             <li>how clinical data is captured, stored, and acted on</li>
             <li>guidance during triage, consultation, and referral</li>

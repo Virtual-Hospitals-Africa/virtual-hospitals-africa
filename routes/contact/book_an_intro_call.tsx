@@ -11,7 +11,7 @@ export default function BookAnIntroCallPage({ url }: PageProps) {
       rationale={
         <>
           Let's get to know each other — a short, no-pressure conversation about
-          <ul class='text-lg list-disc list-inside'>
+          <ul class='text-lg list-disc list-outside pl-5'>
             <li>where you're coming from and what you're working on</li>
             <li>where Virtual Hospitals Africa is headed</li>
             <li>whether there's a fit worth exploring further</li>
