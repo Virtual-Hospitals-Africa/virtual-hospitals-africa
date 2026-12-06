@@ -21,6 +21,9 @@ const EYE_BP_NOT_PREGNANT = 'Urgent: eye/vision symptoms with systolic blood pre
 const RED_EYE = '(clinical_finding (snomed_concept "Red eye" "finding"))'
 const PREGNANT = '(clinical_finding (snomed_concept "Pregnancy" "finding"))'
 const NOT_PREGNANT = `(no ${PREGNANT})`
+// How brief history records the patient's answer to "Pregnancy?": a self-reported status
+const selfReportedPregnancy = (answer: 'Yes' | 'No') =>
+  `(finding (snomed_concept "Status" "attribute") (snomed_concept "Pregnancy" "finding") (snomed_concept "${answer}" "qualifier value") (qualifier (snomed_concept "Self reported" "qualifier value")))`
 const SYSTOLIC_190 = parseWithSchema(
   '(= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 190)',
   measurement_comparator,
@@ -37,7 +40,7 @@ async function record(
   { findings = [], measurements = [], step = 'warning_signs' }: {
     findings?: string[]
     measurements?: (typeof SYSTOLIC_190)[]
-    step?: 'warning_signs' | 'additional_tasks_and_investigations'
+    step?: 'warning_signs' | 'brief_history' | 'additional_tasks_and_investigations'
   },
 ) {
   const inserted = await patient_findings.insertMany(db, {
@@ -190,6 +193,29 @@ describeParallel('rules that require a recorded No', () => {
   itParallel('does not read a No for a narrower concept as a No for the broader one', async () => {
     const encounter = await newEncounter()
     await record(encounter, { findings: [await descendantOfPregnancy()] })
+    const { records } = await record(encounter, { findings: [RED_EYE], measurements: [SYSTOLIC_190] })
+    assertEquals(await firesEyeBpRule(encounter, records), false)
+  })
+
+  itParallel('fires when brief history records Pregnancy: No before the rest of the evidence', async () => {
+    const encounter = await newEncounter()
+    await record(encounter, { findings: [selfReportedPregnancy('No')], step: 'brief_history' })
+    const { records } = await record(encounter, { findings: [RED_EYE], measurements: [SYSTOLIC_190] })
+    assertEquals(await firesEyeBpRule(encounter, records), true)
+  })
+
+  itParallel('fires when brief history records Pregnancy: No after the rest of the evidence', async () => {
+    const encounter = await newEncounter()
+    const first = await record(encounter, { findings: [RED_EYE], measurements: [SYSTOLIC_190] })
+    assertEquals(await firesEyeBpRule(encounter, first.records), false)
+    const no = await record(encounter, { findings: [selfReportedPregnancy('No')], step: 'brief_history' })
+    assertEquals(await firesEyeBpRule(encounter, no.records), true)
+  })
+
+  itParallel('does not fire when brief history records Pregnancy: Yes alongside a No', async () => {
+    const encounter = await newEncounter()
+    await record(encounter, { findings: [NOT_PREGNANT] })
+    await record(encounter, { findings: [selfReportedPregnancy('Yes')], step: 'brief_history' })
     const { records } = await record(encounter, { findings: [RED_EYE], measurements: [SYSTOLIC_190] })
     assertEquals(await firesEyeBpRule(encounter, records), false)
   })

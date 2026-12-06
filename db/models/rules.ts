@@ -17,7 +17,7 @@ import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import { getRuleByDescription } from '../../shared/rules.ts'
 import type { HypotheticalDueToMatch } from './due_to.ts'
-import { NO_QUALIFIER } from '../../shared/snomed_concepts.ts'
+import { CLINICAL_FINDING, NO_QUALIFIER, STATUS_ATTRIBUTE } from '../../shared/snomed_concepts.ts'
 import { WARNING_SIGNS } from '../../shared/warning_signs.ts'
 import { COMMON_SYMPTOMS } from '../../shared/common_symptoms.ts'
 import { parseSExpressionAsInsertableFinding } from '../../shared/parseSExpressionAsInsertableFinding.ts'
@@ -243,7 +243,9 @@ type Evidence = {
   patient_findings.insertManyNegative), so a rule requiring (no X) is handled here instead.
 
   Which due_tos ask for a No to the concept of one of these records. This only decides which
-  rules to look at: withNegativeEvidence then checks qualifiers and attributes.
+  rules to look at: withNegativeEvidence then checks qualifiers and attributes. A self-reported
+  status of No from brief history, such as "Pregnancy: No", is looked at for the clinical finding
+  of the same concept.
 */
 async function dueToIdsAskingForNo(trx: TrxOrDbOrQueryCreator, negative_record_ids: string[]): Promise<string[]> {
   if (arrayIsEmpty(negative_record_ids)) return []
@@ -251,7 +253,15 @@ async function dueToIdsAskingForNo(trx: TrxOrDbOrQueryCreator, negative_record_i
     .innerJoin('due_to_findings', (join) =>
       join
         .onRef('due_to_findings.specific_snomed_concept_id', '=', 'patient_records.specific_snomed_concept_id')
-        .onRef('due_to_findings.root_snomed_concept_id', '=', 'patient_records.root_snomed_concept_id'))
+        .on((eb) =>
+          eb.or([
+            eb('due_to_findings.root_snomed_concept_id', '=', eb.ref('patient_records.root_snomed_concept_id')),
+            eb.and([
+              eb('patient_records.root_snomed_concept_id', '=', STATUS_ATTRIBUTE.id),
+              eb('due_to_findings.root_snomed_concept_id', '=', CLINICAL_FINDING.id),
+            ]),
+          ])
+        ))
     .where('patient_records.id', 'in', negative_record_ids)
     .where('due_to_findings.value_snomed_concept_id', '=', NO_QUALIFIER.id)
     .select('due_to_findings.id')
@@ -306,28 +316,47 @@ async function evaluateNoClauses(
   no_clauses: NoClause[],
   hypothetical_s_expressions: Set<string>,
 ): Promise<EvaluatedNoClause[]> {
-  const clauses = no_clauses.map((clause) => ({ ...clause, yes_node: asYes(clause.node) }))
+  const clauses = no_clauses.map((clause) => {
+    const no_nodes = [clause.node, ...asSelfReportedStatus(clause.node)]
+    return { ...clause, no_nodes, yes_nodes: no_nodes.map(asYes) }
+  })
   const results = await s_expression_evidence.evaluateMultiple(
     trx,
     patient,
-    clauses.flatMap(({ node, yes_node }) => [node, yes_node]),
+    clauses.flatMap(({ no_nodes, yes_nodes }) => [...no_nodes, ...yes_nodes]),
   )
-  const no_records_found = clauses.flatMap(({ node }) => {
-    const no_result = results.get(node)
-    return no_result?.satisfies ? no_result.contributing_records : []
-  })
-  const unticked = await recordsOfSignsLeftUnticked(trx, no_records_found)
+  const recordsSatisfying = (nodes: Lang['finding'][]) =>
+    nodes.flatMap((node) => {
+      const result = results.get(node)
+      return result?.satisfies ? result.contributing_records : []
+    })
+  const unticked = await recordsOfSignsLeftUnticked(trx, clauses.flatMap(({ no_nodes }) => recordsSatisfying(no_nodes)))
 
-  return clauses.map(({ yes_node, ...clause }) => {
-    const no_result = results.get(clause.node)
-    const yes_on_record = !!results.get(yes_node)?.satisfies
-    const yes_being_considered = hypothetical_s_expressions.has(inverseSExpression(yes_node))
+  return clauses.map(({ no_nodes, yes_nodes, ...clause }) => {
+    const yes_on_record = yes_nodes.some((node) => !!results.get(node)?.satisfies)
+    const yes_being_considered = yes_nodes.some((node) => hypothetical_s_expressions.has(inverseSExpression(node)))
     return {
       ...clause,
-      no_record_ids: no_result?.satisfies ? no_result.contributing_records.filter((id) => !unticked.has(id)) : [],
+      no_record_ids: recordsSatisfying(no_nodes).filter((id) => !unticked.has(id)),
       answered_yes: yes_on_record || yes_being_considered,
     }
   })
+}
+
+/*
+  Brief history records a condition such as pregnancy or diabetes as the patient's self-reported
+  status, (finding Status <condition> No), not as a clinical finding. As active_condition does
+  for a Yes, a No to the clinical finding is also answered by that status. Only a clause naming
+  the condition alone is, as a status carries no qualifiers or attributes to compare.
+*/
+function asSelfReportedStatus(node: Lang['finding']): Lang['finding'][] {
+  const names_the_condition_alone = node.root_snomed_concept?.name === CLINICAL_FINDING.name &&
+    arrayIsEmpty(node.qualifiers) && arrayIsEmpty(node.attributes) && arrayIsEmpty(node.excluding ?? [])
+  if (!names_the_condition_alone) return []
+  return [{
+    ...node,
+    root_snomed_concept: { atom: 'snomed_concept', name: STATUS_ATTRIBUTE.name, category: STATUS_ATTRIBUTE.category },
+  }]
 }
 
 /*
