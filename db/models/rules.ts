@@ -18,6 +18,10 @@ import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import { getRuleByDescription } from '../../shared/rules.ts'
 import type { HypotheticalDueToMatch } from './due_to.ts'
 import { NO_QUALIFIER } from '../../shared/snomed_concepts.ts'
+import { WARNING_SIGNS } from '../../shared/warning_signs.ts'
+import { COMMON_SYMPTOMS } from '../../shared/common_symptoms.ts'
+import { parseSExpressionAsInsertableFinding } from '../../shared/parseSExpressionAsInsertableFinding.ts'
+import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
 
 type RuleType = 'task' | 'system_priority_evaluation' | 'system_diagnosis_rule'
 
@@ -293,7 +297,8 @@ type EvaluatedNoClause = NoClause & {
   Looks up, for each clause, the No records answering it and whether a Yes for the same thing
   is on record in this encounter or is the hypothetical record being considered. The match is
   s_expression_evidence's: exact on the concept, so a No to a narrower concept says nothing of
-  the broader one. An unanswered question has no No records.
+  the broader one. An unanswered question has no No records, and neither has one answered only
+  by leaving a sign unticked on the warning signs page.
 */
 async function evaluateNoClauses(
   trx: TrxOrDbOrQueryCreator,
@@ -307,6 +312,11 @@ async function evaluateNoClauses(
     patient,
     clauses.flatMap(({ node, yes_node }) => [node, yes_node]),
   )
+  const no_records_found = clauses.flatMap(({ node }) => {
+    const no_result = results.get(node)
+    return no_result?.satisfies ? no_result.contributing_records : []
+  })
+  const unticked = await recordsOfSignsLeftUnticked(trx, no_records_found)
 
   return clauses.map(({ yes_node, ...clause }) => {
     const no_result = results.get(clause.node)
@@ -314,10 +324,41 @@ async function evaluateNoClauses(
     const yes_being_considered = hypothetical_s_expressions.has(inverseSExpression(yes_node))
     return {
       ...clause,
-      no_record_ids: no_result?.satisfies ? no_result.contributing_records : [],
+      no_record_ids: no_result?.satisfies ? no_result.contributing_records.filter((id) => !unticked.has(id)) : [],
       answered_yes: yes_on_record || yes_being_considered,
     }
   })
+}
+
+/*
+  The warning signs page records every sign it lists that the health worker leaves unticked as
+  No (insertUncheckedSignsAsAbsent in triage/warning_signs.tsx). Until a clinician has said which
+  of those may stand for a No that was asked and answered, none of them answers a (no X) clause,
+  because a wrong No can make a patient look safer than they are.
+
+  Such a record is recognized by having been recorded under the warning signs step for a concept
+  the page lists, for any age. A "None of the above" given in that page's follow ups for one of
+  those concepts can't be told apart from it, so it is set aside too.
+*/
+const WARNING_SIGNS_STEP = WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs
+
+const CONCEPTS_THE_WARNING_SIGNS_PAGE_LISTS: string[] = uniq(
+  [...WARNING_SIGNS.adult, ...WARNING_SIGNS['older child'], ...WARNING_SIGNS['younger child'], ...COMMON_SYMPTOMS]
+    .map((sign) => parseSExpressionAsInsertableFinding(sign.clinical_finding_s_expression).specific_snomed_concept.name),
+)
+
+async function recordsOfSignsLeftUnticked(trx: TrxOrDbOrQueryCreator, record_ids: string[]): Promise<Set<string>> {
+  if (arrayIsEmpty(record_ids)) return new Set()
+  const rows = await trx.selectFrom('patient_findings')
+    .innerJoin('patient_records as finding_records', 'finding_records.id', 'patient_findings.id')
+    .innerJoin('patient_records as procedure_records', 'procedure_records.id', 'patient_findings.procedure_id')
+    .innerJoin('snomed_inferred_canonical_name_and_category as concept', 'concept.id', 'finding_records.specific_snomed_concept_id')
+    .where('patient_findings.id', 'in', uniq(record_ids))
+    .where('procedure_records.specific_snomed_concept_id', '=', WARNING_SIGNS_STEP.id)
+    .where('concept.name', 'in', CONCEPTS_THE_WARNING_SIGNS_PAGE_LISTS)
+    .select('patient_findings.id')
+    .execute()
+  return new Set(rows.map(({ id }) => id))
 }
 
 // A No is set aside when the same thing was also answered Yes

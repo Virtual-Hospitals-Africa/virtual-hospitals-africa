@@ -34,7 +34,11 @@ function newEncounter() {
 
 async function record(
   { patient_id, patient_encounter_id, employee }: Encounter,
-  { findings = [], measurements = [] }: { findings?: string[]; measurements?: (typeof SYSTOLIC_190)[] },
+  { findings = [], measurements = [], step = 'warning_signs' }: {
+    findings?: string[]
+    measurements?: (typeof SYSTOLIC_190)[]
+    step?: 'warning_signs' | 'additional_tasks_and_investigations'
+  },
 ) {
   const inserted = await patient_findings.insertMany(db, {
     patient_id,
@@ -43,7 +47,7 @@ async function record(
     employment_id: employee.employee_id,
     patient_age_determination: 'adult',
     procedure: {
-      create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id,
+      create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage![step].snomed_concept_id,
     },
     findings,
     measurements,
@@ -51,14 +55,22 @@ async function record(
   return { procedure_id: inserted.procedure_id, records: [...inserted.findings, ...inserted.measurements] }
 }
 
-async function urgentRulesFiring({ patient_id, patient_encounter_id }: Encounter, records: InsertedRecord[]) {
+async function rulesFiring(
+  { patient_id, patient_encounter_id }: Encounter,
+  records: InsertedRecord[],
+  type: 'system_priority_evaluation' | 'system_diagnosis_rule',
+) {
   const applicable = await rules.getApplicableBasedOnNewRecords(db, {
     patient_id,
     patient_encounter_id,
     patient_age_determination: 'adult',
     records,
-  }, 'system_priority_evaluation')
+  }, type)
   return typeof applicable === 'string' ? [] : applicable.map((rule) => rule.description)
+}
+
+function urgentRulesFiring(encounter: Encounter, records: InsertedRecord[]) {
+  return rulesFiring(encounter, records, 'system_priority_evaluation')
 }
 
 async function firesEyeBpRule(encounter: Encounter, records: InsertedRecord[]) {
@@ -81,6 +93,29 @@ async function descendantOfPregnancy() {
     .executeTakeFirst()
   assert(row, 'Pregnancy has no descendant with category finding')
   return `(no (clinical_finding (snomed_concept "${row.name}" "finding")))`
+}
+
+/*
+  The warning signs page records each sign it lists that is left unticked as No. Those don't
+  answer a (no X) clause, while a No to the same sign recorded elsewhere does. These tests use a
+  real rule from APC 2026 page 86, one of whose No clauses, "Insect bite - wound", is a sign the
+  warning signs page lists. Pregnancy, in the tests above, is not one, so a No to it recorded
+  under the warning signs step still counts.
+*/
+const DRY_SKIN_IN_ITCH = 'Diagnose probable dry skin in itch with no rash'
+const ITCH_AND_DRY_SKIN = [
+  '(clinical_finding (snomed_concept "Itching" "finding"))',
+  '(clinical_finding (snomed_concept "Severe dry skin" "disorder"))',
+]
+const NO_RASH_OR_INFESTATION = [
+  '(no (clinical_finding (snomed_concept "Eruption" "morphologic abnormality")))',
+  '(no (clinical_finding (snomed_concept "Infestation caused by Sarcoptes scabiei var hominis" "disorder")))',
+  '(no (clinical_finding (snomed_concept "Louse infestation" "disorder")))',
+]
+const NO_INSECT_BITE = '(no (clinical_finding (snomed_concept "Insect bite - wound" "disorder")))'
+
+async function firesDrySkinRule(encounter: Encounter, records: InsertedRecord[]) {
+  return (await rulesFiring(encounter, records, 'system_diagnosis_rule')).includes(DRY_SKIN_IN_ITCH)
 }
 
 describeParallel('rules that require a recorded No', () => {
@@ -158,4 +193,30 @@ describeParallel('rules that require a recorded No', () => {
     const { records } = await record(encounter, { findings: [RED_EYE], measurements: [SYSTOLIC_190] })
     assertEquals(await firesEyeBpRule(encounter, records), false)
   })
+
+  itParallel('a sign left unticked on the warning signs page: a No to it given as a direct answer counts', async () => {
+    const encounter = await newEncounter()
+    await record(encounter, { findings: [...NO_RASH_OR_INFESTATION, NO_INSECT_BITE], step: 'additional_tasks_and_investigations' })
+    const { records } = await record(encounter, { findings: ITCH_AND_DRY_SKIN, step: 'additional_tasks_and_investigations' })
+    assertEquals(await firesDrySkinRule(encounter, records), true)
+  })
+
+  itParallel('a sign left unticked on the warning signs page: a No to it recorded by the warning signs page does not count', async () => {
+    const encounter = await newEncounter()
+    await record(encounter, { findings: [NO_INSECT_BITE], step: 'warning_signs' })
+    await record(encounter, { findings: NO_RASH_OR_INFESTATION, step: 'additional_tasks_and_investigations' })
+    const { records } = await record(encounter, { findings: ITCH_AND_DRY_SKIN, step: 'additional_tasks_and_investigations' })
+    assertEquals(await firesDrySkinRule(encounter, records), false)
+  })
+
+  itParallel(
+    'a sign left unticked on the warning signs page: a No to it recorded by the warning signs page, then given as a direct answer, counts',
+    async () => {
+      const encounter = await newEncounter()
+      await record(encounter, { findings: [NO_INSECT_BITE], step: 'warning_signs' })
+      await record(encounter, { findings: [...NO_RASH_OR_INFESTATION, NO_INSECT_BITE], step: 'additional_tasks_and_investigations' })
+      const { records } = await record(encounter, { findings: ITCH_AND_DRY_SKIN, step: 'additional_tasks_and_investigations' })
+      assertEquals(await firesDrySkinRule(encounter, records), true)
+    },
+  )
 })
