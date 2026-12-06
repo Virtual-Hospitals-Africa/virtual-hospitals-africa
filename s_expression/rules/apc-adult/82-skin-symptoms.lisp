@@ -356,5 +356,31 @@
   "Urgent: skin symptoms with serious drug reaction likely"
   adult
   Urgent
-  (active_condition (snomed_concept "Adverse reaction caused by drug" "disorder"))
+  ;; The red box's criteria inline, as in the diagnosis rule above, rather than
+  ;; (active_condition Adverse reaction caused by drug). That concept is also the diagnosis page 86
+  ;; makes for itch with no rash after a new medication, and active_condition also matches a past
+  ;; drug reaction, so neither should make the patient urgent. Needs a clinician's confirmation.
+  (and
+    (clinical_finding (snomed_concept "Generalized rash" "disorder"))
+    (<= (onset (clinical_finding (snomed_concept "New medication commenced" "finding"))) (time_ago 3 months))
+    (or (clinical_finding (snomed_concept "Shock" "disorder"))
+        (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 80)
+        (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38)
+        (clinical_finding (snomed_concept "Abdominal pain" "finding"))
+        (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
+        (clinical_finding (snomed_concept "Diarrhea" "finding"))
+        (clinical_finding (snomed_concept "Eruption" "morphologic abnormality") (finding_site (snomed_concept "Oral cavity structure" "body structure")))
+        (clinical_finding (snomed_concept "Eruption" "morphologic abnormality") (finding_site (snomed_concept "Structure of eye proper" "body structure")))
+        (clinical_finding (snomed_concept "Eruption" "morphologic abnormality") (finding_site (snomed_concept "Genital structure" "body structure")))
+        (clinical_finding (snomed_concept "Blister of skin" "disorder"))
+        (clinical_finding (snomed_concept "Peeling of skin" "finding"))
+        (clinical_finding (snomed_concept "Denuded skin" "disorder"))
+        (clinical_finding (snomed_concept "Jaundice" "finding"))
+        (clinical_finding (snomed_concept "Generally unwell" "finding"))
+        (clinical_finding (snomed_concept "Malaise" "finding"))
+        (clinical_finding (snomed_concept "Fatigue" "finding"))
+        (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
+        (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
+    )
+  )
 )

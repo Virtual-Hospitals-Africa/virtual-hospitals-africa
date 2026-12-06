@@ -74,6 +74,10 @@
   "meningococcal disease likely" and Urgent.
 - Is `Adverse reaction caused by drug` acceptable as the diagnosis for "serious drug reaction", or
   should the diagnosis be a specific entity (SJS/TEN, DRESS)?
+- The Urgent rule for a serious drug reaction now repeats the red box's criteria instead of using
+  `(active_condition Adverse reaction caused by drug)`, which also matched page 86's "medication
+  side-effect" in itch with no rash and any past drug reaction. Is that the right reading: urgent
+  only for a diffuse rash within 3 months of a new medication with one of the listed features?
 - Should "Involves mouth, eyes or genitals" be read as mucosal involvement (for example,
   conjunctivitis or oral ulcers) rather than the rash itself extending to those sites? And should
   "eyes" include the eyelids and periorbital skin (`Eye region structure`) or only the eye itself?
