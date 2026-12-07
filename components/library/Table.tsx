@@ -359,7 +359,12 @@ function CardWithContents<T extends Row>(
     .find((href) => href !== undefined)
 
   return (
-    <Card className={primary_href ? 'border-1 relative' : 'border-1'} orientation={orientation}>
+    <Card
+      className={primary_href
+        ? 'relative !bg-gray-50 border border-gray-200 shadow-sm transition duration-150 focus-within:ring-2 focus-within:ring-indigo-600 active:scale-[0.98] active:shadow-none'
+        : 'border-1'}
+      orientation={orientation}
+    >
       {columns.filter((column) => column.type !== 'actions' && column.card_primary && CardFieldHasContent(column, row_index)).length > 0 && (
         <div
           className={cls(

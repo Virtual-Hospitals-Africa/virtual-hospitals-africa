@@ -18,6 +18,8 @@ export default defineConfig({
     },
   },
   server: {
+    // host: '0.0.0.0',
+    // use wildcard ip address for Mobile devices screen rendering testing on local network only. 
     port: parseInt(PORT, 10),
     // // Tell Vite's HMR client to connect through the HTTPS proxy rather than
     // // directly to the Vite HTTP server. Without this, HMR module updates use
