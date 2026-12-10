@@ -1,3 +1,4 @@
+
 import type { DB } from '../../db.d.ts'
 import { Kysely, sql } from 'kysely'
 import { createPointerTable, createStandardTable } from '../createTable.ts'
@@ -200,15 +201,9 @@ export async function up(db: Kysely<DB>) {
           )`,
         )
         .addCheckConstraint(
-          'evaluation_is_system_priority',
+          'by_system_is_rule',
           sql`(
-            by_system or (system_priority_evaluation_id is null)
-          )`,
-        )
-        .addCheckConstraint(
-          'evaluation_is_system_diagnosis_rule',
-          sql`(
-            by_system or (system_diagnosis_rule_id is null)
+            by_system = (system_priority_evaluation_id is not null or system_diagnosis_rule_id is not null)
           )`,
         )
         .addCheckConstraint(
