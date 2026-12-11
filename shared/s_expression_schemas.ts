@@ -734,7 +734,7 @@ export const event: z.ZodType<Lang['attribute']> = z.lazy(() =>
   }))
 ).describe('event')
 
-const timestamp_of_event_subject = z.lazy(() => insertable_finding_base.or(condition))
+const timestamp_of_event_subject = z.lazy(() => insertable_finding_base.or(any_condition))
 
 export const timestamp_of_event_base: z.ZodType<Lang['timestamp_of_event']> = z.lazy(() =>
   z.object({
@@ -1100,7 +1100,7 @@ export const active: z.ZodType<
   Lang['condition'] & { history: 'active' }
 > = z.lazy(() =>
   z.object({
-    atom: z.literal('history'),
+    atom: z.literal('active'),
     args: z.tuple([condition]),
   }).transform(({ args: [finding] }) => ({
     ...finding,
