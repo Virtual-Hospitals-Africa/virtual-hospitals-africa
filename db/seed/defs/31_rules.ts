@@ -11,6 +11,7 @@ import { ALL_RULES, DueToEntry, DueToInsert, dueToInsert } from '../../../shared
 import { SYSTEM_DIAGNOSIS_RULES_PARSED } from '../../../shared/system_diagnosis_rules.ts'
 import { SYSTEM_PRIORITY_EVALUATIONS_PARSED } from '../../../shared/system_priority_evaluations.ts'
 import { Lang } from '../../../shared/s_expression_schemas.ts'
+import { SATS_2023_RULE_NAME } from '../../../shared/sats.ts'
 
 export default define([
   'rules',
@@ -202,6 +203,26 @@ export default define([
 
   // Step 3: Insert rules and their specific tables, then rule_due_to
   const rule_ids: string[] = []
+
+  // Evaluations made by SATS scoring rather than by a rule in ALL_RULES are attributed to this rule.
+  // It has no due_to, so it is never matched against records, and nothing reads due_to_s_expression.
+  rule_ids.push(SATS_2023_RULE_NAME)
+  await trx.insertInto('rules')
+    .values({
+      id: SATS_2023_RULE_NAME,
+      age_determinations: ['adult', 'older child', 'younger child'],
+      description: SATS_2023_RULE_NAME,
+      due_to_s_expression: '**unused**',
+    })
+    .onConflict((oc) =>
+      oc.column('id').doUpdateSet({
+        description: (eb) => eb.ref('excluded.description'),
+        age_determinations: (eb) => eb.ref('excluded.age_determinations'),
+        due_to_s_expression: (eb) => eb.ref('excluded.due_to_s_expression'),
+      })
+    )
+    .execute()
+
   const rule_due_to_rows: { rule_id: string; due_to_id: string; always_applies_if_present: boolean }[] = []
 
   for (const rule of TASKS) {

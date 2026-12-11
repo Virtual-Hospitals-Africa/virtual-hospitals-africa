@@ -1100,6 +1100,7 @@ export interface PatientEvaluations {
   evaluates_record_id: string | null
   id: string
   procedure_id: string | null
+  rule_id: string | null
 }
 
 export interface PatientEvaluationScores {
@@ -1353,7 +1354,6 @@ export interface PatientSymptoms {
 export interface PatientTriageLevel {
   created_at: Generated<Timestamp>
   id: string
-  system_priority_evaluation_id: string | null
   target_treatment_time: Timestamp | null
 }
 

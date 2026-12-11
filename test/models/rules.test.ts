@@ -5,7 +5,7 @@ import { assertEquals } from 'std/assert/assert_equals.ts'
 describeParallel('db/models/rules.ts', () => {
   itParallel('can evaluate evidence', () => {
     const evaluated = evaluateEvidence({
-      'atom': 'active_condition',
+      'atom': 'condition',
       'snomed_concept': { 'atom': 'snomed_concept', 'name': 'Bite - wound', 'category': 'disorder' },
       'possible': true,
     }, [

@@ -23,7 +23,6 @@ import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import {
   ALL_ASSESSMENT_OPTIONS_PARSED,
   VITALS_COMPUTED_SNOMED_CONCEPT_NAMES,
-  VITALS_COMPUTED_SNOMED_CONCEPTS,
   VITALS_SHARED_SNOMED_CONCEPT_NAMES,
 } from '../../shared/vitals.ts'
 import { isCheckFor } from '../../db/models/additional_tasks.ts'
@@ -96,7 +95,7 @@ function* allFindingsToLookFor(rule: Lang['system_priority_evaluation' | 'system
 
 function specificSnomedConceptOf(finding: EvidenceFinding): Maybe<Lang['snomed_concept']> {
   switch (finding.atom) {
-    case 'active_condition':
+    case 'condition':
       return finding.snomed_concept
     case 'diagnosis':
       return finding.snomed_concept
@@ -160,7 +159,7 @@ function evidenceCollectedDuringWarningSignsOrVitals(
   }
   // Diagnosed straight from routine vitals (see "Diagnose fever" and "Diagnose low blood pressure"),
   // so there is nothing to check for
-  if (finding.atom === 'active_condition' && CONDITIONS_DIAGNOSED_FROM_VITALS.has(finding.snomed_concept.name)) {
+  if (finding.atom === 'condition' && CONDITIONS_DIAGNOSED_FROM_VITALS.has(finding.snomed_concept.name)) {
     return true
   }
 
@@ -346,13 +345,13 @@ describe('s_expression', () => {
             for (const finding of allFindingsToLookFor(rule)) {
               const evidence_collected_during_warning_signs_or_vitals = evidenceCollectedDuringWarningSignsOrVitals(finding, rule)
               if (evidence_collected_during_warning_signs_or_vitals) continue
-              const evaluating_a_diagnosed_condition = finding.atom === 'active_condition' &&
+              const evaluating_a_diagnosed_condition = finding.atom === 'condition' &&
                 all_probable_diagnoses.some((probable_diagnosis) =>
                   finding.snomed_concept.name === probable_diagnosis.name &&
                   finding.snomed_concept.category === probable_diagnosis.category
                 )
               if (evaluating_a_diagnosed_condition) continue
-              const as_finding_s_expression = finding.atom === 'active_condition'
+              const as_finding_s_expression = finding.atom === 'condition'
                 ? normalForm(`(clinical_finding (snomed_concept "${finding.snomed_concept.name}" "${finding.snomed_concept.category}"))`)
                 : inverseSExpression(finding)
               if (all_checking_for.has(as_finding_s_expression)) continue

@@ -24,12 +24,12 @@ const parse = (s_expression: string) => parseWithSchema(s_expression, any_query_
 describe('(no (active_condition X))', () => {
   it('L1: parses to an active_condition with negative: true, the positive form to negative: false, and both print back identically', () => {
     const negative = parse(`(no (active_condition ${X}))`)
-    assertEquals(negative.atom, 'active_condition')
+    assertEquals(negative.atom, 'condition')
     assertEquals(negative.negative, true)
     assertEquals(inverseSExpression(negative as never), `(no (active_condition ${X}))`)
 
     const positive = parse(`(active_condition ${X})`)
-    assertEquals(positive.atom, 'active_condition')
+    assertEquals(positive.atom, 'condition')
     assertEquals(positive.negative, false)
     assertEquals(inverseSExpression(positive as never), `(active_condition ${X})`)
   })
@@ -60,7 +60,7 @@ describe('(no (active_condition X))', () => {
     const positive = [...allPositiveEvidenceToLookFor(rule as never)]
     assert(positive.length > 0, 'the Cough clause is positive evidence')
     assert(
-      !positive.some((node) => (node as unknown as Loose).atom === 'active_condition' && (node as unknown as Loose).negative === true),
+      !positive.some((node) => (node as unknown as Loose).atom === 'condition' && (node as unknown as Loose).negative === true),
       'the negative active_condition is not positive evidence',
     )
   })

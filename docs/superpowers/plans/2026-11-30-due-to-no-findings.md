@@ -293,11 +293,11 @@ tagged, rule fires when it should not), not a typo.
 
 **Files:**
 - Modify: `shared/s_expression_schemas.ts` (the `active_condition` Lang type and schema; the `no_finding` args), `shared/s_expression_inverse.ts`, `shared/s_expression_condition_as_or.ts`, `db/models/s_expression_evidence.ts` (the three `active_condition` cases), and every construction site of an `active_condition` node that `deno task check` flags
-- Audit (change only if they read the node without expanding it): `shared/rules.ts:134` (`subject.atom === 'active_condition'`), `shared/s_expression_concepts.ts:24`, `db/models/s_expression_snomed_concepts.ts:85`, `db/models/rules.ts:444`
+- Audit (change only if they read the node without expanding it): `shared/rules.ts:134` (`subject.atom === 'condition'`), `shared/s_expression_concepts.ts:24`, `db/models/s_expression_snomed_concepts.ts:85`, `db/models/rules.ts:444`
 - Test: L1, L2, L5, L6 in `test/shared/s_expression.test.ts`; `test/shared/compiled_s_expressions.test.ts`
 
 **Interfaces:**
-- Produces: `Lang['active_condition']` = `{ atom: 'active_condition'; snomed_concept: Lang['snomed_concept']; possible: boolean; negative: boolean }`.
+- Produces: `Lang['condition']` = `{ atom: 'condition'; snomed_concept: Lang['snomed_concept']; possible: boolean; negative: boolean }`.
 - Produces: `(no (active_condition X))` parses to it with `negative: true`; `(no (active_condition X possible))` is a parse error; `(active_condition X [possible])` has `negative: false`. `inverseSExpression` prints `negative: true` as `(no (active_condition <snomed_concept>))`.
 - Produces: `conditionAsOr(node)` for `negative: true` returns `(or (no (history (clinical_finding X))) <status-attribute No of X, history>)`, the inverse compound expression of the positive one: each disjunct is a finding with `existence: 'No'` and `history: true`. The status disjunct's exact text is whatever Task 0 step 1b found brief history records. For `negative: false` it is unchanged.
 

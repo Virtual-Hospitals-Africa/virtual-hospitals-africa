@@ -65,7 +65,7 @@ export const system_priority_evaluations = {
           by_system: true,
           triage_level: rule_effect.priority,
           evaluates_record_ids: matching_finding_ids,
-          system_priority_evaluation_id: id,
+          rule_id: id,
         })
       },
     )

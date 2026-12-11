@@ -4,7 +4,7 @@ import { AgeDetermination, Comparator } from '../db.d.ts'
 import { diagnosisToEvaluation } from './diagnosis.ts'
 import { conditionAsOr } from './s_expression_condition_as_or.ts'
 import { inverseSExpression } from './s_expression_inverse.ts'
-import { EventTimeComparison, Lang, QueryableEvidenceNode } from './s_expression_schemas.ts'
+import { EventTimeComparison, FindingOrConditionHistory, Lang, QueryableEvidenceNode } from './s_expression_schemas.ts'
 import findMatching from '../util/findMatching.ts'
 import memoize from '../util/memoize.ts'
 import { SYSTEM_PRIORITY_EVALUATIONS_PARSED } from './system_priority_evaluations.ts'
@@ -20,7 +20,6 @@ export type DueToInsert =
     value_snomed_concept: null | Lang['snomed_concept']
     is_somehow_qualified: boolean
     always_applies_if_present: boolean
-    history: boolean
   } & Lang['finding' | 'evaluation'])
   | {
     type: 'finding_site'
@@ -28,7 +27,7 @@ export type DueToInsert =
     value_snomed_concept: Lang['snomed_concept']
     is_somehow_qualified: boolean
     always_applies_if_present: boolean
-    history: boolean
+    history: FindingOrConditionHistory
   }
   | {
     type: 'measurement'
@@ -38,7 +37,7 @@ export type DueToInsert =
     always_applies_if_present: boolean
     value: string
     comparator: Comparator
-    history: false
+    history: 'this_encounter'
   }
   | {
     type: 'event_time_comparison'
@@ -50,8 +49,10 @@ export type DueToInsert =
     always_applies_if_present: boolean
     comparator: Comparator
     duration: EventTimeComparison['duration']
-    history: boolean
+    history: 'this_encounter'
   }
+
+type X = DueToInsert & { type: 'event_time_comparison' }
 
 export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
   switch (due_to.atom) {
@@ -86,7 +87,7 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
         history: due_to.history,
       }]
     }
-    case 'active_condition': {
+    case 'condition': {
       return dueToInsert(conditionAsOr(due_to))
     }
     case 'evaluation': {
@@ -101,7 +102,7 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
         value_snomed_concept: due_to.value_snomed_concept,
         is_somehow_qualified,
         always_applies_if_present: !is_somehow_qualified,
-        history: false,
+        history: due_to.history,
       }]
     }
     case 'diagnosis': {
@@ -120,7 +121,7 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
           comparator: due_to.atom,
           value: due_to.value.toString(),
           always_applies_if_present: true,
-          history: false,
+          history: 'this_encounter' as const,
         }]
       }
 
@@ -128,15 +129,16 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
       assert(due_to.atom !== '=', `An event time comparison in a due_to must constrain a range, not an exact time\n${inverseSExpression(due_to)}`)
       const { subject, event_snomed_concept } = due_to.timestamp_of_event
       return [{
-        type: 'event_time_comparison',
+        type: 'event_time_comparison' as const,
         s_expression: inverseSExpression(due_to),
         event_snomed_concept,
-        ...(subject.atom === 'active_condition'
+        ...(subject.atom === 'condition'
           ? { root_snomed_concept: null, specific_snomed_concept: subject.snomed_concept, history: true }
           : { root_snomed_concept: subject.root_snomed_concept, specific_snomed_concept: subject.specific_snomed_concept, history: subject.history }),
         comparator: due_to.atom,
         duration: due_to.duration,
         always_applies_if_present: true,
+        history: 'this_encounter'
       }]
     }
     case 'or': {

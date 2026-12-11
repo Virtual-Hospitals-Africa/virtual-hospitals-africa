@@ -7,6 +7,7 @@ import { patient_procedures } from '../../../../../../../db/models/patient_proce
 import { markAltered } from '../../../../../../../db/models/patient_records_base.ts'
 import { events } from '../../../../../../../db/models/events.ts'
 import { workflowStepSnomedConcept } from '../../../../../../../shared/workflow.ts'
+import { SATS_2023_RULE_NAME } from '../../../../../../../shared/sats.ts'
 import { assertOr400 } from '../../../../../../../util/assertOr.ts'
 import { json } from '../../../../../../../util/responses.ts'
 import { ClinicalFindingSchema } from '../../../../../../../shared/clinical_finding_post.ts'
@@ -46,6 +47,7 @@ export const handler = postHandler(
         ? {
           level: priority_level,
           by_system: true,
+          rule_id: SATS_2023_RULE_NAME,
         }
         : null,
     }

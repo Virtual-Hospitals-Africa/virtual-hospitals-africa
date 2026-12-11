@@ -113,6 +113,14 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
         'modifiers': [],
       })
 
+      // A diagnosis made by the system is attributed to the rule that made it
+      const rule = await db.selectFrom('patient_evaluations')
+        .innerJoin('system_diagnosis_rules', 'system_diagnosis_rules.id', 'patient_evaluations.rule_id')
+        .where('patient_evaluations.id', '=', evaluation.id)
+        .select('system_diagnosis_rules.certainty')
+        .executeTakeFirst()
+      assertEquals(rule?.certainty, 'possible')
+
       // The evidence comes back in no particular order, so sort it
       const sorted_evidence = [...evaluation.destination_relations]
         .sort((a, b) => a.specific_snomed_concept_name.localeCompare(b.specific_snomed_concept_name))

@@ -160,9 +160,12 @@ export function inverseSExpression(node: AnyNode): string {
       if (node.possible) parts.push('possible')
       const joined_parts = `${parts.join(' ')}`
       switch (node.history) {
-        case 'active': return `(active_condition ${joined_parts})`
-        case 'ever': return `(history (condition ${joined_parts}))`
-        case 'this_encounter': return `(condition ${joined_parts})`
+        case 'active':
+          return `(active_condition ${joined_parts})`
+        case 'ever':
+          return `(history (condition ${joined_parts}))`
+        case 'this_encounter':
+          return `(condition ${joined_parts})`
         default: {
           const _exhaustive: never = node
           // deno-lint-ignore no-explicit-any

@@ -32,6 +32,7 @@ const concept_to_certainty_qualifier_map = Object.fromEntries(
 type PresentDiagnosis = {
   id: string
   certainty: 'definite' | 'probable' | 'equivocal' | 'possible' | 'improbable'
+  rule_id: string | null
 }
 
 type InsertDiagnosisResult = {
@@ -45,13 +46,14 @@ function presentDiagnosis(
   present_diagnosis: {
     id: string
     value: JsonValue
+    rule_id: string | null
   } | undefined,
-) {
+): PresentDiagnosis | undefined {
   if (!present_diagnosis) return
   assert(isObjectLike(present_diagnosis.value))
   assert(isKeyOf(present_diagnosis.value.name, concept_to_certainty_qualifier_map))
   const certainty = concept_to_certainty_qualifier_map[present_diagnosis.value.name]
-  return { id: present_diagnosis.id, certainty }
+  return { id: present_diagnosis.id, certainty, rule_id: present_diagnosis.rule_id }
 }
 
 function shouldInsertNewDiagnosisAsPresentDiagnosisIsNonExistentOrLowerCertainty(
@@ -91,9 +93,12 @@ export const system_diagnosis_rules = {
       patient_age_determination,
       matching_finding_ids,
       diagnosis_node,
+      rule_id,
     }: Pick<RuleRunnerInput, 'patient_id' | 'patient_encounter_id' | 'patient_age_determination'> & {
       matching_finding_ids: string[]
       diagnosis_node: ReturnType<typeof diagnosisToEvaluation>
+      // The rule the diagnosis is attributed to
+      rule_id: string
     },
   ): Promise<InsertedDiagnosis> {
     assert(diagnosis_node.value_snomed_concept)
@@ -110,6 +115,7 @@ export const system_diagnosis_rules = {
       patient_encounter_id,
       evaluation: diagnosis_node,
       by_system: true,
+      rule_id,
       patient_age_determination,
     })
       .with(
@@ -184,6 +190,7 @@ export const system_diagnosis_rules = {
         diagnosis_node,
       ).select([
         'patient_records_aggregated.value',
+        'patient_evaluations.rule_id',
       ])
         .orderBy('patient_records_aggregated.created_at', 'desc')
         .limit(1)
@@ -206,6 +213,7 @@ export const system_diagnosis_rules = {
         ...input,
         diagnosis_node,
         matching_finding_ids,
+        rule_id: highest_certainty_rule.id,
       })
 
       return {
@@ -254,7 +262,7 @@ export const system_diagnosis_rules = {
       input,
       diagnosisToEvaluation({ snomed_concept }),
     )
-      .select(['patient_records_aggregated.value'])
+      .select(['patient_records_aggregated.value', 'patient_evaluations.rule_id'])
       .orderBy('patient_records_aggregated.created_at', 'desc')
       .limit(1)
       .executeTakeFirst()
@@ -280,10 +288,17 @@ export const system_diagnosis_rules = {
       `Task "${task_description_completed}" was answered without any of its findings being recorded as No`,
     )
 
+    // Ruling out the possible diagnosis is attributed to the rule that made it possible
+    assert(
+      latest_diagnosis.rule_id,
+      `The possible ${snomed_concept.name} diagnosis ${latest_diagnosis.id} was not made by a system diagnosis rule, so ruling it out cannot be attributed to one`,
+    )
+
     const improbable_diagnosis = await system_diagnosis_rules.insertOne(trx, {
       ...input,
       diagnosis_node: diagnosisToEvaluation({ snomed_concept, certainty_qualifier: 'improbable' }),
       matching_finding_ids: explicit_no_findings.contributing_records,
+      rule_id: latest_diagnosis.rule_id,
     })
 
     return `Inserted 1 improbable diagnosis(es): ${improbable_diagnosis.record_id}`

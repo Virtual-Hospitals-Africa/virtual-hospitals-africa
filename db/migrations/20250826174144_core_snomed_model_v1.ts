@@ -1,4 +1,3 @@
-
 import type { DB } from '../../db.d.ts'
 import { Kysely, sql } from 'kysely'
 import { createPointerTable, createStandardTable } from '../createTable.ts'
@@ -185,8 +184,7 @@ export async function up(db: Kysely<DB>) {
           'boolean',
           (col) => col.notNull(),
         )
-        .addColumn('system_priority_evaluation_id', 'varchar(255)', (col) => col.references('system_priority_evaluations.id').onDelete('cascade'))
-        .addColumn('system_diagnosis_rule_id', 'varchar(255)', (col) => col.references('system_diagnosis_rules.id').onDelete('cascade'))
+        .addColumn('rule_id', 'varchar(255)', (col) => col.references('rules.id').onDelete('cascade'))
         // more such relations can be declared using patient_record_relations,
         // but evaluations are always made because of at least one other record
         .addColumn(
@@ -203,19 +201,9 @@ export async function up(db: Kysely<DB>) {
         .addCheckConstraint(
           'by_system_is_rule',
           sql`(
-            by_system = (system_priority_evaluation_id is not null or system_diagnosis_rule_id is not null)
+            by_system = (rule_id is not null)
           )`,
-        )
-        .addCheckConstraint(
-          'evaluation_is_not_both_system_priority_and_diagnosis_rule',
-          sql`(
-            not (
-              (system_priority_evaluation_id is not null) and 
-              (system_diagnosis_rule_id is not null)
-            )
-          )`,
-        )
-      ,
+        ),
   )
 
   await createPointerTable(

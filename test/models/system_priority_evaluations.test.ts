@@ -67,6 +67,7 @@ async function insertFindingsAndEvaluatePriority(
 
   const triage_levels = await trx.selectFrom('patient_triage_level')
     .innerJoin('patient_records', 'patient_records.id', 'patient_triage_level.id')
+    .innerJoin('patient_evaluations', 'patient_evaluations.id', 'patient_triage_level.id')
     .innerJoin(
       'snomed_inferred_canonical_name_and_category',
       'snomed_inferred_canonical_name_and_category.id',
@@ -74,7 +75,7 @@ async function insertFindingsAndEvaluatePriority(
     )
     .where('patient_records.patient_encounter_id', '=', patient_encounter_id)
     .select([
-      'patient_triage_level.system_priority_evaluation_id',
+      'patient_evaluations.rule_id',
       'snomed_inferred_canonical_name_and_category.name as priority',
     ])
     .execute()
@@ -117,7 +118,7 @@ describeParallel('db/models/system_priority_evaluations.ts', () => {
       const [triage_level] = triage_levels
       assert(triage_level)
       assertEquals(triage_level.priority, 'Urgent')
-      assert(triage_level.system_priority_evaluation_id, 'Triage level should be attributed to the system_priority_evaluation rule')
+      assert(triage_level.rule_id, 'Triage level should be attributed to the system_priority_evaluation rule')
     },
   )
 })

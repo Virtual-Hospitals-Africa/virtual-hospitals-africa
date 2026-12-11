@@ -16,6 +16,7 @@ import { patient_evaluation_scores } from '../db/models/patient_evaluation_score
 import { patient_triage } from '../db/models/patient_triage.ts'
 import { EVALUATION_ACTION, TRIAGE_INDEX } from '../shared/snomed_concepts.ts'
 import { triageLevelFromTEWSTotal } from '../shared/vitals.ts'
+import { SATS_2023_RULE_NAME } from '../shared/sats.ts'
 import { system_diagnosis_rules } from '../db/models/system_diagnosis_rules.ts'
 import { task_description_validator } from '../shared/tasks.ts'
 
@@ -109,6 +110,7 @@ export const EVENTS = {
             patient_id,
             patient_encounter_id,
             by_system: true,
+            rule_id: SATS_2023_RULE_NAME,
             evaluates_record_id: procedure_id,
             evaluation: `(evaluation ${EVALUATION_ACTION.s_expression} ${TRIAGE_INDEX.s_expression})`,
           },
@@ -120,6 +122,7 @@ export const EVENTS = {
           patient_encounter_id,
           procedure_id,
           by_system: true,
+          rule_id: SATS_2023_RULE_NAME,
           evaluates_record_ids: [score_evaluation.evaluation_id],
           triage_level,
         })

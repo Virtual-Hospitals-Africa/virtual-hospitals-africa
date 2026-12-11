@@ -176,6 +176,8 @@ export const additional_tasks = {
           patient_id,
           patient_encounter_id,
           by_system: true,
+          // A task's id is the id of the rule that made it
+          rule_id: task.id,
           evaluation: `(evaluation ${ACTION_STATUS.s_expression} ${TO_BE_DONE.s_expression})`,
           value: {
             type: 'task' as const,
