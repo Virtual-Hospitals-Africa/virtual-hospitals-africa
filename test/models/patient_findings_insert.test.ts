@@ -15,6 +15,7 @@ import { insertable_finding_base, measurement_comparator } from '../../shared/s_
 import { VITAL_MEASUREMENTS_SNOMED_CONCEPTS, VITALS_COMPUTED_SNOMED_CONCEPTS } from '../../shared/vitals.ts'
 import generateUUID from '../../util/uuid.ts'
 import { InsertedRecord } from '../../db/models/patient_findings.ts'
+import { SATS_2023_RULE_NAME } from '../../shared/sats.ts'
 import { TrxOrDb } from '../../types.ts'
 
 const WARNING_SIGNS_STEP = WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs
@@ -164,7 +165,7 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
           patient_findings.insertManyNegative(db, {
             ...common(s),
             // @ts-expect-error a priority is not allowed on a negative finding
-            findings: [{ ...negative(BITE_WOUND_S_EXPRESSION), priority: { level: 'Urgent', by_system: true } }],
+            findings: [{ ...negative(BITE_WOUND_S_EXPRESSION), priority: { level: 'Urgent', by_system: true, rule_id: SATS_2023_RULE_NAME } }],
           }),
         Error,
         'priority or score',
@@ -266,7 +267,7 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
         ...common(s),
         finding: {
           ...positive(BITE_WOUND_S_EXPRESSION),
-          priority: { level: 'Urgent', by_system: true },
+          priority: { level: 'Urgent', by_system: true, rule_id: SATS_2023_RULE_NAME },
           score: { value: 2, evaluation_snomed_concept_id: SEVERITY_SCORE.id },
         },
       })
@@ -325,7 +326,7 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
       const s = await setup()
       const { records } = await patient_findings.insertMeasurements(db, {
         ...common(s),
-        measurements: [{ ...measurement(RESPIRATORY_RATE_8), score: 3, priority: { level: 'Very urgent', by_system: true } }],
+        measurements: [{ ...measurement(RESPIRATORY_RATE_8), score: 3, priority: { level: 'Very urgent', by_system: true, rule_id: SATS_2023_RULE_NAME } }],
       })
       const id = onlyRecord(records).id
       const scores = await db.selectFrom('patient_evaluations')
@@ -510,7 +511,7 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
         () =>
           patient_findings.insertMany(db, {
             ...common(s),
-            findings: [{ ...negative(BITE_WOUND_S_EXPRESSION), priority: { level: 'Urgent', by_system: true } }],
+            findings: [{ ...negative(BITE_WOUND_S_EXPRESSION), priority: { level: 'Urgent', by_system: true, rule_id: SATS_2023_RULE_NAME } }],
           }),
         Error,
         'only inserts positive findings',

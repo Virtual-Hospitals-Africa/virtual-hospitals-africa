@@ -9,6 +9,7 @@ import { parseWithSchema } from '../../shared/s_expression.ts'
 import { any_query_evidence } from '../../shared/s_expression_schemas.ts'
 import { SELF_REPORTED_QUALIFIER, STATUS_ATTRIBUTE } from '../../shared/snomed_concepts.ts'
 import { TrxOrDb } from '../../types.ts'
+import { anySystemDiagnosisRuleId } from './system_diagnosis_rule.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
 import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest, insertReturningSeekingTreatmentWithEmployeeForTest } from './workflows.ts'
 
@@ -221,6 +222,7 @@ export class Scenario {
       patient_id: this.patient_id,
       patient_encounter_id: this.encounter(name).patient_encounter_id,
       by_system: true,
+      rule_id: await anySystemDiagnosisRuleId(db),
       patient_age_determination: 'adult',
       evaluates_record_id: evidence.id,
       evaluation,

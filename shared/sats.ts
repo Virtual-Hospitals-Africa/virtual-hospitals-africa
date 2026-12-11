@@ -3,6 +3,8 @@ import { EvaluatedRecord, Maybe, Priority, Values } from '../types.ts'
 import { ORDERED_PRIORITIES, PRIORITY_COLORS, priorityColors } from './priorities.ts'
 import { errorMessageWithJsonContext } from '../util/errorMessageWithJsonContext.ts'
 
+export const SATS_2023_RULE_NAME = 'SATS 2023'
+
 export function scoreAsPriority(score: Maybe<number>) {
   switch (score) {
     case null:

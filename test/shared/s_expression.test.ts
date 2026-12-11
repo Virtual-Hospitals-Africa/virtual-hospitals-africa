@@ -118,7 +118,7 @@ describe('shared/s_expression.ts', () => {
           category: 'observable entity',
         },
         subject: {
-          atom: 'active_condition',
+          atom: 'condition',
           snomed_concept: {
             atom: 'snomed_concept',
             name: 'Constipation',
