@@ -138,7 +138,7 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
         comparator: due_to.atom,
         duration: due_to.duration,
         always_applies_if_present: true,
-        history: 'this_encounter'
+        history: 'this_encounter',
       }]
     }
     case 'or': {

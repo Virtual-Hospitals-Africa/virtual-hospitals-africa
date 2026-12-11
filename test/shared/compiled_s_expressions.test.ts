@@ -20,11 +20,7 @@ import { assert } from 'std/assert/assert.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import { allEvidenceToLookFor, allPositiveEvidenceToLookFor } from '../../db/models/s_expression_evidence.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
-import {
-  ALL_ASSESSMENT_OPTIONS_PARSED,
-  VITALS_COMPUTED_SNOMED_CONCEPT_NAMES,
-  VITALS_SHARED_SNOMED_CONCEPT_NAMES,
-} from '../../shared/vitals.ts'
+import { ALL_ASSESSMENT_OPTIONS_PARSED, VITALS_COMPUTED_SNOMED_CONCEPT_NAMES, VITALS_SHARED_SNOMED_CONCEPT_NAMES } from '../../shared/vitals.ts'
 import { isCheckFor } from '../../db/models/additional_tasks.ts'
 import compactMap from '../../util/compactMap.ts'
 import { allConceptsToLookFor } from '../../shared/s_expression_concepts.ts'
