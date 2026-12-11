@@ -85,9 +85,9 @@ export default HealthWorkerHomePage(
       : []
 
     return (
-      <div className='flex gap-x-4'>
+      <div className='flex gap-x-4 max-md:flex-col max-md:gap-y-4'>
         <ScheduleForm
-          className='w-1/2'
+          className='w-1/2 max-md:w-full'
           patient={patient}
           health_worker={health_worker}
           date={search.date}
@@ -99,7 +99,7 @@ export default HealthWorkerHomePage(
             patient_id={patient?.id}
             appointments={slots}
             url={ctx.url}
-            className='w-1/2'
+            className='w-1/2 max-md:w-full'
           />
         )}
       </div>

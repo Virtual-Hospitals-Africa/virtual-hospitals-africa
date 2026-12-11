@@ -23,7 +23,7 @@ export default function OrganizationConsumableForm(
       <div>
         <Form method='post'>
           <div className='flex flex-col w-full gap-2'>
-            <FormRow>
+            <FormRow className='max-md:flex-col max-md:gap-2'>
               <AsyncSearch
                 search_route='/app/consumables'
                 name='consumable'
@@ -40,7 +40,7 @@ export default function OrganizationConsumableForm(
                 addable
               />
             </FormRow>
-            <FormRow>
+            <FormRow className='max-md:flex-col max-md:gap-2'>
               <NumberInput
                 name='quantity'
                 label='Quantity'

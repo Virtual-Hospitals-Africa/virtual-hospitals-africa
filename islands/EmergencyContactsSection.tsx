@@ -48,7 +48,7 @@ export default function EmergencyContactSection({
         <div key={index} className='space-y-3'>
           {index > 0 && <div className='border-t border-gray-200 pt-4' />}
 
-          <FormRow>
+          <FormRow className='max-md:flex-col max-md:gap-3'>
             <TextInput
               name={`emergency_contacts[${index}].name`}
               label='Name'
