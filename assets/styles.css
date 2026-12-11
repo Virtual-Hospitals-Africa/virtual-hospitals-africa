@@ -68,9 +68,16 @@
 }
 
 /* Mobile patient drawer. Desktop keeps the in-flow side column via md:contents.
-   Collapsed, the sheet is only as tall as its summary and stays on the bottom
-   edge. It does not use a measured height, which was shifting it after load. */
+   Collapsed, only the patient row under the header shows. Expanded, the sheet
+   is fixed from 5dvh to the bottom edge. It does not use a measured height,
+   which was shifting it after load. */
 @media (width < 48rem) {
+  /* The fixed workflow action bar, excluding the safe area. The workflow
+     scroll area reserves the same height so its last field stays visible. */
+  :root {
+    --bottom-bar-h: 3.5rem;
+  }
+
   .patient-drawer-sheet {
     top: auto;
     height: auto;
