@@ -37,7 +37,7 @@ export function inverseSExpression(node: AnyNode): string {
 
     case 'finding': {
       if (node.existence === 'No') {
-        return `(no ${inverseSExpression({ ...node, existence: 'Yes' })})`
+        return `(no ${inverseSExpression({ ...node, existence: 'Yes', value_snomed_concept: null })})`
       }
       if (node.specific_snomed_concept && node.specific_snomed_concept.name === ALLERGIC_CONDITION.name) {
         if (node.attributes.length) {
@@ -155,10 +155,27 @@ export function inverseSExpression(node: AnyNode): string {
       return `(measurement ${snomedConceptToString(node.snomed_concept)} ${node.units})`
     }
 
-    case 'active_condition': {
-      const parts: string[] = ['active_condition', snomedConceptToString(node.snomed_concept)]
+    case 'condition': {
+      const parts: string[] = [snomedConceptToString(node.snomed_concept)]
       if (node.possible) parts.push('possible')
-      return `(${parts.join(' ')})`
+      const condition = `(condition ${parts.join(' ')})`
+      const with_history = (() => {
+        switch (node.history) {
+          case 'active':
+            return `(active ${condition})`
+          case 'ever':
+            return `(history ${condition})`
+          case 'this_encounter':
+            return condition
+          default: {
+            const _exhaustive: never = node
+            // deno-lint-ignore no-explicit-any
+            throw new Error(`Unknown history type: ${(_exhaustive as any).history}`)
+          }
+        }
+      })()
+      // (no (active (condition X))) and (no (history (condition X))) parse back to the negative node
+      return node.negative ? `(no ${with_history})` : with_history
     }
 
     case 'timestamp_of_event': {

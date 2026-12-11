@@ -114,10 +114,15 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, opts: EncounterSearch) {
             'patient_records.value_snomed_concept_id',
             'snomed_inferred_canonical_name_and_category.id',
           )
+          .innerJoin(
+            'patient_evaluations',
+            'patient_evaluations.id',
+            'patient_triage_level.id',
+          )
           .leftJoin(
             'system_priority_evaluations',
             'system_priority_evaluations.id',
-            'patient_triage_level.system_priority_evaluation_id',
+            'patient_evaluations.rule_id',
           )
           .leftJoin(
             'rules',

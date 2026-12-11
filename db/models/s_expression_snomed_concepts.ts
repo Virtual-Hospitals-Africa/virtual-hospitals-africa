@@ -5,7 +5,7 @@ import { isAtom, parseWithSchema } from '../../shared/s_expression.ts'
 import { any_query_single, AnyNode, Lang } from '../../shared/s_expression_schemas.ts'
 import type { DB } from '../../db.d.ts'
 import isKeyOf from '../../util/isKeyOf.ts'
-import { activeConditionAsOr } from '../../shared/s_expression_active_condition_as_or.ts'
+import { conditionAsOr } from '../../shared/s_expression_condition_as_or.ts'
 
 export function snomedConceptId(
   snomed_concept: Lang['snomed_concept'],
@@ -39,10 +39,7 @@ type PredicateAtom =
   | 'procedure'
   | 'evaluation'
   | 'measurement'
-  // | 'not'
-  // | 'or'
-  // | 'and'
-  | 'active_condition'
+  | 'condition'
 
 const PREDICATE_BUILDERS = {
   finding(column_ref, { specific_snomed_concept, qualifiers, attributes }) {
@@ -64,25 +61,8 @@ const PREDICATE_BUILDERS = {
       specific_snomed_concept: snomed_concept,
     })
   },
-  // not(column_ref, { expression }) {
-  //   const inner_predicate = internalBuildExpressionPredicate(
-  //     column_ref,
-  //     expression,
-  //   )
-  //   return sql<boolean>`NOT (${inner_predicate})`
-  // },
-  // or(column_ref, { expressions }) {
-  //   if (expressions.length === 0) return sql<boolean>`false`
-  //   const predicates = expressions.map((expr) => internalBuildExpressionPredicate(column_ref, expr))
-  //   return sql<boolean>`(${sql.join(predicates, sql` OR `)})`
-  // },
-  // and(column_ref, { expressions }) {
-  //   if (expressions.length === 0) return sql<boolean>`true`
-  //   const predicates = expressions.map((expr) => internalBuildExpressionPredicate(column_ref, expr))
-  //   return sql<boolean>`(${sql.join(predicates, sql` AND `)})`
-  // },
-  active_condition(column_ref, active_condition) {
-    return internalBuildExpressionPredicate(column_ref, activeConditionAsOr(active_condition))
+  condition(column_ref, condition) {
+    return internalBuildExpressionPredicate(column_ref, conditionAsOr(condition))
   },
 } satisfies {
   [T in PredicateAtom]: (

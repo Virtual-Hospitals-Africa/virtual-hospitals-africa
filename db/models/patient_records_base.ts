@@ -22,9 +22,12 @@ type MarkInvalidSharedOpts =
   & ({
     employment_id: string
     by_system?: never
+    rule_id?: never
   } | {
     employment_id?: never
     by_system: true
+    // The rule that made the record invalid
+    rule_id: string
   })
 
 function markInvalid(
@@ -38,6 +41,7 @@ function markInvalid(
     patient_encounter_id,
     employment_id,
     by_system,
+    rule_id,
     procedure_id,
     altered_record_ids,
     snomed_concept,
@@ -57,14 +61,20 @@ function markInvalid(
     root_snomed_concept_id: EVALUATION_ACTION.id,
     specific_snomed_concept_id: RECORD_NOW_INVALID[snomed_concept].id,
   }))
+
   const evaluations = zip(altered_record_ids, records).map(([altered_record_id, { id }]) => ({
     id,
     employment_id,
     procedure_id,
     evaluates_record_id: altered_record_id,
     by_system: by_system || false,
+    rule_id,
   })).toArray()
 
+  /* TODO revisit this - a diagnosis could still be valid based on _other_ evidence
+     Options to resolve this might include:
+      - leaving the diagnoses in place (here), firing a mark invalid event and then having
+  */
   return trx.with('affected_diagnoses', () =>
     patient_evaluations.distinctIds(
       trx,
@@ -102,7 +112,7 @@ function markInvalid(
         ))
     .with('inserting_altered_diagnosis_evaluations', (qb) =>
       qb.insertInto('patient_evaluations')
-        .columns(['id', 'employment_id', 'procedure_id', 'evaluates_record_id', 'by_system'])
+        .columns(['id', 'employment_id', 'procedure_id', 'evaluates_record_id', 'by_system', 'rule_id'])
         .expression(
           qb.selectFrom('affected_diagnoses')
             .select([
@@ -111,6 +121,7 @@ function markInvalid(
               sql.lit(procedure_id ?? null).as('procedure_id'),
               'affected_diagnoses.id as evaluates_record_id',
               sql.lit(by_system || false).as('by_system'),
+              sql.lit(rule_id ?? null).as('rule_id'),
             ]),
         ))
     .with('inserting_records', (qb) =>

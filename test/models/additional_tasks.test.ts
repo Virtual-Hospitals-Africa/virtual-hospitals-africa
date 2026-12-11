@@ -8,6 +8,7 @@ import { assert } from 'std/assert/assert.ts'
 import { snomed_concept_id } from '../../util/validators.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { patient_evaluations } from '../../db/models/patient_evaluations.ts'
+import { anySystemDiagnosisRuleId } from '../_helpers/system_diagnosis_rule.ts'
 import { patient_findings } from '../../db/models/patient_findings.ts'
 import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from 'test/_helpers/workflows.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
@@ -120,6 +121,7 @@ describeParallel('db/models/additional_tasks.ts', () => {
         patient_id,
         patient_encounter_id,
         by_system: true,
+        rule_id: await anySystemDiagnosisRuleId(db),
         patient_age_determination: 'adult',
         evaluates_record_id: inserted_finding.id,
         evaluation: `(diagnosis (snomed_concept "Anaphylaxis" "disorder") possible)`,
@@ -179,7 +181,7 @@ describeParallel('db/models/additional_tasks.ts', () => {
         {
           description: 'Display medical guidance for Anaphylaxis',
           due_to: {
-            atom: 'active_condition',
+            atom: 'condition',
             snomed_concept: {
               atom: 'snomed_concept',
               name: 'Anaphylaxis',

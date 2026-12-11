@@ -35,6 +35,7 @@ import { FINDING_MATCH_TYPES, MEASUREMENT_MATCH_TYPES, withTaggingOfInsertedReco
 import { patient_procedures } from './patient_procedures.ts'
 import { pMap } from '../../util/inParallel.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
+import { SATS_2023_RULE_NAME } from '../../shared/sats.ts'
 
 export type PatientFindingsSearch = PatientRecordsSearch & {
   procedure_id?: string | IdSelection
@@ -50,13 +51,23 @@ type InsertCommon = {
   patient_encounter_employee_id: string
 }
 
+export type PriorityToInsert =
+  & { level: Priority }
+  & (
+    {
+      by_system: false
+      rule_id?: never
+    } | {
+      // A priority set by the system is attributed to the rule that set it
+      by_system: true
+      rule_id: string
+    }
+  )
+
 export type FindingNodeToInsert = InsertableFindingBase & {
   // Callers may supply the record id, as when the frontend generates it ahead of time
   id?: string
-  priority?: Maybe<{
-    level: Priority
-    by_system: boolean
-  }>
+  priority?: Maybe<PriorityToInsert>
   score?: {
     value: number | null
     evaluation_snomed_concept_id: string
@@ -64,10 +75,7 @@ export type FindingNodeToInsert = InsertableFindingBase & {
 }
 
 export type MeasurementToInsert = MeasurementComparison & {
-  priority?: Maybe<{
-    level: Priority
-    by_system: boolean
-  }>
+  priority?: Maybe<PriorityToInsert>
   score?: number | null
 }
 
@@ -296,6 +304,7 @@ function insertSansDueTo(
         id: triage_level_evaluation_id,
         employment_id: priority.by_system ? null : employment_id,
         by_system: priority.by_system,
+        rule_id: priority.rule_id,
         procedure_id,
       })
 
@@ -341,6 +350,8 @@ function insertSansDueTo(
           evaluates_record_id: record_id,
           employment_id: null,
           by_system: true,
+          // Scores are the SATS scores
+          rule_id: SATS_2023_RULE_NAME,
           procedure_id,
         })
 

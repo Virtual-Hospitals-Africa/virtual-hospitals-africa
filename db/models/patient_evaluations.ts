@@ -35,9 +35,12 @@ export type PatientEvaluationInsert =
     {
       employment_id: string
       by_system?: never
+      rule_id?: never
     } | {
       employment_id?: never
       by_system: true
+      // The rule that made the evaluation. The by_system_is_rule constraint requires it exactly when by_system is true.
+      rule_id: string
     }
   )
 
@@ -66,6 +69,7 @@ export function insertOneNestedQuery(
     evaluation,
     employment_id,
     by_system,
+    rule_id,
     value,
     patient_age_determination,
   }: PatientEvaluationInsert,
@@ -91,6 +95,7 @@ export function insertOneNestedQuery(
           employment_id,
           evaluates_record_id,
           by_system: by_system || false,
+          rule_id,
         }).returning('id'),
   )
     .with(

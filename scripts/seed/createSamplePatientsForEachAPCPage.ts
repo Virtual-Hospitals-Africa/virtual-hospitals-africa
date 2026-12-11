@@ -16,7 +16,7 @@ import {
   DEFAULT_MEASUREMENTS,
   setupTriage,
 } from '../../test/web/patients/open_encounter/triage/_setup.ts'
-import { VITAL_MEASUREMENTS_SNOMED_CONCEPTS, VitalMeasurement, VITALS_ADULT_SNOMED_CONCEPT_NAMES } from '../../shared/vitals.ts'
+import { VITAL_MEASUREMENTS_SNOMED_CONCEPTS, VitalMeasurement, VITALS_SHARED_SNOMED_CONCEPT_NAMES } from '../../shared/vitals.ts'
 import { COMMON_CONDITIONS, CommonConditionKey } from '../../shared/brief_history.ts'
 import { forEach } from '../../util/inParallel.ts'
 import generateUUID from '../../util/uuid.ts'
@@ -56,9 +56,9 @@ function isVitalsBasedEvidence(evidence: Evidence | QueryableEvidenceNode): bool
   return (
     finding.atom === 'measurement' &&
     finding.snomed_concept != null &&
-    VITALS_ADULT_SNOMED_CONCEPT_NAMES.has(finding.snomed_concept.name)
+    VITALS_SHARED_SNOMED_CONCEPT_NAMES.has(finding.snomed_concept.name)
   ) || (
-    finding.atom === 'active_condition' &&
+    finding.atom === 'condition' &&
     finding.snomed_concept?.name === 'Fever'
   )
 }
@@ -95,7 +95,7 @@ export function taskAsTestCase(task_node: Lang['task'], task_file_path: string) 
 
   for (const evidence of allEvidenceToLookFor(task_node.due_to)) {
     if (!isVitalsBasedEvidence(evidence)) {
-      if (evidence.atom === 'active_condition') {
+      if (evidence.atom === 'condition') {
         const key = COMMON_CONDITION_BY_SNOMED_NAME.get(evidence.snomed_concept.name)
         if (key != null) {
           common_condition_keys.add(key)
@@ -148,7 +148,7 @@ export function taskAsTestCase(task_node: Lang['task'], task_file_path: string) 
           vital_overrides[vital] = vitalValueFromComparison(comparison.atom, threshold)
         }
       }
-    } else if (evidence.atom === 'active_condition' && (evidence as { snomed_concept?: { name: string } }).snomed_concept?.name === 'Fever') {
+    } else if (evidence.atom === 'condition' && (evidence as { snomed_concept?: { name: string } }).snomed_concept?.name === 'Fever') {
       // Fever threshold is 38.5°C, so use 39.0
       vital_overrides['temperature'] = 39.0
     }

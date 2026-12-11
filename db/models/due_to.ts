@@ -4,7 +4,7 @@ import type { DB, PatientEvents, PatientMeasurements, PatientRecordQualifiers, P
 import { AgeDetermination, NonNullableProperty, TrxOrDbOrQueryCreator } from '../../types.ts'
 import { literalBoolean, literalString } from '../helpers.ts'
 import { EVENT, FINDING_SITE, NO_QUALIFIER, QUALIFIER_VALUE, UNKNOWN_QUALIFIER } from '../../shared/snomed_concepts.ts'
-import { InsertableFindingBase, Lang } from '../../shared/s_expression_schemas.ts'
+import { FindingOrConditionHistory, InsertableFindingBase, Lang } from '../../shared/s_expression_schemas.ts'
 import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
 import { assert } from 'std/assert/assert.ts'
@@ -33,7 +33,7 @@ export const FINDING_MATCH_TYPES: readonly DueToMatchType[] = ['finding', 'findi
 export type HypotheticalDueToMatch = {
   due_to_id: string
   s_expression: string
-  history: boolean
+  history: FindingOrConditionHistory
 }
 
 /*
@@ -341,7 +341,7 @@ function matchingQuery<Q extends AnyQueryCreator>(
         )
         .innerJoin('due_to_candidates', 'due_to_candidates.specific_snomed_concept_id', 'specific_descendants.descendant_id')
         .where('due_to.age_determinations', '@>', age_filter)
-        // root is null when the subject was an active_condition
+        // root is null when the subject was an condition
         .where((eb) =>
           eb.or([
             eb('due_to_event_time_comparisons.root_snomed_concept_id', 'is', null),
@@ -572,8 +572,8 @@ export const due_to = {
   /*
     Which due_tos a diagnosis the rules would record, but have not, would satisfy. The certainty
     is part of the match: (diagnosis X possible) and (diagnosis X probable) are different due_tos,
-    and an active_condition due_to expands to probable and definite (and possible, equivocal only
-    when flagged), see shared/s_expression_active_condition_as_or.ts.
+    and an condition due_to expands to probable and definite (and possible, equivocal only
+    when flagged), see shared/s_expression_condition_as_or.ts.
   */
   forHypotheticalDiagnosis(
     trx: TrxOrDbOrQueryCreator,

@@ -19,8 +19,8 @@ const AGE_DETERMINATIONS: AgeDetermination[] = ['adult', 'older child', 'younger
 function signAppliesForPregnancyValues(sign: WarningSign): boolean[] {
   if (!sign.prompt_when_s_expression && !sign.prompt_when_not_s_expression) return [true, false]
   assert(
-    sign.prompt_when_s_expression === '(active_condition (snomed_concept "Pregnancy" "finding"))' ||
-      sign.prompt_when_not_s_expression === '(active_condition (snomed_concept "Pregnancy" "finding"))',
+    sign.prompt_when_s_expression === '(active (condition (snomed_concept "Pregnancy" "finding")))' ||
+      sign.prompt_when_not_s_expression === '(active (condition (snomed_concept "Pregnancy" "finding")))',
   )
   return [!!sign.prompt_when_s_expression]
 }

@@ -27,6 +27,8 @@ export type EntityType = 'health_worker' | 'regulator'
 
 export type Existence = 'No' | 'Unknown' | 'Yes'
 
+export type FindingOrConditionHistory = 'active' | 'ever' | 'this_encounter'
+
 export type FamilyType =
   | '2 married parents'
   | 'Blended'
@@ -358,7 +360,7 @@ export interface Devices {
 export interface DueTo {
   age_determinations: ArrayType<AgeDetermination>
   created_at: Generated<Timestamp>
-  history: boolean
+  history: FindingOrConditionHistory
   id: Generated<string>
   qualifiers: Generated<string[]>
   s_expression: string
@@ -1100,6 +1102,7 @@ export interface PatientEvaluations {
   evaluates_record_id: string | null
   id: string
   procedure_id: string | null
+  rule_id: string | null
 }
 
 export interface PatientEvaluationScores {
@@ -1353,7 +1356,6 @@ export interface PatientSymptoms {
 export interface PatientTriageLevel {
   created_at: Generated<Timestamp>
   id: string
-  system_priority_evaluation_id: string | null
   target_treatment_time: Timestamp | null
 }
 

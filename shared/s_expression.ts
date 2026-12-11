@@ -148,42 +148,69 @@ function formatSimpleNode(
   return lines
 }
 
-function collectAllIssues(
+type LocatedIssue = { path: PropertyKey[]; issue: z.core.$ZodIssue }
+
+function startsWith(path: ReadonlyArray<PropertyKey>, prefix: ReadonlyArray<PropertyKey>): boolean {
+  return prefix.length <= path.length && prefix.every((key, i) => path[i] === key)
+}
+
+function isAtomMismatch(path: ReadonlyArray<PropertyKey>): boolean {
+  return path.at(-1) === 'atom'
+}
+
+/*
+  Zod keeps validating an object's args after its atom fails to match, and a union reports the
+  issues of every branch it tried. Collected naively, the deepest issue is almost always noise from
+  a branch that never matched the atom in the first place. So once a node's atom fails to match we
+  ignore everything beneath that node, and within a union we only look inside the branches that
+  recognized the node, falling back to every branch when none did.
+*/
+function collectRelevantIssues(
   issues: ReadonlyArray<z.core.$ZodIssue>,
   base_path: ReadonlyArray<PropertyKey>,
-): Array<{ path: PropertyKey[]; issue: z.core.$ZodIssue }> {
-  const result: Array<{ path: PropertyKey[]; issue: z.core.$ZodIssue }> = []
-  for (const issue of issues) {
-    const full_path: PropertyKey[] = [...base_path, ...issue.path]
-    result.push({ path: full_path, issue })
-    // deno-lint-ignore no-explicit-any
-    const a = issue as any
-    const errors = a.errors as ReadonlyArray<ReadonlyArray<z.core.$ZodIssue>> | undefined
-    if (errors) {
-      for (const branch of errors) {
-        result.push(...collectAllIssues(branch, full_path))
-      }
+): LocatedIssue[] {
+  const located = issues.map((issue) => ({ path: [...base_path, ...issue.path], issue }))
+  const unrecognized_nodes = located.filter(({ path }) => isAtomMismatch(path)).map(({ path }) => path.slice(0, -1))
+  const relevant = located.filter(({ path }) =>
+    !unrecognized_nodes.some((node_path) => startsWith(path, node_path) && !(isAtomMismatch(path) && path.length === node_path.length + 1))
+  )
+
+  const result: LocatedIssue[] = []
+  for (const candidate of relevant) {
+    const branches = (candidate.issue as { errors?: ReadonlyArray<ReadonlyArray<z.core.$ZodIssue>> }).errors
+    if (!branches?.length) {
+      result.push(candidate)
+      continue
     }
-    const union_errors = a.unionErrors as ReadonlyArray<{ issues: ReadonlyArray<z.core.$ZodIssue> }> | undefined
-    if (union_errors) {
-      for (const branch of union_errors) {
-        result.push(...collectAllIssues(branch.issues, full_path))
-      }
-    }
+    const branch_candidates = branches.map((branch) => collectRelevantIssues(branch, candidate.path))
+    // A branch failed to recognize the node if it rejected the node's atom or the node as a whole
+    const recognized = branch_candidates.filter((branch) =>
+      !branch.some(({ path }) =>
+        (isAtomMismatch(path) && path.length === candidate.path.length + 1 && startsWith(path, candidate.path)) ||
+        path.length === candidate.path.length
+      )
+    )
+    result.push(...(recognized.length ? recognized : branch_candidates).flat())
   }
   return result
+}
+
+// An unrecognized atom means the node itself failed, so it counts as the node's depth rather than one deeper.
+// This way a node that was recognized but whose args are wrong beats a sibling schema that didn't recognize it at all.
+function effectiveDepth(path: ReadonlyArray<PropertyKey>): number {
+  return isAtomMismatch(path) ? path.length - 1 : path.length
 }
 
 function pickDeepestIssue(
   issues: ReadonlyArray<z.core.$ZodIssue>,
   resolved_target: unknown,
-): { path: PropertyKey[]; issue: z.core.$ZodIssue } {
-  const all = collectAllIssues(issues, [])
+): LocatedIssue {
+  const all = collectRelevantIssues(issues, [])
   let best = all[0]
-  let best_depth = best.path.length
+  let best_depth = effectiveDepth(best.path)
   let best_is_primitive = isPrimitive(getAtPath(resolved_target, best.path))
   for (const candidate of all) {
-    const depth = candidate.path.length
+    const depth = effectiveDepth(candidate.path)
     const value = getAtPath(resolved_target, candidate.path)
     const cand_is_primitive = isPrimitive(value)
     // Prefer deeper paths; at equal depth prefer ones landing on a primitive
@@ -194,6 +221,19 @@ function pickDeepestIssue(
     }
   }
   return best
+}
+
+function pluralizeArguments(count: number): string {
+  return count === 1 ? '1 argument' : `${count} arguments`
+}
+
+function describeOffendingValue(first_pass: SExpressionNode, { path, issue }: LocatedIssue): string {
+  if (issue.code === 'too_big' && issue.origin === 'array' && path.at(-1) === 'args') {
+    const node = getAtPath(first_pass, path.slice(0, -1)) as SExpressionNode
+    return `${pluralizeArguments(node.args.length)} to (${node.atom}), which takes at most ${issue.maximum}`
+  }
+  const actual_value = getAtPath(first_pass, path)
+  return humanReadableJson(actual_value === undefined ? '<undefined>' : actual_value).trimEnd()
 }
 
 function isPrimitive(v: unknown): boolean {
@@ -216,17 +256,15 @@ export function parseWithSchema<Schema extends Values<typeof schemas>>(
     const picked = pickDeepestIssue(second_pass.error.issues, first_pass)
     const offender = findOffender(parsed, picked.path)
     const formatted = formatSimpleNode(parsed, 2, offender).join('\n')
-    const actual_value = getAtPath(first_pass, picked.path)
     throw new Error(
-      `Error parsing\n${formatted}\n\nusing schema ${schema.description}\nsaw: ${
-        humanReadableJson(actual_value === undefined ? '<undefined>' : actual_value).trimEnd()
-      }`,
+      `Error parsing\n${formatted}\n\nusing schema ${schema.description}\nsaw: ${describeOffendingValue(first_pass, picked)}`,
     )
   }
 
   // This will slow things down temporarily, but I want to ensure that these functions work when exercised by real s_expressions
   const normal_form_by_inverse = inverseSExpression(second_pass.data as AnyNode)
   const normalized = fastNormalForm(normal_form_by_inverse)
+  console.log({ normal_form_by_inverse, normalized })
   assertEquals(normal_form_by_inverse, normalized, `${normal_form_by_inverse} ; ${normalized}`)
   return second_pass.data as z.infer<Schema>
 }
@@ -370,6 +408,7 @@ export type Units = typeof UNITS_ARRAY[number]
 
 export function fastNormalize([atom, ...rest]: Exclude<SExpressionSimpleNode, string>): string {
   if (rest.length === 0) return `(${atom})`
+  console.log({ atom, rest })
   const terms = rest.map((item, index) => {
     if (Array.isArray(item)) return fastNormalize(item)
     if (snomed_concept_id.safeParse(item).success) return String(item)
@@ -384,7 +423,7 @@ export function fastNormalize([atom, ...rest]: Exclude<SExpressionSimpleNode, st
     if (atom === 'time_ago' && index === 1) {
       return item
     }
-    if (atom === 'active_condition' && index === 1) {
+    if (atom === 'condition' && index === 1) {
       assert(item === 'possible')
       return item
     }

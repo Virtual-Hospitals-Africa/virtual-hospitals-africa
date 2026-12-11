@@ -101,9 +101,9 @@ describe('shared/s_expression.ts', () => {
     )
   })
 
-  it('parses an event time comparison whose onset subject is an active_condition', () => {
+  it('parses an event time comparison whose onset subject is an active condition', () => {
     const parsed = parseExpressionExpectingAtom(
-      `(>= (onset (active_condition (snomed_concept "Constipation" "finding"))) (time_ago 24 hours))`,
+      `(>= (onset (active (condition (snomed_concept "Constipation" "finding")))) (time_ago 24 hours))`,
       '>=',
     )
     assert(parsed.type === 'event_time_comparison')
@@ -118,7 +118,7 @@ describe('shared/s_expression.ts', () => {
           category: 'observable entity',
         },
         subject: {
-          atom: 'active_condition',
+          atom: 'condition',
           snomed_concept: {
             atom: 'snomed_concept',
             name: 'Constipation',
@@ -131,7 +131,7 @@ describe('shared/s_expression.ts', () => {
     })
     assertEquals(
       inverseSExpression(parsed),
-      `(>= (onset (active_condition (snomed_concept "Constipation" "finding"))) (time_ago 24 hours))`,
+      `(>= (onset (active (condition (snomed_concept "Constipation" "finding")))) (time_ago 24 hours))`,
     )
   })
 
@@ -224,7 +224,7 @@ saw: "not_an_atom"`,
   "Check blood pressure"
   all_ages
   (and
-    (active_condition 38341003)
+    (active (condition 38341003))
   )
   (measure
     (measurement 75367002 mmHg)
@@ -242,8 +242,10 @@ saw: "not_an_atom"`,
     "Check blood pressure"
     all_ages
     (and
-      (active_condition 38341003)
-                        ^ Error
+      (active
+        (condition 38341003)
+                   ^ Error
+      )
     )
     (measure
       (measurement 75367002 mmHg)
@@ -252,6 +254,57 @@ saw: "not_an_atom"`,
 
 using schema any_rule
 saw: "38341003"`,
+      )
+    })
+
+    it('points to an atom that does not exist rather than into its arguments', () => {
+      const result = asResult(() =>
+        parseWithSchema(
+          `(and (active_condition (snomed_concept "Fever" "finding")))`,
+          schemas.any_query_evidence,
+        )
+      )
+      assert(!result.success)
+      assertEquals(
+        result.error.message,
+        `Error parsing
+  (and
+    (active_condition
+     ^ Error
+      (snomed_concept "Fever" "finding")
+    )
+  )
+
+using schema any_query_evidence
+saw: "active_condition"`,
+      )
+    })
+
+    it('points to the expression given too many arguments, not into an argument that parses fine', () => {
+      const result = asResult(() =>
+        parseWithSchema(
+          `(>= (onset (active (condition (snomed_concept "Fever" "finding"))) (time_ago 2 weeks)))`,
+          schemas.any_query_single,
+        )
+      )
+      assert(!result.success)
+      assertEquals(
+        result.error.message,
+        `Error parsing
+  (>=
+    (onset
+     ^ Error
+      (active
+        (condition
+          (snomed_concept "Fever" "finding")
+        )
+      )
+      (time_ago 2 weeks)
+    )
+  )
+
+using schema any_query_single
+saw: 2 arguments to (onset), which takes at most 1`,
       )
     })
   })
