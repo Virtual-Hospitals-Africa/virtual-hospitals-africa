@@ -12,12 +12,10 @@ import { jsonArrayFrom } from '../helpers.ts'
 import { arrayIsEmpty } from '../../util/arraySize.ts'
 import { assert } from 'std/assert/assert.ts'
 
-import { conditionAsOr } from '../../shared/s_expression_condition_as_or.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import { getRuleByDescription } from '../../shared/rules.ts'
 import type { HypotheticalDueToMatch } from './due_to.ts'
-import { NO_QUALIFIER } from '../../shared/snomed_concepts.ts'
 
 type RuleType = 'task' | 'system_priority_evaluation' | 'system_diagnosis_rule'
 
@@ -248,8 +246,9 @@ async function dueToIdsAskingForNo(trx: TrxOrDbOrQueryCreator, negative_record_i
       join
         .onRef('due_to_findings.specific_snomed_concept_id', '=', 'patient_records.specific_snomed_concept_id')
         .onRef('due_to_findings.root_snomed_concept_id', '=', 'patient_records.root_snomed_concept_id'))
+    .innerJoin('due_to', 'due_to.id', 'due_to_findings.id')
     .where('patient_records.id', 'in', negative_record_ids)
-    .where('due_to_findings.value_snomed_concept_id', '=', NO_QUALIFIER.id)
+    .where('due_to.negative', '=', true)
     .select('due_to_findings.id')
     .distinct()
     .execute()
@@ -442,14 +441,12 @@ export function evaluateEvidence(due_to: QueryableEvidenceNode, evidence: Eviden
       return evaluateSingle(diagnosisToEvaluation(due_to), evidence)
 
     case 'condition':
-      return evaluateEvidence(conditionAsOr(due_to), evidence)
-
     case '<':
     case '<=':
     case '=':
     case '>':
     case '>=':
-      // Both measurement and event_time comparisons are resolved in SQL when tagging
+      // Conditions, measurements and event_time comparisons are resolved in SQL when tagging
       // due_tos, so the evidence rows already carry the due_to's s_expression if satisfied
       return evaluateSingle(due_to, evidence)
 

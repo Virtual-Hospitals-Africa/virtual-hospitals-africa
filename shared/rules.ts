@@ -2,7 +2,6 @@ import { assert } from 'std/assert/assert.ts'
 import { AgeDetermination, Comparator } from '../db.d.ts'
 
 import { diagnosisToEvaluation } from './diagnosis.ts'
-import { conditionAsOr } from './s_expression_condition_as_or.ts'
 import { inverseSExpression } from './s_expression_inverse.ts'
 import { EventTimeComparison, FindingOrConditionHistory, Lang, QueryableEvidenceNode } from './s_expression_schemas.ts'
 import findMatching from '../util/findMatching.ts'
@@ -20,18 +19,20 @@ export type DueToInsert =
     value_snomed_concept: null | Lang['snomed_concept']
     is_somehow_qualified: boolean
     always_applies_if_present: boolean
-    negative: false
+    // A (no X) is a finding with negative: true and no value, rather than the value No
+    negative: boolean
   } & Lang['finding' | 'evaluation'])
-  // A (no X): it has no value to match, so it is kept in due_to_no_findings rather than due_to_findings
-  | ({
-    type: 'no_finding'
+  // A condition is matched as it is, against a finding, a status attribute or a diagnosis, so it has no root or value
+  | {
+    type: 'condition'
     s_expression: string
-    root_snomed_concept: null | Lang['snomed_concept']
     specific_snomed_concept: Lang['snomed_concept']
-    is_somehow_qualified: boolean
+    possible: boolean
+    is_somehow_qualified?: never
     always_applies_if_present: boolean
-    negative: true
-  } & Lang['finding'])
+    history: FindingOrConditionHistory
+    negative: boolean
+  }
   | {
     type: 'finding_site'
     s_expression: string
@@ -91,34 +92,31 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
       }
       assert(due_to.specific_snomed_concept, `Must have a specific_snomed_concept\n${inverseSExpression(due_to)}`)
       const is_somehow_qualified = !!(due_to.attributes.length || due_to.qualifiers.length || due_to.excluding.length)
-      if (due_to.existence === 'No') {
-        return [{
-          ...due_to,
-          type: 'no_finding',
-          s_expression: inverseSExpression(due_to),
-          root_snomed_concept: due_to.root_snomed_concept,
-          specific_snomed_concept: due_to.specific_snomed_concept,
-          is_somehow_qualified,
-          always_applies_if_present: !is_somehow_qualified,
-          history: due_to.history,
-          negative: true,
-        }]
-      }
+      const negative = due_to.existence === 'No'
       return [{
         ...due_to,
         type: 'finding',
         s_expression: inverseSExpression(due_to),
         root_snomed_concept: due_to.root_snomed_concept,
         specific_snomed_concept: due_to.specific_snomed_concept,
-        value_snomed_concept: due_to.value_snomed_concept,
+        // The parsed node carries the value No, but that is what negative says, so the due_to stores no value
+        value_snomed_concept: negative ? null : due_to.value_snomed_concept,
         is_somehow_qualified,
         always_applies_if_present: !is_somehow_qualified,
         history: due_to.history,
-        negative: false,
+        negative,
       }]
     }
     case 'condition': {
-      return dueToInsert(conditionAsOr(due_to))
+      return [{
+        type: 'condition',
+        s_expression: inverseSExpression(due_to),
+        specific_snomed_concept: due_to.snomed_concept,
+        possible: due_to.possible,
+        always_applies_if_present: true,
+        history: due_to.history,
+        negative: due_to.negative,
+      }]
     }
     case 'evaluation': {
       assert(due_to.specific_snomed_concept, `Must have a specific_snomed_concept\n${inverseSExpression(due_to)}`)

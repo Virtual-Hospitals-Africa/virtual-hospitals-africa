@@ -7,12 +7,22 @@ import { isAtom, parseWithSchema } from '../../shared/s_expression.ts'
 import { deduplicate, isExpression } from '../helpers.ts'
 import { any_query_single, EventTimeComparison, FindingOrConditionHistory, Lang, QueryableSingleNode } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpressions } from '../../shared/s_expression_inverse.ts'
-import { DUE_TO, EVENT, MEASUREMENT_FINDING, QUALIFIER_VALUE, RELATIONSHIP, RESOLVED } from '../../shared/snomed_concepts.ts'
+import {
+  CLINICAL_FINDING,
+  DIAGNOSIS,
+  DUE_TO,
+  EVENT,
+  MEASUREMENT_FINDING,
+  OBSOLETE,
+  QUALIFIER_VALUE,
+  RELATIONSHIP,
+  RESOLVED,
+  STATUS_ATTRIBUTE,
+} from '../../shared/snomed_concepts.ts'
 import isKeyOf from '../../util/isKeyOf.ts'
 import isObjectLike from '../../util/isObjectLike.ts'
-import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
+import { CERTAINTY_QUALIFIER_TO_CONCEPT, diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import { humanReadableJson } from '../../util/humanReadableJson.ts'
-import { conditionAsOr } from '../../shared/s_expression_condition_as_or.ts'
 
 type PatientIdentifiers = {
   patient_id: string | IdSelection
@@ -26,12 +36,31 @@ type SatisfyingResult = {
 
 export function nameAndCategorySnomedConceptBase(
   trx: TrxOrDbOrQueryCreator,
-  snomed_concept: Lang['snomed_concept'],
+  snomed_concept: Pick<Lang['snomed_concept'], 'name' | 'category'>,
 ) {
   return trx
     .selectFrom('snomed_inferred_canonical_name_and_category')
     .where('name', '=', snomed_concept.name)
     .where('category', '=', snomed_concept.category)
+    .select('id')
+}
+
+export function nameAndCategorySnomedConceptListBase(
+  trx: TrxOrDbOrQueryCreator,
+  snomed_concepts: Pick<Lang['snomed_concept'], 'name' | 'category'>[],
+) {
+  return trx
+    .selectFrom('snomed_inferred_canonical_name_and_category')
+    .where((eb) =>
+      eb.or(
+        snomed_concepts.map((concept) =>
+          eb.and([
+            eb('name', '=', concept.name),
+            eb('category', '=', concept.category),
+          ])
+        ),
+      )
+    )
     .select('id')
 }
 
@@ -104,6 +133,7 @@ function baseQuery(
 
   const query = trx.selectFrom('patient_records_aggregated')
     .innerJoin('patient_records_still_valid', 'patient_records_aggregated.id', 'patient_records_still_valid.id')
+    .innerJoin('patient_records', 'patient_records.id', 'patient_records_aggregated.id')
     .where('patient_records_aggregated.patient_id', '=', patient_id)
     .$if(
       !!patient_encounter_id && history === 'this_encounter',
@@ -158,7 +188,6 @@ function baseQuery(
       !!value_snomed_concept,
       (qb) =>
         qb
-          .innerJoin('patient_records', 'patient_records.id', 'patient_records_aggregated.id')
           .$if(!exact, (q) =>
             q.innerJoin(
               'snomed_concept_active_descendants_realized as value_descendants',
@@ -193,7 +222,10 @@ function baseQuery(
                 .innerJoin('patient_records as resolved_records', 'resolved_records.id', 'patient_evaluations.id')
                 .innerJoin('patient_records_still_valid as resolved_still_valid', 'resolved_still_valid.id', 'patient_evaluations.id')
                 .where('patient_evaluations.evaluates_record_id', '=', eb.ref('patient_records_aggregated.id'))
-                .where('resolved_records.specific_snomed_concept_id', '=', RESOLVED.id)
+                .where('resolved_records.specific_snomed_concept_id', 'in', [
+                  RESOLVED.id,
+                  OBSOLETE.id,
+                ])
                 .select('patient_evaluations.id'),
             ),
           )
@@ -617,23 +649,33 @@ export const EXPRESSION_BUILDERS = {
   },
   measurement,
   condition(trx, { patient_id, patient_encounter_id }, node) {
-    const condition_as_or = conditionAsOr(node)
-    return baseQuery(trx, { patient_id, patient_encounter_id, history: 'ever' })
-      .where(
-        (eb) =>
-          eb.or(condition_as_or.expressions.map((expression) => (
-            assert(expression.atom === 'finding' || expression.atom === 'diagnosis'),
-              eb(
-                'patient_records_aggregated.id',
-                'in',
-                buildExpression(
-                  trx,
-                  { patient_id, patient_encounter_id },
-                  expression,
-                ),
-              )
-          ))),
+    const certainties = [CERTAINTY_QUALIFIER_TO_CONCEPT['definite'], CERTAINTY_QUALIFIER_TO_CONCEPT['probable']]
+    if (node.possible) {
+      certainties.push(CERTAINTY_QUALIFIER_TO_CONCEPT['equivocal'])
+      certainties.push(CERTAINTY_QUALIFIER_TO_CONCEPT['possible'])
+    }
+    const existence: Existence = node.negative ? 'No' : 'Yes'
+
+    return baseQuery(trx, {
+      patient_id,
+      patient_encounter_id,
+      specific_snomed_concept: node.snomed_concept,
+      history: node.history,
+    })
+      .where((eb) =>
+        eb.or([
+          eb('patient_records_aggregated.root_snomed_concept_id', '=', nameAndCategorySnomedConceptBase(trx, CLINICAL_FINDING)),
+          eb.and([
+            eb('patient_records_aggregated.root_snomed_concept_id', '=', nameAndCategorySnomedConceptBase(trx, STATUS_ATTRIBUTE)),
+            eb('patient_records_aggregated.existence', '=', existence),
+          ]),
+          eb.and([
+            eb('patient_records_aggregated.root_snomed_concept_id', '=', nameAndCategorySnomedConceptBase(trx, DIAGNOSIS)),
+            eb('patient_records.value_snomed_concept_id', 'in', nameAndCategorySnomedConceptListBase(trx, certainties)),
+          ]),
+        ])
       )
+      .where('patient_records_aggregated.existence', '=', existence)
   },
   '>'(trx, patient, node) {
     if (node.type === 'measurement') {

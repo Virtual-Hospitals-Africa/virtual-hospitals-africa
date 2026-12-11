@@ -38,9 +38,14 @@ export function* allEvidenceToLookFor(node: QueryableEvidenceNode): Generator<Ev
 
 export function* allPositiveEvidenceToLookFor(node: QueryableEvidenceNode): Generator<EvidenceNode> {
   for (const evidence of allEvidenceToLookFor(node)) {
-    yield (
-      'existence' in evidence && evidence.existence === 'No' ? { ...evidence, existence: 'Yes', value_snomed_concept: null } : evidence
-    )
+    if ('existence' in evidence && evidence.existence === 'No') {
+      yield { ...evidence, existence: 'Yes', value_snomed_concept: null }
+    } else if (evidence.atom === 'condition' && evidence.negative) {
+      // The question the nurse must be able to answer is whether the condition is present
+      yield { ...evidence, negative: false }
+    } else {
+      yield evidence
+    }
   }
 }
 type Result =

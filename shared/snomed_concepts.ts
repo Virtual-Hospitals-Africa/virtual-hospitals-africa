@@ -756,3 +756,8 @@ export const BODY_MASS_INDEX = asConcept({
   name: 'Body mass index',
   category: 'observable entity' as const,
 })
+export const OBSOLETE = asConcept({
+  id: '41228009',
+  name: 'Obsolete',
+  category: 'qualifier value' as const,
+})

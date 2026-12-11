@@ -117,11 +117,13 @@ describe('shared/rules.ts', () => {
   describe('a (no …) due_to', () => {
     const DIABETES = '(snomed_concept "Diabetes mellitus" "disorder")'
 
-    it('is a no_finding insert, marked negative, that a Yes finding is not', () => {
+    it('is a finding insert marked negative, with no value, that a Yes finding is not', () => {
       const [no_finding, ...rest] = dueToInsert(parseWithSchema(`(no (clinical_finding ${DIABETES}))`, any_query_evidence))
       assertEquals(rest.length, 0)
-      assert(no_finding.type === 'no_finding')
+      assert(no_finding.type === 'finding')
       assertEquals(no_finding.negative, true)
+      // The parsed node's value is No; that is what negative says, so the due_to stores none
+      assertEquals(no_finding.value_snomed_concept, null)
       assertEquals(no_finding.is_somehow_qualified, false)
       assertEquals(no_finding.always_applies_if_present, true)
       assertEquals(no_finding.history, 'this_encounter')
@@ -129,7 +131,7 @@ describe('shared/rules.ts', () => {
 
       const [finding, ...others] = dueToInsert(parseWithSchema(`(clinical_finding ${DIABETES})`, any_query_evidence))
       assertEquals(others.length, 0)
-      assertEquals(finding.type, 'finding')
+      assert(finding.type === 'finding')
       assertEquals(finding.negative, false)
     })
 
@@ -140,18 +142,20 @@ describe('shared/rules.ts', () => {
           any_query_evidence,
         ),
       )
-      assertEquals(no_finding.type, 'no_finding')
+      assert(no_finding.type === 'finding')
+      assertEquals(no_finding.negative, true)
       assertEquals(no_finding.is_somehow_qualified, true)
       assertEquals(no_finding.always_applies_if_present, false)
     })
 
     it('keeps the history of the finding it negates', () => {
       const [no_finding] = dueToInsert(parseWithSchema(`(no (history (clinical_finding ${DIABETES})))`, any_query_evidence))
-      assertEquals(no_finding.type, 'no_finding')
+      assert(no_finding.type === 'finding')
+      assertEquals(no_finding.negative, true)
       assertEquals(no_finding.history, 'ever')
     })
 
-    it('inside an and stays a negative no_finding that does not always apply', () => {
+    it('inside an and stays negative and does not always apply', () => {
       const inserts = dueToInsert(
         parseWithSchema(
           `(and (clinical_finding (snomed_concept "Cough" "finding")) (no (clinical_finding ${DIABETES})))`,
@@ -160,7 +164,7 @@ describe('shared/rules.ts', () => {
       )
       assertEquals(inserts.map((insert) => [insert.type, insert.negative, insert.always_applies_if_present]), [
         ['finding', false, false],
-        ['no_finding', true, false],
+        ['finding', true, false],
       ])
     })
   })

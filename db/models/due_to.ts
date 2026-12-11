@@ -3,17 +3,27 @@ import type { IPostgresInterval } from 'postgres-interval'
 import type { DB, PatientEvents, PatientMeasurements, PatientRecordQualifiers, PatientRecords } from '../../db.d.ts'
 import { AgeDetermination, NonNullableProperty, TrxOrDbOrQueryCreator } from '../../types.ts'
 import { literalBoolean, literalString } from '../helpers.ts'
-import { EVENT, FINDING_SITE, NO_QUALIFIER, QUALIFIER_VALUE, UNKNOWN_QUALIFIER } from '../../shared/snomed_concepts.ts'
+import {
+  CLINICAL_FINDING,
+  DIAGNOSIS,
+  EVENT,
+  FINDING_SITE,
+  NO_QUALIFIER,
+  QUALIFIER_VALUE,
+  STATUS_ATTRIBUTE,
+  UNKNOWN_QUALIFIER,
+  YES_QUALIFIER,
+} from '../../shared/snomed_concepts.ts'
 import { FindingOrConditionHistory, InsertableFindingBase, Lang } from '../../shared/s_expression_schemas.ts'
-import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
+import { CONDITION_DIAGNOSIS_CERTAINTIES, diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
 import { assert } from 'std/assert/assert.ts'
 import { snomedConceptBase } from './s_expression.ts'
 import generateUUID from '../../util/uuid.ts'
 
-export type DueToMatchType = 'finding' | 'measurement' | 'finding_site' | 'event_time_comparison'
+export type DueToMatchType = 'finding' | 'condition' | 'measurement' | 'finding_site' | 'event_time_comparison'
 
-export const ALL_DUE_TO_MATCH_TYPES: readonly DueToMatchType[] = ['finding', 'finding_site', 'measurement', 'event_time_comparison']
+export const ALL_DUE_TO_MATCH_TYPES: readonly DueToMatchType[] = ['finding', 'condition', 'finding_site', 'measurement', 'event_time_comparison']
 
 /*
   A match type can be left out when the records being matched cannot satisfy it, so that the
@@ -28,7 +38,10 @@ export const ALL_DUE_TO_MATCH_TYPES: readonly DueToMatchType[] = ['finding', 'fi
     is empty for them.
 */
 export const MEASUREMENT_MATCH_TYPES: readonly DueToMatchType[] = ['measurement']
-export const FINDING_MATCH_TYPES: readonly DueToMatchType[] = ['finding', 'finding_site', 'event_time_comparison']
+export const FINDING_MATCH_TYPES: readonly DueToMatchType[] = ['finding', 'condition', 'finding_site', 'event_time_comparison']
+
+const DIAGNOSIS_CERTAINTIES_THAT_COUNT = CONDITION_DIAGNOSIS_CERTAINTIES.always.map((concept) => concept.id)
+const DIAGNOSIS_CERTAINTIES_THAT_COUNT_WHEN_POSSIBLE = CONDITION_DIAGNOSIS_CERTAINTIES.when_possible.map((concept) => concept.id)
 
 export type HypotheticalDueToMatch = {
   due_to_id: string
@@ -179,6 +192,8 @@ function matchingQuery<Q extends AnyQueryCreator>(
         )
         .innerJoin('due_to_candidates', 'due_to_candidates.specific_snomed_concept_id', 'specific_descendants.descendant_id')
         .where('due_to.age_determinations', '@>', age_filter)
+        // A (no X) due_to has a null value, which would match any positive candidate, so it must be left out here
+        .where('due_to.negative', '=', false)
         .whereRef('due_to_candidates.root_snomed_concept_id', '=', 'due_to_findings.root_snomed_concept_id')
         .where((eb) =>
           eb.or([
@@ -255,6 +270,115 @@ function matchingQuery<Q extends AnyQueryCreator>(
           literalString('finding' as DueToMatchType).as('type'),
           'due_to.id as due_to_id',
           'due_to_candidates.id as patient_record_id',
+          'due_to.s_expression',
+          'due_to.history',
+        ])
+
+      /*
+        A condition is satisfied by a record of any of three kinds, so it is matched here rather
+        than through due_to_findings, whose rows have a single root and value:
+          - a finding of the concept;
+          - a status attribute of the concept, which is how the brief history page records it;
+          - for a positive condition only, a diagnosis of the concept at a certainty that counts
+            (definite and probable, and with `possible` also equivocal and possible).
+        A negative condition is satisfied by the No forms of the first two. These are written as
+        two branches because the concept hierarchy is walked the opposite way: a Yes on a
+        narrower concept is a Yes on X, but a No on a broader concept is a No on X and a No on a
+        narrower one is not.
+
+        Only the match is made here. Whether a tagged record still counts (a later answer the
+        other way, or an invalid record) is decided where the tags are read.
+      */
+      const by_positive_conditions_query = qb.selectFrom('due_to_conditions')
+        .innerJoin('due_to', 'due_to.id', 'due_to_conditions.id')
+        .innerJoin(
+          'snomed_concept_active_descendants_realized as condition_descendants',
+          'condition_descendants.ancestor_id',
+          'due_to_conditions.specific_snomed_concept_id',
+        )
+        .innerJoin('inserting_records as condition_candidates', 'condition_candidates.specific_snomed_concept_id', 'condition_descendants.descendant_id')
+        .where('due_to.negative', '=', false)
+        .where('due_to.age_determinations', '@>', age_filter)
+        .where((eb) =>
+          eb.or([
+            // A finding, as a due_to_candidates row
+            eb.and([
+              eb('condition_candidates.root_snomed_concept_id', '=', CLINICAL_FINDING.id),
+              eb.or([
+                eb('condition_candidates.value_snomed_concept_id', 'is', null),
+                eb('condition_candidates.value_snomed_concept_id', 'not in', [NO_QUALIFIER.id, UNKNOWN_QUALIFIER.id]),
+              ]),
+            ]),
+            // A status attribute whose value is Yes
+            eb.and([
+              eb('condition_candidates.root_snomed_concept_id', '=', STATUS_ATTRIBUTE.id),
+              eb.exists(
+                descendsFrom(qb, {
+                  ancestor: YES_QUALIFIER.id,
+                  descendant: eb.ref('condition_candidates.value_snomed_concept_id').$notNull(),
+                }),
+              ),
+            ]),
+            // A diagnosis
+            eb.and([
+              eb('condition_candidates.root_snomed_concept_id', '=', DIAGNOSIS.id),
+              eb.or([
+                eb('condition_candidates.value_snomed_concept_id', 'in', DIAGNOSIS_CERTAINTIES_THAT_COUNT),
+                eb.and([
+                  eb('due_to_conditions.possible', '=', true),
+                  eb('condition_candidates.value_snomed_concept_id', 'in', DIAGNOSIS_CERTAINTIES_THAT_COUNT_WHEN_POSSIBLE),
+                ]),
+              ]),
+            ]),
+          ])
+        )
+        .$if(left_out('condition'), (qb) => qb.where(literalBoolean(false)))
+        .select([
+          literalString('condition' as DueToMatchType).as('type'),
+          'due_to.id as due_to_id',
+          'condition_candidates.id as patient_record_id',
+          'due_to.s_expression',
+          'due_to.history',
+        ])
+
+      const by_negative_conditions_query = qb.selectFrom('due_to_conditions')
+        .innerJoin('due_to', 'due_to.id', 'due_to_conditions.id')
+        // The records' concept is the condition's or one of its ancestors
+        .innerJoin(
+          'snomed_concept_active_descendants_realized as no_condition_ancestors',
+          'no_condition_ancestors.descendant_id',
+          'due_to_conditions.specific_snomed_concept_id',
+        )
+        .innerJoin('inserting_records as no_condition_candidates', 'no_condition_candidates.specific_snomed_concept_id', 'no_condition_ancestors.ancestor_id')
+        .where('due_to.negative', '=', true)
+        .where('due_to.age_determinations', '@>', age_filter)
+        .where((eb) =>
+          eb.or([
+            /*
+              A No finding. A qualified No is a statement about that qualified kind only, so it
+              does not say there is no condition at all.
+            */
+            eb.and([
+              eb('no_condition_candidates.root_snomed_concept_id', '=', CLINICAL_FINDING.id),
+              eb('no_condition_candidates.value_snomed_concept_id', '=', NO_QUALIFIER.id),
+              eb.not(eb.exists(
+                eb.selectFrom('due_to_qualifying_records as no_condition_qualifying_records')
+                  .whereRef('no_condition_qualifying_records.qualifies_record_id', '=', 'no_condition_candidates.id')
+                  .select('no_condition_qualifying_records.id'),
+              )),
+            ]),
+            // A status attribute whose value is No. The brief history page also records Self reported on it
+            eb.and([
+              eb('no_condition_candidates.root_snomed_concept_id', '=', STATUS_ATTRIBUTE.id),
+              eb('no_condition_candidates.value_snomed_concept_id', '=', NO_QUALIFIER.id),
+            ]),
+          ])
+        )
+        .$if(left_out('condition'), (qb) => qb.where(literalBoolean(false)))
+        .select([
+          literalString('condition' as DueToMatchType).as('type'),
+          'due_to.id as due_to_id',
+          'no_condition_candidates.id as patient_record_id',
           'due_to.s_expression',
           'due_to.history',
         ])
@@ -390,6 +514,8 @@ function matchingQuery<Q extends AnyQueryCreator>(
         ])
 
       return by_findings_query
+        .unionAll(by_positive_conditions_query)
+        .unionAll(by_negative_conditions_query)
         .unionAll(by_finding_sites_query)
         .unionAll(by_measurements_query)
         .unionAll(by_event_time_comparisons_query)
@@ -572,8 +698,8 @@ export const due_to = {
   /*
     Which due_tos a diagnosis the rules would record, but have not, would satisfy. The certainty
     is part of the match: (diagnosis X possible) and (diagnosis X probable) are different due_tos,
-    and an condition due_to expands to probable and definite (and possible, equivocal only
-    when flagged), see shared/s_expression_condition_as_or.ts.
+    and a condition due_to is satisfied by probable and definite (and possible, equivocal only
+    when flagged), see CONDITION_DIAGNOSIS_CERTAINTIES.
   */
   forHypotheticalDiagnosis(
     trx: TrxOrDbOrQueryCreator,

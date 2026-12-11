@@ -15,6 +15,8 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, { snomed_concept }: SearchTerms) 
     .selectFrom('due_to_findings')
     .innerJoin('due_to', 'due_to.id', 'due_to_findings.id')
     .innerJoin('snomed_concept_active_descendants_realized', 'ancestor_id', 'due_to_findings.specific_snomed_concept_id')
+    // The qualifiers of a (no X (qualifier Q)) are not ones a nurse can record against X
+    .where('due_to.negative', '=', false)
     .where('due_to_findings.is_somehow_qualified', '=', true)
     .where('due_to_findings.value_snomed_concept_id', 'is', null)
     .where(

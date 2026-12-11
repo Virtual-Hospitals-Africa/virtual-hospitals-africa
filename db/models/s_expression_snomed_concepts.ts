@@ -5,7 +5,6 @@ import { isAtom, parseWithSchema } from '../../shared/s_expression.ts'
 import { any_query_single, AnyNode, Lang } from '../../shared/s_expression_schemas.ts'
 import type { DB } from '../../db.d.ts'
 import isKeyOf from '../../util/isKeyOf.ts'
-import { conditionAsOr } from '../../shared/s_expression_condition_as_or.ts'
 
 export function snomedConceptId(
   snomed_concept: Lang['snomed_concept'],
@@ -61,8 +60,8 @@ const PREDICATE_BUILDERS = {
       specific_snomed_concept: snomed_concept,
     })
   },
-  condition(column_ref, condition) {
-    return internalBuildExpressionPredicate(column_ref, conditionAsOr(condition))
+  condition(column_ref, { snomed_concept }) {
+    return basePredicate(column_ref, { specific_snomed_concept: snomed_concept })
   },
 } satisfies {
   [T in PredicateAtom]: (

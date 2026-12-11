@@ -400,23 +400,45 @@ is its own task and its own diff.
 
 ### Task 5: Convert the carry-over negatives in the rule files (list reviewed by Will first)
 
-Criterion: a `(no (clinical_finding X))` becomes `(no (active_condition X))` when X is something we expect to **carry
+Criterion: a `(no (clinical_finding X))` becomes `(no (active (condition X)))` when X is something we expect to **carry
 over** between encounters (diabetes, HIV, osteoporosis, ...), and stays `clinical_finding` when the nurse should check
 it in **this** encounter even if it was answered No before (acute symptoms and signs, today's dipstick, ...).
-Standing-state items that are not diseases (Pregnancy, Bed-ridden, Dependence on wheelchair, Urinary catheter in situ,
-Use of steroids, Intravenous drug user, Deformity of spine) are the judgment calls: list each with a recommendation, do
-not decide them silently. The same file's `check_for` keeps the plain `(clinical_finding X)` so the nurse can still
-record the No.
+The same file's `check_for` keeps the plain `(clinical_finding X)` so the nurse can still record the No.
+
+**Decided (Will, after a review of the 2026 pages as transcribed in each `*-flowchart.md`):** standing states that are
+not diseases **stay `clinical_finding`**: Use of steroids and Intravenous drug user (page 78), Urinary catheter in situ
+(page 69), Bed-ridden and Dependence on wheelchair (page 90), plus Pregnancy, Maternal breastfeeding, Sexually active and
+New medication commenced. Likewise every symptom, sign, exam finding, dipstick result and exposure (including the page 90
+Q4 leg signs, Hearing loss and tinnitus on page 46, Recurrent abscess on page 42). No clause needs `(no (history (condition X)))`:
+as pinned by the H rows it means "a valid No was recorded in some encounter", which stays true after a later Yes and
+after a Yes that was then resolved, so it cannot express "never had X"; the guideline's "previous X" criteria are all
+positive except "previous cancer or back surgery" (page 78), and the permanent "History of …" concepts make the
+`active` form right for that.
+
+**The reviewed list (12 clauses, the `Known present` qualifier is dropped by the conversion):**
+
+| file:line | concept | guideline wording |
+|---|---|---|
+| `19-assess-and-manage-glucose` 48, 81 | Diabetes mellitus (was qualified `Known present`) | "known diabetes" |
+| `21-seizures-fits-cont-2` 156 | Epilepsy (was qualified `Known present`) | "known with epilepsy" |
+| `24-chest-pain` 114 | Stable angina (was qualified `Known present`) | "known with stable angina" |
+| `130-hiv-routine-care-cont-5` 59 | Tuberculosis (was qualified `Known present`) | "known with TB" |
+| `69-urinary-symptoms` 134, 136 | Diabetes mellitus, Disorder of urinary system | "catheter, diabetes or urinary tract problem" |
+| `78-back-pain` 221, 222, 223, 225, 227 | History of malignant neoplasm, History of spinal surgery, Osteoporosis, Human immunodeficiency virus infection, Deformity of spine | "previous cancer or back surgery, osteoporosis, oral steroid use, HIV, IV drug use or deformity" |
+
+Line numbers are as of 2026-12-11; re-grep before editing. Each line is a `(no (clinical_finding X …))` that becomes
+`(no (active (condition X)))`. The unqualified Nos are evaluated live and, with the brief-history status-attribute No
+now accepted (M40/M41), also pick up the answer the nurse already gave on the brief history page.
 
 **Files:**
 - Modify: `s_expression/rules/apc-adult/*.lisp` (the reviewed list), regenerated `s_expression/tasks.ts`, `system_priority_evaluations.ts`, `system_diagnosis_rules.ts`
 - Test: `test/shared/compiled_s_expressions.test.ts`, `test/models/rules.test.ts`
 
-- [ ] **Step 1: Prepare the candidate list** as a table `file:line | current clause | proposed clause | why`, from the audit: the five `(no (clinical_finding X (qualifier Known present)))` clauses (Diabetes mellitus pages 19 ×2, Tuberculosis 130, Epilepsy 21, Stable angina 24); the unqualified chronic/standing ones (page 78: Osteoporosis, Human immunodeficiency virus infection, History of malignant neoplasm, History of spinal surgery, Use of steroids, Intravenous drug user, Deformity of spine; page 69: Diabetes mellitus, Pregnancy, Disorder of urinary system, Urinary catheter in situ; page 46: Hearing loss ×2; page 48: Pregnancy; page 90: Bed-ridden, Dependence on wheelchair, Varicose veins of lower extremity). For each, also list the same file's **positive** clauses for the same concept (e.g. page 130 line 58 `(clinical_finding HIV)`), because a `(no (active_condition X))` is set aside by active X, and a mixed pair of clauses can disagree.
-- [ ] **Step 2: STOP.** Give Will the table; wait for which to convert.
+- [ ] **Step 1: Confirm the list above** by re-grepping the line numbers. For each of its concepts, also list the same file's **positive** clauses for the same concept (e.g. page 130 line 58 `(clinical_finding HIV)`, the positive `Known present` diabetes on pages 19 and 90, TB on 130, epilepsy on 21, angina on 24), because a `(no (active (condition X)))` is set aside by an active X and a mixed pair of clauses can disagree. These positives are Task 6's, so decide per row whether they convert in this task or the next, and do not leave a file with only one half converted.
+- [ ] **Step 2: STOP.** Show Will the final table with the paired positives; wait for the go-ahead.
 - [ ] **Step 3:** Edit the approved lines with Edit; add `;;` comments only where the clinical rationale is not obvious from the page.
 - [ ] **Step 4: STOP and ask Will** to run `deno task rules:rebuild` (recompiles the three compiled files and reseeds `31_rules`).
-- [ ] **Step 5: Run** `deno task test ./test/shared/compiled_s_expressions.test.ts ./test/models/rules.test.ts ./test/models/due_to_no_findings.test.ts` (enable its `(no (active_condition X))` assertion now) — expected: PASS.
+- [ ] **Step 5: Run** `deno task test ./test/shared/compiled_s_expressions.test.ts ./test/models/rules.test.ts ./test/models/due_to_negative.test.ts` (add an assertion that a `(no (active (condition X)))` clause yields negative due_tos with `history = 'ever'`) — expected: PASS.
 
 ---
 

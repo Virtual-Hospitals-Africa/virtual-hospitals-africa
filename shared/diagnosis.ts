@@ -22,6 +22,16 @@ export const CERTAINTY_QUALIFIER_TO_CONCEPT = {
   'improbable': IMPROBABLE_DIAGNOSIS_CONTEXTUAL_QUALIFIER,
 } as const
 
+/*
+  The certainties at which a diagnosis counts as a (condition X) being present. A diagnosis at
+  the weaker two only counts when the condition says `possible`. The live `condition` builder in
+  db/models/s_expression.ts and the due_to matching in db/models/due_to.ts must agree on these.
+*/
+export const CONDITION_DIAGNOSIS_CERTAINTIES = {
+  always: [CERTAINTY_QUALIFIER_TO_CONCEPT.definite, CERTAINTY_QUALIFIER_TO_CONCEPT.probable],
+  when_possible: [CERTAINTY_QUALIFIER_TO_CONCEPT.equivocal, CERTAINTY_QUALIFIER_TO_CONCEPT.possible],
+} as const
+
 const CONCEPT_NAME_TO_CERTAINTY_QUALIFIER = {
   [DEFINITE.name]: 'definite' as const,
   [PROBABLE_DIAGNOSIS_CONTEXTUAL_QUALIFIER.name]: 'probable' as const,
