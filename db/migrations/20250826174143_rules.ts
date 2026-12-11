@@ -37,10 +37,17 @@ export async function up(db: Kysely<DB>) {
     primary_key_type: 'varchar(255)',
   }, (qb) => qb.addColumn('priority', sql`warning_sign_priority`, (col) => col.notNull()))
 
+  await db.schema.createType('finding_or_condition_history')
+    .asEnum([
+      'active',
+      'ever',
+      'this_encounter',
+    ]).execute()
+
   await createStandardTable(db, 'due_to', (qb) =>
     qb
       .addColumn('s_expression', 'text', (col) => col.notNull().unique())
-      .addColumn('history', 'boolean', (col) => col.notNull())
+      .addColumn('history', sql`finding_or_condition_history`, (col) => col.notNull())
       .addColumn('age_determinations', sql`age_determination[]`, (col) => col.notNull()))
 
   await createStandardTable(db, 'due_to_qualifiers', (qb) =>
@@ -108,6 +115,7 @@ export async function down(db: Kysely<DB>) {
   await db.schema.dropTable('due_to_finding_sites').execute()
   await db.schema.dropTable('due_to_qualifiers').execute()
   await db.schema.dropTable('due_to').execute()
+  await db.schema.dropType('finding_or_condition_history').execute()
   await db.schema.dropTable('system_priority_evaluations').execute()
   await db.schema.dropTable('system_diagnosis_rules').execute()
   await db.schema.dropType('diagnosis_certainty').execute()

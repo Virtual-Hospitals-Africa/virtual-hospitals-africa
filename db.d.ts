@@ -27,6 +27,8 @@ export type EntityType = 'health_worker' | 'regulator'
 
 export type Existence = 'No' | 'Unknown' | 'Yes'
 
+export type FindingOrConditionHistory = 'active' | 'ever' | 'this_encounter'
+
 export type FamilyType =
   | '2 married parents'
   | 'Blended'
@@ -358,7 +360,7 @@ export interface Devices {
 export interface DueTo {
   age_determinations: ArrayType<AgeDetermination>
   created_at: Generated<Timestamp>
-  history: boolean
+  history: FindingOrConditionHistory
   id: Generated<string>
   qualifiers: Generated<string[]>
   s_expression: string

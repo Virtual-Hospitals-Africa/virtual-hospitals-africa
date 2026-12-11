@@ -4,7 +4,7 @@ import type { DB, PatientEvents, PatientMeasurements, PatientRecordQualifiers, P
 import { AgeDetermination, NonNullableProperty, TrxOrDbOrQueryCreator } from '../../types.ts'
 import { literalBoolean, literalString } from '../helpers.ts'
 import { EVENT, FINDING_SITE, NO_QUALIFIER, QUALIFIER_VALUE, UNKNOWN_QUALIFIER } from '../../shared/snomed_concepts.ts'
-import { InsertableFindingBase, Lang } from '../../shared/s_expression_schemas.ts'
+import { FindingOrConditionHistory, InsertableFindingBase, Lang } from '../../shared/s_expression_schemas.ts'
 import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
 import { assert } from 'std/assert/assert.ts'
@@ -33,7 +33,7 @@ export const FINDING_MATCH_TYPES: readonly DueToMatchType[] = ['finding', 'findi
 export type HypotheticalDueToMatch = {
   due_to_id: string
   s_expression: string
-  history: boolean
+  history: FindingOrConditionHistory
 }
 
 /*

@@ -2,7 +2,7 @@ import { sql } from 'kysely'
 import { AgeDetermination, ApplicableRule, ApplicableRuleEffect, NewRecordsToConsiderWithSatisfyingDueToIds, TrxOrDbOrQueryCreator } from '../../types.ts'
 import { asText, jsonBuildObject, literalString } from '../helpers.ts'
 
-import { EventTimeComparison, Lang, QueryableEvidenceNode } from '../../shared/s_expression_schemas.ts'
+import { EventTimeComparison, FindingOrConditionHistory, Lang, QueryableEvidenceNode } from '../../shared/s_expression_schemas.ts'
 import uniq from '../../util/uniq.ts'
 import { uniqBy } from '../../util/uniqBy.ts'
 import { allEvidenceToLookFor, EvidenceNode, s_expression_evidence } from './s_expression_evidence.ts'
@@ -92,7 +92,7 @@ export const rules = base({
             .where('patient_records_aggregated.patient_id', '=', patient_id)
             .where((eb2) =>
               eb2.or([
-                eb2('history', '=', true),
+                eb2('history', '!=', 'this_encounter'),
                 eb2('patient_records_aggregated.patient_encounter_id', '=', patient_encounter_id),
               ])
             )
@@ -230,7 +230,7 @@ export const rules = base({
 type Evidence = {
   patient_record_id: string
   always_applies_if_present: boolean
-  history: boolean
+  history: FindingOrConditionHistory
   s_expression: string
 }[]
 
@@ -356,11 +356,11 @@ async function withNegativeEvidence<Rule extends { id: string; description: stri
   const no_records = noRecordsByClause(withoutClausesContradictedByAYes(evaluated_clauses))
 
   return rules_with_evidence.map((rule) => {
-    const no_evidence = (no_clauses_by_rule_id.get(rule.id) ?? []).flatMap(({ s_expression }) =>
+    const no_evidence = (no_clauses_by_rule_id.get(rule.id) ?? []).flatMap(({ s_expression, node }) =>
       (no_records.get(s_expression) ?? []).map((patient_record_id) => ({
         patient_record_id,
         s_expression,
-        history: false,
+        history: node.history,
         always_applies_if_present: false,
       }))
     )
