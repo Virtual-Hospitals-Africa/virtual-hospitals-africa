@@ -362,6 +362,7 @@ export interface DueTo {
   created_at: Generated<Timestamp>
   history: FindingOrConditionHistory
   id: Generated<string>
+  negative: boolean
   qualifiers: Generated<string[]>
   s_expression: string
   updated_at: Generated<Timestamp>
@@ -387,6 +388,13 @@ export interface DueToFindings {
 export interface DueToFindingSites {
   id: string
   value_snomed_concept_id: Int8
+}
+
+export interface DueToNoFindings {
+  id: string
+  is_somehow_qualified: boolean
+  root_snomed_concept_id: Int8 | null
+  specific_snomed_concept_id: Int8
 }
 
 export interface DueToMeasurements {
@@ -1944,6 +1952,7 @@ export interface DB {
   due_to_finding_sites: DueToFindingSites
   due_to_findings: DueToFindings
   due_to_measurements: DueToMeasurements
+  due_to_no_findings: DueToNoFindings
   due_to_qualifiers: DueToQualifiers
   employment: Employment
   employment_calendars: EmploymentCalendars

@@ -2,7 +2,6 @@ import { Kysely, sql } from 'kysely'
 import type { DB } from '../../db.d.ts'
 
 export async function up(db: Kysely<DB>) {
-
   await db.schema
     .createTable('snomed_concept_prioritizations')
     .addColumn('id', 'bigint', (col) => col.notNull().references('snomed_concept.id').onDelete('cascade'))

@@ -1,6 +1,6 @@
 import { describe, it } from 'std/testing/bdd.ts'
 import { parseWithSchema } from '../../shared/s_expression.ts'
-import { clinical_finding, comparator, task } from '../../shared/s_expression_schemas.ts'
+import { any_query_evidence, clinical_finding, comparator, task } from '../../shared/s_expression_schemas.ts'
 import { dueToInsert, getRuleByDescription } from '../../shared/rules.ts'
 import assertLength from '../../util/assertLength.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
@@ -27,6 +27,7 @@ describe('shared/rules.ts', () => {
       comparator: '>=',
       always_applies_if_present: true,
       history: 'this_encounter',
+      negative: false,
     })
   })
 
@@ -111,6 +112,57 @@ describe('shared/rules.ts', () => {
 
     assert(urgent_face_symptom_task.due_to.atom === 'finding')
     assert(urgent_face_symptom_task.due_to.excluding.length)
+  })
+
+  describe('a (no …) due_to', () => {
+    const DIABETES = '(snomed_concept "Diabetes mellitus" "disorder")'
+
+    it('is a no_finding insert, marked negative, that a Yes finding is not', () => {
+      const [no_finding, ...rest] = dueToInsert(parseWithSchema(`(no (clinical_finding ${DIABETES}))`, any_query_evidence))
+      assertEquals(rest.length, 0)
+      assert(no_finding.type === 'no_finding')
+      assertEquals(no_finding.negative, true)
+      assertEquals(no_finding.is_somehow_qualified, false)
+      assertEquals(no_finding.always_applies_if_present, true)
+      assertEquals(no_finding.history, 'this_encounter')
+      assertEquals(no_finding.specific_snomed_concept, { atom: 'snomed_concept', name: 'Diabetes mellitus', category: 'disorder' })
+
+      const [finding, ...others] = dueToInsert(parseWithSchema(`(clinical_finding ${DIABETES})`, any_query_evidence))
+      assertEquals(others.length, 0)
+      assertEquals(finding.type, 'finding')
+      assertEquals(finding.negative, false)
+    })
+
+    it('is somehow qualified, and does not always apply, when it carries a qualifier', () => {
+      const [no_finding] = dueToInsert(
+        parseWithSchema(
+          `(no (clinical_finding ${DIABETES} (qualifier (snomed_concept "Known present" "qualifier value"))))`,
+          any_query_evidence,
+        ),
+      )
+      assertEquals(no_finding.type, 'no_finding')
+      assertEquals(no_finding.is_somehow_qualified, true)
+      assertEquals(no_finding.always_applies_if_present, false)
+    })
+
+    it('keeps the history of the finding it negates', () => {
+      const [no_finding] = dueToInsert(parseWithSchema(`(no (history (clinical_finding ${DIABETES})))`, any_query_evidence))
+      assertEquals(no_finding.type, 'no_finding')
+      assertEquals(no_finding.history, 'ever')
+    })
+
+    it('inside an and stays a negative no_finding that does not always apply', () => {
+      const inserts = dueToInsert(
+        parseWithSchema(
+          `(and (clinical_finding (snomed_concept "Cough" "finding")) (no (clinical_finding ${DIABETES})))`,
+          any_query_evidence,
+        ),
+      )
+      assertEquals(inserts.map((insert) => [insert.type, insert.negative, insert.always_applies_if_present]), [
+        ['finding', false, false],
+        ['no_finding', true, false],
+      ])
+    })
   })
 
   it.skip('TODO: handle common symptoms by finding site differently', () => {

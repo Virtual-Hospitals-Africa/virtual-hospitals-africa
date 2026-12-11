@@ -20,7 +20,18 @@ export type DueToInsert =
     value_snomed_concept: null | Lang['snomed_concept']
     is_somehow_qualified: boolean
     always_applies_if_present: boolean
+    negative: false
   } & Lang['finding' | 'evaluation'])
+  // A (no X): it has no value to match, so it is kept in due_to_no_findings rather than due_to_findings
+  | ({
+    type: 'no_finding'
+    s_expression: string
+    root_snomed_concept: null | Lang['snomed_concept']
+    specific_snomed_concept: Lang['snomed_concept']
+    is_somehow_qualified: boolean
+    always_applies_if_present: boolean
+    negative: true
+  } & Lang['finding'])
   | {
     type: 'finding_site'
     s_expression: string
@@ -28,6 +39,7 @@ export type DueToInsert =
     is_somehow_qualified: boolean
     always_applies_if_present: boolean
     history: FindingOrConditionHistory
+    negative: false
   }
   | {
     type: 'measurement'
@@ -38,6 +50,7 @@ export type DueToInsert =
     value: string
     comparator: Comparator
     history: 'this_encounter'
+    negative: false
   }
   | {
     type: 'event_time_comparison'
@@ -50,6 +63,7 @@ export type DueToInsert =
     comparator: Comparator
     duration: EventTimeComparison['duration']
     history: 'this_encounter'
+    negative: false
   }
 
 type X = DueToInsert & { type: 'event_time_comparison' }
@@ -59,6 +73,7 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
     case 'finding': {
       assert(!due_to.exact, 'exact not supported')
       if (!due_to.specific_snomed_concept) {
+        assert(due_to.existence !== 'No', `A (no …) due_to must name a specific concept\n${inverseSExpression(due_to)}`)
         assert(due_to.root_snomed_concept?.name === 'Clinical finding')
         assert(!due_to.qualifiers.length)
         assert(due_to.attributes.length === 1)
@@ -71,10 +86,24 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
           always_applies_if_present: !due_to.excluding.length,
           history: due_to.history,
           is_somehow_qualified: !!due_to.excluding.length,
+          negative: false,
         }]
       }
       assert(due_to.specific_snomed_concept, `Must have a specific_snomed_concept\n${inverseSExpression(due_to)}`)
       const is_somehow_qualified = !!(due_to.attributes.length || due_to.qualifiers.length || due_to.excluding.length)
+      if (due_to.existence === 'No') {
+        return [{
+          ...due_to,
+          type: 'no_finding',
+          s_expression: inverseSExpression(due_to),
+          root_snomed_concept: due_to.root_snomed_concept,
+          specific_snomed_concept: due_to.specific_snomed_concept,
+          is_somehow_qualified,
+          always_applies_if_present: !is_somehow_qualified,
+          history: due_to.history,
+          negative: true,
+        }]
+      }
       return [{
         ...due_to,
         type: 'finding',
@@ -85,6 +114,7 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
         is_somehow_qualified,
         always_applies_if_present: !is_somehow_qualified,
         history: due_to.history,
+        negative: false,
       }]
     }
     case 'condition': {
@@ -103,6 +133,7 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
         is_somehow_qualified,
         always_applies_if_present: !is_somehow_qualified,
         history: due_to.history,
+        negative: false,
       }]
     }
     case 'diagnosis': {
@@ -122,6 +153,7 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
           value: due_to.value.toString(),
           always_applies_if_present: true,
           history: 'this_encounter' as const,
+          negative: false,
         }]
       }
 
@@ -139,6 +171,7 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
         duration: due_to.duration,
         always_applies_if_present: true,
         history: 'this_encounter',
+        negative: false,
       }]
     }
     case 'or': {

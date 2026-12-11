@@ -18,6 +18,7 @@ export default define([
   'due_to',
   'due_to_qualifiers',
   'due_to_findings',
+  'due_to_no_findings',
   'due_to_finding_sites',
   'due_to_measurements',
   'due_to_event_time_comparisons',
@@ -52,6 +53,9 @@ export default define([
 
   const due_to_entries = [...due_to_map.values()]
   const due_to_findings = due_to_entries.filter((e): e is DueToEntry & { insert: Extract<DueToInsert, { type: 'finding' }> } => e.insert.type === 'finding')
+  const due_to_no_findings = due_to_entries.filter((e): e is DueToEntry & { insert: Extract<DueToInsert, { type: 'no_finding' }> } =>
+    e.insert.type === 'no_finding'
+  )
   const due_to_finding_sites = due_to_entries.filter((e): e is DueToEntry & { insert: Extract<DueToInsert, { type: 'finding_site' }> } =>
     e.insert.type === 'finding_site'
   )
@@ -68,6 +72,7 @@ export default define([
       s_expression: e.s_expression,
       age_determinations: e.age_determinations,
       history: e.insert.history,
+      negative: e.insert.negative,
     })))
     .onConflict((oc) =>
       oc.column('s_expression').doUpdateSet({
@@ -100,7 +105,7 @@ export default define([
     ])
   }
 
-  const due_to_qualifier_rows: InsertRows<'due_to_qualifiers'> = due_to_findings.flatMap((e) => {
+  const due_to_qualifier_rows: InsertRows<'due_to_qualifiers'> = [...due_to_findings, ...due_to_no_findings].flatMap((e) => {
     const due_to_id = due_to_id_by_s_expression.get(e.s_expression)!
     return [
       ...qualifierRows(due_to_id, e.insert.qualifiers),
@@ -137,6 +142,25 @@ export default define([
           root_snomed_concept_id: (eb) => eb.ref('excluded.root_snomed_concept_id'),
           specific_snomed_concept_id: (eb) => eb.ref('excluded.specific_snomed_concept_id'),
           value_snomed_concept_id: (eb) => eb.ref('excluded.value_snomed_concept_id'),
+          is_somehow_qualified: (eb) => eb.ref('excluded.is_somehow_qualified'),
+        })
+      )
+      .execute()
+  }
+
+  // Insert due_to_no_findings, the (no X) due_tos, which have no value to match
+  if (due_to_no_findings.length) {
+    await trx.insertInto('due_to_no_findings')
+      .values(due_to_no_findings.map((e) => ({
+        id: due_to_id_by_s_expression.get(e.s_expression)!,
+        root_snomed_concept_id: e.insert.root_snomed_concept ? snomedConceptId(e.insert.root_snomed_concept) : null,
+        specific_snomed_concept_id: snomedConceptId(e.insert.specific_snomed_concept),
+        is_somehow_qualified: e.insert.is_somehow_qualified,
+      })))
+      .onConflict((oc) =>
+        oc.column('id').doUpdateSet({
+          root_snomed_concept_id: (eb) => eb.ref('excluded.root_snomed_concept_id'),
+          specific_snomed_concept_id: (eb) => eb.ref('excluded.specific_snomed_concept_id'),
           is_somehow_qualified: (eb) => eb.ref('excluded.is_somehow_qualified'),
         })
       )

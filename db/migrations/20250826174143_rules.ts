@@ -85,6 +85,18 @@ export async function up(db: Kysely<DB>) {
     .column('specific_snomed_concept_id')
     .execute()
 
+  // The (no X) due_tos. A No has no value to match, so there is no value_snomed_concept_id
+  await createPointerTable(db, 'due_to_no_findings', { references: 'due_to', primary_key_type: 'uuid' }, (qb) =>
+    qb
+      .addColumn('root_snomed_concept_id', 'bigint', (col) => col.references('snomed_concept.id').onDelete('cascade'))
+      .addColumn('specific_snomed_concept_id', 'bigint', (col) => col.notNull().references('snomed_concept.id').onDelete('cascade'))
+      .addColumn('is_somehow_qualified', 'boolean', (col) => col.notNull()))
+
+  await db.schema.createIndex('due_to_no_findings_specific_snomed_concept_id_idx')
+    .on('due_to_no_findings')
+    .column('specific_snomed_concept_id')
+    .execute()
+
   await createPointerTable(db, 'due_to_finding_sites', { references: 'due_to', primary_key_type: 'uuid' }, (qb) =>
     qb
       .addColumn('value_snomed_concept_id', 'bigint', (col) => col.notNull().references('snomed_concept.id').onDelete('cascade')))
@@ -118,6 +130,7 @@ export async function down(db: Kysely<DB>) {
   await db.schema.dropTable('rule_due_to').execute()
   await db.schema.dropTable('due_to_measurements').execute()
   await db.schema.dropTable('due_to_findings').execute()
+  await db.schema.dropTable('due_to_no_findings').execute()
   await db.schema.dropTable('due_to_finding_sites').execute()
   await db.schema.dropTable('due_to_qualifiers').execute()
   await db.schema.dropTable('due_to').execute()
