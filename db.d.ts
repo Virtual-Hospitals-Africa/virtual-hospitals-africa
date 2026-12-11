@@ -27,8 +27,6 @@ export type EntityType = 'health_worker' | 'regulator'
 
 export type Existence = 'No' | 'Unknown' | 'Yes'
 
-export type FindingOrConditionHistory = 'active' | 'ever' | 'this_encounter'
-
 export type FamilyType =
   | '2 married parents'
   | 'Blended'
@@ -39,6 +37,8 @@ export type FamilyType =
   | 'Orphan'
   | 'Polygamous/Compound'
   | 'Single Parent'
+
+export type FindingOrConditionHistory = 'active' | 'ever' | 'this_encounter'
 
 export type Generated<T> = T extends ColumnType<infer S, infer I, infer U> ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>

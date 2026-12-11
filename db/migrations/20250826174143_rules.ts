@@ -53,6 +53,7 @@ export async function up(db: Kysely<DB>) {
     qb
       .addColumn('s_expression', 'text', (col) => col.notNull().unique())
       .addColumn('history', sql`finding_or_condition_history`, (col) => col.notNull())
+      .addColumn('negative', 'boolean', (col) => col.notNull())
       .addColumn('age_determinations', sql`age_determination[]`, (col) => col.notNull()))
 
   await createStandardTable(db, 'due_to_qualifiers', (qb) =>
