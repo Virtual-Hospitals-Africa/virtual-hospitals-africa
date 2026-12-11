@@ -33,6 +33,7 @@ export function CommonConditionRow(
       required={condition.required}
       value={value}
       label={condition.label}
+      stack_on_mobile
       most_recent_finding={
         <MostRecentRecord
           record={most_recent_finding}
@@ -54,7 +55,7 @@ export function BriefHistorySection(
 ) {
   return (
     <div class='flex flex-col gap-3'>
-      <YesNoGrid title='Chronic condition' id='brief-history'>
+      <YesNoGrid title='Chronic condition' id='brief-history' stack_on_mobile>
         {COMMON_CONDITIONS.map((condition) => (
           <CommonConditionRow
             key={condition.key}
