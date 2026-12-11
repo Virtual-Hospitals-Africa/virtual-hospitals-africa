@@ -184,7 +184,14 @@ function baseQuery(
     )
     .$if(
       history === 'active',
-      (qb) => qb.where('patient_records_aggregated.existence', '=', existence as Existence),
+      (qb) => qb.where(
+        eb =>
+          eb.not(
+            eb.exists(
+              eb.selectFrom('')
+            )
+          )
+      ),
     )
     .select('patient_records_aggregated.id')
 
