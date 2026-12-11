@@ -198,7 +198,7 @@
     (or (clinical_finding (snomed_concept "Cough" "finding"))
         (clinical_finding (snomed_concept "Weight decreased" "finding"))
         (clinical_finding (snomed_concept "Night sweats" "finding"))
-        (active_condition (snomed_concept "Fever" "finding")))
+        (active (condition (snomed_concept "Fever" "finding"))))
   )
 )
 (system_diagnosis_rule
@@ -317,7 +317,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Backache" "finding"))
-    (active_condition (snomed_concept "Acute pancreatitis" "disorder"))
+    (active (condition (snomed_concept "Acute pancreatitis" "disorder")))
   )
 )
 ;; complicated pyelonephritis likely (written out: the diagnosis concept is shared with uncomplicated pyelonephritis)
@@ -349,7 +349,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Backache" "finding"))
-    (active_condition (snomed_concept "Kidney stone" "disorder"))
+    (active (condition (snomed_concept "Kidney stone" "disorder")))
   )
 )
 
@@ -359,7 +359,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Backache" "finding"))
-    (active_condition (snomed_concept "Abdominal aortic aneurysm" "disorder"))
+    (active (condition (snomed_concept "Abdominal aortic aneurysm" "disorder")))
   )
 )
 

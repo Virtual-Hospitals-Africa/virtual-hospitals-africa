@@ -341,7 +341,7 @@ function matchingQuery<Q extends AnyQueryCreator>(
         )
         .innerJoin('due_to_candidates', 'due_to_candidates.specific_snomed_concept_id', 'specific_descendants.descendant_id')
         .where('due_to.age_determinations', '@>', age_filter)
-        // root is null when the subject was an active_condition
+        // root is null when the subject was an condition
         .where((eb) =>
           eb.or([
             eb('due_to_event_time_comparisons.root_snomed_concept_id', 'is', null),
@@ -572,7 +572,7 @@ export const due_to = {
   /*
     Which due_tos a diagnosis the rules would record, but have not, would satisfy. The certainty
     is part of the match: (diagnosis X possible) and (diagnosis X probable) are different due_tos,
-    and an active_condition due_to expands to probable and definite (and possible, equivocal only
+    and an condition due_to expands to probable and definite (and possible, equivocal only
     when flagged), see shared/s_expression_condition_as_or.ts.
   */
   forHypotheticalDiagnosis(

@@ -27,7 +27,7 @@
   "Check for urgent jaundice conditions (changes in skin colour)"
   adult
   (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-      (active_condition (snomed_concept "Jaundice" "finding")))
+      (active (condition (snomed_concept "Jaundice" "finding"))))
   (check_for
     (clinical_finding (snomed_concept "Shock" "disorder"))
     (clinical_finding (snomed_concept "Abdominal pain" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
@@ -110,7 +110,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38)
   )
 )
@@ -122,7 +122,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (clinical_finding (snomed_concept "Shock" "disorder"))
   )
 )
@@ -133,7 +133,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 80)
   )
 )
@@ -144,7 +144,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (clinical_finding (snomed_concept "Abdominal pain" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
   )
 )
@@ -155,7 +155,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (clinical_finding (snomed_concept "Drowsy" "finding"))
   )
 )
@@ -166,7 +166,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (clinical_finding (snomed_concept "Acute confusion" "finding"))
   )
 )
@@ -177,7 +177,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (clinical_finding (snomed_concept "Clouded consciousness" "finding"))
   )
 )
@@ -188,7 +188,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (clinical_finding (snomed_concept "Easy bruising" "finding"))
   )
 )
@@ -199,7 +199,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (clinical_finding (snomed_concept "Bleeds easily" "finding"))
   )
 )
@@ -210,7 +210,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (clinical_finding (snomed_concept "Finding of tendency to bleed" "finding"))
   )
 )
@@ -221,7 +221,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (clinical_finding (snomed_concept "Pregnancy" "finding"))
   )
 )
@@ -232,7 +232,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (clinical_finding (snomed_concept "Alcohol dependence" "disorder"))
   )
 )
@@ -243,7 +243,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (clinical_finding (snomed_concept "Drinking binge" "finding") (qualifier (snomed_concept "Recent" "qualifier value")))
   )
 )
@@ -254,7 +254,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Drug or medicament" "substance"))
   )
 )
@@ -265,7 +265,7 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Jaundice" "finding"))
-        (active_condition (snomed_concept "Jaundice" "finding")))
+        (active (condition (snomed_concept "Jaundice" "finding"))))
     (clinical_finding (snomed_concept "Illicit drug use" "finding"))
   )
 )

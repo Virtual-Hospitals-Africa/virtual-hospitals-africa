@@ -170,7 +170,7 @@
       (clinical_finding (snomed_concept "Pain of joint" "finding"))
       (clinical_finding (finding_site (snomed_concept "Joint structure" "body structure")))
     )
-    (active_condition (snomed_concept "Infective arthritis" "disorder"))
+    (active (condition (snomed_concept "Infective arthritis" "disorder")))
   )
 )
 
@@ -196,7 +196,7 @@
       (clinical_finding (snomed_concept "Pain of joint" "finding"))
       (clinical_finding (finding_site (snomed_concept "Joint structure" "body structure")))
     )
-    (active_condition (snomed_concept "Fracture of bone" "disorder"))
+    (active (condition (snomed_concept "Fracture of bone" "disorder")))
   )
 )
 

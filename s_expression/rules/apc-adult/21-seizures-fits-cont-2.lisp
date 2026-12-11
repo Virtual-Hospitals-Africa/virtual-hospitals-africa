@@ -112,7 +112,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Seizure" "finding"))
-    (active_condition (snomed_concept "Meningitis" "disorder"))
+    (active (condition (snomed_concept "Meningitis" "disorder")))
   )
 )
 ;; new/different headache or headache getting worse/more frequent

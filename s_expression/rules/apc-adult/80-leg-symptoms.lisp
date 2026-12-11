@@ -185,7 +185,7 @@
     (or (clinical_finding (snomed_concept "Finding of lower limb" "finding"))
         (clinical_finding (snomed_concept "Muscle pain" "finding"))
         (clinical_finding (finding_site (snomed_concept "Lower limb structure" "body structure"))))
-    (active_condition (snomed_concept "Fracture of lower limb" "disorder"))
+    (active (condition (snomed_concept "Fracture of lower limb" "disorder")))
   )
 )
 
@@ -197,7 +197,7 @@
     (or (clinical_finding (snomed_concept "Finding of lower limb" "finding"))
         (clinical_finding (snomed_concept "Muscle pain" "finding"))
         (clinical_finding (finding_site (snomed_concept "Lower limb structure" "body structure"))))
-    (active_condition (snomed_concept "Deep venous thrombosis" "disorder"))
+    (active (condition (snomed_concept "Deep venous thrombosis" "disorder")))
   )
 )
 
@@ -209,7 +209,7 @@
     (or (clinical_finding (snomed_concept "Finding of lower limb" "finding"))
         (clinical_finding (snomed_concept "Muscle pain" "finding"))
         (clinical_finding (finding_site (snomed_concept "Lower limb structure" "body structure"))))
-    (active_condition (snomed_concept "Acute lower limb ischemia" "disorder"))
+    (active (condition (snomed_concept "Acute lower limb ischemia" "disorder")))
   )
 )
 
@@ -221,6 +221,6 @@
     (or (clinical_finding (snomed_concept "Finding of lower limb" "finding"))
         (clinical_finding (snomed_concept "Muscle pain" "finding"))
         (clinical_finding (finding_site (snomed_concept "Lower limb structure" "body structure"))))
-    (active_condition (snomed_concept "Critical lower limb ischemia" "disorder"))
+    (active (condition (snomed_concept "Critical lower limb ischemia" "disorder")))
   )
 )

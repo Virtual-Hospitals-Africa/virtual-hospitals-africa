@@ -103,7 +103,7 @@ describe('shared/s_expression.ts', () => {
 
   it('parses an event time comparison whose onset subject is an active_condition', () => {
     const parsed = parseExpressionExpectingAtom(
-      `(>= (onset (active_condition (snomed_concept "Constipation" "finding"))) (time_ago 24 hours))`,
+      `(>= (onset (active (condition (snomed_concept "Constipation" "finding"))) (time_ago 24 hours)))`,
       '>=',
     )
     assert(parsed.type === 'event_time_comparison')
@@ -131,7 +131,7 @@ describe('shared/s_expression.ts', () => {
     })
     assertEquals(
       inverseSExpression(parsed),
-      `(>= (onset (active_condition (snomed_concept "Constipation" "finding"))) (time_ago 24 hours))`,
+      `(>= (onset (active (condition (snomed_concept "Constipation" "finding"))) (time_ago 24 hours)))`,
     )
   })
 

@@ -9,7 +9,7 @@ import { assert } from 'std/assert/assert.ts'
 describe('shared/rules.ts', () => {
   it('returns a single event_time_comparison insert for an onset comparison of an active_condition', () => {
     const parsed = parseWithSchema(
-      `(>= (onset (active_condition (snomed_concept "Constipation" "finding"))) (time_ago 24 hours))`,
+      `(>= (onset (active (condition (snomed_concept "Constipation" "finding"))) (time_ago 24 hours)))`,
       comparator,
     )
     const inserts = dueToInsert(parsed)
@@ -20,7 +20,7 @@ describe('shared/rules.ts', () => {
     assertEquals(duration.units, 'hours')
     assertEquals(rest, {
       type: 'event_time_comparison',
-      s_expression: `(>= (onset (active_condition (snomed_concept "Constipation" "finding"))) (time_ago 24 hours))`,
+      s_expression: `(>= (onset (active (condition (snomed_concept "Constipation" "finding"))) (time_ago 24 hours)))`,
       event_snomed_concept: { atom: 'snomed_concept', name: 'Time of onset', category: 'observable entity' },
       root_snomed_concept: null,
       specific_snomed_concept: { atom: 'snomed_concept', name: 'Constipation', category: 'finding' },

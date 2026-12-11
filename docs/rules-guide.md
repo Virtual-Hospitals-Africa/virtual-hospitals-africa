@@ -81,7 +81,7 @@ A task tells a health worker what to do (check for findings, take measurements, 
 (task
   "Check for urgent fever conditions"
   adult
-  (active_condition (snomed_concept "Fever" "finding"))
+  (active (condition (snomed_concept "Fever" "finding")))
   (check_for
     (clinical_finding (snomed_concept "Stiff neck" "finding"))
     (clinical_finding (snomed_concept "Drowsy" "finding"))
@@ -319,14 +319,14 @@ Asserts that a patient has been diagnosed with a condition at a given certainty 
 Checks whether a condition is currently active for the patient — either as a historical/recorded finding, or as a diagnosis at probable or definite certainty, or as a "Yes" for self-reported status. This is the right expression to use in a task's `due_to` when you want it to fire for patients who have an ongoing condition that has not resolved either from this encounter or past encounters.
 
 ```lisp
-(active_condition (snomed_concept "Anaphylaxis" "disorder"))
-(active_condition (snomed_concept "Fever" "finding"))
+(active (condition (snomed_concept "Anaphylaxis" "disorder")))
+(active (condition (snomed_concept "Fever" "finding")))
 ```
 
 The optional `possible` modifier widens the check to include possible and equivocal diagnoses:
 
 ```lisp
-(active_condition (snomed_concept "Anaphylaxis" "disorder") possible)
+(active (condition (snomed_concept "Anaphylaxis" "disorder")) possible)
 ```
 
 **Compiled expansion** — `(active_condition X)` expands to:
@@ -380,7 +380,7 @@ Wraps a `clinical_finding`, `finding`, `allergy`, or `history` to indicate that 
 ```lisp
 (and
   (clinical_finding (snomed_concept "Stiff neck" "finding"))
-  (active_condition (snomed_concept "Fever" "finding"))
+  (active (condition (snomed_concept "Fever" "finding")))
 )
 ```
 
@@ -609,7 +609,7 @@ Common symptoms are the self-reported presenting complaints collected via the ch
 | `Constipation` | `(clinical_finding (snomed_concept "Constipation" "finding"))` |
 | `Mass of body region` | `(clinical_finding (snomed_concept "Mass of body region" "finding"))` |
 
-The `Fever` task file (`s_expression/rules/apc-adult/24-fever.lisp`) is a good example: it uses `(active_condition (snomed_concept "Fever" "finding"))` in `due_to`, matching exactly the concept recorded by the common symptom.
+The `Fever` task file (`s_expression/rules/apc-adult/24-fever.lisp`) is a good example: it uses `(active (condition (snomed_concept "Fever" "finding")))` in `due_to`, matching exactly the concept recorded by the common symptom.
 
 ---
 

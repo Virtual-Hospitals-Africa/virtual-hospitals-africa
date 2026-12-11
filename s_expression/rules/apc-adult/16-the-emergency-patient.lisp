@@ -127,7 +127,7 @@
     (< (measurement (snomed_concept "Respiratory rate" "observable entity") bpm) 9)
     (clinical_finding (snomed_concept "Blue lips" "finding"))
     (clinical_finding (snomed_concept "Blue tongue" "finding"))
-    (active_condition (snomed_concept "Tension pneumothorax" "disorder"))
+    (active (condition (snomed_concept "Tension pneumothorax" "disorder")))
   )
 )
 
@@ -160,7 +160,7 @@
   adult
   Emergency
   (or
-    (active_condition (snomed_concept "Shock" "disorder"))
+    (active (condition (snomed_concept "Shock" "disorder")))
     (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 80)
     (>= (measurement (snomed_concept "Pulse, function" "observable entity") bpm) 100)
     (clinical_finding (snomed_concept "Bleeding" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))

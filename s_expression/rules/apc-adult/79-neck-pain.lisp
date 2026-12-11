@@ -206,7 +206,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Neck pain" "finding"))
-    (active_condition (snomed_concept "Meningitis" "disorder"))
+    (active (condition (snomed_concept "Meningitis" "disorder")))
   )
 )
 
@@ -313,7 +313,7 @@
       (clinical_finding (finding_site (snomed_concept "Upper limb structure" "body structure")))
       (clinical_finding (finding_site (snomed_concept "Hand structure" "body structure")))
     )
-    (active_condition (snomed_concept "Fracture of upper limb" "disorder"))
+    (active (condition (snomed_concept "Fracture of upper limb" "disorder")))
   )
 )
 

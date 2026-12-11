@@ -145,6 +145,6 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Diarrhea" "finding"))
-    (active_condition (snomed_concept "Cholera" "disorder"))
+    (active (condition (snomed_concept "Cholera" "disorder")))
   )
 )

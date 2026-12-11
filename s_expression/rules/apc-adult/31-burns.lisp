@@ -167,7 +167,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Burn" "disorder"))
-    (active_condition (snomed_concept "Injury to respiratory system due to inhaled substance" "disorder"))
+    (active (condition (snomed_concept "Injury to respiratory system due to inhaled substance" "disorder")))
   )
 )
 

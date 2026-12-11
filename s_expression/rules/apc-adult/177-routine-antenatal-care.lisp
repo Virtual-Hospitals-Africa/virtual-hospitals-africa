@@ -186,7 +186,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Pregnancy" "finding"))
-    (active_condition (snomed_concept "Severe pre-eclampsia" "disorder"))
+    (active (condition (snomed_concept "Severe pre-eclampsia" "disorder")))
   )
 )
 ;; "BP >= 160/110 without proteinuria: treat as severe hypertension" (no SNOMED concept for severe hypertension)
@@ -209,7 +209,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Pregnancy" "finding"))
-    (active_condition (snomed_concept "Premature labor" "finding"))
+    (active (condition (snomed_concept "Premature labor" "finding")))
   )
 )
 
@@ -219,7 +219,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Pregnancy" "finding"))
-    (active_condition (snomed_concept "Premature rupture of membranes" "disorder"))
+    (active (condition (snomed_concept "Premature rupture of membranes" "disorder")))
   )
 )
 

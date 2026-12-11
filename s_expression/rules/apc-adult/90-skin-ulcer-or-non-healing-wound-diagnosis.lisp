@@ -283,6 +283,6 @@
   (and
     (or (clinical_finding (snomed_concept "Skin ulcer" "disorder"))
       (clinical_finding (snomed_concept "Wound, non-healed" "morphologic abnormality")))
-    (active_condition (snomed_concept "Critical lower limb ischemia" "disorder"))
+    (active (condition (snomed_concept "Critical lower limb ischemia" "disorder")))
   )
 )

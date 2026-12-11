@@ -236,5 +236,5 @@
   "Urgent: anaphylaxis"
   adult
   Urgent
-  (active_condition (snomed_concept "Anaphylaxis" "disorder"))
+  (active (condition (snomed_concept "Anaphylaxis" "disorder")))
 )

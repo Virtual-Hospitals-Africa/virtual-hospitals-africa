@@ -288,6 +288,6 @@
   (and
     (or (clinical_finding (snomed_concept "Bite - wound" "disorder"))
       (clinical_finding (snomed_concept "Venomous sting" "disorder")))
-    (active_condition (snomed_concept "Anaphylaxis" "disorder"))
+    (active (condition (snomed_concept "Anaphylaxis" "disorder")))
   )
 )

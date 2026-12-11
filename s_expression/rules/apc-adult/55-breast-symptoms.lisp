@@ -98,5 +98,5 @@
   "Urgent: breast symptoms with likely breast abscess"
   adult
   Urgent
-  (active_condition (snomed_concept "Abscess of breast" "disorder"))
+  (active (condition (snomed_concept "Abscess of breast" "disorder")))
 )

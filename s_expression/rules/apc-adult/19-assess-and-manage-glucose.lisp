@@ -92,7 +92,7 @@
   adult
   Urgent
   ;; Red box 1: "Give urgent attention"
-  (active_condition (snomed_concept "Hypoglycemia" "disorder"))
+  (active (condition (snomed_concept "Hypoglycemia" "disorder")))
 )
 
 (system_priority_evaluation

@@ -61,8 +61,8 @@ const PREDICATE_BUILDERS = {
       specific_snomed_concept: snomed_concept,
     })
   },
-  condition(column_ref, active_condition) {
-    return internalBuildExpressionPredicate(column_ref, conditionAsOr(active_condition))
+  condition(column_ref, condition) {
+    return internalBuildExpressionPredicate(column_ref, conditionAsOr(condition))
   },
 } satisfies {
   [T in PredicateAtom]: (

@@ -133,7 +133,7 @@ works in `due_to` positions. It cannot appear inside `check_for`. See
   of ischemic heart disease" "situation"))`.
 - Known chronic conditions can be expressed as `(clinical_finding (snomed_concept "Diabetes
   mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))` in a
-  `check_for`, and as `(active_condition (snomed_concept "Diabetes mellitus" "disorder"))` in a
+  `check_for`, and as `(active (condition (snomed_concept "Diabetes mellitus" "disorder")))` in a
   `due_to`. If you use `active_condition` in a probable rule, the same file must still check for a
   form that the test recognises; the simplest is to use the same `clinical_finding` form in both.
 - Descendants match automatically in `due_to`, so prefer the general concept when the page is

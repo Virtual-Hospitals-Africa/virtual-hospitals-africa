@@ -296,7 +296,7 @@
   (and
     (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Face structure" "body structure")))
     (clinical_finding (snomed_concept "Pain in face" "finding"))
-    (active_condition (snomed_concept "Fever" "finding"))
+    (active (condition (snomed_concept "Fever" "finding")))
     (clinical_finding (snomed_concept "Headache" "finding"))
     (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
   )
@@ -449,7 +449,7 @@
         (clinical_finding (snomed_concept "Swelling around eyes" "finding"))
         (clinical_finding (finding_site (snomed_concept "Face structure" "body structure")))
     )
-    (active_condition (snomed_concept "Cellulitis of face" "disorder"))
+    (active (condition (snomed_concept "Cellulitis of face" "disorder")))
   )
 )
 
@@ -466,6 +466,6 @@
         (clinical_finding (snomed_concept "Swelling around eyes" "finding"))
         (clinical_finding (finding_site (snomed_concept "Face structure" "body structure")))
     )
-    (active_condition (snomed_concept "Kidney disease" "disorder"))
+    (active (condition (snomed_concept "Kidney disease" "disorder")))
   )
 )

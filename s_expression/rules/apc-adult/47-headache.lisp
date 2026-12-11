@@ -171,7 +171,7 @@
   ;; Flowchart: fever and body pain or recent common cold = Yes -> sinusitis question = No -> tick bite -> tick bite fever likely
   (and
     (clinical_finding (snomed_concept "Headache" "finding"))
-    (or (and (active_condition (snomed_concept "Fever" "finding"))
+    (or (and (active (condition (snomed_concept "Fever" "finding")))
              (clinical_finding (snomed_concept "Generalized aches and pains" "finding")))
         (clinical_finding (snomed_concept "Common cold" "disorder") (qualifier (snomed_concept "Recent" "qualifier value")))
     )
@@ -189,7 +189,7 @@
   ;; -> "If none of above, treat as acute viral infection" (the malaria-area branch is not representable)
   (and
     (clinical_finding (snomed_concept "Headache" "finding"))
-    (or (and (active_condition (snomed_concept "Fever" "finding"))
+    (or (and (active (condition (snomed_concept "Fever" "finding")))
              (clinical_finding (snomed_concept "Generalized aches and pains" "finding")))
         (clinical_finding (snomed_concept "Common cold" "disorder") (qualifier (snomed_concept "Recent" "qualifier value")))
     )
@@ -444,7 +444,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Headache" "finding"))
-    (active_condition (snomed_concept "Meningitis" "disorder"))
+    (active (condition (snomed_concept "Meningitis" "disorder")))
   )
 )
 ;; Persistent headache since starting ART

@@ -61,7 +61,7 @@
       (clinical_finding (snomed_concept "Cough" "finding"))
       (clinical_finding (snomed_concept "Weight decreased" "finding"))
       (clinical_finding (snomed_concept "Night sweats" "finding"))
-      (active_condition (snomed_concept "Fever" "finding"))
+      (active (condition (snomed_concept "Fever" "finding")))
       (clinical_finding (snomed_concept "Chest pain" "finding"))
       (clinical_finding (snomed_concept "Bloodstained sputum" "finding"))
     )

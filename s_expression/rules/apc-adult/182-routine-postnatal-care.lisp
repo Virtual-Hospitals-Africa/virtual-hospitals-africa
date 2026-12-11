@@ -55,7 +55,7 @@
   (and
     (clinical_finding (snomed_concept "Postpartum state" "finding"))
     (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 weeks))
-    (active_condition (snomed_concept "Postpartum hemorrhage" "disorder"))
+    (active (condition (snomed_concept "Postpartum hemorrhage" "disorder")))
   )
 )
 
