@@ -42,8 +42,8 @@ import {
     runTest([yes(DIABETES)], [no(DIABETES)], noActive(DIABETES), true)
 
   The thing checked is an s-expression evaluated live as evidence (s_expression_evidence): which records
-  surface as positive or negative evidence. Mostly (no (active_condition X)) and (active_condition X);
-  for the rows that need them also (active_condition X possible), (clinical_finding X) and the "ever"
+  surface as positive or negative evidence. Mostly (no (active (condition X))) and (active (condition X));
+  for the rows that need them also (active (condition X possible)), (clinical_finding X) and the "ever"
   pair (history (clinical_finding X)) / (no (history (clinical_finding X))). Whole rules (tagging, the due_to pipeline, dry runs) are tested elsewhere.
 
   Concepts: DIABETES is the rule's concept, TYPE_2_DIABETES is narrower, BRITTLE_TYPE_2_DIABETES is
@@ -59,7 +59,7 @@ import {
   A row passes `true`/`false`, or a function that is given what the records that satisfied the check
   were recorded as (null if it is not satisfied).
 
-  In a runTests() row, whenever (no (active_condition X)) is checked, (active_condition X) is also
+  In a runTests() row, whenever (no (active (condition X))) is checked, (active (condition X)) is also
   evaluated and the two are never both satisfied (X1 of the plan).
 */
 
@@ -120,10 +120,11 @@ function runTests(
     })
 
     // X1: the two polarities are exact complements, so never both satisfied
-    const negative = check.match(/^\(no \(active_condition (.*)\)\)$/)
+    const negative = check.match(/^\(no \(active \(condition (.*)\)\)\)$/)
     if (negative) {
-      itParallel(`X1 ${label} => ${describeCheck(check)} and ${describeCheck(`(active_condition ${negative[1]})`)} are never both satisfied`, async () => {
-        const [A, P] = await Promise.all([outcomeOf(check), outcomeOf(`(active_condition ${negative[1]})`)])
+      const positive = active(negative[1])
+      itParallel(`X1 ${label} => ${describeCheck(check)} and ${describeCheck(positive)} are never both satisfied`, async () => {
+        const [A, P] = await Promise.all([outcomeOf(check), outcomeOf(positive)])
         if (A instanceof Error) throw A
         if (P instanceof Error) throw P
         assertEquals(A.satisfied && P.satisfied, false)
@@ -142,7 +143,7 @@ function runTest(
   runTests(first_encounter_s_expressions, second_encounter_s_expressions, [[check_for_s_expression, expected_result]], id)
 }
 
-describeParallel('(no (active_condition X)) and (active_condition X) as evidence over the same records', () => {
+describeParallel('(no (active (condition X))) and (active (condition X)) as evidence over the same records', () => {
   afterAll(() => db.destroy())
 
   itParallel('the concepts are related as the rows assume', assertConceptHierarchy)
@@ -238,7 +239,7 @@ describeParallel('(no (active_condition X)) and (active_condition X) as evidence
   runTests([], [no(GLUCOSE_METABOLISM_DISORDER), yes(ACUTE_HYPERGLYCEMIA)], [[NO_ACTIVE_DIABETES, true]], 'M25b-b [DECIDE]')
 
   // ---- Other things that make X active (a diagnosis, the brief-history status) ----
-  // The function form: what satisfied (active_condition X) was the diagnosis itself
+  // The function form: what satisfied (active (condition X)) was the diagnosis itself
   runTests([], [no(DIABETES), diagnosis(DIABETES, 'probable')], [
     [NO_ACTIVE_DIABETES, false],
     [ACTIVE_DIABETES, (found) => Promise.resolve(found === diagnosis(DIABETES, 'probable'))],
@@ -271,7 +272,7 @@ describeParallel('(no (active_condition X)) and (active_condition X) as evidence
   runTests([statusYes(DIABETES)], [statusNo(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M41')
   runTests([statusNo(DIABETES)], [statusYes(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M42')
 
-  // ---- The positive form: a later No clears (active_condition X) ----
+  // ---- The positive form: a later No clears (active (condition X)) ----
   runTests([yes(DIABETES)], [], [[ACTIVE_DIABETES, true], [NO_ACTIVE_DIABETES, false]], 'P1')
   // a No on a narrower concept does not clear X
   runTests([yes(DIABETES)], [no(TYPE_2_DIABETES)], [[ACTIVE_DIABETES, true], [NO_ACTIVE_DIABETES, false]], 'P6')
@@ -282,7 +283,7 @@ describeParallel('(no (active_condition X)) and (active_condition X) as evidence
   runTests([yes(DIABETES)], [no(DIABETES), yes(DIABETES)], [[ACTIVE_DIABETES, true], [NO_ACTIVE_DIABETES, false]], 'P8')
   // a No on a broader concept covers X and its descendants
   runTests([yes(TYPE_2_DIABETES)], [no(GLUCOSE_METABOLISM_DISORDER)], [[ACTIVE_DIABETES, false], [NO_ACTIVE_DIABETES, true]], 'P5b')
-  // (active_condition X possible)
+  // (active (condition X possible))
   runTests([diagnosis(DIABETES, 'possible')], [no(DIABETES)], [[activePossible(DIABETES), false], [NO_ACTIVE_DIABETES, true]], 'P10a')
   runTests([diagnosis(DIABETES, 'equivocal')], [no(DIABETES)], [[activePossible(DIABETES), false], [NO_ACTIVE_DIABETES, true]], 'P10b')
   // a No supersedes a Yes written the other way
@@ -295,7 +296,7 @@ describeParallel('(no (active_condition X)) and (active_condition X) as evidence
 
   // ---- "Ever": (history (clinical_finding X)) and (no (history (clinical_finding X))) ----
   // Raw: any valid record in any encounter counts, and a later answer the other way supersedes nothing.
-  // (no (history …)) is what (no (active_condition X)) is made of, minus the supersession.
+  // (no (history …)) is what (no (active (condition X))) is made of, minus the supersession.
   runTests([yes(DIABETES)], [], [[HISTORY_DIABETES, true], [NO_HISTORY_DIABETES, false]], 'H1')
   runTests([], [yes(DIABETES)], [[HISTORY_DIABETES, true], [NO_HISTORY_DIABETES, false]], 'H2')
   runTests([no(DIABETES)], [], [[HISTORY_DIABETES, false], [NO_HISTORY_DIABETES, true]], 'H3')

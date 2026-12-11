@@ -1136,6 +1136,19 @@ export const history_condition: z.ZodType<
   .transform((condition) => condition as Lang['condition'] & { history: 'ever' })
   .describe('history_condition')
 
+// (no (condition X)), (no (active (condition X))) and (no (history (condition X))): a condition with negative: true
+export const no_condition: z.ZodType<Lang['condition'] & { negative: true }> = z.lazy(() => no)
+  .refine(
+    (condition) => condition.atom === 'condition',
+    {
+      message: 'no_condition must be a condition',
+      path: ['args'],
+    },
+  )
+  // .refine doesn't do type winnowing
+  .transform((condition) => condition as Lang['condition'] & { negative: true })
+  .describe('no_condition')
+
 export const exact: z.ZodType<Lang['finding'] & { exact: true }> = z.lazy(() =>
   z.object({
     atom: z.literal('exact'),
@@ -1361,6 +1374,7 @@ export const any_query_evidence: z.ZodType<QueryableEvidenceNode> = z.lazy(() =>
     measurement,
     history,
     any_condition,
+    no_condition,
     measurement_comparator,
     event_time_comparison,
     qualifier,
