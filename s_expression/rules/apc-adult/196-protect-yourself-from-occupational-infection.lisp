@@ -55,7 +55,7 @@
   adult
   ;; Footnote 1: "TB symptoms: cough, fever >= 2 weeks, unexplained weight loss or drenching night sweats"
   (or (clinical_finding (snomed_concept "Cough" "finding"))
-      (>= (onset (active (condition (snomed_concept "Fever" "finding"))) (time_ago 2 weeks)))
+      (>= (onset (active (condition (snomed_concept "Fever" "finding")))) (time_ago 2 weeks))
       (clinical_finding (snomed_concept "Unexplained weight loss" "finding"))
       (clinical_finding (snomed_concept "Night sweats" "finding"))
   )
