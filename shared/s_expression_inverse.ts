@@ -158,14 +158,14 @@ export function inverseSExpression(node: AnyNode): string {
     case 'condition': {
       const parts: string[] = [snomedConceptToString(node.snomed_concept)]
       if (node.possible) parts.push('possible')
-      const joined_parts = `${parts.join(' ')}`
+      const condition = `(condition ${parts.join(' ')})`
       switch (node.history) {
         case 'active':
-          return `(active_condition ${joined_parts})`
+          return `(active ${condition})`
         case 'ever':
-          return `(history (condition ${joined_parts}))`
+          return `(history ${condition})`
         case 'this_encounter':
-          return `(condition ${joined_parts})`
+          return condition
         default: {
           const _exhaustive: never = node
           // deno-lint-ignore no-explicit-any
