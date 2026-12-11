@@ -7,13 +7,15 @@ describeParallel('db/models/rules.ts', () => {
     const evaluated = evaluateEvidence({
       'atom': 'condition',
       'snomed_concept': { 'atom': 'snomed_concept', 'name': 'Bite - wound', 'category': 'disorder' },
+      'history': 'active',
       'possible': true,
+      'negative': false,
     }, [
       {
         'patient_record_id': 'b72525b4-c972-4a86-af4f-c4e66c53bf89',
         's_expression': '(history (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Bite - wound" "disorder")))',
         'always_applies_if_present': true,
-        'history': false,
+        'history': 'this_encounter',
       },
     ])
 

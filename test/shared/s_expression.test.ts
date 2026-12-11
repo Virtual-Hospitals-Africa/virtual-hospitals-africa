@@ -40,7 +40,7 @@ describe('shared/s_expression.ts', () => {
       },
       'value_snomed_concept': null,
       'exact': false,
-      'history': false,
+      'history': 'this_encounter',
       'existence': 'Yes',
       'qualifiers': [],
       'excluding': [],

@@ -2,7 +2,6 @@ import { Kysely, sql } from 'kysely'
 import type { DB } from '../../db.d.ts'
 
 export async function up(db: Kysely<DB>) {
-  await db.schema.createType('warning_sign_priority').asEnum(['Urgent', 'Very urgent', 'Emergency']).execute()
 
   await db.schema
     .createTable('snomed_concept_prioritizations')
@@ -17,5 +16,4 @@ export async function up(db: Kysely<DB>) {
 
 export async function down(db: Kysely<DB>) {
   await db.schema.dropTable('snomed_concept_prioritizations').execute()
-  await db.schema.dropType('warning_sign_priority').execute()
 }

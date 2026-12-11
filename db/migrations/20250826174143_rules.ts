@@ -3,6 +3,11 @@ import type { DB } from '../../db.d.ts'
 import { createPointerTable, createStandardTable } from '../createTable.ts'
 
 export async function up(db: Kysely<DB>) {
+  await db.schema.createType('comparator')
+    .asEnum(['=', '>', '<', '>=', '<='])
+    .execute()
+
+  await db.schema.createType('warning_sign_priority').asEnum(['Urgent', 'Very urgent', 'Emergency']).execute()
   await db.schema.createTable('rules')
     .addColumn('id', 'varchar(255)', (col) => col.notNull().primaryKey())
     .addColumn('description', 'varchar(255)', (col) => col.notNull())
@@ -121,4 +126,6 @@ export async function down(db: Kysely<DB>) {
   await db.schema.dropType('diagnosis_certainty').execute()
   await db.schema.dropTable('tasks').execute()
   await db.schema.dropTable('rules').execute()
+  await db.schema.dropType('warning_sign_priority').execute()
+  await db.schema.dropType('comparator').execute()
 }

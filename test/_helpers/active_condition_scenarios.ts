@@ -105,8 +105,12 @@ type Certainty = 'probable' | 'definite' | 'possible' | 'equivocal' | 'improbabl
 // A diagnosis (an evaluation). It evaluates a record, so an unrelated Yes (Headache) is recorded just before it.
 export const diagnosis = (c: string, certainty: Certainty) => labelled(`(diagnosis ${c} ${certainty})`, `${certainty} diagnosis of ${nameOf(c)}`)
 
-export const altered = (entry: string): Invalidated => ({ entry, how: 'altered' })
-export const inError = (entry: string): Invalidated => ({ entry, how: 'error' })
+export function altered(entry: string): Invalidated {
+  return { entry, how: 'altered' }
+}
+export function inError(entry: string): Invalidated {
+  return { entry, how: 'error' }
+}
 export const together = (...entries: string[]): Together => ({ together: entries })
 
 const plain = (s_expression: string) => s_expression.replace(/\(snomed_concept "([^"]+)" "[^"]+"\)/g, '$1')
@@ -134,7 +138,9 @@ export const historyFinding = (c: string) => `(history (clinical_finding ${c}))`
 export const noHistoryFinding = (c: string) => `(no (history (clinical_finding ${c})))`
 export const finding = (c: string) => `(clinical_finding ${c})`
 
-export const describeCheck = plain
+export function describeCheck(s_expression: string) {
+  return plain(s_expression)
+}
 
 export type PatientIdentifiers = {
   patient_id: string

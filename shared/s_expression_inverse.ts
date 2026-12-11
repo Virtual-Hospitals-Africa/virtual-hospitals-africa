@@ -61,7 +61,8 @@ export function inverseSExpression(node: AnyNode): string {
       for (const qual of node.qualifiers) parts.push(inverseSExpression(qual))
       for (const excluding of node.excluding) parts.push(inverseSExpression(excluding))
       const finding_s_expression = `(${parts.join(' ')})`
-      return node.history ? `(history ${finding_s_expression})` : finding_s_expression
+      // There is no (active (finding …)), so a finding that is not this encounter's prints as (history …), as it did when history was a boolean
+      return node.history !== 'this_encounter' ? `(history ${finding_s_expression})` : finding_s_expression
     }
 
     case 'attribute': {

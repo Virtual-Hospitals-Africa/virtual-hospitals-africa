@@ -74,7 +74,9 @@ type Expected = boolean | ((found_s_expression: string | null, patient_identifie
 
 type Outcome = { satisfied: boolean; found: string[] }
 
-const orError = <T>(promise: Promise<T>) => promise.catch((error: Error) => error)
+function orError<T>(promise: Promise<T>) {
+  return promise.catch((error: Error) => error)
+}
 
 function describeExpected(expected: Expected) {
   return typeof expected === 'function' ? 'is as expected' : expected ? 'is satisfied' : 'is not satisfied'
