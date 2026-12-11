@@ -94,7 +94,7 @@ export function OpenEncounterWorkflowLayout({
                 type='submit'
                 form={MOBILE_EMERGENCY_FORM_ID}
                 aria-label='Emergency'
-                className='flex size-9 items-center justify-center text-green-600'
+                className='flex size-10 items-center justify-center text-green-600'
               >
                 <PhoneIcon className='size-6' />
               </button>

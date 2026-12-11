@@ -45,7 +45,6 @@ export default function HealthWorkerContentsWithSidebarAndDrawer<T>(
             avatar_url={avatar_url}
             mobile_account={mobile_account}
             mobile_header_action={mobile_header_action}
-            compact_mobile={compact_mobile}
           />
           <div className={cls('flex-1 flex flex-col overflow-y-auto', !!drawer && 'max-md:order-2', compact_mobile && 'max-md:bg-white')}>
             {children}

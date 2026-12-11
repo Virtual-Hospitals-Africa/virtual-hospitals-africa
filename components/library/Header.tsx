@@ -19,8 +19,6 @@ export type HeaderProps = {
   }
   mobile_header_action?: ComponentChild
   notifications?: RenderedNotification[]
-  // Warning Signs mobile: avatar left, title centered, action on the right.
-  compact_mobile?: boolean
 }
 
 function HeaderLeft(
@@ -59,24 +57,8 @@ function HeaderWithoutNav() {
   )
 }
 
-function MobileHomeHeader(
-  { title, mobile_account }: {
-    title: string
-    mobile_account: NonNullable<HeaderProps['mobile_account']>
-  },
-) {
-  return (
-    <header className='flex items-center justify-between px-4 pt-4 pb-2 md:hidden'>
-      <div className='size-9 shrink-0' />
-      <h1 className="min-w-0 flex-1 text-center font-['Inter'] text-[18px] font-semibold leading-6 text-[#1e1b18]">
-        {title}
-      </h1>
-      <MobileAccountDrawer {...mobile_account} />
-    </header>
-  )
-}
-
-function CompactMobileHeader(
+// Avatar left, single-line title centered, actions right. Both side slots reserve 40px so the title stays centered.
+function MobileHeader(
   { title, mobile_account, mobile_header_action }: {
     title: string
     mobile_account?: HeaderProps['mobile_account']
@@ -84,12 +66,15 @@ function CompactMobileHeader(
   },
 ) {
   return (
-    <header className='flex items-center justify-between bg-white px-4 pt-4 pb-2 md:hidden'>
-      {mobile_account ? <MobileAccountDrawer {...mobile_account} /> : <div className='size-9 shrink-0' />}
-      <h1 className="min-w-0 flex-1 text-center font-['Inter'] text-[22px] font-semibold leading-[30px] text-[#1e1b18]">
+    <header className='flex w-full shrink-0 items-center gap-2 bg-white px-4 py-2 md:hidden'>
+      {mobile_account ? <MobileAccountDrawer {...mobile_account} /> : <div className='size-10 shrink-0' />}
+      <h1
+        className="min-w-0 flex-1 truncate text-center font-['Inter'] text-heading-1 font-semibold text-[#1e1b18]"
+        title={title}
+      >
         {title}
       </h1>
-      <div className='flex size-9 shrink-0 items-center justify-center'>
+      <div className='flex min-w-10 shrink-0 items-center justify-end gap-2'>
         {mobile_header_action}
       </div>
     </header>
@@ -97,7 +82,7 @@ function CompactMobileHeader(
 }
 
 export function Header(
-  { title, variant, avatar_url, mobile_account, mobile_header_action, compact_mobile /*, notifications */ }: HeaderProps,
+  { title, variant, mobile_account, mobile_header_action /*, avatar_url, notifications */ }: HeaderProps,
 ) {
   if (variant === 'just logo') return <HeaderWithoutNav />
   const right = null
@@ -110,44 +95,20 @@ export function Header(
   //   )
   //   : null
 
-  const uses_mobile_home_header = variant === 'home page' && avatar_url !== undefined && !!mobile_account
-  const show_mobile_header_tools = !uses_mobile_home_header && (!!mobile_account || !!mobile_header_action)
-  const desktop_header = (
-    <HeaderBase>
-      <div className={show_mobile_header_tools ? 'min-w-0' : undefined}>
-        <HeaderLeft title={title} />
-      </div>
-      {show_mobile_header_tools && (
-        <div className='ml-auto flex shrink-0 items-center gap-2 pr-4 md:hidden'>
-          {mobile_header_action}
-          {mobile_account && <MobileAccountDrawer {...mobile_account} />}
-        </div>
-      )}
-      {right}
-    </HeaderBase>
-  )
-  if (compact_mobile) {
-    return (
-      <>
-        <CompactMobileHeader
-          title={title}
-          mobile_account={mobile_account}
-          mobile_header_action={mobile_header_action}
-        />
-        <div className='hidden w-full md:block'>
-          {desktop_header}
-        </div>
-      </>
-    )
-  }
-
-  if (!uses_mobile_home_header) return desktop_header
-
   return (
     <>
-      <MobileHomeHeader title={title} mobile_account={mobile_account} />
+      <MobileHeader
+        title={title}
+        mobile_account={mobile_account}
+        mobile_header_action={mobile_header_action}
+      />
       <div className='hidden w-full md:block'>
-        {desktop_header}
+        <HeaderBase>
+          <div>
+            <HeaderLeft title={title} />
+          </div>
+          {right}
+        </HeaderBase>
       </div>
     </>
   )
