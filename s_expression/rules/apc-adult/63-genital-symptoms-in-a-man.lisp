@@ -109,7 +109,7 @@
     (or (clinical_finding (snomed_concept "Male genitalia finding" "finding"))
         (clinical_finding (snomed_concept "Urethral discharge" "finding"))
         (clinical_finding (finding_site (snomed_concept "Scrotal structure" "body structure"))))
-    (active_condition (snomed_concept "Torsion of testis" "disorder"))
+    (active (condition (snomed_concept "Torsion of testis" "disorder")))
   )
 )
 
@@ -121,7 +121,7 @@
     (or (clinical_finding (snomed_concept "Male genitalia finding" "finding"))
         (clinical_finding (snomed_concept "Urethral discharge" "finding"))
         (clinical_finding (finding_site (snomed_concept "Scrotal structure" "body structure"))))
-    (active_condition (snomed_concept "Paraphimosis" "disorder"))
+    (active (condition (snomed_concept "Paraphimosis" "disorder")))
   )
 )
 
@@ -133,6 +133,6 @@
     (or (clinical_finding (snomed_concept "Male genitalia finding" "finding"))
         (clinical_finding (snomed_concept "Urethral discharge" "finding"))
         (clinical_finding (finding_site (snomed_concept "Scrotal structure" "body structure"))))
-    (active_condition (snomed_concept "Priapism" "disorder"))
+    (active (condition (snomed_concept "Priapism" "disorder")))
   )
 )

@@ -272,7 +272,7 @@
   (and
     (or (clinical_finding (snomed_concept "Cough" "finding"))
         (clinical_finding (snomed_concept "Difficulty breathing" "finding")))
-    (active_condition (snomed_concept "Heart failure" "disorder"))
+    (active (condition (snomed_concept "Heart failure" "disorder")))
   )
 )
 
@@ -305,7 +305,7 @@
   (and
     (or (clinical_finding (snomed_concept "Cough" "finding"))
         (clinical_finding (snomed_concept "Difficulty breathing" "finding")))
-    (active_condition (snomed_concept "Tension pneumothorax" "disorder"))
+    (active (condition (snomed_concept "Tension pneumothorax" "disorder")))
   )
 )
 

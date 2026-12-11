@@ -164,7 +164,7 @@ async function findingsToCheckFor(
 
   The certainty is the highest any applicable rule gives the concept, as insertPositiveDiagnoses
   records it, and it decides which due_tos match: a possible diagnosis satisfies a check_for task
-  due to (diagnosis X possible) but not a priority rule due to (active_condition X).
+  due to (diagnosis X possible) but not a priority rule due to (active (condition X)).
 */
 async function consequencesOfDiagnosis(
   trx: TrxOrDbOrQueryCreator,

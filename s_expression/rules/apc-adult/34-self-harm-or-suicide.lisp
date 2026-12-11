@@ -98,5 +98,5 @@
   "Urgent: attempted/considered self-harm or suicide: high suicide risk"
   adult
   Urgent
-  (active_condition (snomed_concept "High suicide risk" "finding"))
+  (active (condition (snomed_concept "High suicide risk" "finding")))
 )

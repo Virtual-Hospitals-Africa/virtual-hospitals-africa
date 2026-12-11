@@ -105,7 +105,7 @@
       ;; No. Generalised urticaria involving the whole body?
       (clinical_finding (snomed_concept "Urticaria" "disorder") (qualifier (snomed_concept "Generalized" "qualifier value")))
       ;; No. Serious or life-threatening, even if only single body system?
-      (active_condition (snomed_concept "Low blood pressure" "disorder"))
+      (active (condition (snomed_concept "Low blood pressure" "disorder")))
       (clinical_finding (snomed_concept "Respiratory distress" "finding"))
       (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Tongue structure" "body structure")) (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
       (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Lip structure" "body structure")) (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))

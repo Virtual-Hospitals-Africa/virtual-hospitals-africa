@@ -32,7 +32,7 @@
     (clinical_finding (snomed_concept "Cough" "finding"))
     (clinical_finding (snomed_concept "Weight decreased" "finding"))
     (clinical_finding (snomed_concept "Night sweats" "finding"))
-    (active_condition (snomed_concept "Fever" "finding"))
+    (active (condition (snomed_concept "Fever" "finding")))
     ;; Test even in the absence of symptoms: TB contact; abnormal digital CXR + CAD screening
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Mycobacterium tuberculosis complex" "organism"))
     (clinical_finding (snomed_concept "Plain X-ray of chest for tuberculosis screening abnormal" "finding"))

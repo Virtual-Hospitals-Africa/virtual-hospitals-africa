@@ -35,7 +35,7 @@
         (clinical_finding (snomed_concept "Pale conjunctiva" "finding"))
         (clinical_finding (snomed_concept "Pale discoloration of entire skin of body" "finding"))
         (clinical_finding (snomed_concept "Anemia" "disorder")))
-    (active_condition (snomed_concept "Fever" "finding")))
+    (active (condition (snomed_concept "Fever" "finding"))))
   (check_for
     (finding (snomed_concept "Disease that is endemic in recent area visited" "observable entity") (snomed_concept "Malaria" "disorder"))
   )
@@ -53,7 +53,7 @@
         (clinical_finding (snomed_concept "Pale conjunctiva" "finding"))
         (clinical_finding (snomed_concept "Pale discoloration of entire skin of body" "finding"))
         (clinical_finding (snomed_concept "Anemia" "disorder")))
-    (active_condition (snomed_concept "Fever" "finding"))
+    (active (condition (snomed_concept "Fever" "finding")))
     (finding (snomed_concept "Disease that is endemic in recent area visited" "observable entity") (snomed_concept "Malaria" "disorder"))
   )
 )

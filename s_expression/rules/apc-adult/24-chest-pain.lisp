@@ -484,7 +484,7 @@
   "Urgent: probable acute coronary syndrome in chest pain"
   adult
   Urgent
-  (active_condition (snomed_concept "Acute coronary syndrome" "disorder"))
+  (active (condition (snomed_concept "Acute coronary syndrome" "disorder")))
 )
 
 (system_priority_evaluation

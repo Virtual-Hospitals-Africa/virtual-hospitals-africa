@@ -376,7 +376,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Palpitations" "finding"))
-    (active_condition (snomed_concept "Heart failure" "disorder"))
+    (active (condition (snomed_concept "Heart failure" "disorder")))
   )
 )
 ;; New sudden asymmetric weakness or numbness, difficulty speaking or visual disturbance (stroke/TIA)

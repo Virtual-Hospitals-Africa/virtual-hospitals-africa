@@ -465,7 +465,7 @@
   Urgent
   (and
     (diagnosis (snomed_concept "Monkeypox" "disorder") possible)
-    (active_condition (snomed_concept "Dehydration" "disorder"))
+    (active (condition (snomed_concept "Dehydration" "disorder")))
   )
 )
 ;; unable to pass urine or stool
@@ -566,7 +566,7 @@
   Urgent
   (and
     (diagnosis (snomed_concept "Monkeypox" "disorder") possible)
-    (active_condition (snomed_concept "Paraphimosis" "disorder"))
+    (active (condition (snomed_concept "Paraphimosis" "disorder")))
   )
 )
 ;; unable to swallow; persistent nausea and vomiting
@@ -597,7 +597,7 @@
   Urgent
   (and
     (diagnosis (snomed_concept "Monkeypox" "disorder") possible)
-    (active_condition (snomed_concept "Myocarditis" "disorder"))
+    (active (condition (snomed_concept "Myocarditis" "disorder")))
   )
 )
 
@@ -607,7 +607,7 @@
   Urgent
   (and
     (diagnosis (snomed_concept "Monkeypox" "disorder") possible)
-    (active_condition (snomed_concept "Corneal infection" "disorder"))
+    (active (condition (snomed_concept "Corneal infection" "disorder")))
   )
 )
 ;; immunocompromised or at risk of severe disease

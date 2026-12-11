@@ -41,7 +41,7 @@
 (task
   "Check for mpox features in lymphadenopathy (lump in neck, axilla or groin)"
   adult
-  (active_condition (snomed_concept "Lymphadenopathy" "disorder"))
+  (active (condition (snomed_concept "Lymphadenopathy" "disorder")))
   (check_for
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Monkeypox virus" "organism"))
 
@@ -186,7 +186,7 @@
   )
   adult
   (and
-    (active_condition (snomed_concept "Lymphadenopathy" "disorder"))
+    (active (condition (snomed_concept "Lymphadenopathy" "disorder")))
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Monkeypox virus" "organism"))
     (or
       (clinical_finding (snomed_concept "Eruption" "morphologic abnormality"))
@@ -216,7 +216,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Groin mass" "finding"))
-    (active_condition (snomed_concept "Irreducible inguinal hernia" "disorder"))
+    (active (condition (snomed_concept "Irreducible inguinal hernia" "disorder")))
   )
 )
 
@@ -226,7 +226,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Groin mass" "finding"))
-    (active_condition (snomed_concept "Strangulated inguinal hernia" "disorder"))
+    (active (condition (snomed_concept "Strangulated inguinal hernia" "disorder")))
   )
 )
 
@@ -236,6 +236,6 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Groin mass" "finding"))
-    (active_condition (snomed_concept "Aneurysm" "disorder"))
+    (active (condition (snomed_concept "Aneurysm" "disorder")))
   )
 )

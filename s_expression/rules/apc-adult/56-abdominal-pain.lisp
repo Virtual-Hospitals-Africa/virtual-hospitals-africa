@@ -72,7 +72,7 @@
 (task
   "Measure waist circumference and BMI for dyspepsia"
   adult
-  (active_condition (snomed_concept "Indigestion" "finding"))
+  (active (condition (snomed_concept "Indigestion" "finding")))
   (measure
     (measurement (snomed_concept "Body mass index" "observable entity") kg/m²)
     (measurement (snomed_concept "Waist circumference" "observable entity") cm)
@@ -94,7 +94,7 @@
     (clinical_finding (snomed_concept "Right lower quadrant pain" "finding"))
     (or (clinical_finding (snomed_concept "Nausea" "finding"))
         (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-        (active_condition (snomed_concept "Fever" "finding")))
+        (active (condition (snomed_concept "Fever" "finding"))))
   )
 )
 (system_diagnosis_rule
@@ -111,7 +111,7 @@
   (and
     (clinical_finding (snomed_concept "Right upper quadrant pain" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
     (or (clinical_finding (snomed_concept "Nausea" "finding"))
-        (active_condition (snomed_concept "Fever" "finding"))
+        (active (condition (snomed_concept "Fever" "finding")))
         (clinical_finding (snomed_concept "Loss of appetite" "finding")))
   )
 )
@@ -173,7 +173,7 @@
         (clinical_finding (snomed_concept "Diarrhea" "finding"))
         (clinical_finding (snomed_concept "Loss of appetite" "finding"))
         (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
-        (active_condition (snomed_concept "Fever" "finding")))
+        (active (condition (snomed_concept "Fever" "finding"))))
   )
 )
 (system_diagnosis_rule
@@ -334,7 +334,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Abdominal pain" "finding"))
-    (active_condition (snomed_concept "Abdominal aortic aneurysm" "disorder"))
+    (active (condition (snomed_concept "Abdominal aortic aneurysm" "disorder")))
   )
 )
 
@@ -344,7 +344,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Abdominal pain" "finding"))
-    (active_condition (snomed_concept "Appendicitis" "disorder"))
+    (active (condition (snomed_concept "Appendicitis" "disorder")))
   )
 )
 
@@ -354,7 +354,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Abdominal pain" "finding"))
-    (active_condition (snomed_concept "Peritonitis" "disorder"))
+    (active (condition (snomed_concept "Peritonitis" "disorder")))
   )
 )
 
@@ -364,7 +364,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Abdominal pain" "finding"))
-    (active_condition (snomed_concept "Cholecystitis" "disorder"))
+    (active (condition (snomed_concept "Cholecystitis" "disorder")))
   )
 )
 
@@ -374,7 +374,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Abdominal pain" "finding"))
-    (active_condition (snomed_concept "Pancreatitis" "disorder"))
+    (active (condition (snomed_concept "Pancreatitis" "disorder")))
   )
 )
 ;; "No stools or flatus/wind for past 24 hours"

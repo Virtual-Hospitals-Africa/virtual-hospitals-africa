@@ -272,7 +272,7 @@
   (and
     (or (clinical_finding (snomed_concept "Fatigue" "finding"))
         (clinical_finding (snomed_concept "Asthenia" "finding")))
-    (active_condition (snomed_concept "Heart failure" "disorder"))
+    (active (condition (snomed_concept "Heart failure" "disorder")))
   )
 )
 
@@ -294,7 +294,7 @@
   (and
     (or (clinical_finding (snomed_concept "Fatigue" "finding"))
         (clinical_finding (snomed_concept "Asthenia" "finding")))
-    (active_condition (snomed_concept "Dehydration" "disorder"))
+    (active (condition (snomed_concept "Dehydration" "disorder")))
   )
 )
 ;; Temperature >= 38 now or in past 3 days
@@ -316,6 +316,6 @@
   (and
     (or (clinical_finding (snomed_concept "Fatigue" "finding"))
         (clinical_finding (snomed_concept "Asthenia" "finding")))
-    (active_condition (snomed_concept "Fever" "finding"))
+    (active (condition (snomed_concept "Fever" "finding")))
   )
 )

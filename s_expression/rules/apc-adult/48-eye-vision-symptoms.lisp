@@ -219,7 +219,7 @@
   (and
     (no (clinical_finding (snomed_concept "Itching of eye" "finding")))
     (clinical_finding (snomed_concept "Serous conjunctival discharge" "finding"))
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (clinical_finding (snomed_concept "Sore throat" "finding"))
         (clinical_finding (snomed_concept "Localized enlarged lymph nodes" "disorder")))
   )
@@ -263,7 +263,7 @@
       (clinical_finding (snomed_concept "Eye / vision finding" "finding"))
       (clinical_finding (finding_site (snomed_concept "Structure of eye proper" "body structure")))
     )
-    (active_condition (snomed_concept "Cerebrovascular accident" "disorder"))
+    (active (condition (snomed_concept "Cerebrovascular accident" "disorder")))
   )
 )
 
@@ -306,7 +306,7 @@
       (clinical_finding (snomed_concept "Eye / vision finding" "finding"))
       (clinical_finding (finding_site (snomed_concept "Structure of eye proper" "body structure")))
     )
-    (active_condition (snomed_concept "Gonococcal conjunctivitis" "disorder"))
+    (active (condition (snomed_concept "Gonococcal conjunctivitis" "disorder")))
   )
 )
 
@@ -345,7 +345,7 @@
       (clinical_finding (snomed_concept "Eye / vision finding" "finding"))
       (clinical_finding (finding_site (snomed_concept "Structure of eye proper" "body structure")))
     )
-    (active_condition (snomed_concept "Orbital cellulitis" "disorder"))
+    (active (condition (snomed_concept "Orbital cellulitis" "disorder")))
   )
 )
 
@@ -530,7 +530,7 @@
       (clinical_finding (snomed_concept "Eye / vision finding" "finding"))
       (clinical_finding (finding_site (snomed_concept "Structure of eye proper" "body structure")))
     )
-    (active_condition (snomed_concept "Jaundice" "finding"))
+    (active (condition (snomed_concept "Jaundice" "finding")))
   )
 )
 
@@ -543,6 +543,6 @@
       (clinical_finding (snomed_concept "Eye / vision finding" "finding"))
       (clinical_finding (finding_site (snomed_concept "Structure of eye proper" "body structure")))
     )
-    (active_condition (snomed_concept "Acute angle closure" "disorder"))
+    (active (condition (snomed_concept "Acute angle closure" "disorder")))
   )
 )

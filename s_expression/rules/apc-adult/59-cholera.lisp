@@ -12,7 +12,7 @@
 (task
   "Check for level of dehydration in cholera"
   adult
-  (active_condition (snomed_concept "Cholera" "disorder"))
+  (active (condition (snomed_concept "Cholera" "disorder")))
   (check_for
     ;; Severe dehydration: any of
     (clinical_finding (snomed_concept "Drowsy" "finding"))
@@ -56,7 +56,7 @@
   adult
   ;; Q1 = No, then Q2 = Yes: >= 2 of restless, thirsty, dry mouth, pulse >= 100
   (and
-    (active_condition (snomed_concept "Cholera" "disorder"))
+    (active (condition (snomed_concept "Cholera" "disorder")))
     ;; Q1 = No, written as recorded "No" answers: none of the "any of" signs,
     ;; and at most one of the ">= 2 of" signs (so at least two of the three are "No")
     (no (clinical_finding (snomed_concept "Drowsy" "finding")))
@@ -85,7 +85,7 @@
   adult
   Urgent
   (and
-    (active_condition (snomed_concept "Cholera" "disorder"))
+    (active (condition (snomed_concept "Cholera" "disorder")))
     (clinical_finding (snomed_concept "Drowsy" "finding"))
   )
 )
@@ -95,7 +95,7 @@
   adult
   Urgent
   (and
-    (active_condition (snomed_concept "Cholera" "disorder"))
+    (active (condition (snomed_concept "Cholera" "disorder")))
     (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
   )
 )
@@ -105,7 +105,7 @@
   adult
   Urgent
   (and
-    (active_condition (snomed_concept "Cholera" "disorder"))
+    (active (condition (snomed_concept "Cholera" "disorder")))
     (clinical_finding (snomed_concept "Acute confusion" "finding"))
   )
 )
@@ -115,7 +115,7 @@
   adult
   Urgent
   (and
-    (active_condition (snomed_concept "Cholera" "disorder"))
+    (active (condition (snomed_concept "Cholera" "disorder")))
     (clinical_finding (snomed_concept "Clouded consciousness" "finding"))
   )
 )
@@ -125,7 +125,7 @@
   adult
   Urgent
   (and
-    (active_condition (snomed_concept "Cholera" "disorder"))
+    (active (condition (snomed_concept "Cholera" "disorder")))
     (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
   )
 )
@@ -135,7 +135,7 @@
   adult
   Urgent
   (and
-    (active_condition (snomed_concept "Cholera" "disorder"))
+    (active (condition (snomed_concept "Cholera" "disorder")))
     (clinical_finding (snomed_concept "Weak arterial pulse" "finding"))
   )
 )
@@ -145,7 +145,7 @@
   adult
   Urgent
   (and
-    (active_condition (snomed_concept "Cholera" "disorder"))
+    (active (condition (snomed_concept "Cholera" "disorder")))
     (any2
       (or (clinical_finding (snomed_concept "Unable to drink" "finding"))
           (clinical_finding (snomed_concept "Difficulty drinking" "finding"))
@@ -161,5 +161,5 @@
   adult
   Urgent
   ;; Red box 1: Some dehydration likely
-  (active_condition (snomed_concept "Moderate dehydration" "disorder"))
+  (active (condition (snomed_concept "Moderate dehydration" "disorder")))
 )

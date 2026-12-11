@@ -283,7 +283,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Urinary symptoms" "finding"))
-    (active_condition (snomed_concept "Kidney disease" "disorder"))
+    (active (condition (snomed_concept "Kidney disease" "disorder")))
   )
 )
 ;; Kidney stone likely
@@ -293,6 +293,6 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Urinary symptoms" "finding"))
-    (active_condition (snomed_concept "Kidney stone" "disorder"))
+    (active (condition (snomed_concept "Kidney stone" "disorder")))
   )
 )

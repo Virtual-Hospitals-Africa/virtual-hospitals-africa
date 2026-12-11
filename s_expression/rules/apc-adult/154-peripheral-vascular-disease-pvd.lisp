@@ -93,7 +93,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Peripheral vascular disease" "disorder"))
-    (active_condition (snomed_concept "Acute lower limb ischemia" "disorder"))
+    (active (condition (snomed_concept "Acute lower limb ischemia" "disorder")))
   )
 )
 
@@ -103,7 +103,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Peripheral vascular disease" "disorder"))
-    (active_condition (snomed_concept "Critical lower limb ischemia" "disorder"))
+    (active (condition (snomed_concept "Critical lower limb ischemia" "disorder")))
   )
 )
 
@@ -113,6 +113,6 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Peripheral vascular disease" "disorder"))
-    (active_condition (snomed_concept "Ruptured abdominal aortic aneurysm" "disorder"))
+    (active (condition (snomed_concept "Ruptured abdominal aortic aneurysm" "disorder")))
   )
 )

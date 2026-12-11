@@ -82,7 +82,7 @@
         (clinical_finding (snomed_concept "Nasal congestion" "finding")))
     ;; Sore throat or fever for less than 3 days
     (or (<= (onset (clinical_finding (snomed_concept "Sore throat" "finding"))) (time_ago 3 days))
-        (<= (onset (active_condition (snomed_concept "Fever" "finding"))) (time_ago 3 days)))
+        (<= (onset (active (condition (snomed_concept "Fever" "finding"))) (time_ago 3 days))))
     ;; Any of: temperature >= 38, chills, nausea, sore muscles? -> No
     (< (measurement (snomed_concept "Body temperature" "observable entity") °C) 38)
     (no (clinical_finding (snomed_concept "Chill" "finding")))
@@ -103,7 +103,7 @@
         (clinical_finding (snomed_concept "Nasal congestion" "finding")))
     ;; Sore throat or fever for less than 3 days
     (or (<= (onset (clinical_finding (snomed_concept "Sore throat" "finding"))) (time_ago 3 days))
-        (<= (onset (active_condition (snomed_concept "Fever" "finding"))) (time_ago 3 days)))
+        (<= (onset (active (condition (snomed_concept "Fever" "finding"))) (time_ago 3 days))))
     ;; Any of: temperature >= 38, chills, nausea, sore muscles? -> Yes
     (or (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38)
         (clinical_finding (snomed_concept "Chill" "finding"))

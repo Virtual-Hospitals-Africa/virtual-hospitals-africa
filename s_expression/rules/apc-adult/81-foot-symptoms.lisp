@@ -165,7 +165,7 @@
       (clinical_finding (snomed_concept "Finding of foot region" "finding"))
       (clinical_finding (finding_site (snomed_concept "Foot structure" "body structure")))
     )
-    (active_condition (snomed_concept "Fracture of bone" "disorder"))
+    (active (condition (snomed_concept "Fracture of bone" "disorder")))
   )
 )
 
@@ -178,7 +178,7 @@
       (clinical_finding (snomed_concept "Finding of foot region" "finding"))
       (clinical_finding (finding_site (snomed_concept "Foot structure" "body structure")))
     )
-    (active_condition (snomed_concept "Acute lower limb ischemia" "disorder"))
+    (active (condition (snomed_concept "Acute lower limb ischemia" "disorder")))
   )
 )
 
@@ -191,6 +191,6 @@
       (clinical_finding (snomed_concept "Finding of foot region" "finding"))
       (clinical_finding (finding_site (snomed_concept "Foot structure" "body structure")))
     )
-    (active_condition (snomed_concept "Critical lower limb ischemia" "disorder"))
+    (active (condition (snomed_concept "Critical lower limb ischemia" "disorder")))
   )
 )

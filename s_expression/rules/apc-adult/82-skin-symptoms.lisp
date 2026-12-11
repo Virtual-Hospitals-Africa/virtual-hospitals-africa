@@ -349,12 +349,12 @@
   "Urgent: skin symptoms with meningococcal disease likely"
   adult
   Urgent
-  (active_condition (snomed_concept "Meningococcal infectious disease" "disorder"))
+  (active (condition (snomed_concept "Meningococcal infectious disease" "disorder")))
 )
 
 (system_priority_evaluation
   "Urgent: skin symptoms with serious drug reaction likely"
   adult
   Urgent
-  (active_condition (snomed_concept "Adverse reaction caused by drug" "disorder"))
+  (active (condition (snomed_concept "Adverse reaction caused by drug" "disorder")))
 )

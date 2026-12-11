@@ -73,7 +73,7 @@
 (task
   "Measure BMI and waist circumference in dyspepsia with nausea/vomiting"
   adult
-  (active_condition (snomed_concept "Indigestion" "finding"))
+  (active (condition (snomed_concept "Indigestion" "finding")))
   (measure
     (measurement (snomed_concept "Body mass index" "observable entity") kg/m²)
     (measurement (snomed_concept "Waist circumference" "observable entity") cm)
@@ -187,7 +187,7 @@
         (clinical_finding (snomed_concept "Diarrhea" "finding"))
         (clinical_finding (snomed_concept "Loss of appetite" "finding"))
         (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
-        (active_condition (snomed_concept "Fever" "finding")))
+        (active (condition (snomed_concept "Fever" "finding"))))
   )
 )
 (system_diagnosis_rule
@@ -248,7 +248,7 @@
   (and
     (or (clinical_finding (snomed_concept "Nausea" "finding"))
         (clinical_finding (snomed_concept "Finding of vomiting" "finding")))
-    (active_condition (snomed_concept "Cholera" "disorder"))
+    (active (condition (snomed_concept "Cholera" "disorder")))
   )
 )
 
@@ -259,7 +259,7 @@
   (and
     (or (clinical_finding (snomed_concept "Nausea" "finding"))
         (clinical_finding (snomed_concept "Finding of vomiting" "finding")))
-    (active_condition (snomed_concept "Meningitis" "disorder"))
+    (active (condition (snomed_concept "Meningitis" "disorder")))
   )
 )
 
@@ -270,7 +270,7 @@
   (and
     (or (clinical_finding (snomed_concept "Nausea" "finding"))
         (clinical_finding (snomed_concept "Finding of vomiting" "finding")))
-    (active_condition (snomed_concept "Peritonitis" "disorder"))
+    (active (condition (snomed_concept "Peritonitis" "disorder")))
   )
 )
 
@@ -281,7 +281,7 @@
   (and
     (or (clinical_finding (snomed_concept "Nausea" "finding"))
         (clinical_finding (snomed_concept "Finding of vomiting" "finding")))
-    (active_condition (snomed_concept "Acute appendicitis" "disorder"))
+    (active (condition (snomed_concept "Acute appendicitis" "disorder")))
   )
 )
 
@@ -292,7 +292,7 @@
   (and
     (or (clinical_finding (snomed_concept "Nausea" "finding"))
         (clinical_finding (snomed_concept "Finding of vomiting" "finding")))
-    (active_condition (snomed_concept "Acute pancreatitis" "disorder"))
+    (active (condition (snomed_concept "Acute pancreatitis" "disorder")))
   )
 )
 

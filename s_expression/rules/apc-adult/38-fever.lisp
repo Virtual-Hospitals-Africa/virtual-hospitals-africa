@@ -12,7 +12,7 @@
 (task
   "Check for urgent fever conditions"
   adult
-  (or (active_condition (snomed_concept "Fever" "finding"))
+  (or (active (condition (snomed_concept "Fever" "finding")))
       (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
   (check_for
     (clinical_finding (snomed_concept "Seizure" "finding"))
@@ -38,7 +38,7 @@
 (task
   "Check for causes of fever not needing urgent attention"
   adult
-  (or (active_condition (snomed_concept "Fever" "finding"))
+  (or (active (condition (snomed_concept "Fever" "finding")))
       (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
   (check_for
     (clinical_finding (snomed_concept "Tick bite" "disorder"))
@@ -75,7 +75,7 @@
   )
   adult
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (or (clinical_finding (snomed_concept "Stiff neck" "finding"))
         (clinical_finding (snomed_concept "Drowsy" "finding"))
@@ -92,7 +92,7 @@
   )
   adult
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (clinical_finding (snomed_concept "Tenderness of right lower quadrant of abdomen" "finding"))
   )
@@ -105,7 +105,7 @@
   )
   adult
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (or (clinical_finding (snomed_concept "Eruption" "morphologic abnormality"))
         (clinical_finding (snomed_concept "Skin lesion" "disorder"))
@@ -136,7 +136,7 @@
   adult
   (and
     (clinical_finding (snomed_concept "Sore throat" "finding"))
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (or (clinical_finding (snomed_concept "Pseudomembrane" "morphologic abnormality") (finding_site (snomed_concept "Nasal structure" "body structure")))
         (clinical_finding (snomed_concept "Pseudomembrane" "morphologic abnormality") (finding_site (snomed_concept "Pharyngeal structure" "body structure")))
@@ -151,7 +151,7 @@
   )
   adult
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (or (clinical_finding (snomed_concept "Tick bite" "disorder"))
         (clinical_finding (snomed_concept "Infestation caused by Ixodidae" "disorder"))
@@ -167,7 +167,7 @@
   )
   adult
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     ;; Tick question answered No (see 38-fever-flowchart.md)
     (no (clinical_finding (snomed_concept "Tick bite" "disorder")))
@@ -185,7 +185,7 @@
   adult
   Urgent
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (clinical_finding (snomed_concept "Seizure" "finding"))
   )
@@ -196,7 +196,7 @@
   adult
   Urgent
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
   )
@@ -207,7 +207,7 @@
   adult
   Urgent
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (>= (measurement (snomed_concept "Respiratory rate" "observable entity") bpm) 30)
   )
@@ -218,7 +218,7 @@
   adult
   Urgent
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
   )
@@ -229,7 +229,7 @@
   adult
   Urgent
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (clinical_finding (snomed_concept "Shock" "disorder"))
   )
@@ -240,7 +240,7 @@
   adult
   Urgent
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 80)
   )
@@ -251,9 +251,9 @@
   adult
   Urgent
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
-    (active_condition (snomed_concept "Meningitis" "disorder"))
+    (active (condition (snomed_concept "Meningitis" "disorder")))
   )
 )
 
@@ -262,9 +262,9 @@
   adult
   Urgent
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
-    (active_condition (snomed_concept "Appendicitis" "disorder"))
+    (active (condition (snomed_concept "Appendicitis" "disorder")))
   )
 )
 
@@ -273,7 +273,7 @@
   adult
   Urgent
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (clinical_finding (snomed_concept "Abdominal pain" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
   )
@@ -284,7 +284,7 @@
   adult
   Urgent
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (clinical_finding (snomed_concept "Backache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
   )
@@ -295,7 +295,7 @@
   adult
   Urgent
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (clinical_finding (snomed_concept "Jaundice" "finding"))
   )
@@ -306,7 +306,7 @@
   adult
   Urgent
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (clinical_finding (snomed_concept "Finding of tendency to bleed" "finding"))
   )
@@ -317,7 +317,7 @@
   adult
   Urgent
   (and
-    (or (active_condition (snomed_concept "Fever" "finding"))
+    (or (active (condition (snomed_concept "Fever" "finding")))
         (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
     (clinical_finding (snomed_concept "Easy bruising" "finding"))
   )
