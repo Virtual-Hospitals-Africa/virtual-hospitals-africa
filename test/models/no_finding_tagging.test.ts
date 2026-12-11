@@ -15,7 +15,7 @@ import { NO_QUALIFIER, SELF_REPORTED_QUALIFIER, STATUS_ATTRIBUTE } from '../../s
   (no (clinical_finding Diabetes mellitus)) and its qualified twin with Known present (APC pages 69
   and 19), and (no (clinical_finding Pregnancy)).
 
-  T1 and T7b need the due_tos of a (no (active_condition X)) clause, which exist after plan Task 5.
+  T1 and T7b need the due_tos of a (no (active (condition X))) clause, which exist after plan Task 5.
 */
 
 const KNOWN_PRESENT = '(qualifier (snomed_concept "Known present" "qualifier value"))'

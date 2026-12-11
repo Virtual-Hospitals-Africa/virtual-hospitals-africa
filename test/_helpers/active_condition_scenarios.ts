@@ -14,7 +14,7 @@ import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
 import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest, insertReturningSeekingTreatmentWithEmployeeForTest } from './workflows.ts'
 
 /*
-  Scenarios for (active_condition X), (no (active_condition X)) and (no (clinical_finding X)).
+  Scenarios for (active (condition X)), (no (active (condition X))) and (no (clinical_finding X)).
 
   A scenario is one patient, the s-expressions recorded in a first encounter (which is then closed),
   and the s-expressions recorded in a second, open encounter, "this encounter", in the order listed:
@@ -127,9 +127,9 @@ export function describeEntries(entries: Entry[] | typeof NO_SECOND_ENCOUNTER): 
   What is checked: an s-expression evaluated as evidence in the current encounter, i.e. which records
   surface as positive or negative evidence.
 */
-export const noActive = (c: string) => `(no (active_condition ${c}))`
-export const active = (c: string) => `(active_condition ${c})`
-export const activePossible = (c: string) => `(active_condition ${c} possible)`
+export const noActive = (c: string) => `(no (active (condition ${c})))`
+export const active = (c: string) => `(active (condition ${c}))`
+export const activePossible = (c: string) => `(active (condition ${c} possible))`
 export const historyFinding = (c: string) => `(history (clinical_finding ${c}))`
 export const noHistoryFinding = (c: string) => `(no (history (clinical_finding ${c})))`
 export const finding = (c: string) => `(clinical_finding ${c})`

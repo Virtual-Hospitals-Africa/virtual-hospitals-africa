@@ -7,7 +7,7 @@ import { isAtom, parseWithSchema } from '../../shared/s_expression.ts'
 import { deduplicate, isExpression } from '../helpers.ts'
 import { any_query_single, EventTimeComparison, FindingOrConditionHistory, Lang, QueryableSingleNode } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpressions } from '../../shared/s_expression_inverse.ts'
-import { DUE_TO, EVENT, MEASUREMENT_FINDING, QUALIFIER_VALUE, RELATIONSHIP } from '../../shared/snomed_concepts.ts'
+import { DUE_TO, EVENT, MEASUREMENT_FINDING, QUALIFIER_VALUE, RELATIONSHIP, RESOLVED } from '../../shared/snomed_concepts.ts'
 import isKeyOf from '../../util/isKeyOf.ts'
 import isObjectLike from '../../util/isObjectLike.ts'
 import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
@@ -182,16 +182,22 @@ function baseQuery(
       !!existence && (existence !== 'Any'),
       (qb) => qb.where('patient_records_aggregated.existence', '=', existence as Existence),
     )
+    // Active means not since resolved: no still-valid evaluation marks the record RESOLVED
     .$if(
       history === 'active',
-      (qb) => qb.where(
-        eb =>
+      (qb) =>
+        qb.where((eb) =>
           eb.not(
             eb.exists(
-              eb.selectFrom('')
-            )
+              trx.selectFrom('patient_evaluations')
+                .innerJoin('patient_records as resolved_records', 'resolved_records.id', 'patient_evaluations.id')
+                .innerJoin('patient_records_still_valid as resolved_still_valid', 'resolved_still_valid.id', 'patient_evaluations.id')
+                .where('patient_evaluations.evaluates_record_id', '=', eb.ref('patient_records_aggregated.id'))
+                .where('resolved_records.specific_snomed_concept_id', '=', RESOLVED.id)
+                .select('patient_evaluations.id'),
+            ),
           )
-      ),
+        ),
     )
     .select('patient_records_aggregated.id')
 
