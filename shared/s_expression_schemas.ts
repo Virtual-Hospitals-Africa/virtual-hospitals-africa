@@ -805,6 +805,8 @@ export const condition: z.ZodType<Lang['condition']> = z.lazy(
     })),
 ).describe('condition')
 
+const any_condition: z.ZodType<Lang['condition']> = z.lazy(() => condition.or(active).or(history_condition))
+
 // As a shorthand, when talking about allergies we are asking about those that are active by default
 export const allergy: z.ZodType<InsertableFindingBase & { history: 'active' }> = z.lazy(
   () =>
@@ -1095,7 +1097,7 @@ export const history: z.ZodType<
 ).describe('history')
 
 export const active: z.ZodType<
-  | Lang['condition'] & { history: 'active' }
+  Lang['condition'] & { history: 'active' }
 > = z.lazy(() =>
   z.object({
     atom: z.literal('history'),
@@ -1119,6 +1121,20 @@ export const history_finding: z.ZodType<
   // .refine doesn't do type winnowing
   .transform((finding) => finding as Lang['finding'] & { history: 'ever' })
   .describe('history_finding')
+
+export const history_condition: z.ZodType<
+  Lang['condition'] & { history: 'ever' }
+> = z.lazy(() => history)
+  .refine(
+    (condition) => condition.atom === 'condition',
+    {
+      message: 'history_condition must be a condition',
+      path: ['args'],
+    },
+  )
+  // .refine doesn't do type winnowing
+  .transform((condition) => condition as Lang['condition'] & { history: 'ever' })
+  .describe('history_condition')
 
 export const exact: z.ZodType<Lang['finding'] & { exact: true }> = z.lazy(() =>
   z.object({
@@ -1326,7 +1342,8 @@ export const any_query_single: z.ZodType<QueryableSingleNode> = z.lazy(() =>
     diagnosis,
     procedure,
     measurement,
-    condition,
+    history,
+    any_condition,
     measurement_comparator,
     event_time_comparison,
     qualifier,
@@ -1342,7 +1359,8 @@ export const any_query_evidence: z.ZodType<QueryableEvidenceNode> = z.lazy(() =>
     diagnosis,
     procedure,
     measurement,
-    condition,
+    history,
+    any_condition,
     measurement_comparator,
     event_time_comparison,
     qualifier,
