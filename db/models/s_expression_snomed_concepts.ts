@@ -28,8 +28,8 @@ function basePredicate(
   const parent_id = snomedConceptId(specific_snomed_concept)
   return sql<boolean>`EXISTS (
     SELECT 1 FROM snomed_concept_active_descendants_realized
-    WHERE ancestor_id = ${parent_id}::bigint
-    AND descendant_id = ${sql.ref(column_ref)}
+     WHERE ancestor_id = ${parent_id}::bigint
+       AND descendant_id = ${sql.ref(column_ref)}
   )`
 }
 

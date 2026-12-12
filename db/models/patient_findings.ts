@@ -31,7 +31,7 @@ import compact from '../../util/compact.ts'
 import { assert } from 'std/assert/assert.ts'
 
 import { SNOMED_CONCEPT_IDS_TO_WORKFLOW_NAMES } from '../../shared/workflow.ts'
-import { FINDING_MATCH_TYPES, MEASUREMENT_MATCH_TYPES, withTaggingOfInsertedRecords } from './due_to.ts'
+import { FINDING_MATCH_TYPES, MEASUREMENT_MATCH_TYPES, withTaggingOfInsertedRecords } from './patient_due_to.ts'
 import { patient_procedures } from './patient_procedures.ts'
 import { pMap } from '../../util/inParallel.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'

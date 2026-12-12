@@ -86,29 +86,39 @@ export default define([
 
   /*
     Insert due_to_qualifiers: a row per qualifier and per attribute of each finding/evaluation
-    due_to. A (qualifier ...) node carries only a concept, so it stores (null, concept, null),
-    while an attribute stores its whole (root, specific, value) triple, with a null value when
-    the attribute's value is an event rather than a concept.
+    due_to, and of the finding an event time comparison is about. A (qualifier ...) node carries
+    only a concept, so it stores (null, concept, null), while an attribute stores its whole
+    (root, specific, value) triple, with a null value when the attribute's value is an event
+    rather than a concept.
 
-    Nested qualifiers are flattened. Like due_to_findings, this table is a candidate index, not
-    the whole predicate: anything is_somehow_qualified gets re-checked against its s_expression.
+    Together with the exclusion on due_to_findings, these tables hold the whole predicate of a
+    due_to, so a due_to is matched without reading its s_expression. That holds because no due_to
+    nests a qualifier inside another, or excludes more than one plain finding, which is asserted.
   */
-  function qualifierRows(due_to_id: string, qualifiers: Lang['qualifier'][]): InsertRows<'due_to_qualifiers'> {
-    return qualifiers.flatMap((qualifier) => [
-      {
+  function qualifierRows(due_to_id: string, s_expression: string, qualifiers: Lang['qualifier'][]): InsertRows<'due_to_qualifiers'> {
+    return qualifiers.map((qualifier) => {
+      assert(!qualifier.qualifiers.length, `A due_to cannot nest a qualifier inside another\n${s_expression}`)
+      return {
         due_to_id,
         root_snomed_concept_id: null,
         specific_snomed_concept_id: snomedConceptId(qualifier.specific_snomed_concept),
         value_snomed_concept_id: null,
-      },
-      ...qualifierRows(due_to_id, qualifier.qualifiers),
-    ])
+      }
+    })
   }
 
-  const due_to_qualifier_rows: InsertRows<'due_to_qualifiers'> = due_to_findings.flatMap((e) => {
+  // The one plain finding a due_to excludes, if any, which due_to_findings stores as two columns. dueToInsert asserts its shape.
+  function excludedFinding(s_expression: string, excluding: Lang['excluding'][]): Lang['finding'] | null {
+    if (!excluding.length) return null
+    const { finding } = excluding[0]
+    assert(finding.atom === 'finding', `A due_to can only exclude a finding\n${s_expression}`)
+    return finding
+  }
+
+  const due_to_qualifier_rows: InsertRows<'due_to_qualifiers'> = [...due_to_findings, ...due_to_event_time_comparisons].flatMap((e) => {
     const due_to_id = due_to_id_by_s_expression.get(e.s_expression)!
     return [
-      ...qualifierRows(due_to_id, e.insert.qualifiers),
+      ...qualifierRows(due_to_id, e.s_expression, e.insert.qualifiers),
       ...e.insert.attributes.map((attribute) => ({
         due_to_id,
         root_snomed_concept_id: snomedConceptId(attribute.root_snomed_concept),
@@ -130,19 +140,26 @@ export default define([
   // Insert due_to_findings
   if (due_to_findings.length) {
     await trx.insertInto('due_to_findings')
-      .values(due_to_findings.map((e) => ({
-        id: due_to_id_by_s_expression.get(e.s_expression)!,
-        root_snomed_concept_id: e.insert.root_snomed_concept ? snomedConceptId(e.insert.root_snomed_concept) : null,
-        specific_snomed_concept_id: snomedConceptId(e.insert.specific_snomed_concept),
-        value_snomed_concept_id: e.insert.value_snomed_concept ? snomedConceptId(e.insert.value_snomed_concept) : null,
-        is_somehow_qualified: e.insert.is_somehow_qualified,
-      })))
+      .values(due_to_findings.map((e) => {
+        const excluded = excludedFinding(e.s_expression, 'excluding' in e.insert ? e.insert.excluding : [])
+        return {
+          id: due_to_id_by_s_expression.get(e.s_expression)!,
+          root_snomed_concept_id: e.insert.root_snomed_concept ? snomedConceptId(e.insert.root_snomed_concept) : null,
+          specific_snomed_concept_id: snomedConceptId(e.insert.specific_snomed_concept),
+          value_snomed_concept_id: e.insert.value_snomed_concept ? snomedConceptId(e.insert.value_snomed_concept) : null,
+          is_somehow_qualified: e.insert.is_somehow_qualified,
+          excluding_root_snomed_concept_id: excluded?.root_snomed_concept ? snomedConceptId(excluded.root_snomed_concept) : null,
+          excluding_specific_snomed_concept_id: excluded ? snomedConceptId(excluded.specific_snomed_concept!) : null,
+        }
+      }))
       .onConflict((oc) =>
         oc.column('id').doUpdateSet({
           root_snomed_concept_id: (eb) => eb.ref('excluded.root_snomed_concept_id'),
           specific_snomed_concept_id: (eb) => eb.ref('excluded.specific_snomed_concept_id'),
           value_snomed_concept_id: (eb) => eb.ref('excluded.value_snomed_concept_id'),
           is_somehow_qualified: (eb) => eb.ref('excluded.is_somehow_qualified'),
+          excluding_root_snomed_concept_id: (eb) => eb.ref('excluded.excluding_root_snomed_concept_id'),
+          excluding_specific_snomed_concept_id: (eb) => eb.ref('excluded.excluding_specific_snomed_concept_id'),
         })
       )
       .execute()

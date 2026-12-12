@@ -78,7 +78,10 @@ export async function up(db: Kysely<DB>) {
       .addColumn('root_snomed_concept_id', 'bigint', (col) => col.references('snomed_concept.id').onDelete('cascade'))
       .addColumn('specific_snomed_concept_id', 'bigint', (col) => col.notNull().references('snomed_concept.id').onDelete('cascade'))
       .addColumn('value_snomed_concept_id', 'bigint', (col) => col.references('snomed_concept.id').onDelete('cascade'))
-      .addColumn('is_somehow_qualified', 'boolean', (col) => col.notNull()))
+      .addColumn('is_somehow_qualified', 'boolean', (col) => col.notNull())
+      // The finding a due_to excludes, as in (finding X (excluding (finding Y))). A due_to excludes at most one plain finding.
+      .addColumn('excluding_root_snomed_concept_id', 'bigint', (col) => col.references('snomed_concept.id').onDelete('cascade'))
+      .addColumn('excluding_specific_snomed_concept_id', 'bigint', (col) => col.references('snomed_concept.id').onDelete('cascade')))
 
   await db.schema.createIndex('due_to_findings_specific_snomed_concept_id_idx')
     .on('due_to_findings')

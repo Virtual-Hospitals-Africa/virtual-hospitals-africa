@@ -12,7 +12,7 @@ import { formatRecord } from '../../shared/patient_records.ts'
 import { SNOMED_CONCEPT_IDS_TO_WORKFLOW_NAMES } from '../../shared/workflow.ts'
 import { asResult } from '../../util/asResult.ts'
 import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
-import { withTaggingOfInsertedRecords } from './due_to.ts'
+import { withTaggingOfInsertedRecords } from './patient_due_to.ts'
 
 export type PatientEvaluationInsert =
   & {

@@ -15,7 +15,7 @@ import { assert } from 'std/assert/assert.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import { getRuleByDescription } from '../../shared/rules.ts'
-import type { HypotheticalDueToMatch } from './due_to.ts'
+import type { HypotheticalDueToMatch } from './patient_due_to.ts'
 
 type RuleType = 'task' | 'system_priority_evaluation' | 'system_diagnosis_rule'
 

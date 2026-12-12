@@ -16,7 +16,8 @@ import { pMap } from '../../util/inParallel.ts'
 import { promiseProps } from '../../util/promiseProps.ts'
 import uniq from '../../util/uniq.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
-import { due_to, type HypotheticalDueToMatch } from './due_to.ts'
+import { patient_due_to, type HypotheticalDueToMatch } from './patient_due_to.ts'
+import { due_to } from './due_to.ts'
 import { rules } from './rules.ts'
 import { existingFindingsMatching, isCheckFor } from './additional_tasks.ts'
 import { getTaskById } from '../../shared/tasks.ts'
@@ -29,6 +30,8 @@ import { assertEquals } from 'std/assert/assert_equals.ts'
 import { higherPriority, type Priority } from '../../shared/priorities.ts'
 import { exists } from '../../util/exists.ts'
 import { type DiagnosisEffectGroup, groupDiagnosisEffectsByConcept } from '../../shared/diagnosis.ts'
+import { assert } from 'std/assert/assert.ts'
+import { patient_record_satisfying_due_tos } from './patient_record_satisfying_due_tos.ts'
 
 /*
   A dry run of the rules pipeline: what would happen if `finding` were recorded for this
@@ -178,7 +181,7 @@ async function consequencesOfDiagnosis(
   },
 ): Promise<RulesDryRun['would_indicate_diagnoses'][number]> {
   const { strongest } = group
-  const diagnosis_due_tos = await due_to.forHypotheticalDiagnosis(trx, {
+  const diagnosis_due_tos = await patient_due_to.forHypotheticalDiagnosis(trx, {
     patient_age_determination,
     diagnosis: {
       snomed_concept: { atom: 'snomed_concept', ...strongest.snomed_concept },
@@ -214,7 +217,7 @@ export const rules_dry_run = {
   ): Promise<RulesDryRun> {
     assertEquals(finding.existence, 'Yes', 'dry run only used to test against hypothetical positive findings')
 
-    const finding_due_tos = await due_to.forHypotheticalFinding(trx, { patient_age_determination, finding })
+    const finding_due_tos = await patient_due_to.forHypotheticalFinding(trx, { patient_age_determination, finding })
     if (arrayIsEmpty(finding_due_tos)) return EMPTY_DRY_RUN
 
     const applicable_rules = await rules.getApplicableForHypotheticalRecord(trx, {
@@ -245,4 +248,61 @@ export const rules_dry_run = {
       would_indicate_priority: effects.priority,
     }
   },
+  async forHypotheticalFindingV2(
+    trx: TrxOrDbOrQueryCreator,
+    { patient_id, patient_encounter_id, patient_age_determination, finding }: {
+      patient_id: string
+      patient_encounter_id: string
+      patient_age_determination: AgeDetermination
+      finding: InsertableFindingBase
+    },
+  ): Promise<RulesDryRun> {
+    assert(isPositive(finding), 'dry run only used to test against hypothetical positive findings')
+
+    const finding_due_tos = await due_to.forHypotheticalPositiveFinding(trx, { patient_age_determination, finding })
+    
+    if (arrayIsEmpty(finding_due_tos)) return EMPTY_DRY_RUN
+
+    const existing_due_tos = await patient_record_satisfying_due_tos.findAll(trx, { patient_id, patient_encounter_id })
+
+    const matched_by_due_to_id = new Map([
+      ...finding_due_tos,
+      ...existing_due_tos,
+    ].map((match) => [match.due_to_id, match]))
+
+    const rules_matching = await rules.findAll(trx, {
+      patient_id,
+      patient_encounter_id,
+      patient_age_determination,
+      due_to_ids: [...matched_by_due_to_id.keys()],
+    })
+    
+    if (arrayIsEmpty(rules_matching)) return EMPTY_DRY_RUN
+  
+    const effects = collectRuleEffects(rules_matching)
+
+    const directly_applicable_rule_ids = new Set(applicable_rules.map((rule) => rule.id))
+    const would_indicate_diagnoses = await pMap(
+      groupDiagnosisEffectsByConcept(effects.diagnoses),
+      (group) =>
+        consequencesOfDiagnosis(trx, {
+          patient_id,
+          patient_encounter_id,
+          patient_age_determination,
+          finding_due_tos,
+          directly_applicable_rule_ids,
+          group,
+        }),
+    )
+
+    return {
+      findings_to_check_for: await findingsToCheckFor(trx, { patient_id, patient_encounter_id, ...effects }),
+      would_indicate_diagnoses,
+      would_indicate_priority: effects.priority,
+    }
+  },
+}
+
+function isPositive<T extends { existence: Existence }>(finding: T): finding is T & { existence: 'Yes' } {
+  return finding.existence === 'Yes'
 }

@@ -59,6 +59,9 @@ export type DueToInsert =
     event_snomed_concept: Lang['snomed_concept']
     root_snomed_concept: null | Lang['snomed_concept']
     specific_snomed_concept: Lang['snomed_concept']
+    // Those of a finding subject, stored as due_to_qualifiers rows; a condition subject has none
+    qualifiers: Lang['qualifier'][]
+    attributes: Lang['attribute'][]
     is_somehow_qualified?: never
     always_applies_if_present: boolean
     comparator: Comparator
@@ -80,17 +83,28 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
         assert(due_to.attributes.length === 1)
         assert(due_to.attributes[0].specific_snomed_concept.name === 'Finding site')
         assert(due_to.attributes[0].value.atom === 'snomed_concept')
+        // due_to_finding_sites has nowhere to store an exclusion
+        assert(!due_to.excluding.length, `A finding site due_to cannot exclude anything\n${inverseSExpression(due_to)}`)
         return [{
           type: 'finding_site',
           s_expression: inverseSExpression(due_to),
           value_snomed_concept: due_to.attributes[0].value,
-          always_applies_if_present: !due_to.excluding.length,
+          always_applies_if_present: true,
           history: due_to.history,
-          is_somehow_qualified: !!due_to.excluding.length,
+          is_somehow_qualified: false,
           negative: false,
         }]
       }
       assert(due_to.specific_snomed_concept, `Must have a specific_snomed_concept\n${inverseSExpression(due_to)}`)
+      // due_to_findings stores one exclusion, as the root and specific concept of a positive finding
+      assert(due_to.excluding.length <= 1, `A due_to can exclude at most one finding\n${inverseSExpression(due_to)}`)
+      for (const { finding: excluded } of due_to.excluding) {
+        assert(
+          excluded.atom === 'finding' && excluded.specific_snomed_concept && excluded.existence === 'Yes' && !excluded.exact &&
+            !excluded.value_snomed_concept && !excluded.qualifiers.length && !excluded.attributes.length && !excluded.excluding.length,
+          `A due_to can only exclude a plain finding, with no value, qualifiers or attributes\n${inverseSExpression(due_to)}`,
+        )
+      }
       const is_somehow_qualified = !!(due_to.attributes.length || due_to.qualifiers.length || due_to.excluding.length)
       const negative = due_to.existence === 'No'
       return [{
@@ -120,7 +134,9 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
     }
     case 'evaluation': {
       assert(due_to.specific_snomed_concept, `Must have a specific_snomed_concept\n${inverseSExpression(due_to)}`)
-      const is_somehow_qualified = !!due_to.evaluates || !!due_to.attributes.length || !!due_to.qualifiers.length
+      // due_to_findings has nowhere to store what an evaluation evaluates
+      assert(!due_to.evaluates, `A due_to cannot say what an evaluation evaluates\n${inverseSExpression(due_to)}`)
+      const is_somehow_qualified = !!due_to.attributes.length || !!due_to.qualifiers.length
       return [{
         ...due_to,
         type: 'finding',
@@ -158,13 +174,28 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
       assert(due_to.type === 'event_time_comparison')
       assert(due_to.atom !== '=', `An event time comparison in a due_to must constrain a range, not an exact time\n${inverseSExpression(due_to)}`)
       const { subject, event_snomed_concept } = due_to.timestamp_of_event
+      assert(
+        subject.atom === 'condition' || !subject.excluding.length,
+        `The subject of an event time comparison in a due_to cannot exclude anything\n${inverseSExpression(due_to)}`,
+      )
+      // due_to_event_time_comparisons stores no value for its subject
+      assert(
+        subject.atom === 'condition' || !subject.value_snomed_concept,
+        `The subject of an event time comparison in a due_to cannot have a value\n${inverseSExpression(due_to)}`,
+      )
       return [{
         type: 'event_time_comparison' as const,
         s_expression: inverseSExpression(due_to),
         event_snomed_concept,
         ...(subject.atom === 'condition'
-          ? { root_snomed_concept: null, specific_snomed_concept: subject.snomed_concept, history: true }
-          : { root_snomed_concept: subject.root_snomed_concept, specific_snomed_concept: subject.specific_snomed_concept, history: subject.history }),
+          ? { root_snomed_concept: null, specific_snomed_concept: subject.snomed_concept, qualifiers: [], attributes: [], history: true }
+          : {
+            root_snomed_concept: subject.root_snomed_concept,
+            specific_snomed_concept: subject.specific_snomed_concept,
+            qualifiers: subject.qualifiers,
+            attributes: subject.attributes,
+            history: subject.history,
+          }),
         comparator: due_to.atom,
         duration: due_to.duration,
         always_applies_if_present: true,

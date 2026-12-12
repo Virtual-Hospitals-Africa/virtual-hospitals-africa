@@ -5,7 +5,7 @@
   (clinical_finding (snomed_concept "Heart failure" "disorder"))
   (check_for
     (clinical_finding (snomed_concept "Chest pain" "finding"))
-    (clinical_finding (snomed_concept "Heart failure" "disorder") (qualifier (snomed_concept "Worsening" "qualifier value") (qualifier (snomed_concept "Rapid" "qualifier value"))))
+    (clinical_finding (snomed_concept "Heart failure" "disorder") (qualifier (snomed_concept "Worsening" "qualifier value")))
     (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
     (clinical_finding (snomed_concept "Wheezing" "finding") (qualifier (snomed_concept "New" "qualifier value")))
   )
@@ -37,7 +37,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Heart failure" "disorder"))
-    (clinical_finding (snomed_concept "Heart failure" "disorder") (qualifier (snomed_concept "Worsening" "qualifier value") (qualifier (snomed_concept "Rapid" "qualifier value"))))
+    (clinical_finding (snomed_concept "Heart failure" "disorder") (qualifier (snomed_concept "Worsening" "qualifier value")))
   )
 )
 

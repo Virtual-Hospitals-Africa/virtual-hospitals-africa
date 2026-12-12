@@ -34,7 +34,7 @@ import type { CommonConditionKey } from './shared/brief_history.ts'
 import type { VitalAssessment, VitalMeasurement } from './shared/vitals.ts'
 import type { WarningSignKey } from './shared/warning_signs.ts'
 import type { Decimal } from './util/decimal.ts'
-import type { Lang, QueryableEvidenceNode } from './shared/s_expression_schemas.ts'
+import type { FindingOrConditionHistory, Lang, QueryableEvidenceNode } from './shared/s_expression_schemas.ts'
 import type { PrescriptionFrequency } from './shared/prescription.ts'
 import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
 import { TriageRoutePatientNextStep } from './shared/triage_route_patient.ts'
@@ -3449,4 +3449,10 @@ export type FindingModalMetadata = {
   }[]
   priority?: Maybe<Priority>
   onset_required: boolean
+}
+
+export type HypotheticalDueToMatch = {
+  due_to_id: string
+  s_expression: string
+  history: FindingOrConditionHistory
 }

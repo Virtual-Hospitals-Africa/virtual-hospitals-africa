@@ -212,6 +212,8 @@ export type InsertableFindingBase = NonNullableProperty<Lang['finding'], 'root_s
   existence: Existence
 }
 
+export type PositiveCondition = Lang['condition'] & { negative: false }
+
 // A timestamp_of_event whose subject can be inserted as a finding, as when a
 // check_for is answered. Query contexts (due_to) may instead use an
 // active condition subject, which is only ever matched, never inserted.
@@ -734,7 +736,7 @@ export const event: z.ZodType<Lang['attribute']> = z.lazy(() =>
   }))
 ).describe('event')
 
-const timestamp_of_event_subject = z.lazy(() => insertable_finding_base.or(any_condition))
+const timestamp_of_event_subject = z.lazy(() => insertable_finding_base.or(any_positive_condition))
 
 export const timestamp_of_event_base: z.ZodType<Lang['timestamp_of_event']> = z.lazy(() =>
   z.object({
@@ -805,7 +807,7 @@ export const condition: z.ZodType<Lang['condition']> = z.lazy(
     })),
 ).describe('condition')
 
-const any_condition: z.ZodType<Lang['condition']> = z.lazy(() => condition.or(active).or(history_condition))
+export const any_positive_condition: z.ZodType<Lang['condition']> = z.lazy(() => condition.or(active).or(history_condition))
 
 // As a shorthand, when talking about allergies we are asking about those that are active by default
 export const allergy: z.ZodType<InsertableFindingBase & { history: 'active' }> = z.lazy(
@@ -1356,7 +1358,7 @@ export const any_query_single: z.ZodType<QueryableSingleNode> = z.lazy(() =>
     procedure,
     measurement,
     history,
-    any_condition,
+    any_positive_condition,
     measurement_comparator,
     event_time_comparison,
     qualifier,
@@ -1373,7 +1375,7 @@ export const any_query_evidence: z.ZodType<QueryableEvidenceNode> = z.lazy(() =>
     procedure,
     measurement,
     history,
-    any_condition,
+    any_positive_condition,
     no_condition,
     measurement_comparator,
     event_time_comparison,

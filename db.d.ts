@@ -384,6 +384,8 @@ export interface DueToEventTimeComparisons {
 }
 
 export interface DueToFindings {
+  excluding_root_snomed_concept_id: Int8 | null
+  excluding_specific_snomed_concept_id: Int8 | null
   id: string
   is_somehow_qualified: boolean
   root_snomed_concept_id: Int8 | null
