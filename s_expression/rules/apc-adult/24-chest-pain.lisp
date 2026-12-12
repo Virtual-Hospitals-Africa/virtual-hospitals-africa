@@ -23,11 +23,11 @@
     (clinical_finding (snomed_concept "Pallor of skin of face" "finding"))
     (clinical_finding (snomed_concept "Sweating" "finding"))
 
-    (clinical_finding (snomed_concept "Ischemic heart disease" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Ischemic heart disease" "disorder"))
+    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
     (clinical_finding (snomed_concept "Smoker" "finding"))
-    (clinical_finding (snomed_concept "Hypertensive disorder, systemic arterial" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
-    (clinical_finding (snomed_concept "Hypercholesterolemia" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Hypertensive disorder, systemic arterial" "disorder"))
+    (clinical_finding (snomed_concept "Hypercholesterolemia" "disorder"))
     (clinical_finding (snomed_concept "Family history of ischemic heart disease" "situation"))
   )
 )
@@ -63,7 +63,7 @@
     (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Prolonged" "qualifier value")))
 
     ;; Is patient known with stable angina?
-    (clinical_finding (snomed_concept "Stable angina" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Stable angina" "disorder"))
   )
 )
 (task
@@ -111,7 +111,7 @@
       (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Worsening" "qualifier value")))
       (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Prolonged" "qualifier value")))
       (>= (onset (clinical_finding (snomed_concept "Chest pain" "finding"))) (time_ago 10 minutes))
-      (no (clinical_finding (snomed_concept "Stable angina" "disorder") (qualifier (snomed_concept "Known present" "qualifier value"))))
+      (no (active (condition (snomed_concept "Stable angina" "disorder"))))
     )
   )
 )
@@ -143,7 +143,7 @@
     ;; Not "lasts >= 10 minutes": onset within the last 10 minutes (VHA accepts only >= and <= here)
     (<= (onset (clinical_finding (snomed_concept "Chest pain" "finding"))) (time_ago 10 minutes))
     ;; Is patient known with stable angina? Yes
-    (clinical_finding (snomed_concept "Stable angina" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Stable angina" "disorder")))
   )
 )
 (system_diagnosis_rule
@@ -416,7 +416,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Chest pain" "finding"))
-    (clinical_finding (snomed_concept "Ischemic heart disease" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Ischemic heart disease" "disorder")))
   )
 )
 ;; At risk of heart attack
@@ -426,7 +426,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Chest pain" "finding"))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Diabetes mellitus" "disorder")))
   )
 )
 
@@ -446,7 +446,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Chest pain" "finding"))
-    (clinical_finding (snomed_concept "Hypertensive disorder, systemic arterial" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Hypertensive disorder, systemic arterial" "disorder")))
   )
 )
 
@@ -456,7 +456,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Chest pain" "finding"))
-    (clinical_finding (snomed_concept "Hypercholesterolemia" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Hypercholesterolemia" "disorder")))
   )
 )
 

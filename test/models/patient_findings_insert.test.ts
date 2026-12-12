@@ -17,6 +17,8 @@ import generateUUID from '../../util/uuid.ts'
 import { InsertedRecord } from '../../db/models/patient_findings.ts'
 import { SATS_2023_RULE_NAME } from '../../shared/sats.ts'
 import { TrxOrDb } from '../../types.ts'
+import { WARNING_SIGNS } from '../../shared/warning_signs.ts'
+import uniq from '../../util/uniq.ts'
 
 const WARNING_SIGNS_STEP = WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs
 const MEASURE_VITALS_STEP = WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.measure_vitals
@@ -25,7 +27,8 @@ const BITE_WOUND_S_EXPRESSION = normalForm('(clinical_finding (snomed_concept "B
 const COUGH_S_EXPRESSION = normalForm('(clinical_finding (snomed_concept "Cough" "finding"))')
 const CONSTIPATION_FINDING = normalForm('(clinical_finding (snomed_concept "Constipation" "finding"))')
 const FEVER_S_EXPRESSION = normalForm('(clinical_finding (snomed_concept "Fever" "finding"))')
-const CONSTIPATION_ONSET_S_EXPRESSION = `(>= (onset (active (condition (snomed_concept "Constipation" "finding"))) (time_ago 24 hours)))`
+const CONSTIPATION_ONSET_S_EXPRESSION =
+  `(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Constipation" "finding"))) (time_ago 24 hours))`
 const LOW_RESPIRATORY_RATE_S_EXPRESSION = `(< (measurement (snomed_concept "Respiratory rate" "observable entity") bpm) 9)`
 
 const RESPIRATORY_RATE_8 = `(= (measurement (snomed_concept "Respiratory rate" "observable entity") bpm) 8)`
@@ -75,6 +78,11 @@ function recordingDb() {
     },
   }
   return { recording_db: db.withPlugin(plugin), statements }
+}
+
+// The statements that insert records, as opposed to those that tag them afterwards
+function insertStatements(statements: string[]) {
+  return statements.filter((statement) => statement.includes('inserting_records'))
 }
 
 async function setup(trx: TrxOrDb = db) {
@@ -127,7 +135,7 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
   afterAll(() => db.destroy())
 
   describeParallel('insertManyNegative', () => {
-    itParallel('inserts negative findings, existence No tagging nothing', async () => {
+    itParallel('inserts negative findings, existence No, tagged only with negative due_tos', async () => {
       const s = await setup()
       const { procedure_id, records } = await patient_findings.insertManyNegative(db, {
         ...common(s),
@@ -137,10 +145,11 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
       assertEquals(records.map((r) => r.existence), ['No', 'No'])
 
       const tagged = await db.selectFrom('patient_record_satisfying_due_tos')
+        .innerJoin('due_to', 'due_to.id', 'patient_record_satisfying_due_tos.due_to_id')
         .where('patient_record_id', 'in', records.map((r) => r.id))
-        .select('due_to_id')
+        .select('due_to.negative')
         .execute()
-      assertEquals(tagged, [])
+      assertEquals(tagged.filter((row) => !row.negative), [])
       assertEquals(await findingProcedureIds(records.map((r) => r.id)), new Set([procedure_id]))
     })
 
@@ -212,14 +221,15 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
       assertEquals(qualified_by.length, 2)
     })
 
-    itParallel('writes a statement with no due_to matching, and does not look up the value', async () => {
+    itParallel('inserts in a statement with no due_to matching that does not look up the value, then tags in at most two more', async () => {
       const s = await setup()
       const { recording_db, statements } = recordingDb()
       await patient_findings.insertManyNegative(recording_db, {
         ...common(s),
         findings: [negative(BITE_WOUND_S_EXPRESSION)],
       })
-      assertEquals(statements.length, 1)
+      // The insert, the due_tos the records might satisfy and, if there are any, checking and tagging them
+      assert(statements.length <= 3, `expected at most 3 statements, got ${statements.length}`)
       const [statement] = statements
       assert(statement.includes('inserting_records'))
       assert(!statement.includes('due_to'), 'a negative statement must not match due_tos')
@@ -230,8 +240,34 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
     })
   })
 
+  describeParallel('insertManyNegative tagging', () => {
+    itParallel('tags any number of Nos in at most three statements', async () => {
+      const s = await setup()
+      const { recording_db, statements } = recordingDb()
+      const findings = uniq(WARNING_SIGNS.adult.map((sign) => sign.clinical_finding_s_expression)).slice(0, 30).map(negative)
+      assertEquals(findings.length, 30)
+      await patient_findings.insertManyNegative(recording_db, { ...common(s), findings })
+      assert(statements.length <= 3, `expected at most 3 statements, got ${statements.length}`)
+    })
+
+    itParallel('tags a No Pregnancy with the (no (clinical_finding Pregnancy)) due_to', async () => {
+      const s = await setup()
+      const { records } = await patient_findings.insertManyNegative(db, {
+        ...common(s),
+        findings: [negative('(clinical_finding (snomed_concept "Pregnancy" "finding"))')],
+      })
+      const tagged = await satisfiedDueTos(onlyRecord(records).id)
+      assert(
+        tagged.some(({ s_expression }) =>
+          s_expression === '(no (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pregnancy" "finding")))'
+        ),
+        `expected the (no Pregnancy) due_to among ${JSON.stringify(tagged)}`,
+      )
+    })
+  })
+
   describeParallel('insertOnePositive', () => {
-    itParallel('tags the finding with the due_tos it satisfies within the inserting statement', async () => {
+    itParallel('tags the finding with the due_tos it satisfies', async () => {
       const s = await setup()
       const { records } = await patient_findings.insertOnePositive(db, { ...common(s), finding: BITE_WOUND_S_EXPRESSION })
       assertEquals(onlyRecord(records).existence, 'Yes')
@@ -390,7 +426,7 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
       assertEquals(result.measurements.map((m) => m.existence), ['Yes'])
     })
 
-    itParallel("makes one statement, with the caller's procedure, for a single bucket", async () => {
+    itParallel("makes one insert statement, with the caller's procedure, then at most two tagging statements, for a single bucket", async () => {
       async function assertOneStatementUnderTheCallersProcedure(
         bucket: string,
         insert: (trx: TrxOrDb, s: Setup) => Promise<{ procedure_id: string }>,
@@ -398,7 +434,8 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
         const s = await setup()
         const { recording_db, statements } = recordingDb()
         const { procedure_id } = await insert(recording_db, s)
-        assertEquals(statements.length, 1, `${bucket} should be a single statement, got:\n${statements.join('\n\n')}`)
+        assertEquals(insertStatements(statements).length, 1, `${bucket} should be a single insert statement, got:\n${statements.join('\n\n')}`)
+        assert(statements.length <= 3, `${bucket} should tag in at most two more statements, got:\n${statements.join('\n\n')}`)
         assertEquals(await procedureIdsOfStep(s, WARNING_SIGNS_STEP.snomed_concept_id), [procedure_id])
       }
 
@@ -424,8 +461,10 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
         findings: [`(no ${BITE_WOUND_S_EXPRESSION})`, negative(FEVER_S_EXPRESSION)],
       })
       assertEquals(findings.map((f) => f.existence), ['No', 'No'])
-      assertEquals(statements.length, 1)
-      assert(!statements.join().includes('due_to'))
+      const inserts = insertStatements(statements)
+      assertEquals(inserts.length, 1)
+      assert(!inserts.join().includes('due_to'))
+      assert(statements.length <= 3)
     })
 
     itParallel('resolves the procedure once when it fans out, linking every record to it', async () => {
@@ -436,8 +475,9 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
         findings: [`(no ${BITE_WOUND_S_EXPRESSION})`, COUGH_S_EXPRESSION],
         measurements: [measurement(RESPIRATORY_RATE_8)],
       })
-      // the procedure, the negatives, the positive and the measurements
-      assertEquals(statements.length, 4)
+      // the procedure, then the negatives, the positive and the measurements, each followed by its tagging
+      assertEquals(insertStatements(statements).length, 3)
+      assert(statements.length <= 1 + 3 * 3)
       assertEquals(await procedureIdsOfStep(s, WARNING_SIGNS_STEP.snomed_concept_id), [result.procedure_id])
       const ids = [...result.findings, ...result.measurements].map((r) => r.id)
       assertEquals(ids.length, 3)
@@ -525,7 +565,7 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
         ...common(s),
         findings: [{ ...negative(BITE_WOUND_S_EXPRESSION), priority: null }],
       })
-      assert(!statements.join().includes('due_to'))
+      assert(!insertStatements(statements).join().includes('due_to'))
     })
 
     itParallel('rejects an empty input', async () => {

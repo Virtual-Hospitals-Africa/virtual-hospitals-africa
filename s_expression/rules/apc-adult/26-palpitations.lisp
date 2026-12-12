@@ -13,7 +13,7 @@
     (clinical_finding (snomed_concept "Chest pain" "finding"))
 
     (clinical_finding (snomed_concept "Pulse irregular" "finding"))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
 
     (clinical_finding (snomed_concept "Pain in calf" "finding"))
     (clinical_finding (snomed_concept "Thigh pain" "finding"))
@@ -295,7 +295,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Palpitations" "finding"))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Diabetes mellitus" "disorder")))
     (< (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 4)
   )
 )

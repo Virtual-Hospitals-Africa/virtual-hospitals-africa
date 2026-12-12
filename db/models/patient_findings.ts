@@ -22,6 +22,7 @@ import {
   PRIORITY,
   PROCEDURE,
   RELATIONSHIP,
+  RESOLVED,
   SEVERITY_SCORE,
   UNKNOWN_QUALIFIER,
   YES_QUALIFIER,
@@ -31,9 +32,9 @@ import compact from '../../util/compact.ts'
 import { assert } from 'std/assert/assert.ts'
 
 import { SNOMED_CONCEPT_IDS_TO_WORKFLOW_NAMES } from '../../shared/workflow.ts'
-import { FINDING_MATCH_TYPES, MEASUREMENT_MATCH_TYPES, withTaggingOfInsertedRecords } from './patient_due_to.ts'
 import { patient_procedures } from './patient_procedures.ts'
 import { pMap } from '../../util/inParallel.ts'
+import { patient_record_satisfying_due_tos } from './patient_record_satisfying_due_tos.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import { SATS_2023_RULE_NAME } from '../../shared/sats.ts'
 
@@ -99,6 +100,8 @@ type InsertProcedureCommon = InsertCommon & {
 }
 
 type InsertNegativeInput = InsertProcedureCommon & {
+  // Which (no X) due_tos apply, for tagging
+  patient_age_determination: AgeDetermination
   findings: Array<NegativeFindingToInsert | string>
 }
 
@@ -437,9 +440,9 @@ function insertSansDueTo(
         ),
     )
     /*
-      The CTEs below return what they insert, or an empty selection of the same shape, so the
-      due_to tagging can see the new rows: sibling CTEs share one snapshot, so RETURNING output is
-      the only view of them. Their names are the DueToInputCtes contract in due_to.ts.
+      The CTEs below return what they insert, or an empty selection of the same shape: sibling CTEs
+      share one snapshot, so RETURNING output is the only view of them within the statement. The
+      due_to tagging does not need them (it runs after the statement, in afterInsert).
     */
     .with(
       'inserting_patient_measurements',
@@ -618,10 +621,49 @@ export const patient_findings = base({
     return formatRecord(finding)
   },
   /*
-    Inserts negative findings (value No) in one statement. None can satisfy a due_to, so
-    no due_to matching is in the statement: that matching cannot know the candidate set is empty,
-    and costs as if it were not. Throws on a finding that is positive or carries a priority or score.
+    Inserts negative findings (value No) in one statement, then runs the after-insert step on them
+    (patient_record_satisfying_due_tos.afterInsert), which tags them with the (no X) due_tos they
+    satisfy. Throws on a finding that is positive or carries a priority or score.
   */
+  /*
+    The nurse says a finding recorded Yes earlier, `s_expression` as the page showed it, is no longer
+    present. Its No is recorded in this encounter, and the after-insert step marks RESOLVED every
+    earlier Yes that No contradicts (by live evaluation), with the No as the marker's evidence, so
+    marking the No in error brings them back. Nothing is read first: `resolved` says whether
+    `record_id` was among those marked. When it is false the No still went in, so a caller in a
+    request throws, rolling it back.
+  */
+  async recordResolved(
+    trx: TrxOrDbOrQueryCreator,
+    { record_id, s_expression, ...insert }: InsertProcedureCommon & {
+      patient_age_determination: AgeDetermination
+      record_id: string
+      s_expression: InsertableFindingBase
+    },
+  ): Promise<InsertResult & { resolved: boolean }> {
+    assertEquals(s_expression.existence, 'Yes', 'recordResolved takes the finding recorded present, as it was recorded')
+
+    const result = await patient_findings.insertManyNegative(trx, {
+      ...insert,
+      findings: [{
+        ...s_expression,
+        existence: 'No',
+        value_snomed_concept: { atom: 'snomed_concept', name: NO_QUALIFIER.name, category: NO_QUALIFIER.category },
+      }],
+    })
+
+    const marker = await trx.selectFrom('patient_evaluations')
+      .innerJoin('patient_records', 'patient_records.id', 'patient_evaluations.id')
+      .innerJoin('patient_record_relations', 'patient_record_relations.source_id', 'patient_evaluations.id')
+      .where('patient_evaluations.evaluates_record_id', '=', record_id)
+      .where('patient_records.specific_snomed_concept_id', '=', RESOLVED.id)
+      .where('patient_record_relations.destination_id', 'in', result.records.map(({ id }) => id))
+      .select('patient_evaluations.id')
+      .executeTakeFirst()
+
+    return { ...result, resolved: !!marker }
+  },
+
   async insertManyNegative(
     trx: TrxOrDbOrQueryCreator,
     { findings, ...common }: InsertNegativeInput,
@@ -653,14 +695,24 @@ export const patient_findings = base({
     })
 
     const query = insertSansDueTo(trx, { ...common, findings_to_insert, measurements_to_insert: [] })
-    return await selectInsertResult(query, findings_to_insert)
+    const result = await selectInsertResult(query, findings_to_insert)
+
+    await patient_record_satisfying_due_tos.afterInsert(trx, {
+      patient_id: common.patient_id,
+      patient_encounter_id: common.patient_encounter_id,
+      patient_age_determination: common.patient_age_determination,
+      existence: 'No',
+      author: { by_system: false, employment_id: common.employment_id, procedure_id: result.procedure_id },
+      record_ids: result.records.map((record) => record.id),
+    })
+
+    return result
   },
 
   /*
-    Inserts one positive finding, tagging it with the due_tos it satisfies in the same statement.
-    One at a time because a positive finding is matched against every due_to: the cost grows with
-    the number of candidates in the statement, and nothing is gained by batching, since a record
-    only ever matches a due_to through itself and its own qualifiers and attributes.
+    Inserts one positive finding, then runs the after-insert step on it
+    (patient_record_satisfying_due_tos.afterInsert), which tags it with the due_tos live
+    evaluation says it satisfies.
   */
   async insertOnePositive(
     trx: TrxOrDbOrQueryCreator,
@@ -674,13 +726,21 @@ export const patient_findings = base({
     }
 
     const query = insertSansDueTo(trx, { ...common, findings_to_insert: [prepared], measurements_to_insert: [] })
-    return await selectInsertResult(
-      withTaggingOfInsertedRecords(query, { patient_age_determination, match_types: FINDING_MATCH_TYPES }),
-      [prepared],
-    )
+    const result = await selectInsertResult(query, [prepared])
+
+    await patient_record_satisfying_due_tos.afterInsert(trx, {
+      patient_id: common.patient_id,
+      patient_encounter_id: common.patient_encounter_id,
+      patient_age_determination,
+      existence: 'Yes',
+      author: { by_system: false, employment_id: common.employment_id, procedure_id: result.procedure_id },
+      record_ids: result.records.map((record) => record.id),
+    })
+
+    return result
   },
 
-  // Inserts measurements, tagging them with the due_tos they satisfy in the same statement
+  // Inserts measurements, then runs the after-insert step on them, as insertOnePositive does
   async insertMeasurements(
     trx: TrxOrDbOrQueryCreator,
     { measurements, patient_age_determination, ...common }: InsertMeasurementsInput,
@@ -691,16 +751,25 @@ export const patient_findings = base({
     const measurements_to_insert = measurements.map((measurement) => prepareMeasurement(common, measurement))
 
     const query = insertSansDueTo(trx, { ...common, findings_to_insert: [], measurements_to_insert })
-    return await selectInsertResult(
-      withTaggingOfInsertedRecords(query, { patient_age_determination, match_types: MEASUREMENT_MATCH_TYPES }),
-      measurements_to_insert,
-    )
+    const result = await selectInsertResult(query, measurements_to_insert)
+
+    await patient_record_satisfying_due_tos.afterInsert(trx, {
+      patient_id: common.patient_id,
+      patient_encounter_id: common.patient_encounter_id,
+      patient_age_determination,
+      existence: 'Yes',
+      author: { by_system: false, employment_id: common.employment_id, procedure_id: result.procedure_id },
+      record_ids: result.records.map((record) => record.id),
+    })
+
+    return result
   },
 
   /*
     Inserts any mix of findings and measurements by dispatching to insertManyNegative (one
     statement for every negative finding), insertMeasurements (one statement) and
-    insertOnePositive (one statement per positive finding), then merges the results.
+    insertOnePositive (one statement per positive finding), then merges the results. The negative
+    findings are inserted before the rest, so a positive finding in the same call is the later answer.
 
     Prefer calling the precise method when the kind of record is known up front: a large batch
     of positive findings here silently becomes one statement per finding.
@@ -743,8 +812,9 @@ export const patient_findings = base({
       : null
     const insert_with = { ...common, procedure: shared ?? procedure }
 
-    const [negative_result, measurements_result, positive_results] = await Promise.all([
-      negatives.length ? patient_findings.insertManyNegative(trx, { ...insert_with, findings: negatives }) : null,
+    // The Nos go in first, so a Yes in the same submission contradicts them (and marks them OBSOLETE)
+    const negative_result = negatives.length ? await patient_findings.insertManyNegative(trx, { ...insert_with, findings: negatives }) : null
+    const [measurements_result, positive_results] = await Promise.all([
       measurements.length ? patient_findings.insertMeasurements(trx, { ...insert_with, measurements }) : null,
       pMap(positives, (finding) => patient_findings.insertOnePositive(trx, { ...insert_with, finding })),
     ])

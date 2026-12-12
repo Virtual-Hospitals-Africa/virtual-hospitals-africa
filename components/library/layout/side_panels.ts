@@ -1,6 +1,7 @@
 /*
   The floating panels that sit in the column just left of the patient drawer:
-  the priority escalation panel (islands/PriorityEscalation/PriorityEscalationPanel.tsx)
+  the priority escalation panel (islands/PriorityEscalation/PriorityEscalationPanel.tsx),
+  the warning signs "still present?" panel (islands/WarningSigns/StillPresentPanel.tsx)
   and the warning signs follow-ups panel (islands/WarningSigns/FollowUpsPanel.tsx).
 
   They are rendered by two separate islands that know nothing of each other, so
@@ -50,7 +51,8 @@ export const SIDE_PANEL_CLASS = 'pointer-events-auto flex flex-col min-h-0 round
 
 export const SIDE_PANEL_ORDER = {
   priority_escalation: 'order-1',
-  follow_ups: 'order-2',
+  still_present: 'order-2',
+  follow_ups: 'order-3',
 }
 
 export function sidePanelHost(): HTMLElement | null {

@@ -8,7 +8,7 @@
   (or (< (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 4)
       (>= (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 11.1))
   (check_for
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
   )
 )
 (task
@@ -45,7 +45,7 @@
   ;; No ketones and not known diabetes -> "does patient have symptoms of diabetes?" (footnote 8)
   (and (>= (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 11.1)
        (no (clinical_finding (snomed_concept "Ketonuria" "finding")))
-       (no (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))))
+       (no (active (condition (snomed_concept "Diabetes mellitus" "disorder")))))
   (check_for
     (clinical_finding (snomed_concept "Unexplained weight loss" "finding"))
     (clinical_finding (snomed_concept "Fatigue" "finding"))
@@ -65,7 +65,7 @@
   ;; "Glucose < 3 (< 4 if diabetes) Patient has hypoglycaemia."
   (or (< (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 3)
       (and (< (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 4)
-           (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))))
+           (active (condition (snomed_concept "Diabetes mellitus" "disorder")))))
 )
 (system_diagnosis_rule
   "Diagnose probable diabetes from random glucose 11.1 or more with symptoms"
@@ -78,7 +78,7 @@
   ;; The fasting-glucose routes to "Diagnose diabetes" cannot be modelled (no fasting glucose observable).
   (and (>= (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 11.1)
        (no (clinical_finding (snomed_concept "Ketonuria" "finding")))
-       (no (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value"))))
+       (no (active (condition (snomed_concept "Diabetes mellitus" "disorder"))))
        (or (clinical_finding (snomed_concept "Unexplained weight loss" "finding"))
            (clinical_finding (snomed_concept "Fatigue" "finding"))
            (clinical_finding (snomed_concept "Excessive thirst" "finding"))

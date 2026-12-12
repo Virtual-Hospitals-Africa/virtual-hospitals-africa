@@ -6,7 +6,7 @@ import { describeParallel, itParallel } from 'test/_helpers/testParallel.ts'
 import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from 'test/_helpers/workflows.ts'
 import { InsertedRecord, patient_findings } from '../../db/models/patient_findings.ts'
 import { markEnteredInError } from '../../db/models/patient_records_base.ts'
-import { rules } from '../../db/models/rules.ts'
+import { rules_with_evidence } from '../../db/models/rules_with_evidence.ts'
 import { system_priority_evaluations } from '../../db/models/system_priority_evaluations.ts'
 import { parseWithSchema } from '../../shared/s_expression.ts'
 import { measurement_comparator } from '../../shared/s_expression_schemas.ts'
@@ -52,7 +52,7 @@ async function record(
 }
 
 async function urgentRulesFiring({ patient_id, patient_encounter_id }: Encounter, records: InsertedRecord[]) {
-  const applicable = await rules.getApplicableBasedOnNewRecords(db, {
+  const applicable = await rules_with_evidence.getApplicableBasedOnNewRecords(db, {
     patient_id,
     patient_encounter_id,
     patient_age_determination: 'adult',

@@ -24,8 +24,8 @@ export const CERTAINTY_QUALIFIER_TO_CONCEPT = {
 
 /*
   The certainties at which a diagnosis counts as a (condition X) being present. A diagnosis at
-  the weaker two only counts when the condition says `possible`. The live `condition` builder in
-  db/models/s_expression.ts and the due_to matching in db/models/due_to.ts must agree on these.
+  the weaker two only counts when the condition says `possible`. Read by the live `condition`
+  builder in db/models/s_expression.ts, which tagging also goes through.
 */
 export const CONDITION_DIAGNOSIS_CERTAINTIES = {
   always: [CERTAINTY_QUALIFIER_TO_CONCEPT.definite, CERTAINTY_QUALIFIER_TO_CONCEPT.probable],

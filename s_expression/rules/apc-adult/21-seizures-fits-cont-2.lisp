@@ -17,9 +17,9 @@
     (clinical_finding (snomed_concept "Frequent headache" "finding"))
 
     ;; known conditions
-    (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
-    (clinical_finding (snomed_concept "Epilepsy" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder"))
+    (clinical_finding (snomed_concept "Epilepsy" "disorder"))
+    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
 
     ;; consciousness after the fit
     (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
@@ -152,8 +152,8 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Seizure" "finding"))
-    (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
-    (no (clinical_finding (snomed_concept "Epilepsy" "disorder") (qualifier (snomed_concept "Known present" "qualifier value"))))
+    (active (condition (snomed_concept "Human immunodeficiency virus infection" "disorder")))
+    (no (active (condition (snomed_concept "Epilepsy" "disorder"))))
   )
 )
 ;; decreased consciousness > 1 hour after fit
@@ -184,7 +184,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Seizure" "finding"))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Diabetes mellitus" "disorder")))
     (< (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 4)
   )
 )

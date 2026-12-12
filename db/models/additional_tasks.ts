@@ -3,7 +3,9 @@ import { patient_evaluations } from './patient_evaluations.ts'
 
 import { buildExpression } from './s_expression.ts'
 import generateUUID from '../../util/uuid.ts'
+import { rule_effects } from './rule_effects.ts'
 import {
+  ApplicableRule,
   NewRecordsToConsiderWithSatisfyingDueToIds,
   RecordValueMeasurement,
   RenderedEvaluationRelativeToHealthWorker,
@@ -42,7 +44,7 @@ import isString from '../../util/isString.ts'
 import compact from '../../util/compact.ts'
 
 import uniq from '../../util/uniq.ts'
-import { rules } from './rules.ts'
+import { rules_with_evidence } from './rules_with_evidence.ts'
 import { getTaskById } from '../../shared/tasks.ts'
 import isObjectLike from '../../util/isObjectLike.ts'
 import { patient_procedures } from './patient_procedures.ts'
@@ -124,42 +126,66 @@ export function existingFindingsMatching(
   return existing_findings_query.execute()
 }
 
+// Each applicable task rule as the task it would insert, with the procedure already done for it, if any
+function tasksToInsert(
+  trx: TrxOrDbOrQueryCreator,
+  patient: { patient_id: string; patient_encounter_id: string },
+  applicable_rules: ApplicableRule[],
+): Promise<TaskToInsert[]> {
+  return pMap(applicable_rules, async ({ rule_effect, ...applicable_rule }) => {
+    assertEquals(rule_effect.type, 'task')
+    const { to_be_done } = getTaskById(applicable_rule.id)
+
+    const existing_procedure = await buildExpression(
+      trx,
+      patient,
+      to_be_done,
+    ).limit(1).executeTakeFirst()
+
+    return {
+      ...applicable_rule,
+      procedure_id: existing_procedure?.id || null,
+      to_be_done,
+    }
+  }).then(compact)
+}
+
 export const additional_tasks = {
   async getTasksToInsertUsingPreComputedTables(
     trx: TrxOrDbOrQueryCreator,
     new_records: NewRecordsToConsiderWithSatisfyingDueToIds,
   ): Promise<string | TaskToInsert[]> {
-    const applicable_rules = await rules.getApplicableBasedOnNewRecords(trx, new_records, 'task')
+    const applicable_rules = await rules_with_evidence.getApplicableBasedOnNewRecords(trx, new_records, 'task')
     if (isString(applicable_rules)) return applicable_rules
-
-    return pMap(applicable_rules, async ({ rule_effect, ...applicable_rule }) => {
-      assertEquals(rule_effect.type, 'task')
-      const { to_be_done } = getTaskById(applicable_rule.id)
-
-      const existing_procedure = await buildExpression(
-        trx,
-        new_records,
-        to_be_done,
-      ).limit(1).executeTakeFirst()
-
-      return {
-        ...applicable_rule,
-        procedure_id: existing_procedure?.id || null,
-        to_be_done,
-      }
-    }).then(compact)
+    return tasksToInsert(trx, new_records, applicable_rules)
   },
   async insertTasksIfNotAlreadyIdentified(
     trx: TrxOrDbOrQueryCreator,
     { patient_id, patient_encounter_id, patient_age_determination, records }: NewRecordsToConsiderWithSatisfyingDueToIds,
   ) {
-    const tasks_to_insert = await additional_tasks.getTasksToInsertUsingPreComputedTables(trx, {
+    const applicable_rules = await rules_with_evidence.getApplicableBasedOnNewRecords(trx, {
       patient_id,
       patient_encounter_id,
       patient_age_determination,
       records,
-    })
-    if (isString(tasks_to_insert)) return tasks_to_insert
+    }, 'task')
+    if (isString(applicable_rules)) return applicable_rules
+    return additional_tasks.insertForRules(trx, { patient_id, patient_encounter_id }, applicable_rules)
+  },
+
+  // Inserts the task of each applicable task rule, unless rule_effects.alreadyPresent says the encounter has it
+  async insertForRules(
+    trx: TrxOrDbOrQueryCreator,
+    { patient_id, patient_encounter_id }: { patient_id: string; patient_encounter_id: string },
+    applicable_rules: ApplicableRule[],
+  ): Promise<string> {
+    const task_rules = applicable_rules.filter((rule) => rule.rule_effect.type === 'task')
+    const present = await rule_effects.alreadyPresent(trx, { patient_id, patient_encounter_id, rules: task_rules })
+    const tasks_to_insert = await tasksToInsert(
+      trx,
+      { patient_id, patient_encounter_id },
+      task_rules.filter((rule) => !present.has(rule.id)),
+    )
 
     const results = await pMap(tasks_to_insert, async (task) => {
       const evaluation_id = generateUUID()

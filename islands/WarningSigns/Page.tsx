@@ -3,6 +3,7 @@ import { FindingSiteWithMaybeRecords, SnomedWarningSignSearchResult, WarningSign
 import { searchRouteFor } from './shared.ts'
 import useAsyncSearch from '../useAsyncSearch.tsx'
 import WarningSignsInnerContent from './InnerContent.tsx'
+import type { StillPresentFinding } from './StillPresentPanel.tsx'
 
 export default function WarningSigns({
   search_route,
@@ -11,6 +12,8 @@ export default function WarningSigns({
   none_of_the_above_findings_route,
   warning_signs,
   finding_sites,
+  still_present_findings,
+  findings_route,
 }: {
   search_route: string
   post_route: string
@@ -18,6 +21,8 @@ export default function WarningSigns({
   none_of_the_above_findings_route: string
   warning_signs: WarningSignWithMaybeRecord[]
   finding_sites: FindingSiteWithMaybeRecords[]
+  still_present_findings?: StillPresentFinding[]
+  findings_route?: string
 }) {
   const search_results = useSignal<null | WarningSignWithMaybeRecord[]>(null)
   const finding_site = useSignal<null | FindingSiteWithMaybeRecords>(null)
@@ -43,6 +48,8 @@ export default function WarningSigns({
       warning_signs={warning_signs}
       finding_sites={finding_sites}
       finding_site={finding_site}
+      still_present_findings={still_present_findings}
+      findings_route={findings_route}
       search_results={search_results}
       snomed_warning_signs_async_search={snomed_warning_signs_async_search}
     />

@@ -656,7 +656,7 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
           patient_encounter_id,
           procedure_id: inserted_additional_task_findings.procedure_id,
           records: inserted_additional_task_findings.findings,
-          task_description_completed: 'Check for Anaphylaxis',
+          task_description_completed: 'Check for anaphylaxis',
         }),
       )
       assert(
@@ -672,10 +672,10 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
           patient_encounter_id,
           procedure_id: inserted_additional_task_findings.procedure_id,
           records: [],
-          task_description_completed: 'Check for Anaphylaxis',
+          task_description_completed: 'Check for anaphylaxis',
         }),
       )
-      assert(repeated_result.endsWith('Anaphylaxis is improbable, so not ruled out by task "Check for Anaphylaxis"'), repeated_result)
+      assert(repeated_result.endsWith('Anaphylaxis is improbable, so not ruled out by task "Check for anaphylaxis"'), repeated_result)
 
       const improbable_diagnosis_evaluation = await patient_evaluations.findOne(db, {
         patient_id,

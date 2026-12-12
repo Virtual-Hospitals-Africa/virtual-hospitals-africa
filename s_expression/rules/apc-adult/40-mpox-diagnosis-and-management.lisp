@@ -76,16 +76,16 @@
     (clinical_finding (snomed_concept "Visual disturbance" "disorder"))
 
     (clinical_finding (snomed_concept "Patient immunocompromised" "finding"))
-    (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder"))
     (clinical_finding (snomed_concept "Copies of human immunodeficiency virus ribonucleic acid above reference range" "finding"))
-    (clinical_finding (snomed_concept "Malignant neoplastic disease" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Malignant neoplastic disease" "disorder"))
     (clinical_finding (snomed_concept "Transplant present" "finding"))
     (clinical_finding (snomed_concept "Pregnancy" "finding"))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
-    (clinical_finding (snomed_concept "Hypertensive disorder, systemic arterial" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
-    (clinical_finding (snomed_concept "Chronic lung disease" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
-    (clinical_finding (snomed_concept "Chronic disease of skin" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
-    (clinical_finding (snomed_concept "Obesity" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
+    (clinical_finding (snomed_concept "Hypertensive disorder, systemic arterial" "disorder"))
+    (clinical_finding (snomed_concept "Chronic lung disease" "disorder"))
+    (clinical_finding (snomed_concept "Chronic disease of skin" "disorder"))
+    (clinical_finding (snomed_concept "Obesity" "disorder"))
 
     (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
     (clinical_finding (snomed_concept "Acute confusion" "finding"))
@@ -627,7 +627,7 @@
   Urgent
   (and
     (diagnosis (snomed_concept "Monkeypox" "disorder") possible)
-    (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Human immunodeficiency virus infection" "disorder")))
     (clinical_finding (snomed_concept "Copies of human immunodeficiency virus ribonucleic acid above reference range" "finding"))
   )
 )
@@ -638,7 +638,7 @@
   Urgent
   (and
     (diagnosis (snomed_concept "Monkeypox" "disorder") possible)
-    (clinical_finding (snomed_concept "Malignant neoplastic disease" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Malignant neoplastic disease" "disorder")))
   )
 )
 
@@ -668,7 +668,7 @@
   Urgent
   (and
     (diagnosis (snomed_concept "Monkeypox" "disorder") possible)
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Diabetes mellitus" "disorder")))
   )
 )
 
@@ -678,7 +678,7 @@
   Urgent
   (and
     (diagnosis (snomed_concept "Monkeypox" "disorder") possible)
-    (clinical_finding (snomed_concept "Hypertensive disorder, systemic arterial" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Hypertensive disorder, systemic arterial" "disorder")))
   )
 )
 
@@ -688,7 +688,7 @@
   Urgent
   (and
     (diagnosis (snomed_concept "Monkeypox" "disorder") possible)
-    (clinical_finding (snomed_concept "Chronic lung disease" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Chronic lung disease" "disorder")))
   )
 )
 
@@ -698,7 +698,7 @@
   Urgent
   (and
     (diagnosis (snomed_concept "Monkeypox" "disorder") possible)
-    (clinical_finding (snomed_concept "Chronic disease of skin" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Chronic disease of skin" "disorder")))
   )
 )
 
@@ -708,7 +708,7 @@
   Urgent
   (and
     (diagnosis (snomed_concept "Monkeypox" "disorder") possible)
-    (clinical_finding (snomed_concept "Obesity" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Obesity" "disorder")))
   )
 )
 ;; decreased consciousness or confusion

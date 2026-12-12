@@ -37,7 +37,7 @@
     (clinical_finding (snomed_concept "Family history of syncope" "situation"))
     (clinical_finding (snomed_concept "Family history of sudden death" "situation"))
     (clinical_finding (snomed_concept "Electrocardiogram abnormal" "finding"))
-    (clinical_finding (snomed_concept "Heart disease" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Heart disease" "disorder"))
     (clinical_finding (snomed_concept "Chest pain" "finding"))
 
     ;; Circumstances of the collapse
@@ -57,7 +57,7 @@
     (clinical_finding (snomed_concept "Abdominal pain" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
 
     ;; Glucose threshold depends on diabetes
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
 
     ;; Pregnant or missed/overdue period with abdominal pain and vaginal bleeding
     (clinical_finding (snomed_concept "Pregnancy" "finding"))
@@ -432,7 +432,7 @@
   (and
     (or (clinical_finding (snomed_concept "Collapse" "finding"))
         (clinical_finding (snomed_concept "Falls" "finding")))
-    (clinical_finding (snomed_concept "Heart disease" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Heart disease" "disorder")))
   )
 )
 ;; Decreased consciousness
@@ -577,7 +577,7 @@
   (and
     (or (clinical_finding (snomed_concept "Collapse" "finding"))
         (clinical_finding (snomed_concept "Falls" "finding")))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Diabetes mellitus" "disorder")))
     (< (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 4)
   )
 )

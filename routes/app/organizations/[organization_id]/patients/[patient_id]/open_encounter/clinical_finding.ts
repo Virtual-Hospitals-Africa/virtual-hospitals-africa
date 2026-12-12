@@ -5,6 +5,7 @@ import type { OpenEncounterContext } from '../../../../../../../types.ts'
 import { FindingNodeToInsert, patient_findings } from '../../../../../../../db/models/patient_findings.ts'
 import { patient_procedures } from '../../../../../../../db/models/patient_procedures.ts'
 import { markAltered } from '../../../../../../../db/models/patient_records_base.ts'
+import { rule_reconciliation } from '../../../../../../../db/models/rule_reconciliation.ts'
 import { events } from '../../../../../../../db/models/events.ts'
 import { workflowStepSnomedConcept } from '../../../../../../../shared/workflow.ts'
 import { SATS_2023_RULE_NAME } from '../../../../../../../shared/sats.ts'
@@ -77,6 +78,13 @@ export const handler = postHandler(
         patient_encounter_id,
         procedure_id,
         altered_record_ids: [altered_record_id],
+      })
+      // After the replacement is in, so what it still supports is kept rather than redone
+      await rule_reconciliation.reconcileAfterRetraction(trx, {
+        patient_id,
+        patient_encounter_id,
+        patient_age_determination,
+        retracted_record_ids: [altered_record_id],
       })
     }
 

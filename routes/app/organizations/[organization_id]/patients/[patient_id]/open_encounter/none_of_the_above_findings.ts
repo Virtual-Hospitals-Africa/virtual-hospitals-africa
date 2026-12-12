@@ -134,6 +134,7 @@ export const handler = postHandler(
           employment_id,
           patient_encounter_id,
           patient_encounter_employee_id,
+          patient_age_determination,
           findings: to_insert.map(({ finding }) => finding),
           procedure: { procedure_id },
         },

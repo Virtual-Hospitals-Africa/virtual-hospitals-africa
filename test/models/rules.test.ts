@@ -1,5 +1,5 @@
 import { describeParallel, itParallel } from 'test/_helpers/testParallel.ts'
-import { evaluateEvidence } from '../../db/models/rules.ts'
+import { evaluateEvidence } from '../../db/models/rules_with_evidence.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 
 describeParallel('db/models/rules.ts', () => {

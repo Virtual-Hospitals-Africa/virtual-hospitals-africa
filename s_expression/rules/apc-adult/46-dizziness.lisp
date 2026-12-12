@@ -29,7 +29,7 @@
     (clinical_finding (snomed_concept "Unable to stand alone" "finding"))
     (clinical_finding (snomed_concept "Shock" "disorder"))
     (clinical_finding (snomed_concept "Pulse irregular" "finding"))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
   )
 )
 (task
@@ -363,7 +363,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Dizziness" "finding"))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Diabetes mellitus" "disorder")))
     (< (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 4)
   )
 )

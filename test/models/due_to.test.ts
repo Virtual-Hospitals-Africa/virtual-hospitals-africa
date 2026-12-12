@@ -6,12 +6,10 @@ import { patient_findings } from '../../db/models/patient_findings.ts'
 import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from 'test/_helpers/workflows.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
 import { TrxOrDb } from '../../types.ts'
-import { normalForm, parseWithSchema } from '../../shared/s_expression.ts'
+import { normalForm } from '../../shared/s_expression.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import { nameAndCategorySnomedConceptBase } from '../../db/models/s_expression.ts'
-import { insertable_finding_base, type InsertableFindingBase, type Lang } from '../../shared/s_expression_schemas.ts'
-import { due_to } from '../../db/models/due_to.ts'
-import type { AgeDetermination } from '../../db.d.ts'
+import type { Lang } from '../../shared/s_expression_schemas.ts'
 import { ATTRIBUTE, CLINICAL_FINDING, FINDING_SITE } from '../../shared/snomed_concepts.ts'
 
 // Seeded via the system_priority_evaluation "Urgent: constipation lasting over
@@ -60,7 +58,7 @@ async function insertFindingAndReadSatisfiedDueTos(
     .execute()
 }
 
-describeParallel('db/models/due_to.ts', () => {
+describeParallel('due_to tagging and tables', () => {
   afterAll(() => db.destroy())
 
   describeParallel('tagging inserted records', () => {
@@ -152,136 +150,6 @@ describeParallel('db/models/due_to.ts', () => {
         specific_snomed_concept_id: FINDING_SITE.id,
         value_snomed_concept_id: await idOf('Nasal structure', 'body structure'),
       }])
-    })
-  })
-
-  const NASAL = '(finding_site (snomed_concept "Nasal structure" "body structure"))'
-  const ITCHING = '(snomed_concept "Itching" "finding")'
-  const onset = (hours: number) => `(event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(hours)}")`
-  const WEEK = 7 * 24
-
-  const NAUSEA = normalForm('(clinical_finding (snomed_concept "Nausea" "finding"))')
-  const NAUSEA_SUDDEN_ONSET = normalForm('(clinical_finding (snomed_concept "Nausea" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))')
-  const FEVER_CONDITION = normalForm('(active (condition (snomed_concept "Fever" "finding") possible))')
-  const WOUND = normalForm('(clinical_finding (snomed_concept "Wound" "disorder"))')
-  const ITCHING_NASAL = normalForm(`(clinical_finding ${ITCHING} ${NASAL})`)
-  const NASAL_FINDING_SITE = normalForm(`(finding (snomed_concept "Clinical finding" "finding") ${NASAL})`)
-  const COLD_HANDS = normalForm('(clinical_finding (snomed_concept "Cold hands" "finding"))')
-  const BODY_FLUID_EXPOSURE = normalForm(
-    '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Body fluid" "substance"))',
-  )
-
-  describeParallel('due_to.forHypotheticalPositiveFinding', () => {
-    function matches(finding: string, patient_age_determination: AgeDetermination = 'adult') {
-      return due_to.forHypotheticalPositiveFinding(db, {
-        patient_age_determination,
-        finding: parseWithSchema(finding, insertable_finding_base) as InsertableFindingBase & { existence: 'Yes' },
-      })
-    }
-    async function matching(finding: string, patient_age_determination?: AgeDetermination) {
-      return (await matches(finding, patient_age_determination)).map((match) => match.s_expression)
-    }
-    function assertIncludes(s_expressions: string[], expected: string) {
-      assert(s_expressions.includes(expected), `Expected ${expected} among:\n${s_expressions.join('\n')}`)
-    }
-    function assertExcludes(s_expressions: string[], unexpected: string) {
-      assert(!s_expressions.includes(unexpected), `Did not expect ${unexpected}`)
-    }
-
-    itParallel('matches a plain finding due_to', async () => {
-      assertIncludes(await matching('(clinical_finding (snomed_concept "Nausea" "finding"))'), NAUSEA)
-    })
-
-    itParallel('matches a positive condition due_to', async () => {
-      assertIncludes(await matching('(clinical_finding (snomed_concept "Fever" "finding"))'), FEVER_CONDITION)
-    })
-
-    itParallel('matches a due_to of an ancestor concept', async () => {
-      assertIncludes(await matching('(clinical_finding (snomed_concept "Bite - wound" "disorder"))'), WOUND)
-    })
-
-    itParallel('does not match a due_to that excludes the finding', async () => {
-      assertExcludes(await matching('(clinical_finding (snomed_concept "Bite - wound" "disorder"))'), WOUND_EXCLUDING_BITE)
-    })
-
-    itParallel('matches a due_to whose exclusion the finding does not meet', async () => {
-      assertIncludes(await matching('(clinical_finding (snomed_concept "Wound" "disorder"))'), WOUND_EXCLUDING_BITE)
-    })
-
-    itParallel('does not match a due_to whose qualifier the finding lacks', async () => {
-      assertExcludes(await matching('(clinical_finding (snomed_concept "Nausea" "finding"))'), NAUSEA_SUDDEN_ONSET)
-    })
-
-    itParallel('matches a due_to whose qualifier the finding carries', async () => {
-      assertIncludes(
-        await matching('(clinical_finding (snomed_concept "Nausea" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))'),
-        NAUSEA_SUDDEN_ONSET,
-      )
-    })
-
-    itParallel('matches a due_to whose attribute the finding carries', async () => {
-      assertIncludes(await matching(`(clinical_finding ${ITCHING} ${NASAL})`), ITCHING_NASAL)
-    })
-
-    itParallel('does not match a due_to whose attribute the finding lacks', async () => {
-      assertExcludes(await matching(`(clinical_finding ${ITCHING})`), ITCHING_NASAL)
-    })
-
-    itParallel('matches a finding_site due_to by the Finding site SNOMED defines for the concept', async () => {
-      assertIncludes(await matching('(clinical_finding (snomed_concept "Rhinitis" "disorder"))'), NASAL_FINDING_SITE)
-    })
-
-    itParallel('matches an event time comparison the onset meets', async () => {
-      assertIncludes(await matching(`(clinical_finding ${ITCHING} ${NASAL} ${onset(5 * WEEK)})`), ITCHING_NASAL_ONSET_OVER_4_WEEKS)
-    })
-
-    itParallel('does not match an event time comparison the onset does not meet', async () => {
-      assertExcludes(await matching(`(clinical_finding ${ITCHING} ${NASAL} ${onset(WEEK)})`), ITCHING_NASAL_ONSET_OVER_4_WEEKS)
-    })
-
-    itParallel('does not match an event time comparison when the subject lacks its attribute', async () => {
-      assertExcludes(await matching(`(clinical_finding ${ITCHING} ${onset(5 * WEEK)})`), ITCHING_NASAL_ONSET_OVER_4_WEEKS)
-    })
-
-    itParallel('still matches plain due_tos when the finding carries an onset', async () => {
-      assertIncludes(await matching(`(clinical_finding ${ITCHING} ${NASAL} ${onset(5 * WEEK)})`), ITCHING_NASAL)
-    })
-
-    itParallel("only matches due_tos for the patient's age determination", async () => {
-      const finding = '(clinical_finding (snomed_concept "Cold hands" "finding"))'
-      assertExcludes(await matching(finding, 'adult'), COLD_HANDS)
-      assertIncludes(await matching(finding, 'older child'), COLD_HANDS)
-    })
-
-    itParallel('never matches a negative due_to', async () => {
-      const s_expressions = await matching('(clinical_finding (snomed_concept "Wound" "disorder"))')
-      assert(s_expressions.length)
-      assert(s_expressions.every((s_expression) => !s_expression.startsWith('(no ')), s_expressions.join('\n'))
-    })
-
-    itParallel('returns each due_to once', async () => {
-      const ids = (await matches(`(clinical_finding ${ITCHING} ${NASAL} ${onset(5 * WEEK)})`)).map((match) => match.due_to_id)
-      assertEquals(new Set(ids).size, ids.length)
-    })
-
-    itParallel('matches a finding outside Clinical finding without matching conditions', async () => {
-      const s_expressions = await matching(BODY_FLUID_EXPOSURE)
-      assertIncludes(s_expressions, BODY_FLUID_EXPOSURE)
-      assert(s_expressions.every((s_expression) => !s_expression.includes('(condition ')), s_expressions.join('\n'))
-    })
-
-    itParallel('matches nothing for a concept SNOMED does not know', async () => {
-      assertEquals(await matches('(clinical_finding (snomed_concept "Not a real concept" "finding"))'), [])
-    })
-
-    itParallel('matches nothing for a concept SNOMED does not know, even at a known finding site', async () => {
-      assertEquals(await matches(`(clinical_finding (snomed_concept "Not a real concept" "finding") ${NASAL})`), [])
-    })
-
-    itParallel('carries no history', async () => {
-      const results = await matches('(clinical_finding (snomed_concept "Nausea" "finding"))')
-      assert(results.length)
-      for (const result of results) assertEquals(Object.keys(result).sort(), ['due_to_id', 's_expression'])
     })
   })
 })

@@ -14,13 +14,13 @@
     (clinical_finding (snomed_concept "Difficulty swallowing" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
 
     (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
-    (clinical_finding (snomed_concept "Chronic kidney disease stage 5" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Chronic kidney disease stage 5" "disorder"))
     (clinical_finding (snomed_concept "Chest pain" "finding"))
     (clinical_finding (snomed_concept "Preinfarction syndrome" "disorder"))
     (clinical_finding (snomed_concept "Dyspnea" "finding"))
     (clinical_finding (snomed_concept "Heart failure" "disorder") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
 
-    (clinical_finding (snomed_concept "Renal impairment" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Renal impairment" "disorder"))
     (clinical_finding (snomed_concept "Orthopnea" "finding"))
     (clinical_finding (snomed_concept "Leg swelling symptom" "finding"))
   )
@@ -56,7 +56,7 @@
   (and
     (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 130))
     (or (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
-        (clinical_finding (snomed_concept "Chronic kidney disease stage 5" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+        (active (condition (snomed_concept "Chronic kidney disease stage 5" "disorder")))
         (clinical_finding (snomed_concept "Chest pain" "finding"))
         (clinical_finding (snomed_concept "Preinfarction syndrome" "disorder"))
         (clinical_finding (snomed_concept "Dyspnea" "finding"))
@@ -75,7 +75,7 @@
   (and
     (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 110))
     (or (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
-        (clinical_finding (snomed_concept "Renal impairment" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+        (active (condition (snomed_concept "Renal impairment" "disorder")))
         (clinical_finding (snomed_concept "Orthopnea" "finding"))
         (clinical_finding (snomed_concept "Leg swelling symptom" "finding"))
     )
@@ -183,7 +183,7 @@
   Urgent
   (and
     (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 110))
-    (clinical_finding (snomed_concept "Chronic kidney disease stage 5" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Chronic kidney disease stage 5" "disorder")))
   )
 )
 
@@ -233,7 +233,7 @@
   Urgent
   (and
     (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 110))
-    (clinical_finding (snomed_concept "Renal impairment" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Renal impairment" "disorder")))
   )
 )
 

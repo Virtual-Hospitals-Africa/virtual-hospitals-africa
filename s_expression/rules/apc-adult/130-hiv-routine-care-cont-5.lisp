@@ -34,7 +34,7 @@
   adult
   (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder"))
   (check_for
-    (clinical_finding (snomed_concept "Tuberculosis" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Tuberculosis" "disorder"))
 
     (clinical_finding (snomed_concept "Cough" "finding"))
     (clinical_finding (snomed_concept "Weight decreased" "finding"))
@@ -56,7 +56,7 @@
   adult
   (and
     (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder"))
-    (no (clinical_finding (snomed_concept "Tuberculosis" "disorder") (qualifier (snomed_concept "Known present" "qualifier value"))))
+    (no (active (condition (snomed_concept "Tuberculosis" "disorder"))))
     (or
       (clinical_finding (snomed_concept "Cough" "finding"))
       (clinical_finding (snomed_concept "Weight decreased" "finding"))

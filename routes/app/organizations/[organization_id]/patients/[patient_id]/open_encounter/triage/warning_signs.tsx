@@ -134,6 +134,7 @@ export const handler = postHandler(
         }))
 
       if (!findings_to_insert.length) return NoInsertOnAccountOfEveryUncheckedSignAlreadyRecorded
+      assertOr400(patient_age_determination, 'Need patient age to record findings')
 
       return await patient_findings.insertManyNegative(
         trx,
@@ -142,6 +143,7 @@ export const handler = postHandler(
           employment_id,
           patient_encounter_id,
           patient_encounter_employee_id,
+          patient_age_determination,
           findings: findings_to_insert,
           procedure: completed_procedure || {
             create_with_specific_snomed_concept_id: exists(workflow_step_snomed_concept?.id),

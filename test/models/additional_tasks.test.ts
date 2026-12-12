@@ -8,6 +8,7 @@ import { assert } from 'std/assert/assert.ts'
 import { snomed_concept_id } from '../../util/validators.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { patient_evaluations } from '../../db/models/patient_evaluations.ts'
+import { patient_record_satisfying_due_tos } from '../../db/models/patient_record_satisfying_due_tos.ts'
 import { anySystemDiagnosisRuleId } from '../_helpers/system_diagnosis_rule.ts'
 import { patient_findings } from '../../db/models/patient_findings.ts'
 import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from 'test/_helpers/workflows.ts'
@@ -115,19 +116,27 @@ describeParallel('db/models/additional_tasks.ts', () => {
 
     const [inserted_finding] = inserted_findings.findings
     assert(inserted_finding)
+    const rule_id = await anySystemDiagnosisRuleId(db)
     const inserted_evalution = await patient_evaluations.insertOneNested(
       db,
       {
         patient_id,
         patient_encounter_id,
         by_system: true,
-        rule_id: await anySystemDiagnosisRuleId(db),
-        patient_age_determination: 'adult',
+        rule_id,
         evaluates_record_id: inserted_finding.id,
         evaluation: `(diagnosis (snomed_concept "Anaphylaxis" "disorder") possible)`,
       },
     ).executeTakeFirstOrThrow()
     assert(inserted_evalution.success)
+    await patient_record_satisfying_due_tos.afterInsert(db, {
+      patient_id,
+      patient_encounter_id,
+      patient_age_determination: 'adult',
+      existence: 'Yes',
+      author: { by_system: true, rule_id },
+      record_ids: [inserted_evalution.evaluation_id],
+    })
 
     const tasks_to_insert = await additional_tasks.getTasksToInsertUsingPreComputedTables(db, {
       patient_id,
@@ -145,7 +154,7 @@ describeParallel('db/models/additional_tasks.ts', () => {
       sortBy(tasks_to_insert, 'description'),
       [
         {
-          description: 'Check for Anaphylaxis',
+          description: 'Check for anaphylaxis',
           due_to: {
             atom: 'diagnosis',
             certainty_qualifier: 'possible',

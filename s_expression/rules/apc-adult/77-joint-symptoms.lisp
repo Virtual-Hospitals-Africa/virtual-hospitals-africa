@@ -24,7 +24,7 @@
     (clinical_finding (snomed_concept "Unable to weight-bear" "finding"))
 
     ;; Red box: known gout, affected joint big toe/midfoot/ankle, no fever or wound
-    (clinical_finding (snomed_concept "Gout" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Gout" "disorder"))
     (clinical_finding (snomed_concept "Pain of joint" "finding") (finding_site (snomed_concept "Structure of joint of hallux" "body structure")))
     (clinical_finding (snomed_concept "Pain of joint" "finding") (finding_site (snomed_concept "Structure of midfoot region of foot" "body structure")))
     (clinical_finding (snomed_concept "Pain of joint" "finding") (finding_site (snomed_concept "Ankle joint structure" "body structure")))
@@ -138,7 +138,7 @@
   (or
     ;; Red box: known gout and affected joint involves big toe, midfoot or ankle and no fever, wound,
     ;; surgery or injection into joint (surgery/injection not modelled)
-    (and (clinical_finding (snomed_concept "Gout" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (and (active (condition (snomed_concept "Gout" "disorder")))
          (or (clinical_finding (snomed_concept "Pain of joint" "finding") (finding_site (snomed_concept "Structure of joint of hallux" "body structure")))
              (clinical_finding (snomed_concept "Pain of joint" "finding") (finding_site (snomed_concept "Structure of midfoot region of foot" "body structure")))
              (clinical_finding (snomed_concept "Pain of joint" "finding") (finding_site (snomed_concept "Ankle joint structure" "body structure")))
@@ -222,7 +222,7 @@
       (clinical_finding (snomed_concept "Pain of joint" "finding"))
       (clinical_finding (finding_site (snomed_concept "Joint structure" "body structure")))
     )
-    (clinical_finding (snomed_concept "Gout" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Gout" "disorder")))
     (or (clinical_finding (snomed_concept "Pain of joint" "finding") (finding_site (snomed_concept "Structure of joint of hallux" "body structure")))
         (clinical_finding (snomed_concept "Pain of joint" "finding") (finding_site (snomed_concept "Structure of midfoot region of foot" "body structure")))
         (clinical_finding (snomed_concept "Pain of joint" "finding") (finding_site (snomed_concept "Ankle joint structure" "body structure")))

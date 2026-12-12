@@ -27,7 +27,7 @@ const DIZZINESS = '(clinical_finding (snomed_concept "Dizziness" "finding"))'
 const SUDDEN_ONSET_ITCHING = '(clinical_finding (snomed_concept "Itching" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))'
 const EXPOSURE_TO_PEANUT = '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Peanut" "substance"))'
 const NO_COUGH = '(clinical_finding (snomed_concept "Cough" "finding") (snomed_concept "No" "qualifier value"))'
-const CHECK_FOR_ANAPHYLAXIS = 'Check for Anaphylaxis'
+const CHECK_FOR_ANAPHYLAXIS = 'Check for anaphylaxis'
 const POSSIBLE_ANAPHYLAXIS = '(diagnosis (snomed_concept "Anaphylaxis" "disorder") possible)'
 const PROBABLE_ANAPHYLAXIS = '(diagnosis (snomed_concept "Anaphylaxis" "disorder") probable)'
 const IMPROBABLE_ANAPHYLAXIS = '(diagnosis (snomed_concept "Anaphylaxis" "disorder") improbable)'
@@ -36,7 +36,7 @@ type Setup = Awaited<ReturnType<typeof setupTriageNewPatient>>
 
 /*
   Insect bite and dizziness together make anaphylaxis a possible diagnosis, which is what
-  prompts the "Check for Anaphylaxis" task. Both are recorded on the warning signs page, so
+  prompts the "Check for anaphylaxis" task. Both are recorded on the warning signs page, so
   the panel would list the remaining check_for findings of that task as unchecked.
 */
 async function setupWithPossibleAnaphylaxis() {

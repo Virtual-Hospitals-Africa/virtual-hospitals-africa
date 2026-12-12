@@ -41,6 +41,7 @@ import {
   noneOfTheAboveRequests,
 } from './follow_ups.ts'
 import { FollowUpsPanel } from './FollowUpsPanel.tsx'
+import { stillPresentAnswer, StillPresentFinding, StillPresentPanel } from './StillPresentPanel.tsx'
 import { showAlertMessage } from '../alert/AlertListener.tsx'
 import { higherPriority } from '../../shared/priorities.ts'
 import { buildPriorityEvaluation, dueToHypotheticalRelation } from '../../shared/priority_evaluation.ts'
@@ -126,6 +127,8 @@ export default function WarningSignsInnerContent({
   warning_signs,
   finding_sites,
   finding_site,
+  still_present_findings = [],
+  findings_route = null,
 }: {
   post_route: string // /app/organizations/[organization_id]/patients/[patient_id]/open_encounter/clinical_finding
   rules_dry_run_route: string | null // .../open_encounter/rules_dry_run, null skips prefetching (tutorial)
@@ -135,6 +138,9 @@ export default function WarningSignsInnerContent({
   warning_signs: WarningSignWithMaybeRecord[]
   finding_sites: FindingSiteWithMaybeRecords[] // The body sites the page can be filtered by, none for children
   finding_site: Signal<null | FindingSiteWithMaybeRecords>
+  // Symptom-like findings still active from an earlier encounter, asked about again. None on a first encounter
+  still_present_findings?: StillPresentFinding[]
+  findings_route?: string | null // .../open_encounter/findings, under which [finding_id]/resolved marks one resolved
 }) {
   const checked_signs = useSignal<CheckedWarningSign[]>(
     compactMap(warning_signs, (sign) =>
@@ -161,6 +167,10 @@ export default function WarningSignsInnerContent({
   // so the field and the results leave search mode on the same render.
   const search_input_key = useSignal(0)
 
+  // Earlier findings answered No ("no longer present"), by record id, saving until the resolved post returns
+  const resolved = useSignal(new Map<string, { saving: boolean }>())
+  const still_present_answers = computed(() => still_present_findings.map((finding) => stillPresentAnswer(finding, checked_signs.value, resolved.value)))
+
   const root = useRef<HTMLDivElement>(null)
   const slide_timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -180,6 +190,15 @@ export default function WarningSignsInnerContent({
         event.stopPropagation()
         showAlertMessage({
           message: 'Please answer follow up questions before continuing',
+          level: 'warning',
+        })
+        return
+      }
+      if (still_present_answers.value.some((answer) => !answer)) {
+        event.preventDefault()
+        event.stopPropagation()
+        showAlertMessage({
+          message: 'Please ask whether each finding from the last visit is still present before continuing',
           level: 'warning',
         })
       }
@@ -450,6 +469,39 @@ export default function WarningSignsInnerContent({
     })
   }
 
+  function setResolved(record_id: string, state: { saving: boolean } | null) {
+    const next = new Map(resolved.value)
+    if (state) next.set(record_id, state)
+    else next.delete(record_id)
+    resolved.value = next
+  }
+
+  /*
+    "No longer present" marks the earlier finding resolved. Shown as answered at once; should the
+    post fail the row is asked again.
+  */
+  function onStillPresentNo(finding: StillPresentFinding) {
+    if (!findings_route) return
+    setResolved(finding.record_id, { saving: true })
+    fetch(`${findings_route}/${finding.record_id}/resolved`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      // What the finding was recorded as; the route answers 409 if the record is not that
+      body: JSON.stringify({ s_expression: finding.sign.clinical_finding_s_expression }),
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`resolved responded ${response.status}: ${await response.text()}`)
+        const json = await response.json()
+        assert(json.success)
+        setResolved(finding.record_id, { saving: false })
+      })
+      .catch((error) => {
+        console.error(error)
+        setResolved(finding.record_id, null)
+        showAlertMessage({ message: 'Could not save that answer, please try again', level: 'error' })
+      })
+  }
+
   function onToggleExpanded(category: string, is_open: boolean) {
     const next = is_open ? null : category
     const current = typeof expanded_category.value === 'string' ? expanded_category.value : null
@@ -609,6 +661,14 @@ export default function WarningSignsInnerContent({
         onSave={onSaveDetails}
         onChange={onModalChange}
         onClose={() => active_modal.value = null}
+      />
+      <StillPresentPanel
+        findings={still_present_findings}
+        answers={still_present_answers.value}
+        // A new finding in this encounter: the sign has no existing_record, so the earlier one is not altered
+        onYes={(finding) => onCheck(finding.sign)}
+        onNo={onStillPresentNo}
+        onOpenDetails={onOpenDetails}
       />
       <FollowUpsPanel
         groups={follow_ups_needed.value}

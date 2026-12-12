@@ -19,7 +19,10 @@ export function RegulatorDefaultTop() {
 }
 
 export function DefaultTop({ url }: { url: URL }) {
-  if (url.pathname.startsWith('/app') || url.pathname.startsWith('/tutorial') || url.pathname.startsWith('/example')) {
+  if (
+    url.pathname.startsWith('/app') || url.pathname.startsWith('/tutorial') || url.pathname.startsWith('/example') ||
+    url.pathname.startsWith('/mock_')
+  ) {
     return <HealthWorkerDefaultTop />
   }
   if (url.pathname.startsWith('/regulator')) {

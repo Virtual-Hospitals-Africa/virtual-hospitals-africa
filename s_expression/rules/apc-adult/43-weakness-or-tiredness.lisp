@@ -16,7 +16,7 @@
     (clinical_finding (snomed_concept "Visual disturbance" "disorder"))
 
     ;; Glucose < 4 if diabetes
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
 
     (clinical_finding (snomed_concept "Chest pain" "finding"))
     (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
@@ -217,7 +217,7 @@
     (or (clinical_finding (snomed_concept "Fatigue" "finding"))
         (clinical_finding (snomed_concept "Asthenia" "finding")))
     (< (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 4)
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Diabetes mellitus" "disorder")))
   )
 )
 

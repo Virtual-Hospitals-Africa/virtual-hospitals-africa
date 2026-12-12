@@ -38,7 +38,7 @@
     (clinical_finding (snomed_concept "Shock" "disorder"))
 
     (clinical_finding (snomed_concept "Asthenia" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
 
     (clinical_finding (snomed_concept "Jaundice" "finding"))
     (clinical_finding (snomed_concept "Bleeds easily" "finding"))
@@ -92,7 +92,7 @@
         (clinical_finding (snomed_concept "Post-ictal state" "finding"))
         (clinical_finding (snomed_concept "Asthenia" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
         (< (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 3)
-        (and (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+        (and (active (condition (snomed_concept "Diabetes mellitus" "disorder")))
              (< (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 4))
         (clinical_finding (snomed_concept "Shock" "disorder"))
         (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 80)
@@ -212,7 +212,7 @@
   Urgent
   (and
     (diagnosis (snomed_concept "Malaria" "disorder") possible)
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Diabetes mellitus" "disorder")))
     (< (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 4)
   )
 )

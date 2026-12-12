@@ -2,6 +2,7 @@ import { assert } from 'std/assert/assert.ts'
 import db from '../../db/db.ts'
 import { patient_findings } from '../../db/models/patient_findings.ts'
 import { patient_evaluations } from '../../db/models/patient_evaluations.ts'
+import { patient_record_satisfying_due_tos } from '../../db/models/patient_record_satisfying_due_tos.ts'
 import { patient_encounters } from '../../db/models/patient_encounters.ts'
 import { markAltered, markEnteredInError } from '../../db/models/patient_records_base.ts'
 import { s_expression_evidence } from '../../db/models/s_expression_evidence.ts'
@@ -185,6 +186,13 @@ export class Scenario {
     return this.second ?? this.first
   }
 
+  // The id of the one record recorded as `s_expression`
+  idOf(s_expression: string): string {
+    const ids = [...this.recorded_as].filter(([, recorded_as]) => recorded_as === s_expression).map(([id]) => id)
+    assert(ids.length === 1, `Expected one record of ${s_expression}, got ${ids.length}`)
+    return ids[0]
+  }
+
   get identifiers(): PatientIdentifiers {
     return {
       patient_id: this.patient_id,
@@ -224,16 +232,24 @@ export class Scenario {
 
   private async recordDiagnosis(name: EncounterName, evaluation: string): Promise<RecordedStep> {
     const [evidence] = await this.recordFindings(name, [yes(HEADACHE)])
+    const rule_id = await anySystemDiagnosisRuleId(db)
     const inserted = await patient_evaluations.insertOneNested(db, {
       patient_id: this.patient_id,
       patient_encounter_id: this.encounter(name).patient_encounter_id,
       by_system: true,
-      rule_id: await anySystemDiagnosisRuleId(db),
-      patient_age_determination: 'adult',
+      rule_id,
       evaluates_record_id: evidence.id,
       evaluation,
     }).executeTakeFirstOrThrow()
     assert(inserted.success)
+    await patient_record_satisfying_due_tos.afterInsert(db, {
+      patient_id: this.patient_id,
+      patient_encounter_id: this.encounter(name).patient_encounter_id,
+      patient_age_determination: 'adult',
+      existence: 'Yes',
+      author: { by_system: true, rule_id },
+      record_ids: [inserted.evaluation_id],
+    })
     this.recorded_as.set(inserted.evaluation_id, evaluation)
     return { id: inserted.evaluation_id, procedure_id: evidence.procedure_id, encounter: name }
   }

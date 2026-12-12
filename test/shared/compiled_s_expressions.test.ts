@@ -18,7 +18,7 @@ import { parseFindingSiteFindingsLispFile, parseLispFile, walkDirectory } from '
 import { FINDING_SITE_FINDINGS_LISP } from '../../s_expression/finding_site_findings.ts'
 import { assert } from 'std/assert/assert.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
-import { allEvidenceToLookFor, allPositiveEvidenceToLookFor } from '../../db/models/s_expression_evidence.ts'
+import { allEvidenceToLookFor, allPositiveEvidenceToLookFor, type EvidenceNode } from '../../db/models/s_expression_evidence.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { ALL_ASSESSMENT_OPTIONS_PARSED, VITALS_COMPUTED_SNOMED_CONCEPT_NAMES, VITALS_SHARED_SNOMED_CONCEPT_NAMES } from '../../shared/vitals.ts'
 import { isCheckFor } from '../../db/models/additional_tasks.ts'
@@ -142,6 +142,15 @@ function isApcKnownIssue(file_path: string, s_expression: string): boolean {
   return !!page && APC_KNOWN_ISSUES.some((issue) => issue.page === page && issue.s_expression === s_expression)
 }
 
+// A condition, (active (condition X)) or its negation, is answered by checking for the plain
+// finding X: a check_for can only hold findings, and a Yes or No to X is what satisfies or
+// rules out the condition. So coverage compares a condition by the finding we would check for.
+function asCheckedFor(evidence: EvidenceNode | EvidenceFinding): string {
+  if (evidence.atom !== 'condition') return inverseSExpression(evidence)
+  const { name, category } = evidence.snomed_concept
+  return normalForm(`(clinical_finding (snomed_concept "${name}" "${category}"))`)
+}
+
 const CONDITIONS_DIAGNOSED_FROM_VITALS = new Set(['Fever', 'Low blood pressure'])
 
 function evidenceCollectedDuringWarningSignsOrVitals(
@@ -221,13 +230,13 @@ describe('s_expression', () => {
         const rule_evidence = new Set([
           ...SYSTEM_DIAGNOSIS_RULES_LISP.map((s_expression) => parseWithSchema(s_expression, system_diagnosis_rule)),
           ...SYSTEM_PRIORITY_EVALUATIONS_LISP.map((s_expression) => parseWithSchema(s_expression, system_priority_evaluation)),
-        ].flatMap((rule) => Array.from(allEvidenceToLookFor(rule.due_to), (evidence) => inverseSExpression(evidence))))
+        ].flatMap((rule) => Array.from(allEvidenceToLookFor(rule.due_to), asCheckedFor)))
 
         // Which tasks each piece of evidence triggers, by index into task_nodes
         const tasks_triggered_by = new Map<string, Set<number>>()
         for (const [index, { task_node }] of task_nodes.entries()) {
           for (const evidence of allEvidenceToLookFor(task_node.due_to)) {
-            const evidence_s_expression = inverseSExpression(evidence)
+            const evidence_s_expression = asCheckedFor(evidence)
             const triggered = tasks_triggered_by.get(evidence_s_expression) ?? new Set()
             triggered.add(index)
             tasks_triggered_by.set(evidence_s_expression, triggered)
@@ -327,7 +336,7 @@ describe('s_expression', () => {
       async function* systemPriorityEvaluationsWithNoCheckForNorDiagnosisNorTakenAsWarningSignsNorVitals() {
         for await (const { file_path, system_priority_evaluations, tasks } of correspondingAPCRules()) {
           const all_checking_for = new Set(tasks.flatMap((task_node) => {
-            const due_to = allPositiveEvidenceToLookFor(task_node.due_to).map(inverseSExpression)
+            const due_to = allPositiveEvidenceToLookFor(task_node.due_to).map(asCheckedFor)
             // TODO  || isMeasurements(task_node.to_be_done)?
             const checking_for = isCheckFor(task_node.to_be_done) ? task_node.to_be_done.value.map(inverseSExpression) : []
 
@@ -347,9 +356,7 @@ describe('s_expression', () => {
                   finding.snomed_concept.category === probable_diagnosis.category
                 )
               if (evaluating_a_diagnosed_condition) continue
-              const as_finding_s_expression = finding.atom === 'condition'
-                ? normalForm(`(clinical_finding (snomed_concept "${finding.snomed_concept.name}" "${finding.snomed_concept.category}"))`)
-                : inverseSExpression(finding)
+              const as_finding_s_expression = asCheckedFor(finding)
               if (all_checking_for.has(as_finding_s_expression)) continue
               if (isApcKnownIssue(file_path, as_finding_s_expression)) continue
 
@@ -403,7 +410,7 @@ describe('s_expression', () => {
       async function* probableSystemDiagnosisRulesWithNoCheckFor() {
         for await (const { file_path, system_diagnosis_rules, tasks } of correspondingAPCRules()) {
           const all_checking_for = new Set(tasks.flatMap((task_node) => {
-            const due_to = allEvidenceToLookFor(task_node.due_to).map(inverseSExpression)
+            const due_to = allEvidenceToLookFor(task_node.due_to).map(asCheckedFor)
             // TODO  || isMeasurements(task_node.to_be_done)?
             const checking_for = isCheckFor(task_node.to_be_done) ? task_node.to_be_done.value.map(inverseSExpression) : []
 
@@ -419,7 +426,7 @@ describe('s_expression', () => {
               const evidence_collected_during_warning_signs_or_vitals = evidenceCollectedDuringWarningSignsOrVitals(finding, rule)
               if (evidence_collected_during_warning_signs_or_vitals) continue
 
-              const finding_s_expression = inverseSExpression(finding)
+              const finding_s_expression = asCheckedFor(finding)
               if (isApcKnownIssue(file_path, finding_s_expression)) continue
               if (!all_checking_for.has(finding_s_expression)) {
                 yield {

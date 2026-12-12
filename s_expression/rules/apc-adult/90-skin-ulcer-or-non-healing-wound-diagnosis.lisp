@@ -54,7 +54,7 @@
     (clinical_finding (snomed_concept "Swelling of lower limb" "finding") (qualifier (snomed_concept "Chronic" "qualifier value")))
 
     ;; Q5: known with diabetes
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
   )
 )
 (system_diagnosis_rule
@@ -181,7 +181,7 @@
     (no (clinical_finding (snomed_concept "Hyperpigmentation of skin" "disorder")))
     (no (clinical_finding (snomed_concept "Varicose veins of lower extremity" "disorder")))
     (no (clinical_finding (snomed_concept "Swelling of lower limb" "finding") (qualifier (snomed_concept "Chronic" "qualifier value"))))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))
+    (active (condition (snomed_concept "Diabetes mellitus" "disorder")))
   )
 )
 
