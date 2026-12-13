@@ -196,7 +196,7 @@ describeParallel('triage/warning_signs', () => {
 
         const actual: typeof expected = {} as unknown as typeof expected
         for (const category of keys(expected)) {
-          const grid_display = getGridDisplay($, `.priority-table[data-category="${category}"] > .grid`)
+          const grid_display = getGridDisplay($, `.priority-table[data-category="${category}"] .grid`)
           actual[category] = grid_display
         }
 
@@ -417,7 +417,7 @@ describeParallel('triage/warning_signs', () => {
               actual[category][subcategory] = grid_display
             }
           } else {
-            const grid_display = getGridDisplay($, `.priority-table[data-category="${category}"] > .grid`)
+            const grid_display = getGridDisplay($, `.priority-table[data-category="${category}"] .grid`)
             actual[category] = grid_display
           }
         }

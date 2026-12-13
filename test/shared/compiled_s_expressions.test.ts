@@ -21,7 +21,7 @@ import { assertEquals } from 'std/assert/assert_equals.ts'
 import { allEvidenceToLookFor, allPositiveEvidenceToLookFor, type EvidenceNode } from '../../db/models/s_expression_evidence.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { ALL_ASSESSMENT_OPTIONS_PARSED, VITALS_COMPUTED_SNOMED_CONCEPT_NAMES, VITALS_SHARED_SNOMED_CONCEPT_NAMES } from '../../shared/vitals.ts'
-import { isCheckFor } from '../../db/models/additional_tasks.ts'
+import { isCheckFor, isMeasurements } from '../../db/models/additional_tasks.ts'
 import compactMap from '../../util/compactMap.ts'
 import { allConceptsToLookFor } from '../../shared/s_expression_concepts.ts'
 import { conceptDoesNotExist } from '../../db/models/snomed_concept_exists.ts'
@@ -149,6 +149,15 @@ function asCheckedFor(evidence: EvidenceNode | EvidenceFinding): string {
   if (evidence.atom !== 'condition') return inverseSExpression(evidence)
   const { name, category } = evidence.snomed_concept
   return normalForm(`(clinical_finding (snomed_concept "${name}" "${category}"))`)
+}
+
+// What a task asks the health worker to record: the findings of a check_for, or the
+// measurements of a measure task. Either is evidence the rules engine can rely on.
+function recordedByTask(task_node: Lang['task']): string[] {
+  const { to_be_done } = task_node
+  if (isCheckFor(to_be_done)) return to_be_done.value.map(inverseSExpression)
+  if (isMeasurements(to_be_done)) return to_be_done.value.map(inverseSExpression)
+  return []
 }
 
 const CONDITIONS_DIAGNOSED_FROM_VITALS = new Set(['Fever', 'Low blood pressure'])
@@ -337,13 +346,7 @@ describe('s_expression', () => {
         for await (const { file_path, system_priority_evaluations, tasks } of correspondingAPCRules()) {
           const all_checking_for = new Set(tasks.flatMap((task_node) => {
             const due_to = allPositiveEvidenceToLookFor(task_node.due_to).map(asCheckedFor)
-            // TODO  || isMeasurements(task_node.to_be_done)?
-            const checking_for = isCheckFor(task_node.to_be_done) ? task_node.to_be_done.value.map(inverseSExpression) : []
-
-            return [
-              ...due_to,
-              ...checking_for,
-            ]
+            return [...due_to, ...recordedByTask(task_node)]
           }))
 
           for (const rule of system_priority_evaluations) {
@@ -411,13 +414,7 @@ describe('s_expression', () => {
         for await (const { file_path, system_diagnosis_rules, tasks } of correspondingAPCRules()) {
           const all_checking_for = new Set(tasks.flatMap((task_node) => {
             const due_to = allEvidenceToLookFor(task_node.due_to).map(asCheckedFor)
-            // TODO  || isMeasurements(task_node.to_be_done)?
-            const checking_for = isCheckFor(task_node.to_be_done) ? task_node.to_be_done.value.map(inverseSExpression) : []
-
-            return [
-              ...due_to,
-              ...checking_for,
-            ]
+            return [...due_to, ...recordedByTask(task_node)]
           }))
 
           for (const rule of system_diagnosis_rules) {
