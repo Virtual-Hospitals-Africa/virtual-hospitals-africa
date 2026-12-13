@@ -17,6 +17,7 @@ import { inverseSExpression } from '../../../../shared/s_expression_inverse.ts'
 import { normalForm } from '../../../../shared/s_expression.ts'
 import type { Lang } from '../../../../shared/s_expression_schemas.ts'
 import type { ClinicalFindingPostBody } from '../../../../shared/clinical_finding_post.ts'
+import type { NoneOfTheAboveFindingsResponse } from '../../../../shared/none_of_the_above_findings_post.ts'
 import sortBy from '../../../../util/sortBy.ts'
 import uniq from '../../../../util/uniq.ts'
 import generateUUID from '../../../../util/uuid.ts'
@@ -92,7 +93,7 @@ async function postNoneOfTheAboveOk(
   setup: Setup,
   body: { task_description: string; s_expressions: string },
   opts: { referer: string },
-): Promise<{ success: true; records: { id: string; s_expression: string }[] }> {
+): Promise<NoneOfTheAboveFindingsResponse> {
   const response = await postNoneOfTheAbove(setup, body, opts)
   const json = await response.json()
   assertEquals(response.status, 200, JSON.stringify(json))
@@ -322,6 +323,18 @@ describeParallel('/app/organizations/[organization_id]/patients/[patient_id]/ope
         { referer },
       )
       assertEquals(second.records, [])
+      // Each finding it skipped is named with the record already answering it, so the page can show that record
+      const insect_bite_record = (await patient_findings.findAll(db, { patient_id })).find((finding) =>
+        finding.specific_snomed_concept_name === 'Insect bite - wound'
+      )
+      assert(insect_bite_record)
+      assertEquals(
+        sortBy(second.already_recorded, (record) => record.s_expression),
+        sortBy([
+          ...first.records.map(({ id, s_expression }) => ({ id, s_expression, existence: 'No' })),
+          { id: insect_bite_record.id, s_expression: normalForm(INSECT_BITE), existence: 'Yes' },
+        ], (record) => record.s_expression),
+      )
 
       const first_record_ids = new Set(first.records.map((record) => record.id))
       const all_findings = await patient_findings.findAll(db, { patient_id, include_negative: true })

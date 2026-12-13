@@ -12,22 +12,27 @@ type Item = {
   id: string
   label: string
   checked: boolean
+  disabled: boolean
   previously_absent: boolean
   finding: FindingToCheckFor
   checked_sign?: CheckedWarningSign
 }
 
-function asItem(group: FollowUpGroup, checked_signs: CheckedWarningSign[], finding: FindingToCheckFor): Item {
-  const checked_sign = findCheckedFollowUp(checked_signs, finding)
-  const display = followUpDisplay(finding.s_expression)
-  return {
-    id: `follow-up.${group.key}.${hyphenate(display)}`,
-    label: display,
-    checked: !!checked_sign,
-    previously_absent: !checked_sign && finding.existing_record?.existence === 'No',
-    finding,
-    checked_sign,
-  }
+// A group's follow ups as checkboxes, disabled while answers are being saved
+export function followUpItems(group: FollowUpGroup, checked_signs: CheckedWarningSign[], { disabled }: { disabled: boolean }): Item[] {
+  return group.findings_to_check_for.map((finding) => {
+    const checked_sign = findCheckedFollowUp(checked_signs, finding)
+    const display = followUpDisplay(finding.s_expression)
+    return {
+      id: `follow-up.${group.key}.${hyphenate(display)}`,
+      label: display,
+      checked: !!checked_sign,
+      disabled,
+      previously_absent: !checked_sign && finding.existing_record?.existence === 'No',
+      finding,
+      checked_sign,
+    }
+  })
 }
 
 /*
@@ -35,15 +40,16 @@ function asItem(group: FollowUpGroup, checked_signs: CheckedWarningSign[], findi
   as record pills like those atop the warning signs page, and whatever was already recorded as
   absent rolled up behind a count so the still-open questions are what the eye lands on.
 */
-function FollowUpGroupSection({ group, checked_signs, onCheck, onOpenDetails }: {
+function FollowUpGroupSection({ group, checked_signs, disabled, onCheck, onOpenDetails }: {
   group: FollowUpGroup
   checked_signs: CheckedWarningSign[]
+  disabled: boolean
   onCheck: OnToggle
   onOpenDetails(sign: CheckedWarningSign): void
 }) {
   const [showing_previously_absent, setShowingPreviouslyAbsent] = useState(false)
 
-  const items = group.findings_to_check_for.map((finding) => asItem(group, checked_signs, finding))
+  const items = followUpItems(group, checked_signs, { disabled })
   const checked = items.filter((item) => item.checked)
   const to_check = items.filter((item) => !item.checked && !item.previously_absent)
   const previously_absent = items.filter((item) => item.previously_absent)
@@ -105,9 +111,11 @@ function FollowUpGroupSection({ group, checked_signs, onCheck, onOpenDetails }: 
   unanswered as absent. Used by the warning signs page's side panel and by the additional tasks
   page, which supply the groups and handle the answers.
 */
-export function FollowUpGroups({ groups, checked_signs, onCheck, onOpenDetails }: {
+export function FollowUpGroups({ groups, checked_signs, disabled = false, onCheck, onOpenDetails }: {
   groups: FollowUpGroup[]
   checked_signs: CheckedWarningSign[]
+  // While answers are being saved, so none is changed under a request already sent
+  disabled?: boolean
   onCheck: OnToggle
   onOpenDetails(sign: CheckedWarningSign): void
 }) {
@@ -118,6 +126,7 @@ export function FollowUpGroups({ groups, checked_signs, onCheck, onOpenDetails }
           key={group.key}
           group={group}
           checked_signs={checked_signs}
+          disabled={disabled}
           onCheck={onCheck}
           onOpenDetails={onOpenDetails}
         />

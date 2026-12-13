@@ -1,6 +1,14 @@
 import { describe, it } from 'std/testing/bdd.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
-import { accumulateFollowUps, FollowUpGroup, indicatedDiagnosisFollowUp } from '../../../islands/WarningSigns/follow_ups.ts'
+import {
+  accumulateFollowUps,
+  asFollowUpSign,
+  findCheckedFollowUp,
+  FollowUpGroup,
+  indicatedDiagnosisFollowUp,
+  isUnanswered,
+} from '../../../islands/WarningSigns/follow_ups.ts'
+import { CheckedWarningSign } from '../../../islands/WarningSigns/shared.ts'
 import { ApplicableRuleEffectSystemDiagnosisRule, EnteredFinding, FindingToCheckFor, RulesDryRun } from '../../../types.ts'
 import { DiagnosisCertainty } from '../../../db.d.ts'
 
@@ -127,6 +135,31 @@ describe('islands/WarningSigns/follow_ups.ts', () => {
         s_expression: '(diagnosis (snomed_concept "Anaphylaxis" "disorder") probable)',
         display: 'Anaphylaxis Diagnosis: Probable diagnosis',
       })
+    })
+  })
+
+  describe('findCheckedFollowUp', () => {
+    it('finds a follow up checked and saved with qualifiers the modal added, so it stays answered', () => {
+      const dizziness = check_for('Dizziness')
+      const checked: CheckedWarningSign = {
+        ...asFollowUpSign(dizziness),
+        entered: {
+          s_expression: '(clinical_finding (snomed_concept "Dizziness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))',
+          display: 'Sudden onset Dizziness',
+        },
+        saving: false,
+      }
+      assertEquals(findCheckedFollowUp([checked], dizziness), checked)
+      assertEquals(isUnanswered([checked], dizziness), false)
+    })
+
+    it('does not take a follow up checked for another finding', () => {
+      const checked: CheckedWarningSign = {
+        ...asFollowUpSign(check_for('Collapse')),
+        entered: { s_expression: check_for('Collapse').s_expression, display: 'Collapse' },
+        saving: false,
+      }
+      assertEquals(findCheckedFollowUp([checked], check_for('Dizziness')), undefined)
     })
   })
 })

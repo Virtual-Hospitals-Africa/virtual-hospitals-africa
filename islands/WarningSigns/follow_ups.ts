@@ -3,7 +3,7 @@ import { parseSExpressionAsInsertableFinding } from '../../shared/parseSExpressi
 import { evaluationFullDisplay, findingFullDisplay } from '../../shared/patient_records.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { NoneOfTheAboveFindingsPostBody } from '../../shared/none_of_the_above_findings_post.ts'
-import { CheckedWarningSign } from './shared.ts'
+import { CheckedWarningSign, sameSign } from './shared.ts'
 import { diagnosisToEvaluation, strongestDiagnosisEffect } from '../../shared/diagnosis.ts'
 import { Lang } from '../../shared/s_expression_schemas.ts'
 
@@ -140,16 +140,19 @@ function normalized(s_expression: string): string {
 }
 
 /*
-  The checked sign standing for a follow up, if any. A follow up may coincide with a warning
-  sign already checked in the tables (the insect bite that prompted checking for anaphylaxis
-  is itself listed), so match on what was entered rather than on the sign's identifier.
+  The checked sign standing for a follow up, if any: the follow up itself when it was checked,
+  whatever qualifiers the finding modal then added to what was entered. A follow up may also
+  coincide with a warning sign already checked in the tables (the insect bite that prompted
+  checking for anaphylaxis is itself listed), so match too on what was entered.
 */
 export function findCheckedFollowUp(
   checked_signs: CheckedWarningSign[],
   finding: FindingToCheckFor,
 ): CheckedWarningSign | undefined {
   const target = normalized(finding.s_expression)
+  const follow_up_sign = asFollowUpSign(finding)
   return checked_signs.find((sign) =>
+    sameSign(sign, follow_up_sign) ||
     (finding.existing_record && sign.existing_record?.id === finding.existing_record.id) ||
     normalized(sign.entered.s_expression) === target
   )

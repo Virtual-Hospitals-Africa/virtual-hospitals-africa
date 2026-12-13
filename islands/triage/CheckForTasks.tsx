@@ -15,6 +15,7 @@ import { FollowUpGroups, NoneOfTheAboveButton } from '../FollowUps/FollowUpGroup
 import { showAlertMessage } from '../alert/AlertListener.tsx'
 import { NoneOfTheAboveFindingsResponse } from '../../shared/none_of_the_above_findings_post.ts'
 import { Spinner } from '../../components/library/Spinner.tsx'
+import { withExistingRecords, withoutRecord } from './check_for_tasks.ts'
 
 /*
   The additional tasks page's check_for tasks, shown and answered as the warning signs page's
@@ -63,12 +64,14 @@ export default function CheckForTasks({
   })
 
   function onCheck(sign: ToggleableWarningSign) {
+    if (none_of_the_above_saving.value) return
     const checked_sign: CheckedWarningSign = { ...sign, entered: sign.entered || asEntered(sign), saving: false }
     checked_signs.value = [...checked_signs.value, checked_sign]
     active_modal.value = { just_checked: true, sign: checked_sign, metadata: asFindingModalMetadata(sign) }
   }
 
   function onOpenDetails(sign: CheckedWarningSign) {
+    if (none_of_the_above_saving.value) return
     active_modal.value = { just_checked: false, sign, metadata: asFindingModalMetadata(sign) }
   }
 
@@ -101,7 +104,10 @@ export default function CheckForTasks({
     if (finding === RemoveFindingSymbol) {
       checked_signs.value = checked_signs.value.filter(negate(isActiveSign))
       const record_id = savedRecordId(active_sign)
-      if (record_id) markAsError(record_id)
+      if (record_id) {
+        groups.value = withoutRecord(groups.value, record_id)
+        markAsError(record_id)
+      }
       return
     }
 
@@ -120,6 +126,9 @@ export default function CheckForTasks({
           ? { ...sign, existing_record: { id: as_finding_id, existence: 'Yes' as const, augmented: finding }, saving: false }
           : sign
       )
+      groups.value = withExistingRecords(groups.value, [
+        { id: as_finding_id, s_expression: active_sign.clinical_finding_s_expression, existence: 'Yes' },
+      ])
     }
     if (!routes) return saved()
 
@@ -143,15 +152,24 @@ export default function CheckForTasks({
 
   /*
     One request per task with findings still unanswered, one after another so a finding two
-    tasks check for is recorded once. Each finding recorded is then shown as previously absent.
+    tasks check for is recorded once. Each response gives every finding the record answering
+    it, the No just recorded or the record already there, so a request that fails part way
+    leaves what was saved shown as saved. Without routes (the tutorial) each is shown as absent.
   */
   async function onNoneOfTheAbove() {
     if (none_of_the_above_saving.value) return
     none_of_the_above_saving.value = true
     try {
-      const recorded = new Map<string, string>()
-      for (const request of routes ? noneOfTheAboveRequests(groups.value, checked_signs.value) : []) {
-        const response = await fetch(routes!.none_of_the_above_findings, {
+      if (!routes) {
+        const unanswered_findings = groups.value.flatMap((group) => group.findings_to_check_for).filter((finding) => isUnanswered(checked_signs.value, finding))
+        groups.value = withExistingRecords(
+          groups.value,
+          unanswered_findings.map(({ s_expression }) => ({ id: crypto.randomUUID(), s_expression, existence: 'No' as const })),
+        )
+        return
+      }
+      for (const request of noneOfTheAboveRequests(groups.value, checked_signs.value)) {
+        const response = await fetch(routes.none_of_the_above_findings, {
           method: 'POST',
           headers: { 'content-type': 'application/json', accept: 'application/json' },
           body: JSON.stringify(request),
@@ -159,16 +177,11 @@ export default function CheckForTasks({
         if (!response.ok) throw new Error(`none_of_the_above_findings responded ${response.status}: ${await response.text()}`)
         const json: NoneOfTheAboveFindingsResponse = await response.json()
         assert(json.success)
-        for (const record of json.records) recorded.set(record.s_expression, record.id)
+        groups.value = withExistingRecords(groups.value, [
+          ...json.records.map((record) => ({ ...record, existence: 'No' as const })),
+          ...json.already_recorded,
+        ])
       }
-      groups.value = groups.value.map((group) => ({
-        ...group,
-        findings_to_check_for: group.findings_to_check_for.map((finding) => {
-          if (!isUnanswered(checked_signs.value, finding)) return finding
-          const id = recorded.get(finding.s_expression)
-          return { ...finding, existing_record: { id: id || crypto.randomUUID(), s_expression: finding.s_expression, existence: 'No' as const } }
-        }),
-      }))
     } catch (error) {
       console.error(error)
       showAlertMessage({ message: 'Could not save those answers, please try again', level: 'error' })
@@ -181,7 +194,13 @@ export default function CheckForTasks({
 
   return (
     <div id='check-for-tasks' className='task-group-card flex flex-col gap-4' ref={root}>
-      <FollowUpGroups groups={groups.value} checked_signs={checked_signs.value} onCheck={onCheck} onOpenDetails={onOpenDetails} />
+      <FollowUpGroups
+        groups={groups.value}
+        checked_signs={checked_signs.value}
+        disabled={none_of_the_above_saving.value}
+        onCheck={onCheck}
+        onOpenDetails={onOpenDetails}
+      />
       {(unanswered() || none_of_the_above_saving.value) && (
         <div className='flex justify-end items-center gap-2'>
           {none_of_the_above_saving.value && <Spinner className='text-indigo-700' aria-hidden='true' />}

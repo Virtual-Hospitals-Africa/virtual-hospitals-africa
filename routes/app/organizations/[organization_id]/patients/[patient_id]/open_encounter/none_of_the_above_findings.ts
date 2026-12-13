@@ -127,6 +127,9 @@ export const handler = postHandler(
       {
         success: true,
         records: to_insert.map(({ id, s_expression }) => ({ id, s_expression })),
+        already_recorded: existing_findings.flatMap(({ id, s_expression, existence }) =>
+          existence === 'Yes' || existence === 'No' ? [{ id, s_expression, existence }] : []
+        ),
       } satisfies NoneOfTheAboveFindingsResponse,
     )
 
