@@ -180,7 +180,7 @@ function negativeCandidateDueTos(trx: TrxOrDbOrQueryCreator, { patient_age_deter
 
 type DueToCandidate = { patient_record_id: string; due_to_id: string; s_expression: string }
 
-// Inserts the tags for the candidates that live evaluation confirms
+// Inserts the tags for the candidates that live evaluation confirms and that the record does not already have
 async function tagSatisfied(
   trx: TrxOrDbOrQueryCreator,
   { patient_id, patient_encounter_id }: AfterInsert,
@@ -194,9 +194,17 @@ async function tagSatisfied(
       sql<string>`${patient_record_id}::uuid`.as('patient_record_id'),
       sql<string>`${due_to_id}::uuid`.as('due_to_id'),
     ]).where((eb) =>
-      eb.exists(
-        buildExpression(trx, patient, s_expression).where('patient_records_aggregated.id', '=', patient_record_id),
-      )
+      eb.and([
+        eb.exists(
+          buildExpression(trx, patient, s_expression).where('patient_records_aggregated.id', '=', patient_record_id),
+        ),
+        eb.not(eb.exists(
+          trx.selectFrom('patient_record_satisfying_due_tos as existing_tag')
+            .where('existing_tag.patient_record_id', '=', patient_record_id)
+            .where('existing_tag.due_to_id', '=', due_to_id)
+            .select('existing_tag.id'),
+        )),
+      ])
     )
   )
 
@@ -276,8 +284,9 @@ export const patient_record_satisfying_due_tos = base({
   /*
     What every insert path runs once its records are in, before anything reads them. Inserting
     code calls this and nothing else, so no path can skip a step. It:
-      - tags the records with the due_tos they satisfy, and
-      - marks the earlier answers they contradict (OBSOLETE for a No, RESOLVED for a Yes).
+      - marks the Nos a Yes contradicts OBSOLETE (a No marks nothing here: resolving the Yeses it
+        denies is patient_findings.recordResolved, called only by the resolve route), and
+      - tags the records with the due_tos they satisfy, once the markers are in.
 
     Both steps start from an over-approximation read off the tables (positiveCandidateDueTos or
     negativeCandidateDueTos by the records' existence, and contradictionCandidates), then keep
@@ -288,13 +297,25 @@ export const patient_record_satisfying_due_tos = base({
   */
   async afterInsert(trx: TrxOrDbOrQueryCreator, inserted: AfterInsert): Promise<void> {
     if (arrayIsEmpty(inserted.record_ids)) return
-    const candidate_due_tos = inserted.existence === 'Yes' ? positiveCandidateDueTos : negativeCandidateDueTos
+    const is_yes = inserted.existence === 'Yes'
     const { tags, contradictions } = await trx.selectNoFrom([
-      jsonArrayFrom(candidate_due_tos(trx, inserted)).as('tags'),
-      jsonArrayFrom(contradictionCandidates(trx, inserted)).as('contradictions'),
+      jsonArrayFrom(is_yes ? positiveCandidateDueTos(trx, inserted) : negativeCandidateDueTos(trx, inserted)).as('tags'),
+      is_yes ? jsonArrayFrom(contradictionCandidates(trx, inserted)).as('contradictions') : sql<ContradictionCandidate[]>`'[]'::json`.as('contradictions'),
     ]).executeTakeFirstOrThrow()
-    await tagSatisfied(trx, inserted, tags)
     await markContradicted(trx, inserted, contradictions)
+    await tagSatisfied(trx, inserted, tags)
+  },
+
+  /*
+    Tags records again, for when something since they were inserted may let them satisfy more: a
+    No inserted while a Yes it denies was active could not satisfy (no (active (condition X))),
+    but once that Yes is resolved it may. Tags they already have are left as they are.
+  */
+  async tagAgain(trx: TrxOrDbOrQueryCreator, records: AfterInsert): Promise<void> {
+    if (arrayIsEmpty(records.record_ids)) return
+    const candidates = records.existence === 'Yes' ? positiveCandidateDueTos(trx, records) : negativeCandidateDueTos(trx, records)
+    const { tags } = await trx.selectNoFrom(jsonArrayFrom(candidates).as('tags')).executeTakeFirstOrThrow()
+    await tagSatisfied(trx, records, tags)
   },
 })
 
@@ -315,7 +336,8 @@ type Concept = Lang['snomed_concept']
 /*
   An earlier answer that an inserted one may contradict, with what the No of the two said. A Yes
   and a No contradict each other when the Yes is on the No's concept or a narrower one, and the
-  later of the two supersedes the earlier: a Yes marks the No OBSOLETE, a No marks the Yes RESOLVED.
+  later of the two supersedes the earlier: a Yes marks the No OBSOLETE. (A No resolving a
+  Yes is patient_findings.recordResolved, which finds the Yeses by live evaluation directly.)
 */
 type ContradictionCandidate = {
   inserted_record_id: string
@@ -452,7 +474,7 @@ function positiveFormOfNo(
 
 /*
   Marks each earlier answer the inserted records contradict: OBSOLETE for a No a new Yes
-  contradicts, RESOLVED for a Yes a new No contradicts. The inserted record is the marker's
+  contradicts, RESOLVED for a Yes a new resolving No contradicts. The inserted record is the marker's
   evidence, so retracting it retracts the marker. One statement keeps the candidates live
   evaluation confirms and writes their markers.
 */

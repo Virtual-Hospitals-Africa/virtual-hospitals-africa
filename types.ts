@@ -2409,6 +2409,17 @@ export type VitalAssessmentFormInputDefition = {
   value?: string
 }
 
+/*
+  The option of an assessment this encounter already answered, and the record that answered it,
+  which may be narrower than the option: a bite answers "Trauma presence: Yes". The page submits
+  the record's s-expression as that option's value.
+*/
+export type VitalAssessmentPreset = {
+  option_s_expression: string
+  s_expression: string
+  record: RenderedFindingRelativeToHealthWorker
+}
+
 export type Evaluation = {
   priority: Priority
   note?: string | undefined
@@ -2818,6 +2829,13 @@ export type Existence = 'Yes' | 'No' | 'Unknown'
 
 export type MostRecentBriefHistoryFindings = {
   [c in CommonConditionKey]?: RenderedBriefHistoryRelativeToHealthWorker
+}
+
+// The records keeping a condition active (findings, statuses, diagnoses), most recent first
+export type ActiveConditionRecord = RenderedFindingRelativeToHealthWorker | RenderedEvaluationRelativeToHealthWorker
+
+export type ActiveBriefHistoryRecords = {
+  [c in CommonConditionKey]: ActiveConditionRecord[]
 }
 
 type SignShared<Category> = FindingRelatedModifiers & {

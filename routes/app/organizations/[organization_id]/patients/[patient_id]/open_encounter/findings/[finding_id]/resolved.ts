@@ -14,22 +14,24 @@ import { inverseSExpression } from '../../../../../../../../../shared/s_expressi
 import { json } from '../../../../../../../../../util/responses.ts'
 
 export const FindingResolvedSchema = z.object({
-  // The finding as the page showed it, recorded present
+  // What is no longer present, recorded present: the finding as the page showed it, or the condition brief history asks about
   s_expression: sExpressionZodValidator(insertable_finding_base),
+  record_id: z.string().uuid(),
 })
 
 /*
-  The nurse, asked whether a finding recorded in an earlier encounter is still present, says No.
-  Its No is recorded under the procedure for the step they are on (identified from the referer,
-  as the sibling clinical_finding route does), which marks the earlier finding RESOLVED, so it no
-  longer counts for an active condition. A Yes is recorded through clinical_finding instead, as a
-  new finding. 409 when the No does not resolve the finding, as when the s_expression sent is not
-  what it was recorded as, or it is no longer a valid Yes; the request's transaction then rolls the
-  No back.
+  The nurse, asked whether a finding recorded in an earlier encounter is still present (the
+  warning signs panel) or whether a condition recorded then has resolved (brief history), says
+  No. Its No is recorded under the procedure for the step they are on (identified from the
+  referer, as the sibling clinical_finding route does), and every record keeping it active is
+  marked RESOLVED, so it no longer counts for an active condition. A Yes is recorded through
+  clinical_finding instead, as a new finding. 409 when the record asked about is not among those
+  resolved, as when the s_expression sent does not cover it, or it is no longer a valid Yes; the
+  request's transaction then rolls the No back.
 */
 export const handler = postHandler(
   FindingResolvedSchema,
-  async (ctx: OpenEncounterContext, { s_expression }) => {
+  async (ctx: OpenEncounterContext, { s_expression, record_id }) => {
     const {
       trx,
       patient_id,
@@ -59,10 +61,13 @@ export const handler = postHandler(
         create_with_specific_snomed_concept_id: workflow_step_snomed_concept.id,
         if_not_already_exists: true,
       },
-      record_id: finding_id,
-      s_expression,
+      s_expression, 
+      record_id,
     })
-    assertOr409(result.resolved, `No still-valid finding ${finding_id} of this patient recorded as ${inverseSExpression(s_expression)}`)
+    assertOr409(
+      result.resolved_record_ids.includes(finding_id),
+      `${finding_id} is not a still-valid record of this patient keeping ${inverseSExpression(s_expression)} active`,
+    )
 
     await events.insert(trx, {
       type: 'FindingsAdded',

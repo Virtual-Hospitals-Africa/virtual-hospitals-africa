@@ -28,6 +28,7 @@ type PatientIdentifiers = {
   patient_id: string | IdSelection
   patient_encounter_id?: Maybe<string | IdSelection>
   procedure_id?: Maybe<string | IdSelection>
+  record_id?: string
 }
 type SatisfyingResult = {
   satisfies: boolean
@@ -98,6 +99,7 @@ function baseQuery(
   {
     patient_id,
     patient_encounter_id,
+    record_id,
     root_snomed_concept,
     specific_snomed_concept,
     value_snomed_concept,
@@ -138,6 +140,10 @@ function baseQuery(
     .$if(
       !!patient_encounter_id && history === 'this_encounter',
       (qb) => qb.where('patient_records_aggregated.patient_encounter_id', '=', patient_encounter_id!),
+    )
+    .$if(
+      !!record_id,
+      (qb) => qb.where('patient_records_aggregated.id', '=', record_id!),
     )
     .$if(
       !!root_snomed_concept,
@@ -520,6 +526,48 @@ function timeAgoCutoff({ value, units }: EventTimeComparison['duration']) {
   return sql<Date>`now() - ${`${value} ${units}`}::interval`
 }
 
+function condition(
+  trx: TrxOrDbOrQueryCreator,
+  { patient_id, patient_encounter_id }: PatientIdentifiers,
+  node: QueryableSingleNode & { atom: 'condition' },
+): SelectQueryBuilder<DB, 'patient_records_aggregated', { id: string }> {
+  const certainties = [
+    ...CONDITION_DIAGNOSIS_CERTAINTIES.always,
+    ...(node.possible ? CONDITION_DIAGNOSIS_CERTAINTIES.when_possible : []),
+  ]
+  const existence: Existence = node.negative ? 'No' : 'Yes'
+
+  /*
+    Only an explicit answer resolves a Yes (RESOLVED, see patient_findings.recordResolved), so a No can stand
+    beside a Yes still active. While one is, the condition is active: no No denies it.
+  */
+  const still_active = node.negative && node.history === 'active'
+    ? condition(trx, { patient_id, patient_encounter_id }, { ...node, negative: false, possible: false })
+    : null
+
+  return baseQuery(trx, {
+    patient_id,
+    patient_encounter_id,
+    specific_snomed_concept: node.snomed_concept,
+    history: node.history,
+  })
+    .where((eb) =>
+      eb.or([
+        eb('patient_records_aggregated.root_snomed_concept_id', '=', nameAndCategorySnomedConceptBase(trx, CLINICAL_FINDING)),
+        eb.and([
+          eb('patient_records_aggregated.root_snomed_concept_id', '=', nameAndCategorySnomedConceptBase(trx, STATUS_ATTRIBUTE)),
+          eb('patient_records_aggregated.existence', '=', existence),
+        ]),
+        eb.and([
+          eb('patient_records_aggregated.root_snomed_concept_id', '=', nameAndCategorySnomedConceptBase(trx, DIAGNOSIS)),
+          eb('patient_records.value_snomed_concept_id', 'in', nameAndCategorySnomedConceptListBase(trx, certainties)),
+        ]),
+      ])
+    )
+    .where('patient_records_aggregated.existence', '=', existence)
+    .$if(!!still_active, (qb) => qb.where((eb) => eb.not(eb.exists(still_active!))))
+}
+
 export const EXPRESSION_BUILDERS = {
   finding,
   procedure(
@@ -645,34 +693,7 @@ export const EXPRESSION_BUILDERS = {
     return evaluation(trx, patient, diagnosisToEvaluation(diagnosis))
   },
   measurement,
-  condition(trx, { patient_id, patient_encounter_id }, node) {
-    const certainties = [
-      ...CONDITION_DIAGNOSIS_CERTAINTIES.always,
-      ...(node.possible ? CONDITION_DIAGNOSIS_CERTAINTIES.when_possible : []),
-    ]
-    const existence: Existence = node.negative ? 'No' : 'Yes'
-
-    return baseQuery(trx, {
-      patient_id,
-      patient_encounter_id,
-      specific_snomed_concept: node.snomed_concept,
-      history: node.history,
-    })
-      .where((eb) =>
-        eb.or([
-          eb('patient_records_aggregated.root_snomed_concept_id', '=', nameAndCategorySnomedConceptBase(trx, CLINICAL_FINDING)),
-          eb.and([
-            eb('patient_records_aggregated.root_snomed_concept_id', '=', nameAndCategorySnomedConceptBase(trx, STATUS_ATTRIBUTE)),
-            eb('patient_records_aggregated.existence', '=', existence),
-          ]),
-          eb.and([
-            eb('patient_records_aggregated.root_snomed_concept_id', '=', nameAndCategorySnomedConceptBase(trx, DIAGNOSIS)),
-            eb('patient_records.value_snomed_concept_id', 'in', nameAndCategorySnomedConceptListBase(trx, certainties)),
-          ]),
-        ])
-      )
-      .where('patient_records_aggregated.existence', '=', existence)
-  },
+  condition,
   '>'(trx, patient, node) {
     if (node.type === 'measurement') {
       const { measurement: m, value } = node

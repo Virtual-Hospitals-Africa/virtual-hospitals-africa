@@ -2,7 +2,7 @@ import { afterAll } from 'std/testing/bdd.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import db from '../../db/db.ts'
 import { describeParallel, itParallel } from 'test/_helpers/testParallel.ts'
-import { DIABETES, type Entry, inError, no, NO_SECOND_ENCOUNTER, Scenario, yes } from 'test/_helpers/active_condition_scenarios.ts'
+import { DIABETES, type Entry, inError, no, NO_SECOND_ENCOUNTER, resolving, Scenario, yes } from 'test/_helpers/active_condition_scenarios.ts'
 import { still_present_findings } from '../../db/models/still_present_findings.ts'
 import { patient_findings } from '../../db/models/patient_findings.ts'
 import { patient_encounters } from '../../db/models/patient_encounters.ts'
@@ -62,7 +62,12 @@ describeParallel('db/models/still_present_findings.ts', () => {
   })
 
   itParallel('does not list a finding resolved before this encounter', async () => {
-    assertEquals(await listed([yes(COUGH), no(COUGH)], []), [])
+    assertEquals(await listed([yes(COUGH), resolving(no(COUGH))], []), [])
+  })
+
+  // Only the resolve route (or brief history) resolves: a No recorded elsewhere leaves the Yes to be asked about
+  itParallel('still lists a finding answered No without resolving it', async () => {
+    assertEquals(await listed([yes(COUGH), no(COUGH)], []), ['Cough'])
   })
 
   itParallel('does not list a finding recorded with the date it resolved', async () => {
@@ -70,7 +75,7 @@ describeParallel('db/models/still_present_findings.ts', () => {
   })
 
   itParallel('lists a finding resolved in this encounter as such', async () => {
-    assertEquals(await listed([yes(COUGH)], [no(COUGH)]), ['Cough, resolved in this encounter'])
+    assertEquals(await listed([yes(COUGH)], [resolving(no(COUGH))]), ['Cough, resolved in this encounter'])
   })
 
   // Only what the patient reported as symptoms, not what was observed or measured (AVPU, auscultation, dipstick)

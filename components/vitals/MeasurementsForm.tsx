@@ -1,19 +1,27 @@
-import { RenderedFindingRelativeToHealthWorker, VitalAssessmentFormInputDefition, VitalMeasurementFormInputDefition } from '../../types.ts'
+import {
+  RenderedFindingRelativeToHealthWorker,
+  VitalAssessmentFormInputDefition,
+  VitalAssessmentPreset,
+  VitalMeasurementFormInputDefition,
+} from '../../types.ts'
 import VitalsMeasurementsInput from './VitalsMeasurementsInput.tsx'
 import DatabaseDrivenCategoricalInput from './DatabaseDrivenCategoricalInput.tsx'
-import { isAssessmentFor } from '../../shared/vitals.ts'
+import { isAssessmentFor, VitalAssessment } from '../../shared/vitals.ts'
 import { assert } from 'std/assert/assert.ts'
 
 export function VitalsMeasurementsForm({
   vital_measurements_for_this_encounter,
   triage_assessments,
   most_recent_patient_vitals,
+  assessment_presets = {},
   organization_id,
   id,
 }: {
   vital_measurements_for_this_encounter: VitalMeasurementFormInputDefition[]
   triage_assessments: VitalAssessmentFormInputDefition[]
   most_recent_patient_vitals: RenderedFindingRelativeToHealthWorker[]
+  // What this encounter already answered for each assessment, which the page selects and shows
+  assessment_presets?: Partial<Record<VitalAssessment, VitalAssessmentPreset>>
   organization_id: string
   id?: string
 }) {
@@ -30,6 +38,7 @@ export function VitalsMeasurementsForm({
             <DatabaseDrivenCategoricalInput
               key={assessment.evaluation_snomed_concept_id}
               assessment={assessment}
+              preset={assessment_presets[assessment.vital]}
               most_recent_patient_finding={most_recent_patient_vitals.find(
                 (patient_vital) =>
                   isAssessmentFor(

@@ -77,6 +77,16 @@ function mostRecentRecords({ state }: TriageContext) {
   })
 }
 
+function activeRecords({ state }: TriageContext) {
+  const { trx, patient_id, patient_encounter_id, health_worker_id } = state
+  return brief_history.activeRecords(trx, {
+    patient_id,
+    patient_encounter_id,
+    health_worker_id,
+    conditions: COMMON_CONDITIONS,
+  })
+}
+
 function additionalChronicConditions({ state }: TriageContext) {
   const { trx, encounter, patient_id, health_worker_id } = state
   return patient_records_any_top_level.findAll(trx, {
@@ -134,8 +144,11 @@ export const handler = postHandler(
       patient_age_determination,
     } = ctx.state
 
-    const completed_procedure = await completedProcedure(ctx)
-    const most_recent_findings = await mostRecentRecords(ctx)
+    const { completed_procedure, most_recent_findings, active_records } = await promiseProps({
+      completed_procedure: completedProcedure(ctx),
+      most_recent_findings: mostRecentRecords(ctx),
+      active_records: activeRecords(ctx),
+    })
 
     const findings_to_insert: InsertableFindingBase[] = []
     const altered_records: { record_id: string; condition_key: CommonConditionKey }[] = []
@@ -146,12 +159,20 @@ export const handler = postHandler(
       const condition_snomed_concept = commonConditionSnomedConcept(condition_key)
       const prior_matching_finding = most_recent_findings[condition_key]
 
-      if (
-        prior_matching_finding?.existence === 'Yes' &&
-        condition.existence === 'Yes'
-      ) {
-        continue
-      }
+      /*
+        A No to a condition an earlier encounter keeps active says it has resolved, which the page
+        confirms first (posting to findings/[id]/resolved), so by now nothing earlier keeps it active.
+      */
+      assertOr400(
+        condition.existence !== 'No' ||
+          !active_records[condition_key].some((record) => record.patient_encounter_id !== patient_encounter_id),
+        `${condition_snomed_concept.name} is recorded present in an earlier encounter. Confirm it has resolved before answering No.`,
+      )
+
+      // A known condition is not recorded again, nor an answer already given in this encounter (as the No resolving it)
+      const unchanged = prior_matching_finding?.existence === condition.existence &&
+        (condition.existence === 'Yes' || prior_matching_finding.patient_encounter_id === patient_encounter_id)
+      if (unchanged) continue
 
       if (prior_matching_finding?.patient_encounter_id === patient_encounter_id) {
         altered_records.push({ record_id: prior_matching_finding!.id, condition_key })
@@ -243,12 +264,13 @@ export async function TriageBriefHistoryPage(
     attempting_to_complete_workflow: false,
   })
 
-  const { organization_employment, patient } = ctx.state
+  const { organization_employment, patient, patient_encounter_id, open_encounter_pathname } = ctx.state
 
   assert(completedPersonal(patient))
 
-  const { most_recent_findings, additional_chronic_conditions, existing_allergies } = await promiseProps({
+  const { most_recent_findings, active_records, additional_chronic_conditions, existing_allergies } = await promiseProps({
     most_recent_findings: mostRecentRecords(ctx),
+    active_records: activeRecords(ctx),
     additional_chronic_conditions: additionalChronicConditions(ctx),
     existing_allergies: existingAllergies(ctx),
   })
@@ -260,6 +282,7 @@ export async function TriageBriefHistoryPage(
       existing_allergies={existing_allergies}
       sex={patient.sex}
       organization_id={organization_employment.id}
+      resolving={{ patient_encounter_id, findings_route: `${open_encounter_pathname}/findings`, active_records }}
     />
   )
 }

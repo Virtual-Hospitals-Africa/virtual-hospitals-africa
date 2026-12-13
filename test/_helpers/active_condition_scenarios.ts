@@ -7,7 +7,7 @@ import { patient_encounters } from '../../db/models/patient_encounters.ts'
 import { markAltered, markEnteredInError } from '../../db/models/patient_records_base.ts'
 import { s_expression_evidence } from '../../db/models/s_expression_evidence.ts'
 import { parseWithSchema } from '../../shared/s_expression.ts'
-import { any_query_evidence } from '../../shared/s_expression_schemas.ts'
+import { any_query_evidence, insertable_finding_base } from '../../shared/s_expression_schemas.ts'
 import { SELF_REPORTED_QUALIFIER, STATUS_ATTRIBUTE } from '../../shared/snomed_concepts.ts'
 import { TrxOrDb } from '../../types.ts'
 import { anySystemDiagnosisRuleId } from './system_diagnosis_rule.ts'
@@ -72,12 +72,14 @@ export async function assertConceptHierarchy() {
   What can be recorded. Most entries are the s-expression itself; the helpers below build them and
   remember a short label, which names the tests.
 */
-export type Entry = string | Invalidated | Together
+export type Entry = string | Invalidated | Together | Resolving
 
 // Recorded, then at once marked altered / entered in error (the evaluation sees only the final state)
 type Invalidated = { entry: string; how: 'altered' | 'error' }
 // Recorded in one transaction, so every record has the same created_at
 type Together = { together: string[] }
+// A No given as the answer that earlier Yeses are no longer present, as the resolve route and brief history record one
+type Resolving = { resolving: string }
 
 const labels = new Map<string, string>()
 const nameOf = (concept_s_expression: string) => concept_s_expression.match(/"([^"]+)"/)![1]
@@ -113,6 +115,8 @@ export function inError(entry: string): Invalidated {
   return { entry, how: 'error' }
 }
 export const together = (...entries: string[]): Together => ({ together: entries })
+// A No that resolves the earlier Yeses it contradicts (RESOLVED). Any other No resolves nothing.
+export const resolving = (no_entry: string): Resolving => ({ resolving: no_entry })
 
 const plain = (s_expression: string) => s_expression.replace(/\(snomed_concept "([^"]+)" "[^"]+"\)/g, '$1')
 const label = (s_expression: string) => labels.get(s_expression) ?? plain(s_expression)
@@ -120,6 +124,7 @@ const label = (s_expression: string) => labels.get(s_expression) ?? plain(s_expr
 export function describeEntry(entry: Entry): string {
   if (typeof entry === 'string') return label(entry)
   if ('together' in entry) return `together(${entry.together.map(label).join(', ')})`
+  if ('resolving' in entry) return `resolving(${label(entry.resolving)})`
   return `${entry.how === 'error' ? 'in-error' : 'altered'}(${label(entry.entry)})`
 }
 
@@ -254,6 +259,26 @@ export class Scenario {
     return { id: inserted.evaluation_id, procedure_id: evidence.procedure_id, encounter: name }
   }
 
+  // A No recorded as the resolve route records one: it resolves the Yeses keeping what it denies active
+  private async recordResolving(name: EncounterName, no_entry: string): Promise<void> {
+    const no = parseWithSchema(no_entry, insertable_finding_base)
+    assert(no.existence === 'No', `resolving(...) takes a No, got ${no_entry}`)
+    const enc = this.encounter(name)
+    const result = await patient_findings.recordResolved(db, {
+      patient_id: this.patient_id,
+      patient_encounter_id: enc.patient_encounter_id,
+      patient_encounter_employee_id: enc.employee.patient_encounter_employee_id,
+      employment_id: enc.employee.employee_id,
+      patient_age_determination: 'adult',
+      procedure: {
+        create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id,
+      },
+      // What it denies, as recordResolved takes it: the same finding, recorded present
+      s_expression: { ...no, existence: 'Yes', value_snomed_concept: null },
+    })
+    for (const record of result.records) this.recorded_as.set(record.id, no_entry)
+  }
+
   private async recordOne(name: EncounterName, s_expression: string): Promise<RecordedStep> {
     if (s_expression.startsWith('(diagnosis ')) return this.recordDiagnosis(name, s_expression)
     const [record] = await this.recordFindings(name, [s_expression])
@@ -265,6 +290,8 @@ export class Scenario {
       await this.recordOne(name, entry)
     } else if ('together' in entry) {
       await db.transaction().execute((trx) => this.recordFindings(name, entry.together, trx))
+    } else if ('resolving' in entry) {
+      await this.recordResolving(name, entry.resolving)
     } else {
       await this.invalidate(await this.recordOne(name, entry.entry), entry.how)
     }

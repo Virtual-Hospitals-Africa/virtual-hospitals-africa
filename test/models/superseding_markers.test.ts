@@ -14,6 +14,7 @@ import {
   no,
   NO_SECOND_ENCOUNTER,
   noActive,
+  resolving,
   Scenario,
   statusYes,
   together,
@@ -33,8 +34,10 @@ import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
   (its qualifiers):
     - a Yes (a finding, a status attribute, or a probable or definite diagnosis) marks an earlier
       No OBSOLETE: it no longer counts for anything;
-    - a No marks an earlier Yes (a finding, a status attribute, or a diagnosis of any certainty)
-      RESOLVED: it no longer counts for an active condition, but still for its history.
+    - a No given as the answer that earlier Yeses are no longer present (the resolve route, brief
+      history) marks an earlier Yes (a finding, a status attribute, or a diagnosis of any certainty)
+      RESOLVED: it no longer counts for an active condition, but still for its history. Any other
+      No marks nothing.
   A No on a narrower concept than the Yes contradicts neither way. The marker is an evaluation of
   the earlier record with the later one as its evidence (DUE_TO), and it is undone with it.
 
@@ -139,45 +142,96 @@ describeParallel('markers written when a later answer contradicts an earlier one
     })
   })
 
-  describeParallel('RESOLVED, when a No contradicts an earlier Yes', () => {
+  /*
+    RESOLVED is an explicit answer that an earlier Yes is no longer present: the resolve route (the
+    "Since the last visit" panel's No) or a brief-history No. Only such a No marks the Yeses it
+    contradicts. Any other No (an unchecked warning sign, none of the above, a vitals answer) resolves
+    nothing, so a known condition is never retired by a routine answer (decided 2026-12-12).
+  */
+  describeParallel('RESOLVED, when a No resolving earlier Yeses contradicts one', () => {
+    describeParallel('not by a No that resolves nothing', () => {
+      resolves([yes(DIABETES)], [no(DIABETES)], [])
+      resolves([statusYes(DIABETES)], [no(DIABETES)], [])
+      resolves([diagnosis(DIABETES, 'probable')], [no(DIABETES)], [])
+      resolves([yes(TYPE_2_DIABETES)], [no(DIABETES)], [])
+
+      itParallel('a known condition stays active after a No to it that resolves nothing', async () => {
+        const scenario = await Scenario.create([statusYes(DIABETES)], [no(DIABETES)])
+        assertEquals({
+          active: (await scenario.satisfies(active(DIABETES))).satisfied,
+          no_active: (await scenario.satisfies(noActive(DIABETES))).satisfied,
+        }, { active: true, no_active: false })
+      })
+    })
+
     describeParallel('by concept', () => {
-      resolves([yes(DIABETES)], [no(DIABETES)], ['Yes Diabetes mellitus by Diabetes mellitus'])
-      resolves([yes(TYPE_2_DIABETES)], [no(DIABETES)], ['Yes Diabetes mellitus type 2 by Diabetes mellitus'])
-      resolves([yes(DIABETES)], [no(TYPE_2_DIABETES)], [])
+      resolves([yes(DIABETES)], [resolving(no(DIABETES))], ['Yes Diabetes mellitus by Diabetes mellitus'])
+      resolves([yes(TYPE_2_DIABETES)], [resolving(no(DIABETES))], ['Yes Diabetes mellitus type 2 by Diabetes mellitus'])
+      resolves([yes(DIABETES)], [resolving(no(TYPE_2_DIABETES))], [])
       resolves([no(DIABETES)], [yes(DIABETES)], [])
     })
 
     describeParallel('by qualifiers', () => {
-      resolves([YES_RECURRENT_COUGH], [no(COUGH)], ['Yes Cough by Cough'])
-      resolves([yes(COUGH)], [NO_RECURRENT_COUGH], [])
-      resolves([YES_RECURRENT_COUGH], [NO_RECURRENT_COUGH], ['Yes Cough by Cough'])
+      resolves([YES_RECURRENT_COUGH], [resolving(no(COUGH))], ['Yes Cough by Cough'])
+      resolves([yes(COUGH)], [resolving(NO_RECURRENT_COUGH)], [])
+      resolves([YES_RECURRENT_COUGH], [resolving(NO_RECURRENT_COUGH)], ['Yes Cough by Cough'])
     })
 
     describeParallel('by what kind of Yes', () => {
-      resolves([statusYes(DIABETES)], [no(DIABETES)], ['Yes Diabetes mellitus by Diabetes mellitus'])
-      resolves([diagnosis(DIABETES, 'probable')], [no(DIABETES)], ['Yes Diabetes mellitus by Diabetes mellitus'])
-      resolves([diagnosis(DIABETES, 'possible')], [no(DIABETES)], ['Yes Diabetes mellitus by Diabetes mellitus'])
+      resolves([statusYes(DIABETES)], [resolving(no(DIABETES))], ['Yes Diabetes mellitus by Diabetes mellitus'])
+      resolves([diagnosis(DIABETES, 'probable')], [resolving(no(DIABETES))], ['Yes Diabetes mellitus by Diabetes mellitus'])
+      resolves([diagnosis(DIABETES, 'possible')], [resolving(no(DIABETES))], ['Yes Diabetes mellitus by Diabetes mellitus'])
     })
 
-    describeParallel('undone with the No', () => {
-      resolves([yes(DIABETES)], [inError(no(DIABETES))], [])
+    itParallel('is undone with the No', async () => {
+      const scenario = await Scenario.create([yes(DIABETES)], [resolving(no(DIABETES))])
+      const resolving_no = await db.selectFrom('patient_findings')
+        .where('id', '=', scenario.idOf(no(DIABETES)))
+        .select(['id', 'procedure_id'])
+        .executeTakeFirstOrThrow()
+      await markEnteredInError(db, {
+        patient_id: scenario.patient_id,
+        patient_encounter_id: scenario.current.patient_encounter_id,
+        employment_id: scenario.current.employee.employee_id,
+        procedure_id: resolving_no.procedure_id,
+        altered_record_ids: [resolving_no.id],
+      })
+      assertEquals(await marked(scenario.patient_id, 'RESOLVED'), [])
+      assertEquals((await scenario.satisfies(active(DIABETES))).satisfied, true)
+    })
+
+    itParallel('the resolving No satisfies (no (active (condition X)))', async () => {
+      const scenario = await Scenario.create([yes(DIABETES)], [resolving(no(DIABETES))])
+      assertEquals((await scenario.satisfies(noActive(DIABETES))).satisfied, true)
     })
 
     describeParallel('patient_findings.recordResolved, the nurse saying an earlier Yes is no longer present', () => {
-      // As the page would send it: the record's id and what it was recorded as
+      // As the route uses it: what the page sent, then whether the record it asked about was among those resolved
       async function recordResolved(scenario: Scenario, record_id: string, s_expression: string) {
         const { current } = scenario
-        return await patient_findings.recordResolved(db, {
+        const result = await patient_findings.recordResolved(db, {
           patient_id: scenario.patient_id,
           patient_encounter_id: current.patient_encounter_id,
           patient_encounter_employee_id: current.employee.patient_encounter_employee_id,
           employment_id: current.employee.employee_id,
           patient_age_determination: 'adult',
           procedure: { create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id },
-          record_id,
           s_expression: parseWithSchema(s_expression, insertable_finding_base),
         })
+        return { ...result, resolved: result.resolved_record_ids.includes(record_id) }
       }
+
+      // Brief history's case: the page asks about the condition, which several records may keep active
+      itParallel('resolves every record keeping the condition active, so it no longer is', async () => {
+        const scenario = await Scenario.create([statusYes(DIABETES), yes(TYPE_2_DIABETES), diagnosis(DIABETES, 'possible')], [])
+        const result = await recordResolved(scenario, scenario.idOf(statusYes(DIABETES)), `(clinical_finding ${DIABETES})`)
+        assertEquals({
+          resolved: result.resolved,
+          resolved_record_ids: result.resolved_record_ids.length,
+          active: (await scenario.satisfies(active(DIABETES))).satisfied,
+          no_active: (await scenario.satisfies(noActive(DIABETES))).satisfied,
+        }, { resolved: true, resolved_record_ids: 3, active: false, no_active: true })
+      })
 
       itParallel('records its No in this encounter, which resolves it', async () => {
         const scenario = await Scenario.create([YES_RECURRENT_COUGH], [])
@@ -202,7 +256,7 @@ describeParallel('markers written when a later answer contradicts an earlier one
     })
 
     itParallel('a resolved Yes no longer satisfies (active (condition X)) but still satisfies (history (clinical_finding X))', async () => {
-      const scenario = await Scenario.create([yes(DIABETES)], [no(DIABETES)])
+      const scenario = await Scenario.create([yes(DIABETES)], [resolving(no(DIABETES))])
       assertEquals({
         active: (await scenario.satisfies(active(DIABETES))).satisfied,
         history: (await scenario.satisfies(historyFinding(DIABETES))).satisfied,

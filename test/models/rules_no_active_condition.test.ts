@@ -25,6 +25,7 @@ import {
   noActive,
   noHistoryFinding,
   PatientIdentifiers,
+  resolving,
   Scenario,
   statusNo,
   statusYes,
@@ -53,8 +54,14 @@ import {
   `[]` as the second encounter is a new encounter with nothing recorded yet. NO_SECOND_ENCOUNTER is no
   new encounter at all: the first one stays open and is "this encounter".
 
-  Beyond plain strings an entry can be inError(...), altered(...) or together(...) (recorded in one
-  transaction, so with the same created_at).
+  Beyond plain strings an entry can be inError(...), altered(...), together(...) (recorded in one
+  transaction, so with the same created_at) or resolving(...): a No recorded the way the resolve route
+  and brief history record one, so it marks RESOLVED the earlier Yeses it contradicts.
+
+  Decided 2026-12-12: only a resolving No clears a Yes. A plain No beside a Yes still active denies
+  nothing, so (active (condition X)) stays satisfied and (no (active (condition X))) does not. Rows that
+  used to rely on a plain No clearing keep their id with that meaning and gain an `r` row with a
+  resolving No.
 
   A row passes `true`/`false`, or a function that is given what the records that satisfied the check
   were recorded as (null if it is not satisfied).
@@ -156,11 +163,12 @@ describeParallel('(no (active (condition X))) and (active (condition X)) as evid
   runTests([no(DIABETES)], [], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M2')
   // nothing answered is not a No
   runTests([], [], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, false]], 'M3')
-  // the later No clears the earlier Yes
-  runTests([yes(DIABETES)], [no(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M4')
+  // a later No beside a Yes still active denies nothing: only a resolving No clears the Yes
+  runTests([yes(DIABETES)], [no(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M4')
+  runTests([yes(DIABETES)], [resolving(no(DIABETES))], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M4r')
   runTests([no(DIABETES)], [yes(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M5')
-  // the later No wins
-  runTests([], [yes(DIABETES), no(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M6')
+  runTests([], [yes(DIABETES), no(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M6')
+  runTests([], [yes(DIABETES), resolving(no(DIABETES))], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M6r')
   // same created_at: the tie keeps the Yes
   runTests([], [together(yes(DIABETES), no(DIABETES))], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M6b')
   runTests([], [no(DIABETES), yes(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M7')
@@ -175,9 +183,11 @@ describeParallel('(no (active (condition X))) and (active (condition X)) as evid
     [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]],
     'M7d',
   )
-  runTests([yes(DIABETES), no(DIABETES)], [], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M8')
-  // the last answer wins
-  runTests([no(DIABETES), yes(DIABETES)], [no(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M8b')
+  runTests([yes(DIABETES), no(DIABETES)], [], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M8')
+  runTests([yes(DIABETES), resolving(no(DIABETES))], [], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M8r')
+  // the Yes makes the first No obsolete; the later No only clears the Yes if it resolves it
+  runTests([no(DIABETES), yes(DIABETES)], [no(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M8b')
+  runTests([no(DIABETES), yes(DIABETES)], [resolving(no(DIABETES))], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M8br')
   runTests([inError(yes(DIABETES))], [no(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M9')
   runTests([inError(no(DIABETES))], [], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, false]], 'M10')
   runTests([altered(no(DIABETES))], [], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, false]], 'M10b')
@@ -189,7 +199,8 @@ describeParallel('(no (active (condition X))) and (active (condition X)) as evid
   runTests([no(DIABETES)], NO_SECOND_ENCOUNTER, [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M1-single')
 
   // ---- The earlier or later record is narrower (TYPE_2_DIABETES) or broader (GLUCOSE_METABOLISM_DISORDER) ----
-  runTests([yes(TYPE_2_DIABETES)], [no(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M13')
+  runTests([yes(TYPE_2_DIABETES)], [no(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M13')
+  runTests([yes(TYPE_2_DIABETES)], [resolving(no(DIABETES))], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M13r')
   runTests(
     [yes(TYPE_2_DIABETES), no(DIABETES)],
     [yes(TYPE_2_DIABETES)],
@@ -198,7 +209,8 @@ describeParallel('(no (active (condition X))) and (active (condition X)) as evid
   )
   runTests([no(DIABETES)], [yes(TYPE_2_DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M14')
   runTests([], [no(DIABETES), yes(TYPE_2_DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M15')
-  runTests([], [yes(TYPE_2_DIABETES), no(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M16')
+  runTests([], [yes(TYPE_2_DIABETES), no(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M16')
+  runTests([], [yes(TYPE_2_DIABETES), resolving(no(DIABETES))], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M16r')
   // a broader Yes does not make X active
   runTests([yes(GLUCOSE_METABOLISM_DISORDER)], [no(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M17')
   runTests([no(DIABETES)], [yes(GLUCOSE_METABOLISM_DISORDER)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M18')
@@ -215,12 +227,18 @@ describeParallel('(no (active (condition X))) and (active (condition X)) as evid
   runTests([], [no(TYPE_2_DIABETES), yes(TYPE_2_DIABETES)], [[NO_ACTIVE_DIABETES, false]], 'M23b')
   runTests([], [yes(GLUCOSE_METABOLISM_DISORDER), no(TYPE_2_DIABETES)], [[NO_ACTIVE_DIABETES, false]], 'M23c')
   runTests([], [no(TYPE_2_DIABETES), yes(GLUCOSE_METABOLISM_DISORDER)], [[NO_ACTIVE_DIABETES, false]], 'M23d')
-  // a broader No supersedes a narrower Yes (RESOLVED), though it is still not a No on X (exact match)
+  // a resolving broader No resolves a narrower Yes (RESOLVED), though it is still not a No on X (exact match)
   runTests(
     [yes(TYPE_2_DIABETES)],
     [no(GLUCOSE_METABOLISM_DISORDER)],
-    [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, false]],
+    [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]],
     'M24',
+  )
+  runTests(
+    [yes(TYPE_2_DIABETES)],
+    [resolving(no(GLUCOSE_METABOLISM_DISORDER))],
+    [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, false]],
+    'M24r',
   )
   runTests(
     [no(GLUCOSE_METABOLISM_DISORDER)],
@@ -247,9 +265,11 @@ describeParallel('(no (active (condition X))) and (active (condition X)) as evid
     [NO_ACTIVE_DIABETES, false],
     [ACTIVE_DIABETES, (found) => Promise.resolve(found === diagnosis(DIABETES, 'probable'))],
   ], 'M30')
-  runTests([diagnosis(DIABETES, 'probable')], [no(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M30b')
+  runTests([diagnosis(DIABETES, 'probable')], [no(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M30b')
+  runTests([diagnosis(DIABETES, 'probable')], [resolving(no(DIABETES))], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M30br')
   runTests([], [no(DIABETES), diagnosis(DIABETES, 'definite')], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M31')
-  runTests([diagnosis(DIABETES, 'definite')], [no(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M31b')
+  runTests([diagnosis(DIABETES, 'definite')], [no(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M31b')
+  runTests([diagnosis(DIABETES, 'definite')], [resolving(no(DIABETES))], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M31br')
   runTests([], [no(DIABETES), diagnosis(DIABETES, 'possible')], [[NO_ACTIVE_DIABETES, true]], 'M32a')
   runTests([], [no(DIABETES), diagnosis(DIABETES, 'equivocal')], [[NO_ACTIVE_DIABETES, true]], 'M32b')
   runTests([], [no(DIABETES), diagnosis(DIABETES, 'improbable')], [[NO_ACTIVE_DIABETES, true]], 'M33')
@@ -262,20 +282,29 @@ describeParallel('(no (active (condition X))) and (active (condition X)) as evid
   runTests(
     [diagnosis(TYPE_2_DIABETES, 'probable')],
     [no(DIABETES)],
-    [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]],
+    [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]],
     'M34b',
+  )
+  runTests(
+    [diagnosis(TYPE_2_DIABETES, 'probable')],
+    [resolving(no(DIABETES))],
+    [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]],
+    'M34br',
   )
   runTests([], [no(DIABETES), diagnosis(GLUCOSE_METABOLISM_DISORDER, 'probable')], [[NO_ACTIVE_DIABETES, true]], 'M35')
   runTests([], [no(DIABETES), statusYes(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M36')
-  runTests([statusYes(DIABETES)], [no(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M36b')
+  runTests([statusYes(DIABETES)], [no(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M36b')
+  runTests([statusYes(DIABETES)], [resolving(no(DIABETES))], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M36br')
   runTests([], [no(DIABETES), yes(HEADACHE)], [[NO_ACTIVE_DIABETES, true]], 'M37')
 
   // ---- The brief-history shape of the answers: a status attribute finding, Self-reported ----
   runTests([], [statusNo(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M40')
-  runTests([statusYes(DIABETES)], [statusNo(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M41')
+  // brief history's No resolves the earlier Yes it contradicts (2026-12-12)
+  runTests([statusYes(DIABETES)], [resolving(statusNo(DIABETES))], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M41')
+  runTests([statusYes(DIABETES)], [statusNo(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M41-unresolving')
   runTests([statusNo(DIABETES)], [statusYes(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M42')
 
-  // ---- The positive form: a later No clears (active (condition X)) ----
+  // ---- The positive form: only a resolving No clears (active (condition X)) ----
   runTests([yes(DIABETES)], [], [[ACTIVE_DIABETES, true], [NO_ACTIVE_DIABETES, false]], 'P1')
   // a No on a narrower concept does not clear X
   runTests([yes(DIABETES)], [no(TYPE_2_DIABETES)], [[ACTIVE_DIABETES, true], [NO_ACTIVE_DIABETES, false]], 'P6')
@@ -284,18 +313,22 @@ describeParallel('(no (active (condition X))) and (active (condition X)) as evid
   runTests([yes(DIABETES)], [altered(no(DIABETES))], [[ACTIVE_DIABETES, true], [NO_ACTIVE_DIABETES, false]], 'P7b')
   // the answer flips back
   runTests([yes(DIABETES)], [no(DIABETES), yes(DIABETES)], [[ACTIVE_DIABETES, true], [NO_ACTIVE_DIABETES, false]], 'P8')
-  // a No on a broader concept resolves a Yes on X or its descendants, but is not itself a No on X (exact match)
-  runTests([yes(TYPE_2_DIABETES)], [no(GLUCOSE_METABOLISM_DISORDER)], [[ACTIVE_DIABETES, false], [NO_ACTIVE_DIABETES, false]], 'P5b')
-  // (active (condition X possible))
-  runTests([diagnosis(DIABETES, 'possible')], [no(DIABETES)], [[activePossible(DIABETES), false], [NO_ACTIVE_DIABETES, true]], 'P10a')
-  runTests([diagnosis(DIABETES, 'equivocal')], [no(DIABETES)], [[activePossible(DIABETES), false], [NO_ACTIVE_DIABETES, true]], 'P10b')
-  // a No supersedes a Yes written the other way
-  runTests([yes(DIABETES)], [statusNo(DIABETES)], [[ACTIVE_DIABETES, false], [NO_ACTIVE_DIABETES, true]], 'P12a')
-  runTests([statusYes(DIABETES)], [no(DIABETES)], [[ACTIVE_DIABETES, false], [NO_ACTIVE_DIABETES, true]], 'P12b')
-  // that No (on TYPE_2_DIABETES) is not a No on X, but it does resolve the Yes on BRITTLE_TYPE_2_DIABETES, a
-  // narrower concept, as any No resolves a Yes on its concept or a narrower one. So nothing makes X active.
+  // a resolving No on a broader concept resolves a Yes on X or its descendants, but is not itself a No on X (exact match)
+  runTests([yes(TYPE_2_DIABETES)], [no(GLUCOSE_METABOLISM_DISORDER)], [[ACTIVE_DIABETES, true], [NO_ACTIVE_DIABETES, false]], 'P5b')
+  runTests([yes(TYPE_2_DIABETES)], [resolving(no(GLUCOSE_METABOLISM_DISORDER))], [[ACTIVE_DIABETES, false], [NO_ACTIVE_DIABETES, false]], 'P5br')
+  // (active (condition X possible)). A possible diagnosis does not make X active, so it does not stop the No
+  runTests([diagnosis(DIABETES, 'possible')], [no(DIABETES)], [[activePossible(DIABETES), true], [NO_ACTIVE_DIABETES, true]], 'P10a')
+  runTests([diagnosis(DIABETES, 'equivocal')], [no(DIABETES)], [[activePossible(DIABETES), true], [NO_ACTIVE_DIABETES, true]], 'P10b')
+  runTests([diagnosis(DIABETES, 'possible')], [resolving(no(DIABETES))], [[activePossible(DIABETES), false], [NO_ACTIVE_DIABETES, true]], 'P10ar')
+  runTests([diagnosis(DIABETES, 'equivocal')], [resolving(no(DIABETES))], [[activePossible(DIABETES), false], [NO_ACTIVE_DIABETES, true]], 'P10br')
+  // a resolving No resolves a Yes written the other way
+  runTests([yes(DIABETES)], [resolving(statusNo(DIABETES))], [[ACTIVE_DIABETES, false], [NO_ACTIVE_DIABETES, true]], 'P12a')
+  runTests([statusYes(DIABETES)], [resolving(no(DIABETES))], [[ACTIVE_DIABETES, false], [NO_ACTIVE_DIABETES, true]], 'P12b')
+  // that No (on TYPE_2_DIABETES) is not a No on X, but resolving, it does resolve the Yes on BRITTLE_TYPE_2_DIABETES,
+  // a narrower concept, as a resolving No resolves a Yes on its concept or a narrower one. So nothing makes X active.
   // DECIDE (was: X stays active, the brittle Yes unaffected by a No on its broader concept)
-  runTests([yes(BRITTLE_TYPE_2_DIABETES)], [no(TYPE_2_DIABETES)], [[ACTIVE_DIABETES, false], [NO_ACTIVE_DIABETES, false]], 'P13 [DECIDE]')
+  runTests([yes(BRITTLE_TYPE_2_DIABETES)], [resolving(no(TYPE_2_DIABETES))], [[ACTIVE_DIABETES, false], [NO_ACTIVE_DIABETES, false]], 'P13 [DECIDE]')
+  runTests([yes(BRITTLE_TYPE_2_DIABETES)], [no(TYPE_2_DIABETES)], [[ACTIVE_DIABETES, true], [NO_ACTIVE_DIABETES, false]], 'P13-unresolving')
   // "this encounter" is unchanged by a later No
   runTest([], [yes(DIABETES), no(DIABETES)], finding(DIABETES), true, 'P15')
 
@@ -323,9 +356,11 @@ describeParallel('(no (active (condition X))) and (active (condition X)) as evid
   // the brief-history No is a status attribute finding, not a clinical_finding
   runTests([statusNo(DIABETES)], [], [[NO_HISTORY_DIABETES, false]], 'H10')
 
-  // ---- Fever: a diagnosis and a finding have different roots, the later answer still wins ----
-  runTests([diagnosis(FEVER, 'probable')], [no(FEVER)], [[NO_ACTIVE_FEVER, true], [ACTIVE_FEVER, false]], 'F1')
-  runTests([diagnosis(FEVER, 'definite')], [no(FEVER)], [[NO_ACTIVE_FEVER, true], [ACTIVE_FEVER, false]], 'F1b')
+  // ---- Fever: a diagnosis and a finding have different roots, a resolving No still resolves ----
+  runTests([diagnosis(FEVER, 'probable')], [no(FEVER)], [[NO_ACTIVE_FEVER, false], [ACTIVE_FEVER, true]], 'F1')
+  runTests([diagnosis(FEVER, 'probable')], [resolving(no(FEVER))], [[NO_ACTIVE_FEVER, true], [ACTIVE_FEVER, false]], 'F1r')
+  runTests([diagnosis(FEVER, 'definite')], [no(FEVER)], [[NO_ACTIVE_FEVER, false], [ACTIVE_FEVER, true]], 'F1b')
+  runTests([diagnosis(FEVER, 'definite')], [resolving(no(FEVER))], [[NO_ACTIVE_FEVER, true], [ACTIVE_FEVER, false]], 'F1br')
   // the pipeline re-derives the diagnosis after the No: fever is active again
   runTests([], [no(FEVER), diagnosis(FEVER, 'definite')], [[NO_ACTIVE_FEVER, false], [ACTIVE_FEVER, true]], 'F2')
 })

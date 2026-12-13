@@ -1,11 +1,14 @@
 import { assert } from 'std/assert/assert.ts'
 import {
+  ActiveBriefHistoryRecords,
+  ActiveConditionRecord,
   Existence,
   MostRecentBriefHistoryFindings,
   NonEmptyArray,
   RenderedBriefHistoryRelativeToHealthWorker,
   RenderedPatientEncounter,
   TrxOrDb,
+  TrxOrDbOrQueryCreator,
 } from '../../types.ts'
 import { temporaryTable } from '../helpers.ts'
 import { IntermediateFinding, patient_findings } from './patient_findings.ts'
@@ -16,6 +19,12 @@ import fromEntries from '../../util/fromEntries.ts'
 import { patient_record_providers } from './patient_record_providers.ts'
 import { formatRecord } from '../../shared/patient_records.ts'
 import compact from '../../util/compact.ts'
+import { sql } from 'kysely'
+import { buildExpression } from './s_expression.ts'
+import { patient_evaluations } from './patient_evaluations.ts'
+import uniq from '../../util/uniq.ts'
+import sortBy from '../../util/sortBy.ts'
+import { arrayIsEmpty } from '../../util/arraySize.ts'
 
 type IntermediateBriefHistory = IntermediateFinding & {
   pertaining_to_key: CommonConditionKey
@@ -134,6 +143,48 @@ function mostRecentRecord<
 
 export const brief_history = {
   mostRecentRecords,
+  /*
+    For each condition, every record keeping it active, by live evaluation of
+    (active (condition X possible)): findings and statuses on its concept or a narrower one, and
+    diagnoses of any certainty, most recent first. A No to the condition in a later encounter means
+    it has resolved, which resolves all of these (patient_findings.recordResolved), so the page
+    lists them before asking.
+  */
+  async activeRecords(
+    trx: TrxOrDbOrQueryCreator,
+    { patient_id, patient_encounter_id, health_worker_id, conditions }: {
+      patient_id: string
+      patient_encounter_id: string
+      health_worker_id: string
+      conditions: CommonCondition[]
+    },
+  ): Promise<ActiveBriefHistoryRecords> {
+    const [first_condition_query, ...other_condition_queries] = conditions.map((condition) =>
+      buildExpression(trx, { patient_id, patient_encounter_id }, `(active (condition ${condition.s_expression} possible))`)
+        .select(sql<CommonConditionKey>`${sql.lit(condition.key)}::text`.as('key'))
+    )
+    const matches = await other_condition_queries.reduce((union, query) => union.unionAll(query), first_condition_query).execute()
+    const ids = uniq(matches.map((match) => match.id))
+
+    const [findings, evaluations] = arrayIsEmpty(ids) ? [[], []] : await Promise.all([
+      patient_findings.searchQuery(trx, { patient_id }, (qb) => qb.where('patient_records_aggregated.id', 'in', ids)).execute()
+        .then((records) => patient_record_providers.hydrateIntermediateRecords(trx, { records: records.map(formatRecord), health_worker_id })),
+      patient_evaluations.searchQuery(trx, { patient_id }, (qb) => qb.where('patient_records_aggregated.id', 'in', ids)).execute()
+        .then((records) => patient_record_providers.hydrateIntermediateRecords(trx, { records: records.map(formatRecord), health_worker_id })),
+    ])
+    const by_id = new Map<string, ActiveConditionRecord>([...findings, ...evaluations].map((record) => [record.id, record]))
+
+    return fromEntries(conditions.map((condition) => {
+      const records = matches
+        .filter((match) => match.key === condition.key)
+        .map((match) => {
+          const record = by_id.get(match.id)
+          assert(record, `Record ${match.id} keeps ${condition.key} active but was not found`)
+          return record
+        })
+      return [condition.key, sortBy(records, (record) => -record.created_at.valueOf())]
+    })) as ActiveBriefHistoryRecords
+  },
   async renderedMostRecentRecords(
     trx: TrxOrDb,
     { patient_id, encounter, health_worker_id, conditions }: {

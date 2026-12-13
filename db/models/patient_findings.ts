@@ -5,15 +5,19 @@ import { baseInsertMany, patient_records, PatientRecordsSearch } from './patient
 import { sql } from 'kysely'
 import { base, QueryResult } from './_base.ts'
 
-import { maybeSnomedConceptBase, snomedConceptBase } from './s_expression.ts'
+import { buildExpression, maybeSnomedConceptBase, snomedConceptBase } from './s_expression.ts'
+import { markSuperseded } from './patient_records_base.ts'
+import uniq from '../../util/uniq.ts'
+import { arrayIsEmpty } from '../../util/arraySize.ts'
 import { Priority, PRIORITY_SNOMED_CODES, TARGET_TIME_TO_TREATMENT_MINUTES } from '../../shared/priorities.ts'
 import { tews_component } from '../../util/validators.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
-import { insertable_finding_base, InsertableFindingBase, Lang, MeasurementComparison } from '../../shared/s_expression_schemas.ts'
+import { insertable_finding_base, InsertableFindingBase, Lang, MeasurementComparison, QueryableSingleNode } from '../../shared/s_expression_schemas.ts'
 import { asNode, parseWithSchema } from '../../shared/s_expression.ts'
 import { asExistence } from '../../shared/existence.ts'
 import { formatRecord } from '../../shared/patient_records.ts'
 import {
+  asConceptSExpression,
   DUE_TO,
   EVALUATION_ACTION,
   EVENT,
@@ -22,7 +26,7 @@ import {
   PRIORITY,
   PROCEDURE,
   RELATIONSHIP,
-  RESOLVED,
+  SELF_REPORTED_QUALIFIER,
   SEVERITY_SCORE,
   UNKNOWN_QUALIFIER,
   YES_QUALIFIER,
@@ -37,6 +41,8 @@ import { pMap } from '../../util/inParallel.ts'
 import { patient_record_satisfying_due_tos } from './patient_record_satisfying_due_tos.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import { SATS_2023_RULE_NAME } from '../../shared/sats.ts'
+import { promiseProps } from '../../util/promiseProps.ts'
+import { assertOr409 } from '../../util/assertOr.ts'
 
 export type PatientFindingsSearch = PatientRecordsSearch & {
   procedure_id?: string | IdSelection
@@ -621,49 +627,68 @@ export const patient_findings = base({
     return formatRecord(finding)
   },
   /*
+    The nurse says a finding recorded Yes earlier is no longer present: `s_expression` is the
+    finding as the page showed it, or the condition brief history asks about. Its No is recorded in
+    this encounter, then every still-valid Yes keeping that finding active, by live evaluation (a
+    finding or status on its concept or a narrower one, or a diagnosis of any certainty), is marked
+    RESOLVED with the No as the marker's evidence, so marking the No in error brings them back. With
+    those resolved the No may now satisfy (no (active (condition X))), which it could not when it
+    was tagged, so it is tagged again.
+
+    Returns the ids resolved. A route checks the record it was asked about is among them; when it
+    is not, the No still went in, so the route throws, rolling it back.
+  */
+  async recordResolved(
+    trx: TrxOrDbOrQueryCreator,
+    { s_expression, record_id, ...insert }: InsertProcedureCommon & {
+      patient_age_determination: AgeDetermination
+      s_expression: InsertableFindingBase
+      record_id: string
+    },
+  ): Promise<InsertResult & { resolved_record_ids: string[] }> {
+    assertEquals(s_expression.existence, 'Yes', 'recordResolved takes the finding recorded present, as it was recorded')
+    const { patient_id, patient_encounter_id, patient_age_determination, employment_id } = insert
+
+    const { negative_records_insert, record_being_resolved } = await promiseProps({
+      negative_records_insert: patient_findings.insertManyNegative(trx, {
+        ...insert,
+        findings: [{
+          ...s_expression,
+          existence: 'No',
+          value_snomed_concept: { atom: 'snomed_concept', name: NO_QUALIFIER.name, category: NO_QUALIFIER.category },
+        }],
+      }),
+      record_being_resolved: await buildExpression(trx, { patient_id, patient_encounter_id, record_id }, s_expression).executeTakeFirst()
+    })
+    
+    assertOr409(record_being_resolved, 'xxx')
+    const [no] = negative_records_insert.records
+    
+    const author = { by_system: false as const, employment_id, procedure_id: negative_records_insert.procedure_id }
+    await markSuperseded(trx, {
+      patient_id,
+      patient_encounter_id,
+      author,
+      marker: 'RESOLVED',
+      superseded: [{ record_id, by_record_id: no.id }],
+    })
+    await patient_record_satisfying_due_tos.tagAgain(trx, {
+      patient_id,
+      patient_encounter_id,
+      patient_age_determination,
+      existence: 'No',
+      author,
+      record_ids: [no.id],
+    })
+
+    return { ...result, resolved_record_ids }
+  },
+
+  /*
     Inserts negative findings (value No) in one statement, then runs the after-insert step on them
     (patient_record_satisfying_due_tos.afterInsert), which tags them with the (no X) due_tos they
     satisfy. Throws on a finding that is positive or carries a priority or score.
   */
-  /*
-    The nurse says a finding recorded Yes earlier, `s_expression` as the page showed it, is no longer
-    present. Its No is recorded in this encounter, and the after-insert step marks RESOLVED every
-    earlier Yes that No contradicts (by live evaluation), with the No as the marker's evidence, so
-    marking the No in error brings them back. Nothing is read first: `resolved` says whether
-    `record_id` was among those marked. When it is false the No still went in, so a caller in a
-    request throws, rolling it back.
-  */
-  async recordResolved(
-    trx: TrxOrDbOrQueryCreator,
-    { record_id, s_expression, ...insert }: InsertProcedureCommon & {
-      patient_age_determination: AgeDetermination
-      record_id: string
-      s_expression: InsertableFindingBase
-    },
-  ): Promise<InsertResult & { resolved: boolean }> {
-    assertEquals(s_expression.existence, 'Yes', 'recordResolved takes the finding recorded present, as it was recorded')
-
-    const result = await patient_findings.insertManyNegative(trx, {
-      ...insert,
-      findings: [{
-        ...s_expression,
-        existence: 'No',
-        value_snomed_concept: { atom: 'snomed_concept', name: NO_QUALIFIER.name, category: NO_QUALIFIER.category },
-      }],
-    })
-
-    const marker = await trx.selectFrom('patient_evaluations')
-      .innerJoin('patient_records', 'patient_records.id', 'patient_evaluations.id')
-      .innerJoin('patient_record_relations', 'patient_record_relations.source_id', 'patient_evaluations.id')
-      .where('patient_evaluations.evaluates_record_id', '=', record_id)
-      .where('patient_records.specific_snomed_concept_id', '=', RESOLVED.id)
-      .where('patient_record_relations.destination_id', 'in', result.records.map(({ id }) => id))
-      .select('patient_evaluations.id')
-      .executeTakeFirst()
-
-    return { ...result, resolved: !!marker }
-  },
-
   async insertManyNegative(
     trx: TrxOrDbOrQueryCreator,
     { findings, ...common }: InsertNegativeInput,

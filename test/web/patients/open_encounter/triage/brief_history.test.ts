@@ -27,7 +27,9 @@ import { asWarningSignsAdult, setupTriageNewPatient, setupTriageReturningPatient
 import { patient_procedures } from '../../../../../db/models/patient_procedures.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../../../../shared/workflow.ts'
 import assertIncludes from '../../../../../util/assertIncludes.ts'
-import { MALIGNANT_NEOPLASTIC_DISEASE } from '../../../../../shared/snomed_concepts.ts'
+import { DIABETES_MELLITUS, MALIGNANT_NEOPLASTIC_DISEASE, RESOLVED } from '../../../../../shared/snomed_concepts.ts'
+import asFormData from '../../../../../util/asFormData.ts'
+import { route } from '../../../../_route.ts'
 
 describeParallel('triage/brief_history', () => {
   before(waitUntilTestServerUp)
@@ -989,5 +991,99 @@ describeParallel('triage/brief_history', () => {
         })
       },
     )
+  })
+
+  /*
+    Diabetes recorded Yes at the last visit, now back for a second. Answering No to it means it has
+    resolved, which the page confirms in a modal, posting to findings/[id]/resolved, before the page
+    itself is submitted.
+  */
+  describeParallel('a condition recorded Yes in an earlier encounter', () => {
+    async function returningWithDiabetesLastVisit() {
+      const initial = await setupTriageNewPatient({
+        patient_demographics: randomDemographics('ZA', 'female'),
+        warning_signs: asWarningSignsAdult([], { pregnant: false }),
+        brief_history: { common_conditions: { diabetes: { existence: 'Yes' }, pregnancy: { existence: 'No' } } },
+      })
+      const initial_findings = await brief_history.renderedMostRecentRecords(db, {
+        patient_id: initial.patient_id,
+        encounter: initial.encounter,
+        health_worker_id: initial.nurse.health_worker.id,
+        conditions: COMMON_CONDITIONS,
+      })
+      const earlier_yes_id = initial_findings.diabetes!.id
+
+      await patient_encounters.close(db, { patient_encounter_id: initial.patient_encounter_id })
+      const returning = await setupTriageReturningPatient({
+        nurse: initial.nurse,
+        shcp: initial.shcp,
+        clinic: initial.clinic,
+        patient_id: initial.patient_id,
+      })
+      await returning.postStep({ warning_signs: asWarningSignsAdult([], { pregnant: false }) })
+
+      function submit(diabetes: 'Yes' | 'No') {
+        return returning.nurse.fetch(returning.triageRoute('brief_history'), {
+          method: 'POST',
+          body: asFormData({ common_conditions: { diabetes: { existence: diabetes }, pregnancy: { existence: 'No' } } }),
+          redirect: 'manual',
+        })
+      }
+
+      // As the modal does when the nurse confirms it has resolved
+      function postResolved() {
+        return returning.nurse.fetch(returning.openEncounterRoute(`findings/${earlier_yes_id}/resolved`), {
+          method: 'POST',
+          body: JSON.stringify({ s_expression: `(clinical_finding ${DIABETES_MELLITUS.s_expression})` }),
+          headers: {
+            'content-type': 'application/json',
+            Accept: 'application/json',
+            Referer: `${route}${returning.triageRoute('brief_history')}`,
+          },
+        })
+      }
+
+      async function state() {
+        const [active, evaluations] = await Promise.all([
+          satisfyingSExpression(db, {
+            patient_id: initial.patient_id,
+            patient_encounter_id: returning.patient_encounter_id,
+            s_expression: `(active (condition ${DIABETES_MELLITUS.s_expression}))`,
+          }),
+          patient_evaluations.findAll(db, { patient_id: initial.patient_id, evaluates_record_id: earlier_yes_id }),
+        ])
+        return { active: active.satisfies, earlier_yes_marked: evaluations.map((evaluation) => evaluation.specific_snomed_concept_name) }
+      }
+
+      return { submit, postResolved, state }
+    }
+
+    itParallel('refuses a No until it is resolved', async () => {
+      const { submit, state } = await returningWithDiabetesLastVisit()
+      const response = await submit('No')
+      assertEquals(response.status, 400)
+      await response.body?.cancel()
+      assertEquals(await state(), { active: true, earlier_yes_marked: [] })
+    })
+
+    itParallel('resolved, then submitted as No, stays resolved', async () => {
+      const { submit, postResolved, state } = await returningWithDiabetesLastVisit()
+      const resolved = await postResolved()
+      assertEquals(resolved.status, 200)
+      await resolved.body?.cancel()
+      const submitted = await submit('No')
+      assertEquals(submitted.status, 302)
+      await submitted.body?.cancel()
+      assertEquals(await state(), { active: false, earlier_yes_marked: [RESOLVED.name] })
+    })
+
+    itParallel('resolved, then switched back to Yes, is active again', async () => {
+      const { submit, postResolved, state } = await returningWithDiabetesLastVisit()
+      await (await postResolved()).body?.cancel()
+      const submitted = await submit('Yes')
+      assertEquals(submitted.status, 302)
+      await submitted.body?.cancel()
+      assertEquals(await state(), { active: true, earlier_yes_marked: [] })
+    })
   })
 })

@@ -5,6 +5,7 @@ import generateUUID from '../../util/uuid.ts'
 import { base } from './_base.ts'
 import { patient_evaluations, PatientEvaluationInsert } from './patient_evaluations.ts'
 import { formatRecord } from '../../shared/patient_records.ts'
+import { SEVERITY_SCORE } from '../../shared/snomed_concepts.ts'
 
 type PatientEvaluationScoreInsert = PatientEvaluationInsert & {
   score: number
@@ -81,8 +82,22 @@ export const patient_evaluation_scores = base({
             'patient_findings.id',
             'patient_evaluations.evaluates_record_id',
           )
+          // A score stops counting once the record it scores is no longer valid
+          .innerJoin('patient_records_still_valid as evaluates_record_valid', 'evaluates_record_valid.id', 'patient_evaluations.evaluates_record_id')
+          /*
+            The latest score of each component counts. An assessment's component is the kind of score
+            (trauma, consciousness, mobility), whatever record carries it, so a bite and a burn both
+            carrying the trauma score count once. Measurements share the generic severity score, so a
+            measurement's component is what was measured.
+          */
           .select(
-            sql`ROW_NUMBER() OVER (PARTITION BY evaluates_record.specific_snomed_concept_id ORDER BY patient_records_aggregated.created_at DESC)`
+            sql`ROW_NUMBER() OVER (
+              PARTITION BY CASE
+                WHEN patient_records_aggregated.specific_snomed_concept_id = ${SEVERITY_SCORE.id} THEN evaluates_record.specific_snomed_concept_id
+                ELSE patient_records_aggregated.specific_snomed_concept_id
+              END
+              ORDER BY patient_records_aggregated.created_at DESC
+            )`
               .as('rank'),
           )
           .orderBy('patient_records_aggregated.created_at', 'desc'),
