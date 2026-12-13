@@ -1,0 +1,58 @@
+                                                                                                                                                                                                                                                                  125
+
+
+        Advanced HIV disease (AHD)
+        Any patient newly diagnosed or returning to care, may have advanced HIV disease if CD4 cell count ≤ 200 or if WHO clinical stage 3 or 4.
+        Patients with advanced HIV disease may appear well but may deteriorate and remain at higher risk for death. If advanced HIV disease suspected, follow these steps:
+
+                                                                                   Give urgent attention to the patient with any danger signs:
+           • Respiratory rate ≥ 30       • Breathlessness at rest or while talking      • Unable to walk unaided      • Drowsy/confused • Seizures
+           • Pulse rate ≥120             • Coughs up ≥ 1 tablespoon of fresh blood • Aggressive or agitated           • Neck stiffness       • New sudden weakness/numbness or visual disturbance
+                    If danger signs, manage and refer to hospital for admission
+            Step
+                    • If oxygen saturation < 92%, respiratory rate ≥ 30 or difficulty breathing, give face mask oxygen to keep saturation ≥ 92% and ceftriaxone1 1g IV/IM for suspected severe pneumonia.
+             1      • If neck stiffness, drowsy/confused or purple/red rash: meningitis likely. Give ceftriaxone1 2g IM. Avoid injecting > 1g IM at one injection site.
+
+           Step     If hospital admission not needed, identify patients at high-risk of AHD
+             2      • Newly diagnosed     • On ART with VL > 1000     • Unstable/clinically unwell                          • Known with opportunistic infection                • Returning to care after > 90 days, regardless of symptoms
+                    If starting treatment, assess and treat any HIV-associated conditions
+                    • Do CD4 count on all patients suspected of AHD to confirm diagnosis. If cryptococcal antigen (CrAg) positive, recall and refer for lumbar puncture. If headache, confusion or pregnant, refer urgently.
+           Step     • Do TB-NAAT. Ask about TB symptoms: cough, weight loss, night sweats or fever. If symptomatic, also do urine LAM test  102 and arrange chest X-ray  104. If generalised
+             3        lymphadenopathy  42.
+                    • If recent hospital admission, known with TB, cryptococcal disease or any opportunistic infection, ensure correct treatment was started.
+                    • Ask about symptoms of cancer: unexplained weight loss, anal symptoms  61, abnormal vaginal discharge/bleeding  70, purple/brown skin lumps  89.
+
+           Step     Prevent opportunistic infections
+             4      Provide co-trimoxazole preventive therapy (CPT)  128. Provide TPT if TB has been excluded and patient never had TPT. If patient is a TB contact, give TPT even if already had TPT  100.
+
+                    Provide ART
+           Step
+                    • Start ART same day unless TB/cryptococcal disease. Check if reason to delay ART  130. If using metformin, antiseizure medication or already on TB treatment, check for drug interactions  133.
+             5      • If already on ART and VL ≥ 50, manage the patient with an unsuppressed viral load  134.
+                    Provide other care
+           Step
+                    • Ensure patient is receiving routine care for all other long-term health conditions. Support patient to use medications correctly.
+             6      • Align other visits such as TB treatment visit with HIV routine care visit, if possible.
+                    Provide adherence support
+           Step
+                    Offer intensified adherence support. Patients with AHD and other infections/long-term health conditions may struggle with increased pill burden, medication side-effects or difficulty
+             7      attending multiple clinic visits. Counsel about IRIS2, warning signs, medication side-effects and when to return to clinic. Involve patient’s family/support person in treatment and follow-up plan.
+                    Ensure continuity of care between hospital and clinic
+           Step
+                    Patients with AHD have an increased risk of complications and death. Follow the hospital discharge plan and ensure hospital follow-up appointments are attended. Maintain a low threshold to
+             8      refer back to hospital for re-admission if patient deteriorates clinically.
+                    Provide intensified follow up
+           Step     Patients with AHD need to be reviewed more frequently for the first 3 months. Review two-weekly if recent hospital admission, opportunistic infection, limited family/social support. Review
+             9      monthly if clinically well, difficulties in getting to clinic, good family/social support. These can include telephonic check-in or CHW home visits. Ensure correct contact details and plan for follow
+                    up recorded.
+                                                                                                          Continue to provide routine care 126
+   1
+    If severe penicillin allergy (previous angioedema, anaphylaxis or urticaria), discuss with doctor. Do not mix Ringer's lactate and IV ceftriaxone. 2Immune Reconstitution Inflammatory Syndrome (IRIS) occurs when the immune system begins to recover
+   after starting/restarting ART. As the immune system gets stronger it might start fighting infections already in the body. IRIS is not drug side effects, it is not a reason to stop/change ART. Counsel patient if feeling worse/new symptoms (cough, fever,
+   headache, losing weight, skin changes), to not stop medication but to return to clinic, even if it is not their appointment date.
+
+
+CONTENTS            CONTENTS                                                                                                   CHRONIC         CARDIOMETABOLIC                                                                      MUSCULOSKELETAL
+SYMPTOMS             CHRONIC            EMERGENCIES               TB                   HIV           HEPATITIS B (HBV)       RESPIRATORY         CONDITIONS           MENTAL HEALTH           EPILEPSY         WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                                  DISEASE
+

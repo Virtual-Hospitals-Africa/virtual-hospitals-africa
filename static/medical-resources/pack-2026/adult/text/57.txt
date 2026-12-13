@@ -1,0 +1,55 @@
+                                                                                                                                                                                                                                                                    57
+
+
+                                                                                                        NAUSEA/VOMITING
+                                                                        Give urgent attention to the patient with nausea/vomiting and any of:
+              • Headache 47                                                  • Guarding or rigidity during peri-umbilical            • Jaundice
+              • Chest pain 24                                                  percussion: peritonitis likely                        • Abdominal pain/distension and no stools or flatus/wind
+              • If patient has watery diarrhoea (with or without              • Pain in right lower abdomen: appendicitis likely      • Drowsy/confused/rapid deep breathing
+                vomiting) and has been in cholera outbreak area               • Sudden severe upper abdominal pain spreading          • If sudden nausea/vomiting and any of: generalised itch/rash,
+                in past 5 days, cholera likely 59                              to back: pancreatitis likely                            face/tongue swelling, wheeze, difficulty breathing, BP < 90/60,
+              • Neck stiffness, drowsy/confused or purple/red                 • Shock1/SBP < 80                                         dizziness/collapse or exposure to possible allergen2, check for
+                rash: meningitis likely                                       • Vomiting blood                                          anaphylaxis  28
+        Manage and refer urgently:
+        • If shock, SBP < 80 or pancreatitis likely, give sodium chloride 0.9% 500mL IV over 30 minutes, repeat until systolic BP > 80. Continue 1L 6 hourly. Stop if breathing worsens.
+        • If meningitis likely, give ceftriaxone 2g IV3/IM. Avoid injecting > 1g IM at one injection site.
+        • If pain severe, give morphine 5-10mg IM, repeat 4-6 hourly until patient referred, or give diluted morphine4 3-10mg slow IV: start with 3mL IV over 3 minutes. If needed, give another 1mL/
+          minute until pain improved, up to 10mL. Stop if BP < 90/60.
+        • Check fingerprick glucose. If glucose < 3 (< 4 if diabetes) or ≥ 11.1  19.
+
+
+                                                                       Approach to the patient with nausea/vomiting not needing urgent attention
+        • If thirst, dry mouth or poor skin turgor, dehydration likely, give single dose metoclopramide 10mg orally/IM/IV. Then give oral rehydration solution and observe: encourage small frequent sips.
+          Aim for 1-2L in first 2 hours. If vomits, wait 10 minutes and try again more slowly.
+        • If unable to drink or no better after 2 hours, give sodium chloride 0.9% 500mL IV over 30 minutes and refer.
+        • Exclude pregnancy  174. If pregnant, reassure that nausea/vomiting is common in first trimester. Encourage to eat smaller meals more frequently and drink fluids regularly.
+        • If associated dizziness  46.
+        • Review medication: NSAIDs (e.g. ibuprofen), metformin, contraceptives, hormone therapy, chemotherapy and morphine can cause nausea/vomiting. Discuss with doctor. If on DS-TB medication
+           108, RR-TB medication  117 or ART  131.
+        • Screen for alcohol/drug use: in the past year, has patient: drunk ≥ 4 drinks5/session, used illegal drugs or misused prescription or over-the-counter medications? If yes to any  165.
+
+                                                                 Is there recent onset vomiting with cramping abdominal pain, diarrhoea, loss of appetite, body pain or fever?
+
+                                 Yes                                                                                                                       No
+                       Gastroenteritis likely                                                             Does patient have epigastric pain which is worse with eating, hunger or lying down/bending forward?
+    • If nausea/vomiting, give metoclopramide 10mg
+      8 hourly as needed for up to 5 days.                                                                                Yes. Dyspepsia (heartburn) likely                                                                                     No
+    • Give oral rehydration solution.                                         • Advise to stop NSAIDS (e.g. ibuprofen/aspirin). If smoking, encourage to stop  164. Avoid fizzy drinks, fatty/                                 • Assess for stress and
+    • If diarrhoea, give loperamide 4mg initially, then 2mg                     late night meals.                                                                                                                                 anxiety  98.
+      after each loose stool if needed, up to maximum dose                     • Limit alcohol/caffeine/spicy food. Eat small frequent meals. Sleep on left side with upper body elevated.                                       • If patient has a life
+      per weight6.                                                             • If BMI ≥ 25 and waist circumference ≥ 80cm (woman) or ≥ 94cm (man), gastro-oesophageal reflux disease                                             limiting illness, give
+    • If abdominal cramps are distressing, give hyoscine                        likely. Assess and manage overweight/obesity  156.                                                                                               palliative care  191.
+      butylbromide 10mg 6 hourly for up to 3 days.                             • Discuss/refer if any of: Hb < 12 (woman) or < 13 (man), blood in vomit or black, sticky, tar-like stool (melaena),                              • Discuss/refer if:
+    • Advise patient to drink lots of fluids, eat small frequent                 difficulty or pain with swallowing, persistent vomiting, unintentional weight loss, recurrent symptoms with: > 50                                 - Nausea/vomiting
+      meals as able and avoid fatty food.                                        years, history of previous gastric surgery, family history of stomach/oesophageal cancer.                                                            persists > 2 weeks.
+    • Advise patient to return if symptoms worsen, vomiting                    • Give omeprazole 20mg daily for 14 days. Avoid if on atazanavir/ritonavir. Discuss with specialist.                                               - Uncertain of diagnosis.
+      > 3 days or not tolerating oral fluids.                                  • Advise to return if no better after 7 days. Refer.
+   1
+     If SBP < 80, pulse ≥ 100, respiratory rate > 30, confusion/restlessness, weakness, shock likely. 2Medication, food or insect bite/sting within the past few hours. 3Do not mix Ringer's lactate and IV ceftriaxone. 4Dilute 10mg morphine with 9mL sodium
+   chloride 0.9%. 5One drink is 1 tot of spirits, or 1 small glass (125mL) of wine or 1 can/bottle (330mL) of beer. 6Maximum dose: 10mg (34-39kg), 12mg (40-46kg), 14mg (47-53kg), 16mg (≥ 54kg).
+
+
+CONTENTS            CONTENTS                                                                                                   CHRONIC         CARDIOMETABOLIC                                                                      MUSCULOSKELETAL
+SYMPTOMS             CHRONIC            EMERGENCIES               TB                   HIV            HEPATITIS B (HBV)      RESPIRATORY         CONDITIONS           MENTAL HEALTH           EPILEPSY          WOMEN'S HEALTH         DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                                  DISEASE
+

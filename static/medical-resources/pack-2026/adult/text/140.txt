@@ -1,0 +1,52 @@
+                                                                                                                                                                                                                                                                       140
+
+
+                                                                                                     ASTHMA: ROUTINE CARE
+           Ensure that a doctor confirms the diagnosis of asthma within 1 month. Refer the patient with newly diagnosed asthma for community health worker support, if available.
+
+                                                                                                                  Assess the patient with asthma
+        Assess                                       When to assess                                    Note
+        Asthma symptoms to                           Every visit                                       • If wheeze, tight chest or difficulty breathing and no response to salbutamol inhaler, manage acute exacerbation  22.
+        determine control                                                                              • The patient's asthma is controlled when:
+                                                                                                         - Daytime symptoms (cough, wheeze, tight chest or difficulty breathing) occurs ≤ 2 times a week
+                                                                                                         - No night-time symptoms (cough, wheeze, tight chest or difficulty breathing)
+                                                                                                         - No admission to hospital for asthma in the last yearZ
+                                                                                                       • If patient's asthma is not controlled, check patient is adherent and using inhaler/spacer correctly  138 before adjusting medication below.
+        Other symptoms                               Every visit                                       • Manage symptoms as on symptom pages. Ask about and manage cough  23, allergic rhinitis  51 and dyspepsia  56.
+                                                                                                       • If using inhaled corticosteroid and white patches on cheeks/gums/tongue/palate, oral candida likely  52.
+        Adherence and inhaler technique              Every visit                                       Check adherence and that patient is using inhaler and spacer correctly  138. If not adherent, give adherence support  195.
+        Peak expiratory flow rate (PEFR)             At diagnosis, if symptoms worsening, if           Calculate % of predicted PEFR  139. If < 80%, patient's asthma is not controlled.
+                                                     change to medication at last visit
+                                                                                                                                                                                                                                                           116
+                                                                                                   Advise the patient with asthma
+           • Advise to avoid triggers that may worsen asthma/hayfever (e.g. animals, cigarette smoke, dust, chemicals, pollen, grass), NSAIDs (e.g. aspirin, ibuprofen) and beta-blockers (e.g. atenolol).
+           • If patient smokes, encourage to stop  164. Support the patient to make a change  199.
+           • Ensure the patient understands medication: beta-agonist inhaler (salbutamol) relieves symptoms but does not control asthma. Inhaled corticosteroid (budesonide, beclomethasone or fluticasone)
+             prevents but does not relieve symptoms and it is the mainstay of treatment.
+           • Inhaled corticosteroids can cause oral candida: advise patient to rinse and gargle after each dose.
+
+                                                                                                  Treat the patient with asthma
+           • Give influenza vaccine 0.5mL IM yearly.
+           • If acute exacerbation, give prednisone 40mg daily for a total of 7 days. If > 2 courses of oral prednisone given in past 6 months or exacerbation occurs on maximum treatment, also refer to doctor.
+           • Manage according to asthma control:
+                       If symptoms < twice a month and                                      If symptoms ≥ twice a month or                                                             If symptoms most days or
+                          no exacerbation in past year:                                         exacerbation in past year:                                                       waking up from asthma ≥ once a week:
+                • Give inhaled salbutamol 200mcg together                    • Give inhaled salbutamol 200mcg as needed, up to                    • Give inhaled salbutamol 200mcg as needed, up to 4 times a day plus budesonide2
+                  with budesonide2 200mcg as needed.                           4 times a day plus budesonide2 200mcg 12 hourly.                     400mcg 12 hourly.
+                • If exercise-related symptoms, advise client to              • If still not controlled: doctor to review and step up               • If still not controlled: stop budesonide and give instead
+                  use salbutamol 200mcg before exercise.                       treatment.                                                            salmeterol/fluticasone3 50/250mcg 12 hourly. If still not controlled after 3 months, refer.
+
+           • If recent exacerbation, review after 1 week. If treatment adjusted or symptoms worse, review monthly.
+           • If controlled and no acute exacerbations for ≥ 6 months, step down treatment:
+             - If on salmeterol/fluticasone, stop this and give instead budesonide2 400mcg 12 hourly. If on budesonide, decrease dose to 200mcg 12 hourly. If already on 200mcg 12 hourly, decrease to daily
+                dose. If on daily dose, decrease to as needed.
+
+                                           If asthma controlled, review 3 monthly. If not controlled, review monthly. Advise to return before next appointment if symptoms persist/worsen.
+   1
+       History of anaphylaxis, urticaria or angioedema. 2If on lopinavir/ritonavir or atazanavir/ritonavir, avoid budesonide and give beclomethasone at the same dose instead. 3If on lopinavir/ritonavir or atazanavir/ritonavir, avoid fluticasone and refer.
+
+
+CONTENTS               CONTENTS                                                                                                    CHRONIC         CARDIOMETABOLIC                                                                       MUSCULOSKELETAL
+SYMPTOMS                CHRONIC            EMERGENCIES                TB                   HIV           HEPATITIS B (HBV)       RESPIRATORY         CONDITIONS           MENTAL HEALTH            EPILEPSY         WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                      CONDITIONS                                                                                                   DISEASE
+

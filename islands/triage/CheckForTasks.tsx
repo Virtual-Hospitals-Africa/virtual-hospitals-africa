@@ -8,7 +8,17 @@ import { ClinicalFindingPostBody } from '../../shared/clinical_finding_post.ts'
 import { FindingModal } from '../finding/Modal.tsx'
 import { RemoveFindingSymbol } from '../finding/RemoveFindingSymbol.tsx'
 import { asEntered, asFindingModalMetadata } from '../finding/modal_metadata.ts'
-import { asCheckedFollowUpSign, FollowUpGroup, isUnanswered, noneOfTheAboveRequests } from '../WarningSigns/follow_ups.ts'
+import {
+  asCheckedFollowUpSign,
+  fetchNewFollowUpGroups,
+  findCheckedFollowUp,
+  FollowUpGroup,
+  FollowUpRoutes,
+  isUnanswered,
+  knownTaskIds,
+  noneOfTheAboveRequests,
+  withNewFollowUpGroups,
+} from '../WarningSigns/follow_ups.ts'
 import { CheckedWarningSign, sameSign, ToggleableWarningSign } from '../WarningSigns/shared.ts'
 import { savedRecordId } from '../WarningSigns/form_values.ts'
 import { FollowUpGroups, NoneOfTheAboveButton } from '../FollowUps/FollowUpGroups.tsx'
@@ -25,7 +35,8 @@ import { withExistingRecords, withoutRecord } from './check_for_tasks.ts'
   while any finding is still unanswered.
 
   A Yes recorded here may raise new check_for tasks. Those appear when the page is next shown:
-  assign_priority sends the health worker back here while any task is incomplete.
+  assign_priority sends the health worker back here while any task is incomplete. The tasks the
+  Nos of "None of the above" raise are fetched once the rules have run and shown at once.
 
   Without routes (the triage tutorial's mock page), answers are kept on the page and nothing
   is posted.
@@ -35,10 +46,12 @@ export default function CheckForTasks({
   routes,
 }: {
   groups: FollowUpGroup[]
-  routes: null | {
-    clinical_finding: string // .../open_encounter/clinical_finding
-    none_of_the_above_findings: string // .../open_encounter/none_of_the_above_findings
-  }
+  routes:
+    | null
+    | FollowUpRoutes & {
+      clinical_finding: string // .../open_encounter/clinical_finding
+      none_of_the_above_findings: string // .../open_encounter/none_of_the_above_findings
+    }
 }) {
   const groups = useSignal(initial_groups)
   const checked_signs = useSignal<CheckedWarningSign[]>(
@@ -155,19 +168,23 @@ export default function CheckForTasks({
     tasks check for is recorded once. Each response gives every finding the record answering
     it, the No just recorded or the record already there, so a request that fails part way
     leaves what was saved shown as saved. Without routes (the tutorial) each is shown as absent.
+
+    Then the tasks the Nos raised are fetched and added, a Yes already recorded for one of their
+    findings showing as checked. The Nos are saved by then, so failing to fetch only warns.
   */
   async function onNoneOfTheAbove() {
     if (none_of_the_above_saving.value) return
+    if (!routes) {
+      const unanswered_findings = groups.value.flatMap((group) => group.findings_to_check_for).filter((finding) => isUnanswered(checked_signs.value, finding))
+      groups.value = withExistingRecords(
+        groups.value,
+        unanswered_findings.map(({ s_expression }) => ({ id: crypto.randomUUID(), s_expression, existence: 'No' as const })),
+      )
+      return
+    }
     none_of_the_above_saving.value = true
+    const known_task_ids = knownTaskIds(groups.value)
     try {
-      if (!routes) {
-        const unanswered_findings = groups.value.flatMap((group) => group.findings_to_check_for).filter((finding) => isUnanswered(checked_signs.value, finding))
-        groups.value = withExistingRecords(
-          groups.value,
-          unanswered_findings.map(({ s_expression }) => ({ id: crypto.randomUUID(), s_expression, existence: 'No' as const })),
-        )
-        return
-      }
       for (const request of noneOfTheAboveRequests(groups.value, checked_signs.value)) {
         const response = await fetch(routes.none_of_the_above_findings, {
           method: 'POST',
@@ -185,9 +202,27 @@ export default function CheckForTasks({
     } catch (error) {
       console.error(error)
       showAlertMessage({ message: 'Could not save those answers, please try again', level: 'error' })
+      none_of_the_above_saving.value = false
+      return
+    }
+
+    try {
+      addGroups(await fetchNewFollowUpGroups(routes, known_task_ids))
+    } catch (error) {
+      console.error(error)
+      showAlertMessage({ message: 'Could not check for further findings, please reload the page', level: 'warning' })
     } finally {
       none_of_the_above_saving.value = false
     }
+  }
+
+  function addGroups(new_groups: FollowUpGroup[]) {
+    groups.value = withNewFollowUpGroups(groups.value, new_groups)
+    const new_findings = groups.value.flatMap((group) => group.findings_to_check_for)
+    checked_signs.value = [
+      ...checked_signs.value,
+      ...compactMap(new_findings, (finding) => !findCheckedFollowUp(checked_signs.value, finding) && asCheckedFollowUpSign(finding)),
+    ]
   }
 
   if (!groups.value.length) return null

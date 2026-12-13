@@ -1,0 +1,58 @@
+                                                                                                                                                                                                                                                                          23
+
+
+                                                                                     COUGH OR DIFFICULTY BREATHING
+                                                                               Give urgent attention to the patient with cough or difficulty breathing and any of:
+           • Difficulty breathing worse on lying flat and leg swellin, heart failure likely 164                     • Wheeze/tight chest 22                       • Shock1/SBP < 80
+           • Cyanosed, oxygen saturation < 92% at rest or drops to < 87% on exertion (walking 15-20m)                • Confused, agitated or reduced consciousness  • Pulse > 120
+           • Sudden breathlessness, more resonant/decreased breath sounds/pain on 1 side, deviated                   • Breathless at rest or while talking          • Coughs ≥ 1 tablespoon fresh blood
+             trachea, BP < 90/60, tension pneumothorax likely                                                        • Respiratory rate ≥ 30                        • Swelling and pain in one calf
+          Manage and refer urgently:
+          • If short of breath or oxygen saturation < 95%, give oxygen: 1-4L/min via nasal prongs or 6-10L/min via facemask, up to 10-15L/min via non-rebreather mask. Aim for oxygen saturation ≥ 90%.
+          • If tension pneumothorax likely: insert large bore cannula2 above 6th rib, anterior axillary line. Arrange urgent chest tube.
+          • If shock/systolic BP < 80, give sodium chloride 0.9% 500mL IV over 30 minutes, repeat until systolic BP > 80. Continue 1L 6 hourly. Stop if breathing worsens.
+          • If severe pneumonia (2 or more of: confusion/decreased level of consciousness, BP < 90/60, RR ≥ 30 or age > 65): give ceftriaxone3 1g IV/IM.
+          • If rapid deep breathing, check fingerprick glucose. If > 11.1 19.
+
+
+                                                                   Approach to the patient with cough or difficulty breathing not needing urgent attention
+          • Test for HIV  124. If on abacavir, check for abacavir hypersensitivity reaction (AHR)  131. • Test for TB: send 1 sputum sample for TB NAAT  102.                                         • If patient smokes, encourage to stop  164.
+                                                                                 Ask about duration and recurrence of cough or difficulty breathing:
+
+                                                   Cough < 2 weeks and not recurrent                                                                                     Cough/difficulty breathing ≥ 2 weeks or recurrent episodes
+
+                               Does patient have crackles or bronchial breathing on auscultation?                                                  • If itchy/blocked nose, or frequent throat clearing, consider underlying nose problems  51.
+                                                                                                                                                   • Also consider asthma and COPD  138 and other cause:
+       No: Acute viral infection likely                                       Yes: Pneumonia likely
+       • Usually sudden onset fever,              • Confirm diagnosis with chest x-ray if available.                                                 HIV with CD4 < 200 and dry                   Persistent               Recent upper                 Smoker or
+         chills or body pain.                     • If poor living conditions, adherence to treatment unlikely, or no                                cough, shortness of breath                   snoring or                respiratory                  recently
+       • If recent cold and now tight/              transport, refer.                                                                                                                             poor sleep              tract infection,               stopped
+         sore chest or coughing                   • Any of: HIV, > 65 years, lung/heart/liver/kidney disease, diabetes or                           Pneumocystis pneumonia                                                  no difficulty
+         sputum, acute bronchitis                   alcohol misuse?                                                                                           (PJP) likely                       Obstructive                 breathing              • If weight
+         likely.                                                                                                                                   • Doctor to confirm on chest                 sleep apnoea                                          loss, consider
+       • Advise antibiotics are not                Yes: give amoxicillin/clavulanic acid4                  No: give amoxicillin4 1g                x-ray.                                          likely               Post-infectious             lung cancer
+         needed.                                       875/125mg 12 hourly for 5 days.                         8 hourly for 5 days.                • If > 56kg, give co-                      • If overweight              cough likely               37.
+       • If pain/fever: give                                                                                                                         trimoxazole 320/1600mg,                      156.                  • Reassure                 • If coughing
+         paracetamol 500mg-1g 4-6
+                                                  • If pain/fever: give paracetamol 500mg-1g 4-6 hourly (max                                        6 hourly for 3 weeks. If                  • Refer if                  cough should               with/without
+         hourly (max 4g/24 hours) as                                                                                                                 < 56kg, reduce dose5.                       enlarged                  resolve on                 sputum
+         needed for up to 5 days.                   4g/24hours) as needed for up to 5 days.
+                                                  • Advise rest and hydration and to return if worsens.                                            • Give HIV routine care  126.                tonsils, stops            its own.                   most days
+       • Advise rest and hydration.                                                                                                                • Refer same day if: x-ray                    breathing/              • Advise to                  of 3 months
+       • Advise patient to return if              • Review after 2 days: if no better, refer.
+                                                  • If > 50 years or persistent symptoms, repeat chest x-ray 4-6 weeks after                         atypical/unavailable,                       chokes/                   return if                  for ≥ 2 years,
+         earache, pain over sinuses, or                                                                                                              shortness of breath on mild                 gasps while               cough persists             COPD likely
+         cough/fever persists longer                treatment or earlier if worsening symptoms/complications suspected
+                                                    (e.g. empyema/abscess/pneumothorax).                                                             exertion or RR > 24.                        sleeping.                 > 8 weeks.                  138.
+         than 1 week.
+
+                                                     If diagnosis uncertain or poor response to treatment, refer. If patient has life-limiting illness, also give palliative care  191.
+   1
+    If SBP < 80, pulse ≥ 100, respiratory rate > 30, confusion/restlessness, weakness, shock likely. 2Large bore cannula: 14G (orange), 16G (grey), 18G (green). 3If severe penicillin allergy (previous angioedema, anaphylaxis or urticaria), discuss with doctor.
+   Avoid giving Ringer's lactate together with IV ceftriaxone. 4If severe penicillin allergy, give instead moxifloxacin 400mg daily for 5 days. 5If < 40kg, give 160/800mg. If 40-56kg, give 240/1200mg.
+
+
+CONTENTS             CONTENTS                                                                                                     CHRONIC          CARDIOMETABOLIC                                                                        MUSCULOSKELETAL
+SYMPTOMS              CHRONIC            EMERGENCIES                TB                   HIV            HEPATITIS B (HBV)       RESPIRATORY          CONDITIONS           MENTAL HEALTH            EPILEPSY          WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                    CONDITIONS                                                                                                    DISEASE
+

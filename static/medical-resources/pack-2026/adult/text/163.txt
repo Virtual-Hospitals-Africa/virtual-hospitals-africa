@@ -1,0 +1,52 @@
+                                                                                                                                                                                                                                                                      163
+
+                                                                                              Treat the patient with schizophrenia
+        • Give medication as in table below. Use lowest effective dose and give one medication at a time. Allow 6 weeks on typical maintenance dose before considering medication ineffective.
+        • If repeated adherence problems, health care worker with advanced psychiatric training to consider changing from oral to long-acting intramuscular (IM) depot.
+          - If possible, stabilise patient on oral antipsychotic agent, and continue this while starting long-acting IM depot.
+          - Once stable on long-acting IM depot, reduce oral antipsychotic agent.
+        • If unsure or more than typical effective dose needed, discuss with specialist.
+        • Refer patient to support group and cognitive behavioural therapy if available, and to community health worker for adherence support. Refer carer/family to support group or social worker if needed.
+    Medication                Starting dose                                                                              Maintenance dose                             Note
+    Haloperidol              Start 1.5mg orally daily. Increase gradually up to 5mg daily, until symptoms               Usually 5mg given as single dose             • Minimal anticholinergic side effects1.
+                              controlled. If > 65, start 0.75mg 12 hourly and increase more gradually.                   at bedtime.                                  • If extrapyramidal side effects (EPSE)2, switch to risperidone.
+    Risperidone              Start 2mg orally daily. If poor response after 4 weeks, increase to 4mg daily.             Usually 2-4mg daily.                         • Use in patients with extrapyramidal side effects (EPSE)2.
+                                                                                                                                                                      • Use short term for breakthrough episodes. Discuss, if possible.
+    Flupenthixol             • Start single dose 10mg IM. If poor response, give further 20mg IM after                  Usually 10–40mg IM every 4 weeks.            • Full response can take 2 months.
+    decanoate                   1-2 weeks.                                                                                                                            • Fewer anticholinergic side effects1 than chlorpromazine.
+                              • If > 65 years, avoid use of IM antipsychotics. Discuss with specialist.                                                               • If any extrapyramidal side effects (EPSE)2 develop, start orphenadrine 50mg
+                                                                                                                                                                        8 hourly and refer for specialist review.
+    Zuclopenthixol           • Start single dose 100mg IM. If poor response, give further 200mg IM after                Usually 100-400mg IM every 4 weeks.
+    decanoate                   1-2 weeks.
+                              • If > 65 years, avoid use of IM antipsychotics. Discuss with specialist.
+    Chlorpromazine           Start 25mg orally 12 hourly. If poor response increase at 25mg intervals.                  Usually 75-300mg daily, but 800mg            • One of the most sedating antipsychotics. Avoid starting unless no
+                                                                                                                         may be needed. Once symptoms                   other option.
+                                                                                                                         controlled, give as single dose              • Continue chlorpromazine only if patient stable on it and coping with any side
+                                                                                                                         at bedtime.                                    effects.
+
+
+                                                                                             Look for and manage schizophrenia treatment side effects
+           Urinary retention                                                     Stop treatment, insert urinary catheter and refer same day.
+           Blurred vision                                                        Stop treatment and refer same day.
+           Painful muscle spasms, acute dystonic reaction likely                 Usually within 2 days of starting medication. Give biperiden 2.5mg IM. If needed, repeat after 30 minutes, up to 3 doses in 24 hours. If
+                                                                                 biperiden unavailable, give instead promethazine 50mg IM. Refer same day.
+           Abnormal involuntary movements                                        Stop treatment and discuss/refer same day. Doctor to consider switch to risperidone (see above).
+           Muscle restlessness                                                   Stop treatment and discuss/refer same day. Doctor to consider switch to risperidone (see above).
+           Slow movements, tremor or rigidity                                    Discuss switch to risperidone (see above) and arrange specialist review. Give orphenadrine 50mg 8 hourly whilst awaiting review.
+           Breast enlargement, nipple discharge, amenorrhoea                     Discuss with specialist whether to change medication.
+           Dizziness/fainting on standing                                        Usually when starting/increasing dose. Usually self-limiting over hours to days. Advise to stand up slowly.
+           Dry mouth/eyes                                                        Usually self-limiting.
+           Constipation                                                          Usually self-limiting. Advise high fibre diet and adequate fluid intake.
+
+
+                 Once stable, review 6 monthly. Advise to return immediately if symptoms of psychosis. If restarting treatment after interruption, review after 2 weeks, sooner if symptoms worsen.
+
+   1
+     Anticholinergic side effects include: urinary retention, blurred vision, dry mouth/eyes, constipation. 2Extrapyramidal side effects (EPSE) include: acute dystonic reaction (acute painful muscle spasm), abnormal involuntary movements, muscle restlessness,
+   slow movements, tremor or rigidity.
+
+
+CONTENTS            CONTENTS                                                                                                   CHRONIC          CARDIOMETABOLIC                                                                     MUSCULOSKELETAL
+SYMPTOMS             CHRONIC            EMERGENCIES               TB                   HIV           HEPATITIS B (HBV)       RESPIRATORY          CONDITIONS          MENTAL HEALTH           EPILEPSY         WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                                  DISEASE
+

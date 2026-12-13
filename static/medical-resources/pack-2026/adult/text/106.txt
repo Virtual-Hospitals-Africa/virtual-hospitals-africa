@@ -1,0 +1,49 @@
+                                                                                                                                                                                                                                                                106
+
+
+                                                                          DRUG-SENSITIVE TB (DS-TB): ROUTINE CARE
+                                                                                                         Assess the patient with DS-TB
+                                     At diagnosis, notify1. Also register the patient in the DS-TB register (TIER.Net) once treatment started. Update register at every visit and upon discharge from care.
+       Assess                      When to assess                                 Note
+       Symptoms                    Every visit                                    • If respiratory rate ≥ 30, breathless at rest or while talking, prominent use of breathing muscles, drowsy/confused, coughs up ≥ 1 tablespoon fresh blood,
+                                                                                    neck stiffness, persistent vomiting or new weakness of arm/leg, give urgent attention 102.
+                                                                                  • Expect gradual improvement on TB treatment. If symptoms worsen or do not get better, refer to doctor or hospital.
+       Adherence                   Every visit                                    Request patient brings all medication to each visit. Check adherence on the TB card. If poor adherence  195. If interrupts TB treatment  110.
+       Side effects                Every visit                                    Ask about side effects of treatment  109.
+       TB contacts                 At diagnosis                                   Advise that all TB contacts2 visit the clinic for TB screening/prevention. Ensure CHW does a home visit to screen and test TB contacts.
+       Family planning             Every visit                                    • Check for pregnancy3  174. If not pregnant, advise to avoid pregnancy and assess contraceptive needs  170. If pregnant, give routine care 175.
+                                                                                  • Avoid oral contraceptive and subdermal implant4 on TB treatment, use instead injectable or IUD plus condoms. No need to change interval between injectable.
+       Mental health               Every visit                                    If stress, anxiety or low mood, assess and manage further  98.
+       Substance use               At diagnosis and if poor adherence             In the past year, has patient: drunk ≥ 4 drinks5/session, used illegal drugs or misused prescription/over-the-counter medications? If yes to any  165.
+       Palliative care             If advanced TB disease                         Assess need for palliative care  191.
+       Weight and BMI6             Every visit                                    If BMI < 18.5, refer for nutritional support. Expect weight gain on treatment and adjust TB treatment dose  108. If losing weight, refer to doctor/hospital
+                                                                                  same week.
+       Chest x-ray                 If needed                                      Do at 2 months if pleural effusion. Do same day if patient deteriorates or coughs up ≥ 1 tablespoon of fresh blood.
+       Fingerprick glucose         At diagnosis                                   If known diabetes, assess glucose control more often  145. If not known with diabetes, check glucose  19.
+       HIV                         If unknown status or recent exposure           Test for HIV  124. If HIV positive, give routine HIV care and start ART  126. If on dolutegravir or lopinavir/ritonavir, increase dose  109.
+       TB NAAT result              At diagnosis                                   Register as MTB detected, RIF sensitive, MTB not detected, or trace.
+       TB microscopy               At diagnosis                                   If TB NAAT positive at diagnosis, send sputum for smear microscopy. Record smear result in the patient's file. Register as smear negative or smear positive.
+       (smear)7                    Week 7 (only if pulmonary TB and               If positive, manage the patient with a positive week 7 smear  110.
+                                   smear positive at diagnosis)
+                                   Week 23 (only if pulmonary TB and              • Use week 23 smear result to decide treatment outcome below.
+                                   smear positive at diagnosis)                   • If positive, manage the patient with a positive week 23 smear  110.
+       TB culture and DST          • If done during diagnostic workup             • Review TB culture and DST every 1-2 weeks until results confirmed  104.
+                                   • At 8 and 24 weeks: if still smear positive   • If culture contaminated, repeat.
+       Treatment outcome           At completion of TB treatment                  • If pulmonary TB and smear positive at diagnosis:
+                                                                                    - If smear negative at week 7 and smear negative at week 23, register as cured.
+                                                                                    - If smear positive at week 7 and smear negative at week 23, register as treatment completed.
+                                                                                    - If smear positive at week 23, register as treatment failure.
+                                                                                  • If pulmonary TB and smear negative at diagnosis: if patient well, register as treatment completed. If unwell, refer for assessment to doctor or hospital.
+                                                                                  • If TB diagnosed clinically (chest x-ray or U-LAM): if patient well, register as treatment completed. If unwell, refer for assessment to doctor or hospital.
+                                                                                                Advise, counsel and treat the patient with DS-TB 108.
+   1
+    Notify via NMC App (download from NICD website/app store) or www.nicd.ac.za/nmc-overview/notification-process. 2A TB contact refers to any person who shared an enclosed space (at school, socially, or in a household setting), for ≥ 1 night or for
+   frequent/extended daytime periods, with an adult/adolescent with pulmonary TB ("index patient"), during the 3-month period before the index patient started their TB treatment. 3Check only if woman of child-bearing potential has missed period and
+   not on reliable contraception. 4If patient already has subdermal implant, advise additional non-hormonal method (copper IUD or condoms) until 4 weeks after completing TB treatment. 5One drink is 1 tot of spirits, or 1 small glass (125mL) of wine or 1
+   can/bottle (330mL) of beer. 6BMI = weight (kg) ÷ height (m) ÷ height (m). 7Make every effort to obtain sputum. If difficulty, try in early morning or arrange for induced sputum.
+
+
+CONTENTS               CONTENTS                                                                                              CHRONIC         CARDIOMETABOLIC                                                                     MUSCULOSKELETAL
+SYMPTOMS                CHRONIC            EMERGENCIES               TB                  HIV          HEPATITIS B (HBV)    RESPIRATORY         CONDITIONS          MENTAL HEALTH            EPILEPSY         WOMEN'S HEALTH         DISORDERS          PALLIATIVE CARE
+                      CONDITIONS                                                                                             DISEASE
+

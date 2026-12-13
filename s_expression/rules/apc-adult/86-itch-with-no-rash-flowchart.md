@@ -23,17 +23,19 @@ flowchart TD
 
 ## Decision nodes → rules
 
-| Node | Modelled as | Rule |
-|---|---|---|
-| Presenting complaint | `(clinical_finding Itching)` triggers the check-for task | `Check for causes of itch with no rash` |
-| Red box ↻ 82 | Pointer only; no rule on this page | — (`cross_reference_only`) |
-| Confirm no rash, scabies, lice or insect bites | Each is checked for, and each "likely" rule requires `(no …)` of all four, since the flowchart is entered only after they are excluded | All three diagnosis rules |
-| → 84 / → 85 / → 61 | Routing to other pages; not modelled | — (`flowchart_routing`) |
-| Q1 = Yes | `Severe dry skin` | `Diagnose probable dry skin in itch with no rash` (Xeroderma, probable) |
-| Q1 = No → Q2 = Yes | `(no Severe dry skin)` and `New medication commenced` | `Diagnose probable medication side-effect in itch with no rash` (Adverse reaction caused by drug, probable) |
-| Q1 = No → Q2 = No → yellow skin/eyes | `(no Severe dry skin)`, `(no New medication commenced)` and (`Yellow skin` or `Scleral icterus`) | `Diagnose probable jaundice in itch with no rash` (Jaundice, probable) |
-| Itch persists > 2 weeks | Tests and same-day referral are management; not modelled | — (`management_step`) |
-| Symptomatic treatment, advice, palliative care, discuss/refer | Management; not modelled | — (`management_step`) |
+| Node                                                          | Modelled as                                                                                                                                   | Rule                                                                                                        |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Presenting complaint                                          | `(and (clinical_finding Itching) (no (clinical_finding Eruption of skin)))` opens Q1; page 82 asks about the rash                             | `Check for very dry skin in itch with no rash`                                                              |
+| Q1 = No                                                       | Trigger plus `(no Severe dry skin)` opens Q2                                                                                                  | `Check for new medication in itch with no rash`                                                             |
+| Q1 = No → Q2 = No                                             | Trigger plus `(no Severe dry skin)` and `(no New medication commenced)` opens the yellow skin/eyes question                                   | `Check for yellow skin or eyes in itch with no rash`                                                        |
+| Red box ↻ 82                                                  | Pointer only; no rule on this page                                                                                                            | — (`cross_reference_only`)                                                                                  |
+| Confirm no rash, scabies, lice or insect bites                | No rash: in the trigger and in each "likely" rule as `(no Eruption of skin)`. Scabies, lice and insect bites are not asked here (pages 84/85) | All three diagnosis rules                                                                                   |
+| → 84 / → 85 / → 61                                            | Routing to other pages; not modelled                                                                                                          | — (`flowchart_routing`)                                                                                     |
+| Q1 = Yes                                                      | `Severe dry skin`                                                                                                                             | `Diagnose probable dry skin in itch with no rash` (Xeroderma, probable)                                     |
+| Q1 = No → Q2 = Yes                                            | `(no Severe dry skin)` and `New medication commenced`                                                                                         | `Diagnose probable medication side-effect in itch with no rash` (Adverse reaction caused by drug, probable) |
+| Q1 = No → Q2 = No → yellow skin/eyes                          | `(no Severe dry skin)`, `(no New medication commenced)` and (`Yellow skin` or `Scleral icterus`)                                              | `Diagnose probable jaundice in itch with no rash` (Jaundice, probable)                                      |
+| Itch persists > 2 weeks                                       | Tests and same-day referral are management; not modelled                                                                                      | — (`management_step`)                                                                                       |
+| Symptomatic treatment, advice, palliative care, discuss/refer | Management; not modelled                                                                                                                      | — (`management_step`)                                                                                       |
 
 ## Notes
 

@@ -412,8 +412,10 @@ describe('s_expression', () => {
 
       async function* probableSystemDiagnosisRulesWithNoCheckFor() {
         for await (const { file_path, system_diagnosis_rules, tasks } of correspondingAPCRules()) {
+          // A task whose trigger needs (no X) only runs once X has been answered, so it covers X,
+          // as for priority evaluations above
           const all_checking_for = new Set(tasks.flatMap((task_node) => {
-            const due_to = allEvidenceToLookFor(task_node.due_to).map(asCheckedFor)
+            const due_to = allPositiveEvidenceToLookFor(task_node.due_to).map(asCheckedFor)
             return [...due_to, ...recordedByTask(task_node)]
           }))
 

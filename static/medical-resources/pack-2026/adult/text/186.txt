@@ -1,0 +1,58 @@
+                                                                                                                                                                                                                                                         186
+
+
+                                                                      PREVENT VERTICAL TRANSMISSION OF HIV
+                                                                                       Assess and manage the newborn exposed to HIV
+          • Do HIV positive patient's viral load at delivery and HIV PCR test on her baby as soon after birth as possible, within 48 hours. Place barcodes on discharge form and RtHB.
+          • If abandoned baby, do rapid HIV test1 and HIV PCR test on baby. If < 72 hours since delivery, manage as high risk formula feeding baby below.
+
+                                                                    Start post-exposure prophylaxis (PEP) as soon as possible, ideally within 1 hour of birth
+          • Give baby zidovudine (AZT) 12 hourly and nevirapine (NVP) once daily (see dosing tables below). Give supply for 6 weeks and advise parent/carer to bring all medication to next visit.
+          • Advise to return for baby's HIV PCR and patient’s viral load results in 3-6 days.
+
+                                                      At 3-6 day postnatal visit, check results of baby’s HIV PCR and patient’s viral load and manage according to results
+                                               If results not available, continue AZT and NVP and follow-up after 1 week. If no HIV PCR done, do at this visit and follow-up after 1 week
+
+                                                                                          Baby’s HIV PCR negative                                                                                             Baby’s HIV PCR           Baby's HIV PCR
+                                                                                                                                                                                                                 positive              indeterminate
+       Patient's VL < 50                                                                     Patient’s VL ≥ 50 or unknown at delivery
+          at delivery                                                                                                                                                                                       • Send 2nd HIV             • Continue
+                                                                                                                                                                                                              PCR test and               HIV PEP
+                                                                                                      Higher risk
+                                                                                                                                                                                                              refer to doctor            according
+           Low risk                        • Manage patient’s unsuppressed VL  184.
+                                                                                                                                                                                                              to change to               to patient's
+                                           • If patient's VL ≥ 1000, discuss need for HIV resistance test for patient and baby with HIV expert/hotline  200.
+                                                                                                                                                                                                              ART and start              delivery VL
+                                           • Manage further according to feeding choice:
+       • Stop AZT2.                                                                                                                                                                                           co-trimoxazole.            result (see
+       • Give NVP                                                                                                                                                                                          • Advise patient             adjacent).
+         daily for                                                                   Breastfeeding3                                                                            Formula feeding                to breastfeed            • Do HIV PCR
+         6 weeks (see            • Give AZT 12 hourly for 6 weeks (see dosing table below) and                                                                              Give AZT 12 hourly              for at least               test and
+         table).                 • Give NVP daily for at least 12 weeks (see dosing table below)                                                                             and NVP daily for              2 years.                   HIV viral
+       • If breastfeeding,       • Stop NVP only once patient's VL < 50 or 4 weeks after final breastfeed.                                                                   6 weeks (see dosing            • If formula                 load, review
+         repeat patient’s        • If patient on TLD2 or 3rd line ART for ≥ 3 months and VL ≥ 1000, alert to risks of breastfeeding, discuss changing                           tables below)                 feeding,                   child and
+         VL 6 monthly.             to formula feeding and refer to nutritional therapeutic programme (NTP). Discuss with HIV expert/hotline  200.                                                            consider                   check results
+                                                                                                                                                                                                              feasibility of             within
+                                                                                                                                                                                                              re-establishing            3 days.
+       • Repeat baby's HIV test at 10 weeks, 6 months, 18 months, 6 weeks after final breastfeed or nevirapine stopped (if given ≥ 12 weeks) or any time if baby unwell.                                      breastfeeding.
+       • If patient's VL ≥ 50 at any time during breastfeeding after NVP and/or AZT stopped or patient tests HIV positive for the first time during breastfeeding, repeat/do
+         baby's HIV test at that visit, restart/start NVP and AZT (see above), and reassess once baby's HIV test result available.
+                                  Nevirapine syrup (10mg/mL)                                                             Zidovudine syrup (10mg/mL)
+                    Age            Current Weight                  Once daily dose                         Age       Current Weight                12 hourly dose
+             Birth to 6 weeks 2-2.49kg4                        1mL (10mg) daily                    Birth to 6 weeks  2-2.49kg 4
+                                                                                                                                    1mL (10mg) 12 hourly
+                              ≥ 2.5kg                          1.5mL (15mg) daily                                    ≥ 2.5kg        1.5mL (15mg) 12 hourly
+             6 weeks to 6 months                               2mL (20mg) daily                    6 weeks to 6 months              6mL (60mg) 12 hourly
+             6 to 9 months                                     3mL (30mg) daily                    ≥ 6 months                       Dose 12 hourly according to weight.
+              ≥ 9 months                                       4mL (40mg) daily
+
+   1
+    An HIV rapid test shows whether baby was exposed to HIV, but cannot determine whether baby is infected with HIV. An HIV PCR test determines if baby is infected with HIV. 2Return unused AZT to pharmacy to be discarded. 3A breastfed baby has
+   breastfed in the past 7 days or is mixed feeding. 4If weight < 2kg, discuss medication options with HIV expert/hotline  200.
+
+
+CONTENTS             CONTENTS                                                                                             CHRONIC         CARDIOMETABOLIC                                                                   MUSCULOSKELETAL
+SYMPTOMS              CHRONIC          EMERGENCIES              TB                  HIV           HEPATITIS B (HBV)     RESPIRATORY         CONDITIONS          MENTAL HEALTH          EPILEPSY         WOMEN'S HEALTH         DISORDERS         PALLIATIVE CARE
+                    CONDITIONS                                                                                            DISEASE
+

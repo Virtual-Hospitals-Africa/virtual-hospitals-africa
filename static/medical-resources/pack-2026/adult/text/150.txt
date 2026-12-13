@@ -1,0 +1,59 @@
+                                                                                                                                                                                                                                                                        150
+
+                                                                                               Treat the patient with hypertension
+         • Give influenza vaccine 0.5mL IM yearly.
+         • If known CVD1:
+           - Give rosuvastatin 10mg daily. If patient develops muscle pain/cramps, reduce dose to 5mg daily. If no improvement and not on LPVr/ATVr/DRVr switch to simvastatin 10mg at night or discuss
+              with specialist. Avoid if pregnant or breastfeeding.
+           - Give aspirin 150mg daily. Avoid if peptic ulcer, dyspepsia, kidney or liver disease.
+         • If no known CVD1: if CVD risk > 20%, give simvastatin2 10mg at night. Avoid if pregnant or breastfeeding.
+         • If BP controlled, continue current treatment step and review 6 monthly. If BP not controlled, decide treatment for hypertension using algorithm and table below. If already on step 7, refer instead.
+                                                                         Not yet on hypertension medication                                                                                              Already on hypertension medication
+
+                                             Mild hypertension                                                         Moderate                         Severe hypertension                        Adherent                           Not adherent
+                                             BP 140/90 - 159/99                                                      hypertension                          BP ≥ 180/110
+                                                                                                                  BP 160/100 - 179/109                                                            Add next                  • Check patient is using
+                            Does patient have CVD1 or ≥ 1 CVD risk factor3?                                                                             Start treatment with                   treatment step.                medication correctly.
+                                                                                                                                                         steps 1, 2 and 3 and                                               • Discuss side effects.
+                                        No                                                 Yes                                                        review patient in 1 week.                                             • Refer for community health
+                                                                                                                                                                                                                              worker support.
+              Start treatment with step 1. Review in 3 months.                            Start treatment with steps 1 and 2.                                                                                               • Review in 1 month.
+
+                   Medication                                                                                                     Note
+
+       Step   1    Address modifiable CVD risk factors.                                                                           Manage CVD risk  144. If BP not controlled after 3 months, add step 2.
+
+                                                                                                                                  • Avoid if pregnant, gout, severe liver disease or eGFR < 30.
+                                                                                                                                  • Use with caution if personal/family history of skin cancer.
+       Step   2    Add hydrochlorothiazide (HCTZ) 12.5mg daily                                                                   • If diabetes or known left ventricular hypertrophy on ECG start enalapril 10mg daily instead of HCTZ. Then if
+                                                                                                                                    needed, add HCTZ as next step once on maximum dose of enalapril.
+                                                                                                                                  • If heart failure, treat  151. If ischaemic heart disease (IHD), treat  153.
+
+                                                     Add either amlodipine or enalapril                                           Amlodipine:
+       Step   3                  Add amlodipine 5mg daily                              Add enalapril 10mg daily                 • Choose if: isolated systolic hypertension, asymptomatic severe hypertension.
+                                                                                                                                  • Avoid if untreated heart failure.
+       Step   4            Increase amlodipine to 10mg daily                       Increase enalapril to 20mg daily             Enalapril:
+                                                                                                                                  • Choose if: previous stroke.
+       Step   5                  Add enalapril 10mg daily                             Add amlodipine 5mg daily
+                                                                                                                                  • Avoid if: pregnant, potassium > 5.5, bilateral renal artery stenosis or stenosis of an artery to a dominant/single
+                                                                                                                                    kidney, aortic valve stenosis, or history of angioedema.
+                                                                                                                                  • If eGFR < 30, discuss with specialist.
+       Step   6              Increase enalapril to 20mg daily                    Increase amlodipine to 10mg daily              • Advise to stop enalapril and return immediately if swelling of tongue/lips/face develops, angioedema likely  49.
+
+
+       Step   7    Add spironolactone 25mg daily and increase HCTZ to 25mg daily.                                               Only use spironolactone if potassium can be monitored. Avoid spironolactone if pregnant or eGFR < 30.
+
+
+
+                                 Review the patient with hypertension monthly until BP controlled. Once controlled, review 6 monthly. If BP not controlled after 1 month on step 7, refer.
+
+
+   1
+    Cardiovascular disease (CVD) includes ischaemic heart disease, peripheral vascular disease and stroke/TIA. 2If HIV positive and on LPVr/ATVr switch to dolutegravir. If unable to switch to dolutegravir, switch to/continue ATVr. If on ATVr/DRVr, avoid
+   simvastatin, give atorvastatin 10mg daily instead 3CVD risk factors include smoking, diabetes, BMI ≥ 25, waist circumference ≥ 80cm if woman or ≥ 94cm if man or, waist-hip ratio ≥ 0.85 if woman or ≥ 0.90 if man.
+
+
+CONTENTS             CONTENTS                                                                                                    CHRONIC          CARDIOMETABOLIC                                                                        MUSCULOSKELETAL
+SYMPTOMS              CHRONIC           EMERGENCIES                TB                    HIV            HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS           MENTAL HEALTH            EPILEPSY          WOMEN'S HEALTH          DISORDERS           PALLIATIVE CARE
+                    CONDITIONS                                                                                                   DISEASE
+

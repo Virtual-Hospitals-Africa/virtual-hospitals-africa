@@ -1,0 +1,69 @@
+                                                                                                                                                                                                                                                                           19
+
+
+                                                                                         ASSESS AND MANAGE GLUCOSE
+                                                                                                      Interpret and manage random fingerprick glucose:
+
+                     Glucose < 3 (< 4 if diabetes)                                   Glucose 3-6 (4-6 if known diabetes)                           Glucose                                                    Glucose ≥ 11.1
+                     Patient has hypoglycaemia.                               • If known diabetes, give routine care 145.                          6.1-11
+                                                                              • If not known diabetes:
+                                                                                                                                                                                       Check if patient needs urgent attention:
+                        Give urgent attention                                                                                                   • If known                  • Decreased consciousness 18      • Nausea or vomiting
+                                                                                                                             4
+                                                                                  Does patient have risk factors: BMI ≥ 25/                       diabetes,                 • Chest pain 24                   • Abdominal pain
+                            Is patient alert?                                  waist circumference ≥ 94cm (man) or ≥ 80cm                         give routine              • Seizures  20                    • Rapid deep breathing
+                                                                                            (woman) and ≥ 1 of:                                   care 145.                • Drowsiness                       • Temperature ≥ 38°C
+                  Yes                                No                       • Physical inactivity                                             • If not                    • Confusion                        • Dehydration7
+                                                                              • Hypertension                                                      known
+       • Give glucose1                • If known alcohol user/               • Parent or sibling with diabetes                                   diabetes:
+         5mL/kg orally.                  malnourished, give                   • polycystic ovarian syndrome5                                                                               No: check urine for ketones                                         Yes
+       • If unable to take               thiamine 200mg IM.                  • Indian ethnicity
+         orally, give instead          • Give dextrose 10%2                  • Cardiovascular disease6                                                                              No ketones                                        Ketones
+         glucose1 or                    5mL/kg IV.                           • Diabetes during pregnancy                                                          • If known diabetes, give routine care 145.                        present
+         dextrose 10%2                • If seizures 20.                     • Previously had a big baby > 4000g                                                  • If not known diabetes, does patient have
+         5mL/kg via                    • Check glucose after                  • Previous impaired fasting glucose                                                    symptoms8 of diabetes?
+         nasogastric tube                15 minutes:                                                                                                                                                                                 • Give sodium chloride
+         (NGT).                                                                                                                                                                                                                        0.9%9 15-20mL/kg IV
+                                                                                   No                             Yes                                                                  No                              Yes
+       • Check glucose after                              < 3 (< 4)                                                                                                                                                                    over the first hour,
+         15 minutes:                                                                                                                                                                                                                   then 10mL/kg/hour
+                                                      • Give                  • Recheck                           Check fasting blood glucose after an 8-hour overnight fast                                                           thereafter. If known
+         < 3 (< 4)               ≥ 3 (≥ 4)              dextrose               glucose          (if available, check plasma glucose 2 hours after doing a 75g oral glucose tolerance test)                                            kidney/heart disease,
+                                                        10%2 2mL/               3 yearly                                                                                                                                               discuss fluid volume
+       Give further        • If on oral                 kg IV.                  once                   < 6.1                                   6.1-6.9                                        ≥7                                       with doctor. Stop if
+        glucose1            diabetic                 • Then give               over                                        • Patient has impaired fasting glucose.                       Does have                                    breathing worsens.
+             or              medication,                dextrose               45 years.                                   • Repeat fasting blood glucose after 1 week.                 symptoms7 of                                • Refer urgently.
+                                                                              • Assess               Repeat
+        dextrose            refer same day.            5%3 or                                                                                                                             diabetes?                                 • If referral delay
+                                                                                for risk              fasting
+        10%2 2mL/          • Look for cause:            10% 1L IV                                                                                                                                                                      > 2 hours: discuss with
+                                                                                factors            fingerprick               <7                            ≥7
+         kg orally/          - if not known             6 hourly.                                                                                                                                                                      referral centre before
+                                                                                at each              glucose                                                                             No             Yes
+       via NGT and             diabetes,              • Refer.                                                                                                                                                                         giving short-acting
+                                                                                clinic            after 3 years
+          discuss/             manage as                                                                                                                                                                                               insulin 0.1units/kg IM10.
+                                                                                visit.             or yearly if                           Repeat fasting blood glucose 1 week later.
+           refer.              on symptom                                                                                                                                                                                              Insulin may cause low
+                                                                                                  multiple risk
+                               pages.                                                                                                                                                                                                  potassium and heart
+                                                                                                     factors.
+                             - if known                                                                                                              <7                           ≥7                                                   dysrhythmia; avoid
+                               diabetes,                                                                                                                                                                                               if unable to monitor
+                               educate                                                                                      Repeat fasting glucose after 1 year.                      Diagnose diabetes                                serum electrolytes.
+                               about meals                                                                                                                               • If < 35 years, type 1 diabetes likely. Refer.
+                               and doses                                                                                                                                 • If ≥ 35 years, give routine diabetes care
+                                                                                                                    Assess CVD risk  142.
+                               146.                                                                                                                                       145.
+
+   1
+    Three teaspoons sugar (15g) in 1 cup (200mL) water. 2If dextrose 10% unavailable: mix 1 part dextrose 50% to 4 parts water for injection to make dextrose 10% solution. 3If dextrose 5% not available: add 10mL dextrose 50% to each 100mL of sodium
+   chloride 0.9%. 4 BMI = weight (kg) ÷ height (m) ÷ height (m). 5Polycystic ovarian syndrome to change to polyendocrine metabolic ovarian syndrome. 6Cardiovascular disease (CVD) includes ischaemic heart disease, peripheral vascular disease and stroke/
+   TIA. 7 Thirst, dry mouth, poor skin turgor, BP < 90/60, pulse ≥ 100. 8Unexplained weight loss, tiredness, thirst (especially at night), passing excessive amounts of urine often, periodic changes in vision, frequent infections (e.g. urinary, skin). 9If shock/SBP
+   <80, also give 20mL/kg bolus and repeat until SBP > 80. Avoid giving > 50mL/kg in the first 4 hours. 10Avoid using insulin needle, use 22-25 gauge needle.
+
+
+CONTENTS            CONTENTS                                                                                                        CHRONIC          CARDIOMETABOLIC                                                                     MUSCULOSKELETAL
+SYMPTOMS             CHRONIC            EMERGENCIES                   TB                 HIV            HEPATITIS B (HBV)         RESPIRATORY          CONDITIONS        MENTAL HEALTH            EPILEPSY          WOMEN'S HEALTH          DISORDERS           PALLIATIVE CARE
+                   CONDITIONS                                                                                                       DISEASE
+

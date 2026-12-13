@@ -1,0 +1,50 @@
+                                                                                                                                                                                                                                                                  149
+
+
+                                                                                            HYPERTENSION: ROUTINE CARE
+                                                                                                                 Assess the patient with hypertension
+        Assess                      When to assess                                           Note
+        Symptoms                    Every visit                                              Ask about symptoms of heart failure  151, ischaemic heart disease  153 or stroke/TIA  152. Manage other symptoms as on symptom pages.
+        Family planning             Every visit                                              • If woman of childbearing age, check for pregnancy  174. If pregnant, stop current hypertension medication, give instead methyldopa 250mg
+                                                                                               8 hourly (avoid taking iron within 4 hours of taking methyldopa). Refer to high-risk antenatal clinic within 2 days.
+                                                                                             • Assess patient's contraceptive needs  170. If planning pregnancy, refer to doctor.
+        Mental health               At diagnosis                                             If stress, anxiety or low mood  98.
+        Substance use               At diagnosis                                             In the past year, has patient drunk ≥ 4 drinks1/session, used illegal drugs or misused prescription/over-the-counter medications? If yes to any  165.
+        Cancer risk                 Yearly                                                   Check for symptoms/signs suggestive of cancer or if eligible for cancer screening  194.
+        Adherence                   Every visit                                              If BP not controlled, assess and support adherence  195.
+        BP control                  Every visit: check 2 readings                            • If BP < 140/90, BP is controlled. Continue current treatment and review 6 monthly. If SBP consistently ≤ 110, consider decreasing dose or
+                                    (for correct method  148)                                 medication.
+                                                                                             • If BP ≥ 140/90, BP is not controlled. If adherent, step up treatment  150. If not adherent, give support  195 and review in 1 month.
+                                                                                               - If BP ≥ 180/110: also check if urgent attention needed  148.
+        BMI, waist                  • Weight: every visit                                    • BMI = weight (kg) ÷ height (m) ÷ height (m). Aim for BMI of 18 to < 25. If BMI ≥ 25  156.
+        circumference (WC),         • BMI, WC, WHR: at diagnosis, yearly                     • Aim for WC < 80cm if woman or < 94cm if man.
+        waist-hip ratio (WHR)                                                                • Aim for WHR < 0.85 if woman and < 0.90 if man.
+        CVD risk                    At diagnosis, then depending on risk                     Assess CVD risk  142.
+        Urine dipstick              At diagnosis, then yearly                                • At diagnosis: if proteinuria, discuss with doctor to exclude secondary causes of hypertension.
+                                                                                             • If known diabetes  145. If not known diabetes and ≥ 1+ proteinuria, repeat on midstream urine sample on separate day. If persists, do
+                                                                                               spot urine protein:creatinine ratio. If > 0.15g/g or 0.015g/mmol, discuss/refer to specialist.
+        Fingerprick glucose         Yearly and if glucosuria                                 If known diabetes  145. If not known diabetes  19.
+        Creatinine (eGFR)           • At diagnosis                                           • If known chronic kidney disease  155.
+                                    • Yearly if: ≥ 1+ proteinuria on dipstick,               • If eGFR < 30, refer.
+                                      existing CVD2, hypertension for ≥ 10 years,            • If eGFR < 60, send urine to lab for albumin/creatinine ratio and refer to doctor. If ratio > 3mg/mmol or > 30mg/g, discuss/refer.
+                                      uncontrolled hypertension, eGFR < 60
+        Potassium                   • If on enalapril or eGFR < 30: at baseline              If potassium > 5.5, discuss/refer to doctor same day to assess whether to decrease/stop enalapril.
+                                    • If eGFR < 30 or on spironolactone: 6 monthly
+
+                                                                                                                                                                                                                                                          82
+                                                                                               Advise the patient with hypertension
+           • If newly diagnosed, refer for community health worker support. Advise behavioural changes and help patient to manage CVD risk  144.
+           • Educate patient that blood pressure changes slightly during the day and night: hypertension is when it stays high, above a certain level. Patient may not have any symptoms.
+           • Explain importance of adherence and that patient will need lifelong hypertension care to prevent stroke, heart disease, eye disease and kidney disease. Agree on a dosing time that is convenient for the
+             patient that fits the patient's daily routine.
+           • Advise to take medication every day, including on the day of the clinic visit, even if no breakfast eaten. A single missed dose does not cause severe elevations in BP.
+           • Advise to avoid NSAIDs (e.g. ibuprofen) and combined oral contraceptive. If on hydrochlorothiazide, advise to limit exposure to sunlight and use sunscreen when going outside.
+
+   1
+       One drink is 1 tot of spirits, or 1 small glass (125mL) of wine or 1 can/bottle (330mL) of beer. 2Cardiovascular disease (CVD) includes ischaemic heart disease, peripheral vascular disease and stroke/TIA.
+
+
+CONTENTS                CONTENTS                                                                                                    CHRONIC         CARDIOMETABOLIC                                                                    MUSCULOSKELETAL
+SYMPTOMS                 CHRONIC             EMERGENCIES              TB                   HIV            HEPATITIS B (HBV)       RESPIRATORY         CONDITIONS           MENTAL HEALTH            EPILEPSY          WOMEN'S HEALTH      DISORDERS       PALLIATIVE CARE
+                       CONDITIONS                                                                                                   DISEASE
+

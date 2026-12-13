@@ -7,6 +7,8 @@ import {
   FollowUpGroup,
   indicatedDiagnosisFollowUp,
   isUnanswered,
+  knownTaskIds,
+  withNewFollowUpGroups,
 } from '../../../islands/WarningSigns/follow_ups.ts'
 import { CheckedWarningSign } from '../../../islands/WarningSigns/shared.ts'
 import { ApplicableRuleEffectSystemDiagnosisRule, EnteredFinding, FindingToCheckFor, RulesDryRun } from '../../../types.ts'
@@ -160,6 +162,47 @@ describe('islands/WarningSigns/follow_ups.ts', () => {
         saving: false,
       }
       assertEquals(findCheckedFollowUp([checked], check_for('Dizziness')), undefined)
+    })
+  })
+
+  describe('withNewFollowUpGroups', () => {
+    const tasked = (name: string, ...task_ids: string[]): FindingToCheckFor => ({ ...check_for(name), task_ids })
+    const tasked_group = (key: string, ...findings: FindingToCheckFor[]): FollowUpGroup => ({ key, due_to: insect_bite, findings_to_check_for: findings })
+
+    it('appends the groups of tasks the page does not know of', () => {
+      const known = tasked_group('a', tasked('Dizziness', 'Task A'))
+      const added = tasked_group('b', tasked('Collapse', 'Task B'))
+      assertEquals(withNewFollowUpGroups([known], [added]), [known, added])
+    })
+
+    it('leaves out findings only known tasks check for, and a group with nothing left', () => {
+      const known = tasked_group('a', tasked('Dizziness', 'Task A'))
+      const incoming = [
+        tasked_group('b', tasked('Dizziness', 'Task A'), tasked('Collapse', 'Task B')),
+        tasked_group('c', tasked('Dizziness', 'Task A')),
+      ]
+      assertEquals(withNewFollowUpGroups([known], incoming), [known, tasked_group('b', tasked('Collapse', 'Task B'))])
+    })
+
+    it('keeps a finding a known task and a new one both check for', () => {
+      const known = tasked_group('a', tasked('Dizziness', 'Task A'))
+      const shared = tasked_group('b', tasked('Dizziness', 'Task A', 'Task B'))
+      assertEquals(withNewFollowUpGroups([known], [shared]), [known, shared])
+    })
+
+    it('skips a group whose key the page already holds', () => {
+      const known = tasked_group('a', tasked('Dizziness', 'Task A'))
+      assertEquals(withNewFollowUpGroups([known], [tasked_group('a', tasked('Collapse', 'Task B'))]), [known])
+    })
+  })
+
+  describe('knownTaskIds', () => {
+    it('lists each task the groups check for once', () => {
+      const groups = [group('a', insect_bite, 'Dizziness', 'Collapse'), {
+        ...group('b', nose_bleed),
+        findings_to_check_for: [{ ...check_for('Pallor'), task_ids: ['Check for something', 'Check for pallor'] }],
+      }]
+      assertEquals(knownTaskIds(groups), ['Check for something', 'Check for pallor'])
     })
   })
 })

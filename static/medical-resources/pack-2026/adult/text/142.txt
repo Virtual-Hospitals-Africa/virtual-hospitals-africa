@@ -1,0 +1,54 @@
+                                                                                                                                                                                                                             142
+
+
+                                                       CARDIOVASCULAR DISEASE (CVD) RISK: DIAGNOSIS
+                                                                        CVD risk is the chance of having a heart attack or stroke over the next 10 years
+
+           Step   Identify if the patient has established CVD
+                  • If patient has had previous heart attack, stroke or TIA or is known with angina (ischaemic heart disease) or peripheral vascular disease, manage as CVD 144.
+           1      • If current/recent chest pain 24.
+                  • If current/recent leg pain, especially on walking and relieved by rest, consider peripheral vascular disease  154.
+                  • If new sudden asymmetric weakness/numbness of face/limbs, difficulty speaking/understanding, visual disturbance, dizziness/loss of balance, sudden severe headache, consider stroke/TIA  152.
+
+           Step   Look for modifiable CVD risk factors
+                  • Calculate BMI. BMI = weight (kg) ÷ height (m) ÷ height (m). A BMI ≥ 25 is a risk factor.
+           2      • Measure waist circumference (while standing and breathing out, at the narrowest part of the upper body, usually just above the navel) and hip circumference (measure at the widest part of
+                    the hips/buttocks) and calculate the waist-hip ratio (waist circumference ÷ hip circumference). A waist circumference of ≥ 80cm if woman or ≥ 94cm if man, and a waist-hip ratio of ≥ 0.85 if
+                    woman and ≥ 0.90 if man are risk factors.
+                  • Look for hypertension. If BP ≥ 140/90 and not known hypertension  148. Look for diabetes: if not known diabetes, check glucose  19.
+                  • Ask if currently smoking.
+                  • Look for psychological stress: if low mood, stress or anxiety  98.
+
+           Step   Calculate the patient’s CVD risk if no established CVD
+                  If total and HDL cholesterol results available, calculate patient's 10-year CVD risk score. If not available, use BMI chart instead 143.
+           3      If no established CVD and cholesterol available, calculate the patient’s 10-year CVD risk using the scoring system below
+                  • Calculate CVD risk score by adding the points in each of the tables below, using patient's age, sex, total cholesterol, HDL cholesterol, BP, smoking status and diabetes status:
+                     Age (years) Man Woman                  Total   Man Woman                  HDL     Man Woman              Systolic BP         Man               Woman                         Man Woman
+                     35-39       2   2                  cholesterol                        cholesterol                         (mmHg) Not on BP       On BP   Not on BP    On BP         Smoker 4     3
+                     40-44       5   4                   (mmol/L)                           (mmol/L)                                      treatment treatment treatment treatment        Diabetes 3   4
+                     45-49       6   5                  < 4.1       0   0                  > 1.5       -2  -2                 < 120       -2        0         -3        -1
+                     50-54       8   7                  4.1-5.19    1   1                  1.3-1.49    -1  -1                 120-129     0         2         0         2
+                     55-59       10  8                  5.2-6.19    2   3                  1.2-1.29    0   0                  130-139     1         3         1         3
+                     60-64       11  9                  6.2-7.2     3   4                  0.9-1.19    1   1                  140-149     2         4         2         5
+                     65-69       12  10                 > 7.2       4   5                  < 0.9       2   2                  150-159     2         4         4         6
+                     70-74       14  11                                                                                       ≥ 160       3         5         5         7
+                     75-79       15  12
+
+                   - If man and score < 11, then CVD risk is < 10%. If score 11-14, then CVD risk is 10-20%. If score ≥ 15, then CVD risk is > 20%.
+                   - If woman and score < 13, then CVD risk is < 10%. If score 13-17, then CVD risk is 10-20%. If score ≥ 18, then CVD risk is > 20%.
+
+           Step   Explain to patient what his/her risk of heart attack or stroke might be over the next 10 years
+                  • If CVD risk is < 10%, there is a less than 1 in 10 chance that patient may have a heart attack or stroke over the next 10 years.
+           4      • If CVD risk is 10-20%, the risk is between a 1 in 10 and a 1 in 5 chance that patient may have a heart attack or stroke over the next 10 years.
+                  • If CVD risk is > 20%, there is more than a 1 in 5 chance that patient may have a heart attack or stroke over the next 10 years.
+
+           Step   Use the patient's CVD risk to decide treatment and frequency of follow-up
+                  • If CVD risk factor or a CVD risk ≥ 10%, manage CVD risk 144.
+           5      • If CVD risk < 10% and no CVD risk factors, advise behavioural change  144 and reassess CVD risk after 5 years.
+
+
+
+CONTENTS           CONTENTS                                                                                       CHRONIC        CARDIOMETABOLIC                                                   MUSCULOSKELETAL
+SYMPTOMS            CHRONIC         EMERGENCIES             TB                 HIV          HEPATITIS B (HBV)   RESPIRATORY        CONDITIONS        MENTAL HEALTH    EPILEPSY    WOMEN'S HEALTH      DISORDERS      PALLIATIVE CARE
+                  CONDITIONS                                                                                      DISEASE
+

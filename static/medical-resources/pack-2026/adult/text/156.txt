@@ -1,0 +1,48 @@
+                                                                                                                                                                                                                                                                  156
+
+
+                                                                                                   OVERWEIGHT/OBESITY
+                                                                                        Screen for overweight/obesity and assess risk
+            • Calculate Body Mass Index (BMI): BMI = weight (kg) ÷ height (m) ÷ height (m). A patient with BMI ≥ 25 is overweight; a patient with BMI ≥ 30 is obese.
+            • If BMI ≥ 25, also measure waist circumference (WC)1 and waist-hip ratio (WHR)2. Patient has an increased risk of cardiovascular disease, type 2 diabetes and obesity-related conditions if:
+              - Waist circumference ≥ 94cm if man and ≥ 80cm if woman.
+              - Waist-hip ratio ≥ 0.90 if man and ≥ 0.85 if woman.
+
+
+                                                                                                       Assess the patient who is overweight/obese
+       Assess                         When to assess                                Note
+       Symptoms                       Every visit                                   If joint pain  77, back pain  78. Manage other symptoms on symptom pages.
+       Diet                           Every visit                                   • Assess eating habits: frequency of meals, volumes eaten and if patient eats sugary snacks, sweetened drinks and fast food. Ask what patient has eaten
+                                                                                      in the past 24 hours. Ask about patient's readiness for change, and offer behaviour change support  157.
+                                                                                    • If no improvement in condition after behaviour change support, refer to dietitian for dietary management.
+       Physical activity              Every visit                                   Assess frequency and intensity of physical activity as planned exercise or as part of daily work/domestic activities.
+       Sleep                          Every visit                                   If difficulty sleeping and/or persistent snoring interrupts sleep 99.
+       Mental health                  Every visit                                   If stress, anxiety or low mood  98.
+       Long-term health               At diagnosis                                  Ask about diabetes  145, hypertension  149, cardiovascular disease  144, osteoarthritis  188, and give routine care.
+       conditions
+       Cancer risk                    Yearly and if indicated/needed                Check for symptoms/signs suggestive of cancer or if eligible for cancer screening  194.
+       Medication                     Every visit                                   Review medication: steroids, antiseizure medication, antipsychotics, antidepressants, diabetes medication, oral contraceptives and some antiretroviral
+                                                                                    therapy are associated with weight gain. Discuss with doctor.
+       Abuse                          Every visit                                   Assess for past or current abuse. This may affect eating behaviours and obesity management. If patient is being abused  33.
+       Substance use                  Every visit                                   In the past year, has patient drunk ≥ 4 drinks3/session, used illegal drugs or misused prescription/over-the-counter medications? If yes to any  165.
+                                                                                    Ask about smoking. If patient smokes, encourage to stop  164.
+       Weight (BMI)                   Weight: every visit                           Aim for gradual decrease in weight.
+                                      BMI: 3 monthly
+       Waist circumference (WC),      WC: monthly                                   • Waist circumference (WC) and waist-hip ratio can show weight loss before changes in BMI are seen.
+       Waist-hip ratio (WHR)          WHR: 3 monthly                                • Aim for gradual decrease in waist circumference and waist-hip ratio.
+       BP                             Every visit                                   Use a larger cuff if mid-upper arm circumference > 32cm. If known hypertension  149. If not, and BP ≥ 140/90  148.
+       CVD risk                       At diagnosis, then depending on risk          Assess and manage CVD risk  142.
+       Cause of obesity               At diagnosis                                  Check thyroid (goitre), skin (acne, hirsutism, purple stretchmarks), moon-shaped face and shoulders/hips for muscle weakness. If any, refer.
+       Fingerprick glucose            At diagnosis, then depending on risk          If known diabetes  145. If not known diabetes  19.
+       Random total cholesterol       At diagnosis                                  If cholesterol > 7.5, check TSH and refer to doctor.
+       TSH                            At diagnosis if needed                        If low mood, dry skin, constipation, fatigue or cold intolerance, check TSH. If abnormal, refer to doctor.
+
+   1
+    Waist circumference: while standing and breathing out, measure at the narrowest part of the torso (upper body), usually just above the navel. 2Waist-hip ratio: waist circumference ÷ hip circumference (measure at the widest part of the hips and
+   buttocks). 3One drink is 1 tot of spirits, or 1 small glass (125mL) of wine or 1 can/bottle (330mL) of beer.
+
+
+CONTENTS               CONTENTS                                                                                              CHRONIC          CARDIOMETABOLIC                                                                    MUSCULOSKELETAL
+SYMPTOMS                CHRONIC        EMERGENCIES               TB                   HIV           HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS          MENTAL HEALTH           EPILEPSY         WOMEN'S HEALTH         DISORDERS             PALLIATIVE CARE
+                      CONDITIONS                                                                                             DISEASE
+

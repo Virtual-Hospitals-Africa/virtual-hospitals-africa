@@ -1,0 +1,54 @@
+                                                                                                                                                                                                                                             131
+
+                                                                                        STEP 5. Dose ART correctly according to chart
+       • Give 3 antiretrovirals (1 from each of the 3 sections in the table below) according to chosen ART regimen and blood results, if available.
+       • Where available, use fixed dose combination tablets. Prescribe in full (e.g. for TLD (TDF + 3TC + DTG): write tenofovir oral 300mg daily + lamivudine oral 300mg daily + dolutegravir oral 50mg daily).
+                                                                                                               Urgent side effects:                              Short-term side effects: usually resolve.           Long-term side
+           Medication       Dose                                                      When to avoid
+                                                                                                               stop antiretroviral and refer same day            If persists ≥ 6 weeks, discuss/refer.               effects
+   1       Tenofovir        If eGFR ≥ 50, give 300mg daily.                           • Kidney disease:        Kidney failure:                                   Nausea, vomiting                                    Reduced bone
+           disoproxil                                                                   eGFR < 50              • If eGFR < 30, refer same day.                                                                       mineral density.
+           fumarate                                                                   • If pregnant and        • If eGFR 30-50 and unwell, refer same day.
+           (TDF)                                                                        creatinine > 85        • If eGFR 30-50 and well, refer to doctor.
+           Tenofovir        • 25mg daily                                              eGFR < 30                Kidney failure:                                                                                       Reduced bone
+           alafenamide      • Only use if TDF not suitable and HBsAg positive                                  • If eGFR < 30, refer same day.                                                                       mineral density.
+           (TAF)
+           Abacavir         • 300mg 12 hourly or 600mg daily                          Previous AHR             AHR likely if ≥ 2 of: fever, rash, fatigue/body
+           (ABC)            • Give "alert card" found in packaging to warn about                               pain, nausea/vomiting/diarrhoea/abdominal
+                              Abacavir Hypersensitivity Reaction (AHR).                                        pain, sore throat/cough/difficulty breathing.
+           Zidovudine       • Use only if TDF and ABC not suitable.                   • Hb ≤ 8                 Anaemia (pallor) with respiratory rate ≥ 30,      Headache, nausea, muscle pain, fatigue              Lipoatrophy (fat loss
+           (AZT)            • eGFR ≥ 10: give 300mg 12 hourly.                        • Hb ≤ 7 if pregnant     dizziness/faintness or chest pain.                (if Hb ≤ 8, doctor to switch ART  132).            in face, limbs and
+                            • eGFR < 10: give 300mg daily.                            • Neutrophils ≤ 1.0                                                                                                            buttocks): switch to
+                                                                                      • On linezolid                                                                                                                 TDF or ABC.
+   2       Lamivudine       • eGFR > 30: give 150mg 12 hourly or 300mg daily.                                  Uncommon                                          Uncommon                                            Uncommon
+           (3TC)            • eGFR 10-30: give 150mg daily.
+                            • eGFR < 10: give 50mg daily.
+           Emtricitabine    • eGFR > 30: give 200mg daily.                                                     Uncommon                                          Uncommon                                            Darkening of palms/
+           (FTC)            • eGFR 15-29: give 200mg every 3 days.                                                                                                                                                   soles.
+                            • eGFR < 15: discuss.
+   3       Dolutegravir     • 50mg daily                                                                       Uncommon                                          • Headache, nausea, diarrhoea
+           (DTG)            • If also on any of the following medication, adjust                                                                                 • Insomnia: advise to take treatment in the
+                              medication/dosing  133: rifampicin (DS-TB),                                                                                         morning.
+                              iron, calcium, magnesium, aluminium, metformin,                                                                                    • Rise in creatinine < 30 without renal failure
+                              carbamazepine, phenytoin.                                                                                                            at start, review results  127.
+           Efavirenz        • ≥ 40kg: give 600mg daily.                               • Active psychiatric     • Rash  82, jaundice, psychosis.                 • Rash  82.                                        Gynaecomastia
+           (EFV)            • < 40kg: give 400mg daily.                                 illness                • Nausea/vomiting/abdominal pain: check           • Headache, dizziness, sleep problems               (breast enlargement):
+                                                                                      • On bedaquiline           ALT. Review results within 24 hours             • Low mood  98.                                    switch to
+                                                                                                                  127.                                                                                              DTG 132.
+           Lopinavir/       • 400/100mg 12 hourly with food. If never taken LPVr or   • Chronic diarrhoea      • Jaundice                                        Diarrhoea: if intolerable or lasts > 6 weeks,       Dyslipidaemia: if
+           ritonavir          ATVr in past, give 800/200mg daily.                     • Cholesterol/           • Nausea/vomiting/abdominal pain: check           switch to DTG  132.                                total cholesterol
+           (LPVr)           • If also on any of the following, adjust medication/       triglycerides raised     ALT and review results within 24 hours                                                              > 6 or triglycerides
+                              dosing  133: rifampicin, carbamazepine,                • CVD risk > 20%            127.                                                                                              > 5, switch to ATVr
+                              phenytoin, lamotrigine, oral contraceptive,                                                                                                                                             132.
+                              fluticasone/budesonide.
+           Atazanavir/      • 300mg/100mg daily with food.                            • On rifampicin          • Jaundice with other symptoms                    • Headache
+           ritonavir        • If also on any of the following, adjust medication/     • On omeprazole,         • Nausea/vomiting/abdominal pain: check           • Jaundice without other symptoms: check
+           (ATVr)             dosing  133: rifampicin, carbamazepine,                  lansoprazole or          ALT and review results within 24 hours            ALT, review result within 24 hours. ATVr can
+                              phenytoin, lamotrigine, oral contraceptive,               pantoprazole              127.                                            cause jaundice without hepatitis. Discuss
+                              fluticasone/budesonide.                                                                                                              with ART clinician or HIV hotline  200.
+
+
+CONTENTS            CONTENTS                                                                                     CHRONIC         CARDIOMETABOLIC                                                                 MUSCULOSKELETAL
+SYMPTOMS             CHRONIC        EMERGENCIES               TB                HIV       HEPATITIS B (HBV)    RESPIRATORY         CONDITIONS         MENTAL HEALTH         EPILEPSY        WOMEN'S HEALTH          DISORDERS        PALLIATIVE CARE
+                   CONDITIONS                                                                                    DISEASE
+

@@ -1,0 +1,58 @@
+                                                                                                                                                                                                                                                                     115
+
+                                           STEP 4. Review outstanding genotypic DST results (XDR cartridge) and tNGS results and adjust treatment regimen at 2 week follow-up visit:
+                                                                                   Is there any of: result discordant1 or result heteroresistant2?
+
+                                                                                                               No                                                                                                                                     Yes
+                                                                                     Check tNGS results. Is there resistance to BDQ or LZD?                                                                                                • Discuss discordant/
+                                                                                                                                                                                                                                             heteroresistant
+                   Yes                                                                                         No                                                                                                  Unsuccessful              results with the lab.
+          Check if resistance                          Check genotypic DST results. Is there resistance to any of: isoniazid, fluoroquinolones, ethionamide or amikacin?                                                                   • Send new sputum
+          to any of: isoniazid,                                                                                                                                                                                                              sample for DR-TB:
+                                                                                                                                                                                                                    Also check               reflex DST testing if
+           fluoroquinolones,                                                                      Yes to any of above.                                                                         Test               genotypic DST
+             ethionamide or                                                                                                                                                                                                                  requested by the lab.
+                                                                                      Is the patient on individualised regimen?                                                          unsuccessful or            results and            • Continue current
+                amikacin?                                                                                                                                                                 no resistance:           discuss with              treatment and
+                                                       Yes                                                                    No                                                            Continue               PCAC/NCAC                 present to PCAC/
+         Discuss with PCAC/                  Discuss with TB expert/                                     Patient on BPaL-L or pregnant on BDLLfx/C                                        current RR-TB                200.                 NCAC  200.
+         NCAC  200 same                     helpline or PCAC/NCAC                                           Is there fluoroquinolone resistance?                                          treatment.
+          day to switch to/                      200 same day.
+        change individualised
+              regimen.                                                                                 Yes                                              No
+                                                                                    • Stop levofloxacin:                               • If not pregnant, continue BPaL-L
+                                                                                      - If not pregnant, continue BPaL.               • If pregnant, continue BDLL and
+                                                                                      - If pregnant, continue BDLC.                     stop clofazimine.
+
+
+                                                                       STEP 5. Review culture and phenotypic DST results every 1-2 weeks until results confirmed:
+                                     If initial culture negative, send new sample for DR-TB reflex DST testing. If resistance to BDQ, LZD, Pa present to PCAC/NCAC  200 to discuss treatment regimen.
+
+                                                                                              STEP 6. Review clinical condition and sputum results monthly:
+                                                                                                   At the end month 4: review the month 3 culture result
+
+                                                      Month 3 culture negative                                                                                                            Month 3 culture positive
+
+              Clinically improving                                           Clinically not improving
+
+           Continue with treatment                                                 • Assess adherence  195 and side effects  118.
+                  regimen                                                          • Optimise management of long-term conditions: if HIV  126, if diabetes  145, if hypertension  149.
+                                                                                   • Review all previous sputum results and confirm BDQ and LZD sensitivity.
+                                                                                   • Request extended phenotypic DST on latest culture positive specimen.
+                                                                                   • Arrange and review chest x-ray.
+
+                                                                                If on BPaL/BPaL-L/BDLC/BDLL                                                                                If on individualised long regimen:
+                                                       • Consider possible treatment failure.                                                                            • Consider possible treatment failure
+                                                       • Consider extending treatment or changing to individualised long regimen:                                        • Consider changing to rescue regimen: present to PCAC/NCAC  200.
+                                                         present to PCAC/NCAC  200.
+
+                          BDQ - bedaquiline; CFZ - clofazimine; DLM- delamanid; LFX - levofloxacin; LZD - linezolid; Pa - pretomanid; BPaL - bedaquiline, pretomanid, linezolid; BPaL-L- bedaquiline, pretomanid, linezolid, levofloxacin;
+                                                                          BDLC - bedaquiline, delamanid, linezolid, clofazimine; BDLL - bedaquiline, delamanid, linezolid, levofloxacin
+   1
+       Discordance refers to instance where TB NAAT result is rifampicin-resistant and DST result is rifampicin-sensitive. 2Heteroresistance refers to both rifampicin-sensitive and rifampicin-resistant strains of TB in the same sputum sample.
+
+
+CONTENTS                CONTENTS                                                                                                   CHRONIC          CARDIOMETABOLIC                                                                       MUSCULOSKELETAL
+SYMPTOMS                 CHRONIC           EMERGENCIES                TB                   HIV            HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS           MENTAL HEALTH           EPILEPSY          WOMEN'S HEALTH          DISORDERS      PALLIATIVE CARE
+                       CONDITIONS                                                                                                  DISEASE
+

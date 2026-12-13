@@ -5,14 +5,22 @@
 - **Red box is a pointer only** ("Check if the patient needs urgent attention ↻ 82"). It is
   accounted for as `cross_reference_only`; this page has no priority evaluation. The page's own
   diagnostic flowchart is encoded.
-- **Trigger** is `(clinical_finding Itching)`, cited from the page title, since the red box has no
-  header naming the complaint. Itching is not a recorded common symptom or warning sign, so the task
-  only fires when another page (or intake) records Itching.
-- **Exclusions are part of every "likely" rule.** The page says "Confirm there is no rash, scabies,
-  lice or insect bites" before the first question, so each probable rule requires `(no Eruption)`,
-  `(no Infestation caused by Sarcoptes scabiei var hominis)`, `(no Louse infestation)` and
-  `(no Insect bite - wound)`. Consequence: a rule fires only after the nurse has explicitly recorded
-  these as absent.
+- **Trigger is "itch with no rash" (2026-12-13):** `(and (clinical_finding Itching) (no
+  (clinical_finding Eruption of skin)))`. Page 82's skin-symptoms task asks about any rash
+  (`Eruption of skin`) for every skin complaint, which is page 82's routing tree (itch → rash 84/85
+  or no rash 86). A No there, with itching, opens this page's first question. Before, one task
+  opened on any itching and asked eight, half of them exclusions.
+- **One task per flowchart question (2026-12-13).** Each question is asked only on the previous
+  one's No: "Is the skin very dry?" first; a No opens "new medication?"; a No to that opens yellow
+  skin/eyes. A Yes ends the chain at its "likely" box, so a patient with very dry skin is never
+  asked about medication or jaundice.
+- **"Confirm there is no rash, scabies, lice or insect bites"**: only "no rash" is kept, in the
+  trigger and in every "likely" rule as `(no Eruption of skin)`. Scabies, lice and insect bites are
+  no longer asked here: they are pages 84/85's diagnoses, and a health worker who sees them records
+  them, which routes the patient there. The rules therefore fire **more often** than the page
+  intends when scabies, lice or bites are present but unrecorded.
+- **A No opens the task.** Recording the No to `Eruption of skin` after the itching sets off task
+  creation, and so does the reverse order (verified 2026-12-13 against the test database).
 - **Yes/No branches are chained**: the medication rule requires `(no Severe dry skin)`; the jaundice
   rule requires `(no Severe dry skin)` and `(no New medication commenced)`, following the arrows.
 - **"Very dry"** = `Severe dry skin` (disorder), a child of `Xeroderma`.
@@ -50,8 +58,7 @@
   `Xeroderma` enough?
 - Is `Adverse reaction caused by drug` the right diagnosis, or the narrower `Pruritus caused by
   drug`?
-- Should the "likely" rules require the exclusions (no rash, scabies, lice, insect bites) to be
-  recorded as absent, or fire when they are simply not recorded?
+- Is it safe to drop the scabies, lice and insect-bite exclusions (see Decisions made)?
 - Should "yellow skin/eyes" also accept the recorded `Jaundice` finding directly?
 - Should jaundice be diagnosed from yellow skin/eyes even when the skin is very dry or a new
   medication was started? The page draws it only on the No/No branch, and the rule follows the
@@ -61,4 +68,4 @@
 ## Reconciliation
 
 - Builder A used `Infestation caused by Pediculus` for "lice"; the final build keeps B's broader
-  `Louse infestation`, since the page says just "lice" (which also covers pubic lice, *Pthirus*).
+  `Louse infestation`, since the page says just "lice" (which also covers pubic lice, _Pthirus_).

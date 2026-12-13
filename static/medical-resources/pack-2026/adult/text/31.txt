@@ -1,0 +1,60 @@
+                                                                                                                                                                                                                                                             31
+
+
+                                                                                                                      BURNS
+                                                                           Calculate the percentage total body surface area (% TBSA) burnt using the figure below.
+
+                                                                               Give urgent attention to the patient with burn/s and any of:
+        • Drowsy or confused                                                           • Circumferential burn of chest/limbs
+        • Electric/chemical burn                                                       • Burn to face, hand/foot, genitals, joint                      How to calculate %TBSA of burn
+        • Full-thickness burn (white/black, painless, leathery, dry)                   • Oxygen saturation < 94%                                 Front                                          Back
+        • Partial thickness burn (pink/red, blisters, painful, wet) > 10% TBSA         • Temperature ≥ 38°C
+        • Inhalation injury likely (burns to face/neck, difficulty breathing,          • Shock /systolic BP < 80
+                                                                                                1
+
+           hoarse voice, stridor or black sputum)                                      • Other injury                                            4.5%                                           4.5%
+
+        Manage and refer urgently:
+        • Assess and manage airway, breathing and circulation  16. Give face mask oxygen if burn > 10% TBSA,
+          inhalation injury, oxygen saturation < 94% or drowsy/confused. Doctor to assess need for intubation.                                   Front                                          Back
+                                                                                                                                                  18%                                           18%
+        • Remove clothing. Cool burn with cool tap water or wet towel/s for 30 minutes. Keep warm with clean, dry sheet.
+        • Give IV fluids:
+          - Insert a large-bore IV line. If % TBSA burnt > 40% or if transport to hospital likely to take more than 45 minutes,        4.5%                    4.5%               4.5%                      4.5%
+            insert a second IV line.
+          - If > 10% TBSA:
+            • If shock1/systolic BP < 80, give sodium chloride 0.9% 1L IV rapidly. Repeat until systolic BP > 80.                                1%
+            • Also give sodium chloride 0.9% IV 4mL x weight (kg) x % TBSA over 24 hours. Give half this volume in first
+                                                                                                                                               9% 9%                                          9% 9%
+               8 hours from time of burn. Calculate the hourly volume (mL) = total volume (mL) ÷ 2 ÷ 8.
+          - Insert a urinary catheter and document urine output every hour.
+        • Give paracetamol 500mg-1g orally 4-6 hourly (max 4g/24 hours). If pain severe, give morphine 3-10mg slow IV2.
+        • If other injuries, manage  30.
+        • Clean and dress burn gently:
+          - Remove loose/dead skin and clean burn with chlorhexidine 0.05% or sodium chloride 0.9%.
+          - If full thickness or > 10% TBSA burn, apply paraffin gauze and cover with plastic wrap.
+          - If hospital transfer delayed > 12 hours, apply paraffin gauze and cover with dry gauze and bandage.
+          - If none of above, apply hydrogel burn dressing (e.g. Burnshield®) and cover with bandage. If not available, use a
+            non-adherent dressing or wrap in clean, dry sheet and blanket.                                                                  The patient's open palm (including fingers) represents 1% TBSA.
+        • Give tetanus toxoid 0.5mL IM if none in past 5 years.                                                                                       Exclude simple redness from calculation.
+        • While awaiting transport, monitor BP, pulse, respiratory rate, oxygen saturation, level of consciousness and urine
+          output hourly.
+
+                                                                               Approach to the patient with burn/s not needing urgent attention
+        • Cool burn < 3 hours old with cool tap water or wet towel for 30 minutes and give single dose paracetamol 1g for pain before cleaning wound.
+        • Remove loose/dead skin and gently clean burn with chlorhexidine 0.05% or sodium chloride 0.9%. Then cover with paraffin gauze dressing.
+        • Give tetanus toxoid 0.5mL IM if none in past 5 years.
+        • If cigarette burns, burn with specific shape (e.g. iron, grid, knife/fork, car cigarette lighter, light bulb), repeated/unexplained burns/other unexplained injuries, consider abuse  33 and self-harm  34.
+        • Give paracetamol 500mg-1g 4-6 hourly (up to 4g in 24 hours) as needed for up to 5 days.
+        • Review daily until burn healed:
+          - Dress burn with paraffin gauze dressing. If signs of infection (redness, swelling), apply povidone iodine 5% cream daily.
+          - If severe infection (extensive redness or swelling, foul-smell, pus or temperature ≥ 38°C), pain despite medication or burn not healed after 2 weeks, refer.
+   1
+    If SBP < 80, pulse ≥ 100, respiratory rate > 30, confusion/restlessness, weakness, shock likely. 2Dilute 10mg morphine with 9mL of sodium chloride 0.9%. Give diluted morphine 3mL IV over 3 minutes (1mL/minute). If needed, give another 1mL/min
+   until pain improved, up to 10mL. Stop if BP drops < 90/60.
+
+
+CONTENTS            CONTENTS                                                                                               CHRONIC         CARDIOMETABOLIC                                                                   MUSCULOSKELETAL
+SYMPTOMS             CHRONIC           EMERGENCIES              TB                  HIV           HEPATITIS B (HBV)      RESPIRATORY         CONDITIONS          MENTAL HEALTH           EPILEPSY        WOMEN'S HEALTH         DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                              DISEASE
+

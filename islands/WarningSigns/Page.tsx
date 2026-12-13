@@ -4,6 +4,7 @@ import { searchRouteFor } from './shared.ts'
 import useAsyncSearch from '../useAsyncSearch.tsx'
 import WarningSignsInnerContent from './InnerContent.tsx'
 import type { StillPresentFinding } from './StillPresentPanel.tsx'
+import type { FollowUpRoutes } from './follow_ups.ts'
 
 export default function WarningSigns({
   search_route,
@@ -14,11 +15,13 @@ export default function WarningSigns({
   finding_sites,
   still_present_findings,
   findings_route,
+  follow_up_routes,
 }: {
   search_route: string
   post_route: string
   rules_dry_run_route: string
   none_of_the_above_findings_route: string
+  follow_up_routes: FollowUpRoutes
   warning_signs: WarningSignWithMaybeRecord[]
   finding_sites: FindingSiteWithMaybeRecords[]
   still_present_findings?: StillPresentFinding[]
@@ -45,6 +48,7 @@ export default function WarningSigns({
       post_route={post_route}
       rules_dry_run_route={rules_dry_run_route}
       none_of_the_above_findings_route={none_of_the_above_findings_route}
+      follow_up_routes={follow_up_routes}
       warning_signs={warning_signs}
       finding_sites={finding_sites}
       finding_site={finding_site}

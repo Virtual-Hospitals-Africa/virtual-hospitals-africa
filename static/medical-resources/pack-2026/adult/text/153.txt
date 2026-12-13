@@ -1,0 +1,55 @@
+                                                                                                                                                                                                                                                               153
+
+
+                                                                          ISCHAEMIC HEART DISEASE: ROUTINE CARE
+                                                                                                        Assess the patient with ischaemic heart disease
+        Assess                          When to assess                        Note
+        Symptoms                        Every visit                           If recent episodes of chest pain/discomfort, assess  24. Ask about leg pain  80, symptoms of stroke/TIA  152 and symptoms of heart failure  151.
+        Mental health                   Every visit                           If stress, anxiety or low mood  98.
+        Cancer                          Yearly                                Check for symptoms/signs suggestive of cancer or if eligible for cancer screening  194.
+        Palliative care                 Every visit                           Assess need for palliative care  191.
+        BP                              Every visit                           If known hypertension  149. If not, and BP ≥ 140/90  148.
+        Fingerprick glucose             At diagnosis and yearly               If known diabetes  145. If not known diabetes  19.
+
+                                                                                            Advise the patient with ischaemic heart disease
+             • Patient can resume normal daily activity and sexual activity 1 month after heart attack if symptom free.
+             • Advise to avoid NSAIDs (like ibuprofen), as they may precipitate chest pain. Emphasise the importance of lifelong adherence to medication. If difficulty with adherence  195.
+             • If < 55 years (man) or < 65 years (woman), advise first degree relatives (parents, siblings, children) to have CVD risk assessment.
+
+                                                                                                Treat the patient with ischaemic heart disease
+             • Help patient to manage CVD risk  144.
+             • Give influenza vaccine 0.5mL IM yearly.
+             • Give aspirin 150mg daily for life. Avoid if peptic ulcer, dyspepsia, kidney or liver disease.
+             • Give rosuvastatin 10mg daily. If patient develops muscle pain/cramps, reduce dose to 5mg daily. If no improvement and not on LPVr/ATVr/DRVr switch to simvastatin 10mg at night or discuss with
+               specialist. Avoid if pregnant or breastfeeding.
+             • Give atenolol 50mg daily, even if no chest pain/discomfort. Avoid if asthma, COPD, heart failure, peripheral vascular disease.
+             • If unstable angina or following heart attack: if signs of heart failure, also give enalapril 2.5mg 12 hourly and increase slowly to 10mg 12 hourly. Avoid if pregnant, angioedema or renal artery stenosis.
+             • If patient has stable angina1, also treat using stepwise approach as in table below:
+               - If chest pain/discomfort controlled, continue same medication and dose. Ensure patient knows how and when to use sublingual nitrates.
+               - If still gets episodes of chest pain/discomfort, increase to maximum dose. If symptoms continue, add next step. Ensure patient is adherent before increasing medication.
+                    Medication                              Dose                                Maximum dose                  Note
+                                                            5mg sublingual with                 4 doses of 5mg with           If chest pain on exertion, rest and take 1st dose. If pain persists, take a further 3 doses 5 minutes apart. If no better,
+         Step       Isosorbide dinitrate                   angina                              each episode of angina        patient to seek medical attention urgently. Patient can also take a preventative dose before exertion.
+             1      and
+                    atenolol                               50mg daily                          100mg daily
+                                                                                                                              Aim for resting pulse rate of 60. Avoid if asthma, COPD, heart failure, peripheral vascular disease or if side effects
+                                                                                                                              (headache, cold hands/feet, impotence, tight chest, fatigue) are intolerable. Use amlodipine instead.
+
+         Step
+                    Add amlodipine
+             2                                              5mg in the morning                  10mg daily                    Avoid if heart failure, discuss with specialist.
+
+
+         Step       Add: isosorbide mononitrate            10mg at 8am and 2pm                 20mg at 8am and 2pm           Modify dosing times for night shift workers.
+             3      or
+                    isosorbide dinitrate                   20mg at 8am and 2pm                 30mg at 8am and 2pm           Modify dosing times for night shift workers.
+
+        If atenolol and amlodipine contraindicated/not tolerated or chest pain/discomfort persists on full treatment, refer to specialist. Review monthly until symptoms controlled. Then review 3-6 monthly.
+   1
+       If recurrent characteristic chest pain (burning or heavy discomfort behind sternum) usually lasting < 15 minutes, due to myocardial ischaemia. Occurs with exercise/exertion and relieved by rest.
+
+
+CONTENTS               CONTENTS                                                                                                  CHRONIC          CARDIOMETABOLIC                                                                MUSCULOSKELETAL
+SYMPTOMS                CHRONIC            EMERGENCIES               TB                   HIV           HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS          MENTAL HEALTH           EPILEPSY     WOMEN'S HEALTH         DISORDERS          PALLIATIVE CARE
+                      CONDITIONS                                                                                                 DISEASE
+

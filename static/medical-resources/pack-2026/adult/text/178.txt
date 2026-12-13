@@ -1,0 +1,54 @@
+                                                                                                                                                                                                                                                                   178
+
+
+       The booking/first antenatal visit
+            Assess the pregnant patient at the booking visit, ideally before 14 weeks. If already booked 179. If not done, check patient wants pregnancy and is eligible for Basic Antenatal Care  175.
+       Assess                  Note
+       Symptoms                Check if patient needs urgent attention  177. Manage symptoms as per symptom page.
+       Estimated Delivery      • Use first day of the last period and symphysis-fundal height (SFH) to determine EDD and current gestation.
+       Date (EDD)              • If unsure of dates and SFH < 24cm, refer for ultrasound to confirm EDD.
+       Fetal movements         If > 20 weeks, ask about fetal movements. If reduced fetal movements  179.
+       TB                      • If cough, weight loss, night sweats or fever, test for TB  102. If patient has TB, refer to next level of antenatal care clinic.
+                               • If HIV positive, send 1 sputum sample for TB NAAT, even if no TB symptoms.
+       Mental health           • If patient has suicidal thoughts or plans, previous mental illness, recent bereavement, trauma, sexual abuse/violence, no social/family support, financial difficulty  159.
+                               • If low mood, stress or anxiety  98.
+       Substance use           Any alcohol/drug use is risky for baby. In the past year, has patient drunk ≥ 4 drinks1/session, used illegal drugs or misused prescription or over-the-counter medications? If yes to any, discuss/refer.
+       MUAC2 and BMI3          • If MUAC < 23cm or BMI < 18.5 (BMI < 23 if HIV positive), test for TB  102 and HIV  124. Refer for nutritional support/dietitian, if available, and arrange advanced midwife/doctor review.
+                               • If MUAC ≥ 33cm or BMI ≥ 32, check diabetes risk below.
+       Abdomen                 • Use tape measure to measure size of uterus from symphysis pubis to top point of uterus. This is the symphysis-fundal height (SFH).
+                               • Plot SFH according to gestation on SFH growth chart. Assess growth by looking where measurement falls in relation to percentile lines:
+                                 - If SFH < 24 cm at booking, refer for ultrasound (ideally at 18-20 weeks), if facilities available.
+                                 - If < 28 weeks and measurement above 90th percentile or multiple pregnancy likely, refer.
+                                 - If SFH below 10th percentile, check SFH at next visit. If still below 10th percentile, discuss/refer for likely poor fetal growth.
+                               • If ≥ 34 weeks: palpate presenting part. If breech or transverse lie suspected, reassess after 38 weeks. If breech or transverse lie still suspected, refer.
+                               • If mass other than uterus in abdomen or pelvis, refer for assessment.
+       Vaginal discharge       If abnormal discharge, treat  62. If watery discharge with history of a sudden gush of clear/pale fluid from vagina, and no contractions, suspect prelabour rupture of membranes  177.
+       BP                      • If BP ≥ 160/110, manage and refer urgently 177.
+                               • If ≥ 140/90, lie patient on left side for at least 1 hour, then repeat BP:
+                                 - If repeat BP ≥ 150/100, refer same day  177.
+                                 - If repeat BP < 150/100, check urine dipstick for protein:
+                                    • If ≥ 1+ proteinuria, refer same day.
+                                    • If no proteinuria but headache, blurred vision or severe abdominal pain, treat for severe pre-eclampsia  177.
+                                    • If no proteinuria, educate about warning signs (persistent headache, blurred vision or abdominal pain), advise to rest/reduce workload and review in 1 week:
+                                       - If BP at review ≥ 140/90, arrange same day doctor/advanced midwife review. Treat for gestational hypertension  181 and review weekly. If proteinuria/symptoms develop, refer urgently  177.
+                                       - Refer all patients with gestational hypertension at 38 weeks for hospital delivery.
+       Urine dipstick:         • If leucocytes and nitrites in urine treat for likely complicated urinary tract infection  69.
+       test clean,             • If proteinuria:
+       midstream urine           - If trace or 1+ proteinuria with normal BP, reassess at next antenatal visit. If BP raised, manage above.
+                                 - If ≥ 2+ proteinuria, repeat dipstick on a new urine specimen. If still ≥ 2+ proteinuria, discuss/refer.
+                               • If glucose in urine, check diabetes risk below.
+       Diabetes risk           • Screen for diabetes only if risk factor4.
+                               • Screen for diabetes: instruct patient to fast from 10pm the previous night. Upon clinic arrival, check fasting glucose, then give oral glucose 75g in 250mL water. Check glucose again after 2 hours.
+                                 If ≥ 7.8, refer to next level of care/specialist clinic.
+                                                                                                     Continue to assess the pregnant patient 179
+   1
+    One drink is 1 tot of spirits, or 1 small glass (125mL) of wine or 1 can/bottle (330mL) of beer. Mid Upper Arm Circumference. 3Body Mass Index (BMI) = weight (kg) ÷ height (m) ÷ height (m). 4Glucose in urine, BMI ≥ 35, age ≥ 40 years, previous diabetes
+                                                                                                2
+
+   in pregnancy, first degree relatives (parents, siblings, children) with diabetes, previous congenital abnormalities or unexplained stillbirth, previous baby ≥ 4000g, polyhydramnios, SFH large for gestational age, Indian ethnicity.
+
+
+CONTENTS                CONTENTS                                                                                              CHRONIC         CARDIOMETABOLIC                                                                     MUSCULOSKELETAL
+SYMPTOMS                 CHRONIC         EMERGENCIES               TB                  HIV           HEPATITIS B (HBV)      RESPIRATORY         CONDITIONS           MENTAL HEALTH          EPILEPSY          WOMEN'S HEALTH         DISORDERS          PALLIATIVE CARE
+                       CONDITIONS                                                                                             DISEASE
+

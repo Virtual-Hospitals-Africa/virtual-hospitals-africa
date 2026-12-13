@@ -1,23 +1,42 @@
 ;; Page 86 - Itch with no rash
 ;; Red box is a pointer only ("Check if the patient needs urgent attention 82"): no priority evaluation here.
+;; "Confirm there is no rash" is the trigger: page 82 asks about any rash (Eruption of skin) for every
+;; skin complaint, and a No there, with itching, opens this page's questions.
+;; The flowchart is a chain of questions, each asked only on the previous one's No, so each question
+;; is its own task opened by the No before it: a Yes ends the chain at that "likely" box.
 (task
-  "Check for causes of itch with no rash"
+  "Check for very dry skin in itch with no rash"
   adult
-  (clinical_finding (snomed_concept "Itching" "finding"))
+  (and (clinical_finding (snomed_concept "Itching" "finding"))
+       (no (clinical_finding (snomed_concept "Eruption of skin" "disorder"))))
   (check_for
-    ;; Confirm there is no rash, scabies, lice or insect bites
-    (clinical_finding (snomed_concept "Eruption" "morphologic abnormality"))
-    (clinical_finding (snomed_concept "Infestation caused by Sarcoptes scabiei var hominis" "disorder"))
-    (clinical_finding (snomed_concept "Louse infestation" "disorder"))
-    (clinical_finding (snomed_concept "Insect bite - wound" "disorder"))
-
     ;; Is the skin very dry?
     (clinical_finding (snomed_concept "Severe dry skin" "disorder"))
-
+  )
+)
+(task
+  "Check for new medication in itch with no rash"
+  adult
+  (and (clinical_finding (snomed_concept "Itching" "finding"))
+       (no (clinical_finding (snomed_concept "Eruption of skin" "disorder")))
+       ;; Is the skin very dry? = No
+       (no (clinical_finding (snomed_concept "Severe dry skin" "disorder"))))
+  (check_for
     ;; Did the patient start any new medication in the weeks before the itch started?
     (clinical_finding (snomed_concept "New medication commenced" "finding"))
-
-    ;; Yellow skin/eyes
+  )
+)
+(task
+  "Check for yellow skin or eyes in itch with no rash"
+  adult
+  (and (clinical_finding (snomed_concept "Itching" "finding"))
+       (no (clinical_finding (snomed_concept "Eruption of skin" "disorder")))
+       ;; Is the skin very dry? = No
+       (no (clinical_finding (snomed_concept "Severe dry skin" "disorder")))
+       ;; New medication? = No
+       (no (clinical_finding (snomed_concept "New medication commenced" "finding"))))
+  (check_for
+    ;; If yellow skin/eyes, jaundice likely
     (clinical_finding (snomed_concept "Yellow skin" "finding"))
     (clinical_finding (snomed_concept "Scleral icterus" "finding"))
   )
@@ -31,10 +50,7 @@
   adult
   (and
     (clinical_finding (snomed_concept "Itching" "finding"))
-    (no (clinical_finding (snomed_concept "Eruption" "morphologic abnormality")))
-    (no (clinical_finding (snomed_concept "Infestation caused by Sarcoptes scabiei var hominis" "disorder")))
-    (no (clinical_finding (snomed_concept "Louse infestation" "disorder")))
-    (no (clinical_finding (snomed_concept "Insect bite - wound" "disorder")))
+    (no (clinical_finding (snomed_concept "Eruption of skin" "disorder")))
     ;; Is the skin very dry? = Yes
     (clinical_finding (snomed_concept "Severe dry skin" "disorder"))
   )
@@ -48,10 +64,7 @@
   adult
   (and
     (clinical_finding (snomed_concept "Itching" "finding"))
-    (no (clinical_finding (snomed_concept "Eruption" "morphologic abnormality")))
-    (no (clinical_finding (snomed_concept "Infestation caused by Sarcoptes scabiei var hominis" "disorder")))
-    (no (clinical_finding (snomed_concept "Louse infestation" "disorder")))
-    (no (clinical_finding (snomed_concept "Insect bite - wound" "disorder")))
+    (no (clinical_finding (snomed_concept "Eruption of skin" "disorder")))
     ;; Is the skin very dry? = No
     (no (clinical_finding (snomed_concept "Severe dry skin" "disorder")))
     ;; New medication in the weeks before the itch started? = Yes
@@ -67,10 +80,7 @@
   adult
   (and
     (clinical_finding (snomed_concept "Itching" "finding"))
-    (no (clinical_finding (snomed_concept "Eruption" "morphologic abnormality")))
-    (no (clinical_finding (snomed_concept "Infestation caused by Sarcoptes scabiei var hominis" "disorder")))
-    (no (clinical_finding (snomed_concept "Louse infestation" "disorder")))
-    (no (clinical_finding (snomed_concept "Insect bite - wound" "disorder")))
+    (no (clinical_finding (snomed_concept "Eruption of skin" "disorder")))
     ;; Is the skin very dry? = No
     (no (clinical_finding (snomed_concept "Severe dry skin" "disorder")))
     ;; New medication? = No

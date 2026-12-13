@@ -1,0 +1,54 @@
+                                                                                                                                                                                                                                                                        180
+
+                                                                                                             Follow-up antenatal visit continued
+       Assess                       When to assess                         Note
+       Abdomen                      Every visit                            • Measure and plot symphysis-fundal height (SFH) according to gestation on SFH growth chart. Assess growth over time and percentile lines:
+                                                                             - If < 28 weeks and measurement > 90th centile or multiple pregnancy likely, refer.
+                                                                             - Discuss/refer for likely poor fetal growth if:
+                                                                                • Two consecutive SF measurements below 10th percentile (or three separate SF measurements below 10th percentile).
+                                                                                • Three consecutive SF measurements remain the same (or two consecutive SF measurements, taken at least 6 weeks apart, remain the same).
+                                                                                • SF measurement less than measurement recorded 2 visits previously.
+                                                                           • If ≥ 34 weeks, palpate presenting part. If breech or transverse lie suspected, reassess after 38 weeks. If still suspected, refer.
+       Vaginal discharge            Every visit                            • If abnormal discharge, treat  62.
+                                                                           • If watery discharge with history of a sudden gush of clear/pale fluid from vagina, and no contractions, suspect prelabour rupture of membranes  177.
+       BP                           Every visit                            • If BP ≥ 160/110, manage and refer urgently 177.
+                                                                           • If ≥ 140/90, lie patient on left side for at least 1 hour, then repeat BP:
+                                                                             - If repeat BP ≥ 150/100, refer same day  177.
+                                                                             - If repeat BP < 150/100, check urine dipstick for protein:
+                                                                                • If ≥ 1+ proteinuria, refer same day.
+                                                                                • If no proteinuria but headache, blurred vision or severe abdominal pain, treat for severe pre-eclampsia  177.
+                                                                                • If no proteinuria, educate about warning signs (persistent headache, blurred vision or abdominal pain), advise to rest/reduce workload and review in 1 week:
+                                                                                   - If BP at review ≥ 140/90, arrange same day doctor/advanced midwife review, treat for gestational hypertension  181 and review weekly. If proteinuria/
+                                                                                      symptoms develop, refer urgently  177. Refer all patients with gestational hypertension at 38 weeks for hospital delivery.
+       Urine dipstick: test         Every visit                            • If leucocytes and nitrites in urine treat for likely complicated urinary tract infection  69.
+       clean, midstream                                                    • If proteinuria:
+       urine                                                                 - If trace or 1+ proteinuria with normal BP, reassess at next antenatal visit. If BP raised, manage above.
+                                                                             - If ≥ 2+ proteinuria, repeat dipstick on a new urine specimen. If still ≥ 2+ proteinuria, discuss/refer.
+                                                                           • If glucose in urine, check diabetes risk below.
+       Diabetes risk                If risk factor1: 26 weeks              Instruct patient to fast from 10pm the previous night. Upon arrival at the clinic, check fasting glucose and give oral glucose 75g in 250mL water. Check glucose
+                                                                           again after 2 hours. If ≥ 7.8, refer to next level of care/specialist clinic.
+       Haemoglobin (Hb)             • Between 28 and 32 weeks              Give iron according to Hb  181.
+                                    • At 36 weeks                          • If Hb < 6, or Hb 6-7.9 with symptoms (dizzy, pulse > 100, difficulty breathing at rest), refer same day to regional hospital.
+                                    • If patient pale                      • If Hb 6-7.9 without symptoms, refer within 1 week to next level of care clinic.
+                                    • If Hb < 10: 1 month after            • If Hb 8-9.9 and Hb is not improving after 1 month of treatment, refer within 1 week to next level of care clinic.
+                                      treatment started                    • If Hb < 10 at ≥ 36 weeks, refer to next level of care clinic and arrange delivery at hospital.
+       If Rh negative: anti-D       Send Coombs test to check for          • If Coombs positive, refer.
+       antibodies                   antibodies at 26, 34 and               • If Coombs negative, give anti-D immunoglobulin 100mcg IM after delivery/miscarriage preferably within 72 hours, up to 7 days later.
+                                    38 weeks
+       Syphilis                     At every visit and at delivery         • Use fingerprick test, as result immediately available. If HIV negative/unknown, use dual HIV syphilis rapid test. If HIV positive  126. If syphilis positive  67.
+                                                                           • If rapid tests unavailable, send syphilis serology (RPR). On request form, write: "If RPR titre 1:4 or less, do specific syphilis test on same specimen." If positive  67.
+                                                                           • Follow positive syphilis results up. Check patient has received all 3 treatment doses  67.
+       HIV                          At every visit and at delivery         • If HIV negative or status unknown, test for HIV  124. If patient refuses, offer at each visit, even in early labour. If test negative, consider need for PrEP  119.
+                                                                           • If HIV positive, give routine HIV care  126 and check that patient on ART. If not on ART, start ART same day  128.
+       Viral load (VL) if HIV       • 3 months on ART                      • If VL < 50, continue ART and repeat VL at delivery.                    Note: fill 'C#ANTENATAL' or 'C#DELIVERY' on blood request form code field so that VL not rejected.
+       positive                     • At delivery                          • If VL ≥ 50, manage unsuppressed viral load  184.
+                                                                                                Continue to advise and treat the pregnant patient 181
+   1
+    Glucose in urine, BMI ≥ 35, age ≥ 40 years, previous diabetes in pregnancy, first degree relatives (parents, siblings, children) with diabetes, previous congenital abnormalities or unexplained stillbirth, previous baby ≥ 4000g, polyhydramnios, SFH large for
+   gestational age, Indian ethnicity.
+
+
+CONTENTS                CONTENTS                                                                                                CHRONIC          CARDIOMETABOLIC                                                                       MUSCULOSKELETAL
+SYMPTOMS                 CHRONIC          EMERGENCIES                TB                 HIV            HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS           MENTAL HEALTH            EPILEPSY         WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                       CONDITIONS                                                                                               DISEASE
+

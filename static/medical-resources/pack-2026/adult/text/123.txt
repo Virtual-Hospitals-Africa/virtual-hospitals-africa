@@ -1,0 +1,51 @@
+                                                                                                                                                                                                                                                                       123
+
+
+                                              REVIEW THE PATIENT ON POST-EXPOSURE PROPHYLAXIS (PEP)
+                                                                                       Review patient at 2 weeks, 6 weeks and 4 months
+          • Check all baseline results within 3 days and recall patient if abnormal results.
+          • Check adherence and ask about side effects from HIV PEP  131. Advise patient of side effects and to return promptly if they occur. Advise patient to use condoms for 4 months until results confirmed.
+          • If sexual assault  32. If human bite severe enough to cause bleeding, only repeat HBsAg at 4 month follow up. No need to do other blood tests.
+       Assess                                     When to do/repeat                                                                            Note
+       HIV rapid test                             If previous result negative, repeat at 6 weeks and 4 months                                  • Test for HIV  124.
+                                                                                                                                               • If HIV negative, assess the need for PrEP  119. If HIV positive, give routine HIV care 126.
+       HIV ELISA                                  If previous result negative, repeat at 6 weeks and 4 months                                  If positive, give HIV routine care  126.
+       Hepatitis B surface antigen (HBsAg)        If previous result negative, repeat at 4 months                                              • If positive, refer and avoid giving further hepatitis B prophylaxis.
+                                                                                                                                               • If negative, continue to give hepatitis B prophylaxis below.
+       Hepatitis C antibody                       If source patient hepatitis C antibody positive/unknown: check baseline result               If positive, refer. If negative, do hepatitis C PCR at 6 weeks.
+       Hepatitis C PCR                            If exposed patient is hepatitis C antibody negative: do at 6 weeks                           If positive, refer.
+       Syphilis                                   If sexual exposure: repeat at 4 months  66                                                  If positive  67.
+       Creatinine (eGFR) result                   If on TDF: repeat at 2 weeks                                                                 If eGFR ≤ 50, stop TDF + 3TC (or TDF + FTC), give instead AZT 300mg + 3TC 150mg 12 hourly and
+                                                                                                                                               continue DTG. Check FBC and differential count.
+       FBC                                        If on AZT: repeat at 2 weeks                                                                 If Hb ≤ 8 discuss with HIV hotline  200.
+       Source blood results (if done)             -                                                                                            • If source HIV ELISA negative, discuss if HIV PEP needs to be continued with HIV hotline  200.
+                                                                                                                                               • If any of source tests positive, manage source further.
+                                                                                         AZT – zidovudine;       FTC – emtricitabine;       TDF – tenofovir;         3TC – lamivudine.
+
+
+                                                                                    Continue to give hepatitis B prophylaxis according to vaccination status
+                                                                                      Has exposed patient previously received 3 doses of hepatitis B vaccine?
+
+                                                                                  Yes                                                                                                                              No or unsure
+                                                                Check exposed patient's HBsAb titre result:                                                                                                  Check source HBsAg result:
+
+                  HBsAb titre ≥ 10                                                              HBsAb titre < 10 or unknown                                                                 Source HBsAg positive or                         Source HBsAg
+                                                                                                 Check source HBsAg result:                                                                        unknown                                     negative
+       • No need to give hepatitis B PEP.
+       • Reassure patient that s/he is                 Source HBsAg                                          Source HBsAg positive or unknown
+         protected from hepatitis B                      negative
+         infection.                                                                 If not already given, give hepatitis B immunoglobulin1 500IU IM as soon as possible, within 7 days of exposure.
+
+                                                                                • Give 3 doses of hepatitis B vaccine 1mL IM: if not already given, give 1st dose now and then 2nd dose at 1 month.
+                                                                                  - If source HBsAg positive or unknown: give 3rd dose at 2 months.
+                                                                                  - If source HBsAg negative: give 3rd dose at 6 months.
+
+   1
+    If giving both hepatitis B vaccine and immunoglobulin, give at different sites. If immunoglobulin not available, refer to secondary care within 7 days but ideally within 24-72 hours after exposure. 2If health worker, repeat HBsAb titre 1-2 months after the
+   last vaccine dose to ensure HBsAb ≥ 10.
+
+
+CONTENTS              CONTENTS                                                                                                  CHRONIC          CARDIOMETABOLIC                                                                      MUSCULOSKELETAL
+SYMPTOMS               CHRONIC          EMERGENCIES                TB                   HIV           HEPATITIS B (HBV)       RESPIRATORY          CONDITIONS              MENTAL HEALTH        EPILEPSY         WOMEN'S HEALTH          DISORDERS           PALLIATIVE CARE
+                     CONDITIONS                                                                                                 DISEASE
+

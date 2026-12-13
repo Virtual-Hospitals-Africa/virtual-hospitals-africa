@@ -1,0 +1,48 @@
+                                                                                                                                                                                                                                                                         121
+
+                                                                                                                Treat the patient starting/on HIV PrEP
+                                                                                                                Complete PrEP Clinical Form at each visit.
+       Medication                   Dose                                      When to avoid           Notes                                                                                                                    Side effects
+       Tenofovir/                  300/200mg once daily                      Avoid if < 35kg         • Effective after taking it for at least 7 days. Ensure condom use, especially for first 7 days.                         • Side effects: nausea, headache,
+       emtricitabine                                                          or eGFR < 60            • If starting, give medication for 1 month. If already on HIV PrEP, give medication for 3 months.                          tiredness, diarrhoea, vomiting, rash,
+                                                                                                      • Advise that oral PrEP must be taken every day for it to be effective in preventing HIV infection.                        changes in appetite.
+                                                                                                        - If missed pill, advise to take it as soon as patient remembers (within 24 hours) and not to                          • Urgent side effects: kidney failure
+                                                                                                           take more than 1 pill in one day.
+       Lenacapavir                 Initiation:                               Avoid if < 35kg         • Effective against HIV on day 3. Ensure condom use, especially for first 2 days.                                        Side effects: nodules, pain, swelling
+                                    • Day 1: give 2 x 464mg SC                or eGFR <15             • Advise that LEN PrEP requires 6-monthly injections to be effective.                                                    or redness at injection site common.
+                                      injections PLUS 2 x 300mg                                       • If a patient stops LEN PrEP, start oral PrEP within 28 weeks of last injection or use condoms reliably                 Advise to alternate injection site at
+                                      oral tablets.                                                     for 6 months to prevent drug resistance1.                                                                              every visit: abdomen (preferred),
+                                    • Day 2: take 2 x 300mg oral                                      • Continuation dose may be given 2 weeks before or up to 2 weeks after last injection. If missed                         thigh, back of upper arm or buttocks
+                                      tablets at home.                                                  injection:
+                                                                                                        - If 24-28 weeks since last injection, give continuation dose.
+                                    Continuation: give 2 x 464mg
+                                                                                                        - If > 28 weeks since last injection restart initiation dosing.
+                                    SC injections every 26 weeks
+                                                                                                      • If a patient starts rifampicin while using LEN, repeat the initiation dosing (the day 1 injections plus
+                                    (6 monthly)
+                                                                                                        oral tablets and the day 2 oral tablets) 2 days after starting rifampicin, continue scheduled doses.
+                                                                                                        If unsure discuss with doctor/HIV hotline  200.
+
+
+
+                                                          Review after 1 month, or sooner if side effects develop. Then review 3 monthly if oral PrEP and 6 monthly if LEN PrEP.
+                                                                                      Repeat HIV test and provide PrEP medication at each visit.
+
+
+
+                                                                                                        Decide when to stop HIV PrEP
+                                                                           If patient is no longer at risk of HIV and wishes to stop PrEP, plan with patient to stop:
+           • If patient on oral PrEP, stop at least 7 days after last potential HIV exposure. If HBsAg positive, avoid stopping oral PrEP and refer instead.
+           • If patient on LEN PrEP, advise to start oral PrEP within 28 weeks of last injection or use condoms reliably and continue for up to 6 months to prevent drug resistance1.
+
+
+
+
+   1
+       LEN PrEP offers protection from HIV for up to 6 months, but remains in the body at low levels for up to 12 months after last injection. If patient is infected with HIV during this time, they are at risk for developing drug resistance.
+
+
+CONTENTS               CONTENTS                                                                                                      CHRONIC          CARDIOMETABOLIC                                                                        MUSCULOSKELETAL
+SYMPTOMS                CHRONIC             EMERGENCIES                TB                   HIV            HEPATITIS B (HBV)       RESPIRATORY          CONDITIONS           MENTAL HEALTH            EPILEPSY          WOMEN'S HEALTH          DISORDERS       PALLIATIVE CARE
+                      CONDITIONS                                                                                                     DISEASE
+

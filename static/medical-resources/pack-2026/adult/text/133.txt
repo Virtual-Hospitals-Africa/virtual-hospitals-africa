@@ -1,0 +1,49 @@
+                                                                                                                                                                                                                                                             133
+
+
+       Manage ART medication interactions
+       • Ask if patient is taking any over-the-counter or herbal/traditional medication.
+       • For other interactions: check SAMF, EMGuidance app, Liverpool HIV iChart app, use web-based interaction checker (see QR code) or discuss with HIV expert/hotline  200.
+                                                                                                                                                                                                                                     Check for HIV
+                                                                                            Assess and manage common medication interactions:                                                                                         medication
+                                                                                                                                                                                                                                      interactions
+    If on this ART medication         Check for interacting medication              Adjust medication and/or doses
+    Dolutegravir (DTG)                Rifampicin                                    • Increase DTG dose to 50mg 12 hourly. If on TLD or ALD fixed dose combination tablet, add DTG 50mg 12 hours after TLD or ALD dose. Continue
+                                                                                      this dose until 2 weeks after TB treatment completed, or
+                                                                                    • If already on TB treatment and starting ART (patient has never been on ART), consider TEE (TDF + FTC + EFV). Switch to DTG-based regimen
+                                                                                      2 weeks after TB treatment complete.
+                                      • Carbamazepine                               Avoid carbamazepine or phenytoin with DTG: Switch to lamotrigine  168. If unable to use lamotrigine, consider valproate (avoid if woman of
+                                      • Phenytoin                                   child-bearing potential)  168. If unable to switch antiseizure medication, increase DTG to 50mg 12 hourly.
+                                      Iron and/or calcium                           • If taking iron only, advise to take iron and DTG together with food.
+                                                                                    • If taking calcium only, advise to take calcium and DTG together with food.
+                                                                                    • If taking iron and calcium, advise to take DTG and calcium together with food, then to take iron at least 4 hours later.
+                                      Zinc                                          Advise to take zinc at least 6 hours before or 2 hours after DTG.
+                                      Magnesium/aluminium (antacids)                Advise to take antacid at least 6 hours before or 2 hours after DTG.
+                                      Metformin                                     Avoid giving more than 2g metformin per day. If diabetes uncontrolled  145.
+    Lopinavir/ritonavir (LPVr)        Rifampicin                                    Assess eligibility to switch to DTG  132. If not eligible for DTG switch, gradually increase dose of LPVr according to ALT  109.
+                                      • Carbamazepine                               • Assess eligibility to switch to DTG  132. If switching to DTG, continue to manage as above (see dolutegravir row).
+                                      • Phenytoin                                   • If not eligible for DTG switch, avoid giving carbamazepine or phenytoin together with LPVr:
+                                                                                      - Switch antiseizure medication to lamotrigine and double lamotrigine dose  168. If unable to use lamotrigine, consider valproate (avoid if
+                                                                                         woman of child-bearing potential)  168. If unsure, discuss with HIV expert/hotline  200.
+                                      Oral contraceptive                            Avoid with LPVr. Assess eligibility to switch to DTG  132. If not eligible to switch to DTG, use instead IUD, subdermal implant or injectable and condoms.
+                                      Fluticasone/budesonide                        Avoid with LPVr. Assess eligibility to switch to DTG  132. If not eligible to switch to DTG, use instead beclomethasone 12 hourly.
+    Atazanavir/ritonavir (ATVr)       Rifampicin                                    Avoid ATVr. Assess eligibility to switch to DTG  132. If not eligible, discuss with TB expert/hotline to switch rifampicin to rifabutin or switch ATVr to
+                                                                                    LPVr  109.
+                                      • Carbamazepine                               • Assess eligibility to switch to DTG  132. If switching to DTG, also adjust choice of antiseizure medication as for LPV/r above.
+                                      • Phenytoin                                   • If unable to switch to DTG, discuss with experienced ART clinician or HIV hotline  200
+                                      Oral contraceptive                            Avoid with ATVr. Assess eligibility to switch to DTG  132. If not eligible to switch to DTG, use instead IUD, subdermal implant or injectable and condoms.
+                                      Fluticasone/budesonide                        Avoid with ATVr. Assess eligibility to switch to DTG  132. If not eligible to switch to DTG, use instead beclomethasone 12 hourly.
+    Efavirenz (EFV)                   Bedaquiline                                   Avoid EFV. Switch to DTG  132.
+                                      • Carbamazepine                               Avoid carbamazepine or phenytoin with EFV: Switch to lamotrigine  168. If unable to use lamotrigine, consider valproate (avoid if woman of
+                                      • Phenytoin                                   child-bearing potential)  168. If unable to switch antiseizure medication, increase DTG to 50mg 12 hourly.
+                                      Oral contraceptive/subdermal implant          Avoid giving these with EFV. Assess eligibility to switch to DTG  132. If not eligible to switch to DTG, use instead IUD or injectable and condoms.
+    Zidovudine (AZT)                  Linezolid                                     Avoid AZT. Discuss with experienced ART clinician or HIV hotline  200.
+                         ATVr - atazanavir/ritonavir;   AZT - zidovudine;   DTG - dolutegravir;   EFV - efavirenz;    FTC - emtricitabine;   LPVr - lopinavir/ritonavir;   TDF - tenofovir;   TLD - TDF + 3TC + DTG;   3TC - lamivudine
+
+
+
+
+CONTENTS         CONTENTS                                                                                                    CHRONIC         CARDIOMETABOLIC                                                                     MUSCULOSKELETAL
+SYMPTOMS          CHRONIC           EMERGENCIES                TB                  HIV            HEPATITIS B (HBV)        RESPIRATORY         CONDITIONS            MENTAL HEALTH            EPILEPSY        WOMEN'S HEALTH        DISORDERS        PALLIATIVE CARE
+                CONDITIONS                                                                                                   DISEASE
+

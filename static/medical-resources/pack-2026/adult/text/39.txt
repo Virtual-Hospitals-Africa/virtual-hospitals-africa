@@ -1,0 +1,60 @@
+                                                                                                                                                                                                                                                           39
+
+
+                                                                                                                      MALARIA
+        Suspect malaria if patient in a malaria area1 in the past 3 months and now presents with temperature ≥ 38°C, severe headache, fatigue, shivering episodes, joint/muscle pain, flu-like symptoms, dry
+        cough, nausea and vomiting or diarrhoea.
+
+
+                                                                     Give urgent attention to the patient with suspected malaria and any of:
+                     • Decreased consciousness  18, drowsy/confused          • Severe general body weakness           • Jaundice                                                          • Black urine or no urine passed in
+                     • Respiratory rate > 30 or difficulty breathing          • Glucose < 3 (< 4 if diabetes)  19     • Easy bleeding or bruising                                           past 12 hours
+                     • Seizure or just had a seizure  20                     • Shock2/systolic BP < 80                • Hb < 7                                                            • Persistent vomiting
+        Manage as suspected severe malaria and refer urgently to reach referral hospital within 6 hours:
+        • If hock2/systolic BP < 80, give sodium chloride 0.9% 500mL IV over 30 minutes, repeat until systolic BP > 90. Continue 1L 6 hourly. Stop if breathing worsens.
+        • Test for malaria with rapid test3 if available.
+          - If positive, give artesunate 2.4mg/kg IM before referral. Indicate dose and route in referral letter.
+          - If referral delayed, give second dose artesunate 2.4mg/kg IM 12 hours later. Notify4 within 24 hours.
+
+
+                                                                          Approach to the patient with suspected malaria not needing urgent attention
+                                                  Test for malaria with rapid test3, if available. If not available or rapid test negative, send blood sample to laboratory for microscopy.
+
+                                                                              Malaria test positive                                                                                               Malaria rapid test not available/negative
+                                                             • Notify4 within 24 hours.
+                                                             • If malaria treatment not available, refer same day.
+                                                                                                                                                                                                  • For pain and fever, give paracetamol
+                                                                                                                                                                                                    500mg-1g 4-6 hourly (up to 4g in 24 hours)
+           Any of: > 65 years, pregnant/postpartum, long-term health conditions (e.g. PLHIV, diabetes, TB), impaired immunity5, previous splenectomy?                                               as needed for 5 days.
+                                                                                                                                                                                                  • If nausea or vomiting, give
+                                                                                                                                                                                                    metoclopramide 10mg orally 8 hourly as
+                                Yes                                                                                      No
+                                                                                                                                                                                                    needed for 2 days.
+                                                                                                                                                                                                  • Advise patient to keep hydrated and to
+        • Give artemether/lumefantrine                                • Give artemether/lumefantrine 80/480mg at 0, 8, 20, 32, 44 and 56 hours (total of 6                                        return immediately if symptoms worsen
+          80/480mg with fatty food/milk. If                              doses) with fatty food/milk.                                                                                               (vomiting, drowsy, confused, jaundiced).
+          referral delayed, give second dose                             - Give first dose in health facility and monitor patient for 1 hour.
+          after 8 hours.                                                 - If patient vomits within 1 hour of taking first dose, give metoclopramide 10mg
+                                                                                                                                                                                                      Review patient in 2 days and check
+          - If patient vomits within 1 hour                                 orally/IM.
+                                                                                                                                                                                                            laboratory test results
+             of taking treatment, give                                   - Repeat artemether/lumefantrine 80/480mg. If patient vomits again, refer.
+             metoclopramide 10mg orally/IM.                             - Explain importance of completing prescribed doses, even if patient feels better.
+          - Repeat artemether/lumefantrine                            • For pain and fever, give paracetamol 500mg-1g 4-6 hourly (up to 4g in 24 hours) as                                      • If positive, manage in adjacent column.
+             80/480mg.                                                   needed for 5 days.                                                                                                       • If negative, assess for other causes of fever
+        • Ensure adequate oral hydration.                              • Advise patient to keep hydrated.                                                                                           38.
+        • Refer same day.                                              • Advise to return immediately if symptoms worsen (vomiting, drowsy, confused,
+                                                                         jaundiced) and refer urgently.
+                                                                       • Review patient in 2 days. If no improvement in symptoms, refer.
+
+   1
+    Check NICD: South African malaria risk map 2024: www.nicd.ac.za/wp-content/uploads/2025/12/National_Risk_Map-02-Dec-2025.pdf. 2If systolic BP < 80, pulse ≥ 100, respiratory rate > 30, confusion/restlessness, weakness, shock likely.
+   3
+    Rapid tests may stay positive for up to one month after successful treatment. A negative test does not exclude malaria, request a second test. 4 Notify via NMC App (download from NICD website/app store) or www.nicd.ac.za/nmc-overview/
+   notification-process. 5Known, cancer, receiving chemotherapy or long-term corticosteroids.
+
+
+CONTENTS            CONTENTS                                                                                              CHRONIC         CARDIOMETABOLIC                                                                  MUSCULOSKELETAL
+SYMPTOMS             CHRONIC          EMERGENCIES               TB                  HIV           HEPATITIS B (HBV)     RESPIRATORY         CONDITIONS          MENTAL HEALTH          EPILEPSY          WOMEN'S HEALTH       DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                             DISEASE
+

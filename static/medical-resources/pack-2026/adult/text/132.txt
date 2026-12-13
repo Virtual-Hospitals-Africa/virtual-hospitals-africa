@@ -1,0 +1,67 @@
+                                                                                                                                                                                                                                                             132
+
+
+          Switch ART
+                                               Aim to switch all patients to dolutegravir (DTG). Resistance to DTG is rare and DTG provides rapid VL suppression and has minimal side effects.
+
+                                                   Check if patient eligible to switch or restart DTG-based regimen same day. Does patient’s ART regimen include LPVr or ATVr?
+
+                              No                                                                                              Yes: has patient been on LPVr or ATVr for 2 or more years?
+
+       • Patient on one of following:                              No                                                                                         Yes
+         - TDF + FTC + EFV (TEE)                                                                  Manage further according to last two VL results, taken at least 2 years after starting LPVr or ATVr (if VL unknown, discuss)
+         - ABC + 3TC + EFV
+         - AZT + 3TC + EFV
+                                                                                 Both VL results                                          Latest VL result ≥ 1000                                                              Both VL results ≥ 1000
+         - Nevirapine-based regimen
+                                                                                    < 1000                 Continue same regimen and assess and support adherence  195. Repeat VL in 3 months:
+       • If patient on regimen other than above,
+         discuss with experienced ART clinician
+         or HIV hotline  200.                                                                                                               3 month follow up for VL result
+
+                 Check VL result done in last 12 months:                                                  VL < 1000                                                  VL ≥ 1000
+       • If VL ≥ 50: continue to switch but assess and support
+         adherence  195.                                                                                                                                                 Virological failure confirmed
+       • If VL not done in last 12 months, do it at this visit.                                                                                   • If pregnant, discuss with experienced ART clinician or HIV hotline  200.
+         No need to wait for results before switching.                                                                                            • Assess adherence  195. Is self reported adherence poor?
+
+              Is patient known with kidney disease (eGFR ≤ 50 or if pregnant creatinine > 85)?                                                                         No                                                                      Yes
+                                                                                                                                                 Adherence poor. Resistance test not indicated.
+                     No                                                        Yes                                               Is patient known with kidney disease (eGFR ≤ 50 or if pregnant creatinine > 85)?
+                                                                                                                                                                                                                                       • Adherence
+       • Switch to TDF + 3TC                 • If eGFR ≤ 30: discuss with experienced ART clinician/HIV
+                                                                                                                                                                                                                                         considered
+         + DTG same day. Use                    hotline  200.
+                                                                                                                                   No                                                      Yes                                           good.
+         fixed dose combination                • If eGFR 30-50: choose ART according to HBsAg result:
+                                                                                                                               Switch to                • If eGFR ≤ 30: discuss with experienced ART clinician/HIV hotline             • Discuss need
+         known as TLD.                          - If HBsAg negative: switch to ABC + 3TC + DTG. Use
+                                                                                                                             TDF + 3TC                   200.                                                                         for resistance
+       • Record as TLD1 if never                   fixed dose combination. If previous hypersensitivity to ABC,
+                                                                                                                             + DTG same                • If eGFR 30-50: choose ART according to HBsAg result:                           testing and
+         failed a previous ART                      use instead AZT + 3TC + DTG.
+                                                                                                                             day. Record as               - If HBsAg negative: switch to ABC + 3TC + DTG. Use fixed dose              choice of
+         regimen and TLD2 if                    - If HBsAg positive: switch to TAF + FTC + DTG.
+                                                                                                                                TLD2.                       combination, record as ALD2. If previous hypersensitivity to ABC,          new ART
+         patient failed a previous             • Record as ALD1 if never failed a previous ART regimen and
+                                                                                                                                                             use instead AZT + 3TC + DTG.                                             regimen with
+         ART regimen.                            ALD2 if failed a previous ART regimen.
+                                                                                                                                                          - If HBsAg positive: switch to TAF + FTC + DTG.                             experienced ART
+                                               • If unsure, discuss with ART clinician or HIV hotline  200.
+                                                                                                                                                        • If restarting ART, manage further 131.                                        clinician or HIV
+                                                                                                                                                                                                                                         hotline  200.
+          • If VL done in last 12 months < 50, continue routine viral load monitoring  127. If VL done in last 12 months ≥ 50, repeat VL in 3 months (or 4-6 weeks if pregnant).
+          • Ask about other medication, especially TB treatment, antiseizure medication, contraceptives, calcium, iron, zinc, antacids, metformin. Check if ART needs adjusting  133.
+          • Check if bloods needed  127: if starting TDF, do baseline creatinine. If stopping TDF, check HBsAg before switching ART. If starting AZT, check Hb.
+          • Dose ART correctly according to chart  131.
+
+         ABC – abacavir; ATVr - atazanavir/ritonavir; AZT – zidovudine; DTG – dolutegravir; EFV – efavirenz; FTC – emtricitabine; LPVr – lopinavir/ritonavir; TDF – tenofovir disoproxil fumarate; TAF – tenofovir alafenamide;           3TC – lamivudine
+
+  1
+      If available, also do drug level on urine or blood specimen: adherence is considered good if medications are detected in patient's urine/blood.
+
+
+CONTENTS              CONTENTS                                                                                                   CHRONIC         CARDIOMETABOLIC                                                                  MUSCULOSKELETAL
+SYMPTOMS               CHRONIC            EMERGENCIES               TB                   HIV           HEPATITIS B (HBV)       RESPIRATORY         CONDITIONS           MENTAL HEALTH         EPILEPSY        WOMEN'S HEALTH         DISORDERS       PALLIATIVE CARE
+                     CONDITIONS                                                                                                  DISEASE
+

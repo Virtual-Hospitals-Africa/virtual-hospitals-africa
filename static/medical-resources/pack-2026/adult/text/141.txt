@@ -1,0 +1,52 @@
+                                                                                                                                                                                                                                                                   141
+
+
+                                        CHRONIC OBSTRUCTIVE PULMONARY DISEASE (COPD): ROUTINE CARE
+            Ensure that a doctor confirms the diagnosis of COPD within 1 month and refer for spirometry if available. Refer the patient with newly diagnosed COPD for community health worker support.
+
+                                                                                                                        Assess the patient with COPD
+        Assess                                    When to assess                                  Note
+        COPD symptoms                             Every visit                                     • If patient has wheeze/tight chest and breathless at rest or while talking or respiratory rate ≥ 30, manage acute exacerbation  22. Assess
+                                                                                                    disease severity: if patient can walk as fast as others of same age, COPD is mild. If not, COPD is moderate or severe.
+                                                                                                  • Investigate for TB only if patient has other TB symptoms like weight loss, night sweats, blood-stained sputum  102.
+        Other symptoms                            Every visit                                     • Manage symptoms as on symptom pages. Ask about and manage cough  23, allergic rhinitis  51 and dyspepsia  56.
+                                                                                                  • If using inhaled corticosteroid and white patches on cheeks/gums/tongue/palate, oral candida likely  52.
+                                                                                                  • If swelling in both legs, refer to doctor to consider heart failure.
+        Adherence and inhaler technique           Every visit                                     Check adherence and that patient can use inhaler and spacer correctly  138. If not adherent, give adherence support  195.
+        Mental health                             Every visit                                     If stress, anxiety or low mood  98.
+        Palliative care                           Every visit                                     Assess need for palliative care  191.
+        CVD risk                                  At diagnosis                                    The patient with COPD is at increased risk of cardiovascular disease. Assess CVD risk  142.
+        Peak expiratory flow rate (PEFR)          At diagnosis, if symptoms worsening             Calculate % of predicted PEFR  139.
+                                                  or recent change to medication                  • If 50-80%, COPD is moderate. If < 50%, COPD is severe.
+        Eosinophil level                          Before starting inhaled corticosteroid          If > 0.1×109 cells/L start salmeterol/fluticasone as below. If < 0.1x109 cels/L and patient not controlled, discuss.
+
+                                                                                                       Advise the patient with COPD
+            • If patient smokes, encourage to stop  164. Stopping smoking is the mainstay of COPD care. Support patient to change  199.
+                                                                                                                                                                                                                                                        120
+            • Encourage the patient to take a walk daily and to increase activities of daily living like gardening, housework and using stairs instead of lifts.
+            • Inhaled corticosteroids can cause oral candida: advise patient to rinse and gargle after each dose of salmeterol/fluticasone.
+
+                                                                                                                      Treat the patient with COPD
+
+                                                 Give inhaled salbutamol 100-200mcg 6-8 hourly, as needed. If patient not controlled on salbutamol alone, decide which treatment to add:
+
+                               If spirometry not available                                                                                              If diagnosis confirmed on spirometry
+                   Add salmeterol/fluticasone1 50/250mcg, 12 hourly.
+                                                                                                      ≥ 2 exacerbations in past year:                                                 < 2 exacerbations in past year:
+                                                                                                                                                                      Add inhaled formoterol 12mcg, 12 hourly. If still not controlled::
+                                                                                                      Do eosinophil level (above) before starting inhaled salmeterol/fluticasone1 50/250mcg 12 hourly (stop formoterol if on it).
+           • If acute exacerbation was managed at this visit:
+             - If patient received prednisone or hydrocortisone, continue prednisone 40mg daily for a total of 7 days. If sputum increased or colour changed to yellow/green, give amoxicillin2 500mg 8 hourly for 5 days.
+           • Give influenza vaccine 0.5mL IM yearly.
+
+            • If recent exacerbation, treatment adjustment, symptoms worse than usual or not coping as well as before, review monthly. Otherwise review 3-6 monthly.
+            • If no better with treatment after 3 months, discuss/refer.
+              - Refer to Lung Unit to arrange long-term home oxygen therapy if patient is not smoking and still has moderate to severe symptoms (decreased oxygen saturations) despite treatment for ≥ 3 months.
+   1
+       If on lopinavir/ritonavir or atazanavir/ritonavir, avoid fluticasone and discuss/refer instead. 2If severe penicillin allergy (anaphylaxis, urticaria or angioedema.) give instead azithromycin 500mg daily for 3 days.
+
+
+CONTENTS                CONTENTS                                                                                                     CHRONIC          CARDIOMETABOLIC                                                                    MUSCULOSKELETAL
+SYMPTOMS                 CHRONIC            EMERGENCIES                TB                   HIV            HEPATITIS B (HBV)       RESPIRATORY          CONDITIONS           MENTAL HEALTH            EPILEPSY          WOMEN'S HEALTH      DISORDERS      PALLIATIVE CARE
+                       CONDITIONS                                                                                                    DISEASE
+

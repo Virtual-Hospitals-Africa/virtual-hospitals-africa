@@ -1,0 +1,132 @@
+                                                                                                                                                                                                                                                                                  139
+
+
+       Calculate % of predicted PEFR
+       Calculate % of predicted PEFR to help provide routine asthma/COPD care.
+       e.g. 60 year old man with asthma who is 188cm tall.                                                                                                                                 Peak expiratory flow rate - normal values
+                                                                                                                                                                                          For use with EU/EN13826 scale PEF meters only
+                   Measure patient’s PEFR  138. Use the highest of 3 results - this is the
+           Step    'observed PEFR'.
+           1       e.g. his PEFR readings are: 450, 420, 400. Use 450 as the 'observed PEFR'.
+
+                   Plot the patient on the adjacent PEFR graph using                         Step 4
+           Step    height, sex and age.                                                                    Men
+
+            2
+                   If patient a man, look at group of lines next to 'Men'.                                                       Height
+                                                                                                                                 190cm
+           Step    If patient a woman, look at group of lines next                                                               183cm
+
+            3      to 'Women'.
+                   e.g. this patient is a man, look at group of lines next to 'Men'.
+                                                                                           Women
+                                                                                                                                 175cm
+                                                                                                                                 167cm
+                                                                                                                                 160cm
+
+
+
+
+                                                                                                                                                    Predicted PEFR (L/min)
+                   Identify the patient's height and choose the coloured                     Step 5                                                                                                                                              Men
+           Step    line closest to that height.
+            4      e.g. this patient's height is 188cm, choose the red line.                                                     Men
+
+
+
+
+                                                                                         PEF (L/min)
+                                                                                                                                       Height
+                                                                                                                                       190cm
+
+
+                   Identify the patient's age on the bottom axis and
+                                                                                                                                       183cm
+                                                                                                                                       175cm
+
+
+                                                                                                                                                                                                                                                                 Height
+                                                                                                                         Women         167cm
+                                                                                                                                       160cm
+
+
+           Step    draw a line up until it meets the coloured height line
+                   identified in step 4.                                                                                                                                                                                                                         190cm
+            5
+                                                                                                                                       Height
+
+
+                                                                                                                                                                                                                                                                 183cm
+                                                                                                                                       183cm
+                                                                                                                                       175cm
+
+
+                   e.g. this patient is 60 years old
+                                                                                                                                       167cm
+                                                                                                                                       160cm
+
+
+                                                                                                                                                                                                                                                                 175cm
+                                                                                                                                       152cm
+
+                                                                                                           Age (years)
+
+
+
+
+                   From this point on the coloured line, draw a straight                                                                                                                                                                                         167cm
+                                                                                             Step 6                                                                                                                           Women
+           Step    line left until you reach the left axis (labelled Predicted                                                                                                                                                                                   160cm
+                   PEFR). The closest number is the 'predicted PEFR'.
+            6
+                                                                                         ± 590
+
+
+
+
+                   e.g. this patient's 'predicted PEFR' is ± 590 L/min.                                                          Men
+
+
+
+
+                                                                                         PEF (L/min)
+                                                                                                                                       Height
+
+                   Calculate % of predicted PEFR:
+                                                                                                                                       190cm
+                                                                                                                                       183cm
+                                                                                                                                       175cm
+                                                                                                                         Women         167cm
+
+
+
+           Step    observed PEFR ÷ predicted PEFR x 100                                                                                160cm
+
+
+
+
+                                                                                                                                                                                                                                                                 Height
+            7      e.g. 450 ÷ 590 x 100 = 76%.                                                                                         Height
+                                                                                                                                       183cm
+                                                                                                                                       175cm
+                                                                                                                                       167cm
+                                                                                                                                       160cm
+                                                                                                                                       152cm
+                                                                                                                                                                                                                                                                 183cm
+                                                                                                           Age (years)
+                                                                                                                                                                                                                                                                 175cm
+                   Interpret result:                                                                                                                                                                                                                             167cm
+                   • If known asthma and PEFR is < 80% of predicted, asthma is not controlled.                                                                                                                                                                   160cm
+           Step    • If known COPD and PEFR is 50-75% of predicted, COPD is moderate.                                                                                                                                                                            152cm
+            8        If PEFR is < 50% of predicted, COPD is severe.
+                   e.g. this patient whose PEFR is 76% of his predicted PEF has asthma that is not controlled.
+                                                                                                                                                                                                               Age (years)
+
+                                                                                                                                                    Adapted by Clement Clarke for use with EN13826 / EU scale peak flow meters from Nunn AJ Gregg I, Br Med J 1989:298;1068-70
+
+
+
+CONTENTS           CONTENTS                                                                                                                       CHRONIC                    CARDIOMETABOLIC                                                        MUSCULOSKELETAL
+SYMPTOMS            CHRONIC          EMERGENCIES               TB                  HIV                 HEPATITIS B (HBV)                        RESPIRATORY                    CONDITIONS      MENTAL HEALTH       EPILEPSY     WOMEN'S HEALTH         DISORDERS          PALLIATIVE CARE
+                  CONDITIONS                                                                                                                      DISEASE
+

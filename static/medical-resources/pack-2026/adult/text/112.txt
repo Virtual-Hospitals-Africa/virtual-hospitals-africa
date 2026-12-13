@@ -1,0 +1,55 @@
+                                                                                                                                                                                                                                                                      112
+
+                                                                                     Check routine screens and tests according to table and review results:
+    At diagnosis                                                 At 2 weeks                  At 4 weeks and then monthly            At 6 weeks            At 3 months           At 6 months          At 12 months          Other
+    • If not yet done: send second sputum sample for             • If pulmonary TB:          • If pulmonary TB: 1 sputum            If on LZD: FBC,       • If previously       • Chest x-ray        • If previously       • If on ETO or PAS: TSH
+      DR-TB reflex testing                                         1 TB smear and              for TB smear and culture             differential            negative: HIV       • If previously        negative: HIV         3 monthly
+    • ECG, chest x-ray                                             culture                   • If on BDQ, CFZ, MFX or               count, vision,           124                 negative: HIV         124               • If unwell: chest x-ray, ALT,
+    • Vision (Snellen/tumbling E chart)                          • If on LZD: FBC              DLM: ECG                             hands and feet        • If on ETO or           124              • If on ETO or          creatinine, potassium,
+    • Pregnancy test                                               with differential         • If on LZD: FBC with                                          PAS: TSH            • If on ETO or         PAS: TSH              magnesium
+    • Hands and feet (peripheral neuropathy)                       count, vision,              differential count, vision,                                                        PAS: TSH                                 • If PLHIV: do routine tests
+    • Fingerprick glucose, HbA1c (if known diabetes)               hands and feet              hands and feet                                                                                                                 127
+    • FBC1 with differential count                               • If on BDQ, CFZ,           • If on BDQ: ALT                                                                                                              • If patient was on short
+    • HBsAg, Anti-HCV antibody                                     MFX or DLM: ECG           • If on amikacin: audiometry                                                                                                    regimen: review clinically and
+    • ALT and bilirubin, creatinine, potassium,                                                (hearing test), creatinine,                                                                                                   do TB smear and culture 6 and
+      magnesium, TSH (if starting PAS/ETO)                                                     potassium, magnesium                                                                                                          12 months after treatment
+    • If PLHIV: CD4, viral load                                                                                                                                                                                              completion
+    • If starting amikacin: audiometry (hearing test)            If not improving or remains unwell despite treatment, request phenotypic DST on latest positive culture and discuss with TB expert.
+
+    Assess                               Note
+    TB smear and culture                 • If initial culture negative, send new sample for DR-TB reflex testing (smear, DST, culture).
+                                         • If month 3 smear/culture positive or previous negative smear/culture becomes positive: assess adherence, review all sputum results and request extended phenotypic DST on latest culture
+                                           positive specimen. Present to NCAC  200 as soon as possible to advise on regimen. Consider referral for surgical assessment.
+    DR TB reflex test                    • When a sample is submitted for DR-TB reflex testing, the lab will automatically do:
+                                           - Genotypic DST: XDR cartridge providing INH and FLQ results, and Targeted next-generation sequencing (tNGS) providing BDQ, LZD, RIF, INH and FLQ results.
+                                           - Phenotypic DST: for BDQ, LZD, Pa and INH (only if INH is sensitive on TB-NAAT) once the culture is positive.
+                                         • Genotypic test results should be available as follows: XDR cartridge within 3 days and tNGS within 10-14 days.
+                                         • If discordant/heteroresistant results: discuss with lab, send new sputum sample for DR-TB: reflex DST testing if lab requests, continue current treatment and present to PCAC/NCAC  200.
+    Chest x-ray                          If chest x-ray worse despite treatment, discuss with TB expert/helpline or PCAC/NCAC  200.
+    ECG                                  Calculate QTcF2. If ≥ 450ms:
+                                         • If symptoms (chest pain, palpitations, dizziness or faintness), discuss with specialist or refer to hospital same day.
+                                         • If no symptoms:
+                                           - If QTcF < 470ms: continue treatment and routine ECG monitoring.
+                                           - If QTcF 470-499ms: repeat ECG at rest same day to confirm. Check potassium, magnesium and TSH and treat if abnormal. Check for medications that prolong QT interval3 and discuss with TB
+                                              expert/helpline or PCAC/NCAC  200. Repeat ECG weekly until QTcF < 470ms.
+                                           - If QTcF ≥ 500ms: repeat ECG at rest same day to confirm. Check potassium, magnesium and TSH and treat if abnormal. Stop all medications that prolong QT interval3 including RR-TB
+                                              medications (moxifloxacin, delamanid, clofazimine, bedaquiline). Discuss with TB expert/helpline or PCAC/NCAC  200.
+    Audiometry (hearing test)            If on amikacin and any changes to hearing, stop amikacin and discuss possible medication substitutions with PCAC/NCAC  200.
+    Vision                               If change in visual acuity (> 2 line drop on Snellen/tumbling E chart/change in colour vision), refer to eye specialist same day if possible. If not possible stop linezolid/ethambutol and present
+                                         to PCAC /NCAC  200.
+    Hands and feet                       If constant burning pain, pins/needles or numbness (may be worse at night): if diabetes  145. If on linezolid, discuss with TB expert/helpline/PCAC/NCAC  200
+                                                                                                           Continue to review test results 113.
+
+                                   BDQ - bedaquiline; CFZ - clofazimine; DLM - delamanid; ETO - ethionamide; LFX - levofloxacin; LZD - linezolid; Pa - pretomanid; PAS - para-aminosalicyclic acid; MFX - moxifloxacin;
+                                                                            BPaL - bedaquiline, pretomanid, linezolid; BPaL-L- bedaquiline, pretomanid, linezolid, levofloxacin
+   1
+     A point of care Hb can be done prior to taking the FBC to prevent delay in starting RR-TB treatment. It does not replace the FBC test. 2QTcF is QT interval corrected for heart rate: online calculator (Fridericia's formula) can be accessed via www.mdcalc.
+   com/corrected-qt-interval-qtc or calculate manually: QTcF = QT/(60/heart rate)0.33. 3Medications that may prolong QT interval include: anti-arrhythmics (e.g amiodarone), chlorphenamine, antipsychotics (e.g haloperidol), macrolide antibiotics (e.g
+   azithromycin), fluoroquinolone antibiotics (e.g ciprofloxacin, levofloxacin, moxifloxacin) and antifungal drugs (e.g fluconazole). Consult the South African Medicines Formulary (SAMF) or crediblemeds at www.crediblemeds.org to check medications that
+   prolong QT interval.
+
+
+CONTENTS            CONTENTS                                                                                                   CHRONIC          CARDIOMETABOLIC                                                                      MUSCULOSKELETAL
+SYMPTOMS             CHRONIC            EMERGENCIES               TB                   HIV            HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS          MENTAL HEALTH            EPILEPSY         WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                                  DISEASE
+

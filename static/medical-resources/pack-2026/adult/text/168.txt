@@ -1,0 +1,53 @@
+                                                                                                                                                                                                                                                                               168
+
+                                                                                                     Treat the patient with epilepsy according to type of seizure
+
+                                                                                             Generalised                                                                                                                 Focal                          Unknown/
+                                                                                                                                                                                                                                                       unclassified
+                                                                                         Any of:                                                                                                                  Any of:                              or combined
+                                                                        • Pregnant                                                                                                                • PLHIV on ART                                        generalised
+                                                                        • Woman of child-bearing potential                                                                                        • Woman of child-bearing potential/                  and focal or
+                                                                                                                                                                                                    pregnant                                            generalised
+                                Yes: treat according to type of seizure                                                    No: treat according to type of seizure                                                                                       myoclonic
+                                                                                                                                                                                                           Yes                           No
+                  Absence:                Tonic-clonic, atonic, clonic or tonic seizures                  Tonic-clonic, atonic, clonic or tonic seizures                     Absence:                                                                      Discuss
+             • First line:               • First line:                                                  • First line:                                                    • First line:            • First line:               • First line:              treatment
+               - Lamotrigine               - Lamotrigine if low risk1 or                                  - Lamotrigine if low risk1 or                                    - Valproate              - Lamotrigine               - Lamotrigine            plan with
+             • Second line:                - Levetiracetam if high risk2                                  - Levetiracetam if high risk2                                  • Second line:           • Second line:              • Second line:             specialist.
+               - Levetiracetam           • Second line:                                                 • Second line:                                                     - Lamotrigine            - Levetiracetam             - Levetiracetam or
+                                           - Whichever drug was not used as first line                    - Whichever drug was not used as first line                                                                           - Carbamazepine
+                                             or                                                             or
+                                           - Combination of the two drugs                                 - Valproate
+
+        Medication                 Dose                                                                     Notes                                                                                 Side effects
+        Lamotrigine               • Starting dose:                                                                                                   1
+                                                                                                            • Use if: focal, tonic-clonic (low risk ) or absence seizures                         • Urgent: rash (Stevens-Johnson Syndrome)  82.
+                                     - Week 1 and 2: 25mg daily                                             • Preferred anticonvulsant if on ART.                                                 • Self-limiting: nausea, vomiting, blurred/double vision, dizziness,
+                                     - Week 3 and 4: 25mg 12 hourly                                         • If on lopinavir/ritonavir or atazanavir/ritonavir: consider switch to                 drowsiness, insomnia, fatigue.
+                                     - Increase by 50mg every 1-2 weeks until controlled                      dolutegravir. If unable to switch, doctor to assess need to increase
+                                   • Usual maintenance dose: 50-100mg 12 hourly (or                           the dose of lamotrigine.
+                                     100-200mg daily)                                                       • May also interact with paracetamol, rifampicin, other
+                                   • Maximum dose: 250mg 12 hourly                                            anticonvulsants, oral contraceptive: check SAMF or discuss with
+                                                                                                              MIC  200.
+                                   • If switching from sodium valproate:                                    • If known liver or kidney disease, discuss with specialist.
+                                   • Continue sodium valproate while starting lamotrigine.                  • If pregnant, lamotrigine may need to be increased. Do plasma
+                                   • Titrate lamotrigine up slowly:                                           concentrations (if available) and discuss dose adjustments with a
+                                     - Week 1 and 2: 25mg on alternate days                                   specialist.
+                                     - Week 3 and 4: 25mg daily                                             • If treatment is interrupted for > 1 week, titrate up again using
+                                     - Week 5: 25mg 12 hourly                                                 starting dose.
+                                     - Week 6: 25mg in the morning and 50mg at night
+                                     - Week 7: 50mg 12 hourly
+                                   • Once on full dose of lamotrigine, slowly reduce sodium
+                                     valproate dose over 4-6 weeks until stopped.
+
+
+
+
+   1
+       Low-risk: infrequent seizures, no previous hospitalisation for seizures, no history of status epilepticus. 2High-risk: frequent seizures, previous history of hospitalisation for seizures, previous history of status epilepticus.
+
+
+CONTENTS                CONTENTS                                                                                                          CHRONIC          CARDIOMETABOLIC                                                                       MUSCULOSKELETAL
+SYMPTOMS                 CHRONIC             EMERGENCIES                 TB                    HIV             HEPATITIS B (HBV)        RESPIRATORY          CONDITIONS            MENTAL HEALTH             EPILEPSY           WOMEN'S HEALTH      DISORDERS          PALLIATIVE CARE
+                       CONDITIONS                                                                                                         DISEASE
+

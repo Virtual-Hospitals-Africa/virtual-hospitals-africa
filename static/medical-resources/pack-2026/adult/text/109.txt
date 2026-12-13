@@ -1,0 +1,45 @@
+                                                                                                                                                                                                                                     109
+
+                                                                                    Treat the patient with DS-TB or INH-resistant TB and HIV
+       • If already on dolutegravir-based ART regimen and starting TB treatment: increase DTG dose to 50mg 12 hourly. If on TLD or ALD fixed dose combination tablet, add DTG 50mg 12 hours after TLD
+         or ALD dose. Continue this dose until 2 weeks after TB treatment completed.
+       • If already on TB treatment:
+         - If starting ART (patient has never been on ART): consider TEE (TDF + FTC + EFV) or DTG based regimen  129. If starting a DTG based regimen, add DTG 50mg 12 hours after TLD or ALD
+            dose. Continue this dose until 2 weeks after TB treatment completed.
+         - If re-starting ART: start DTG based regimen  129, add DTG 50mg 12 hours after TLD or ALD dose. Continue this dose until 2 weeks after TB treatment completed.
+       • If on atazanavir/ritonavir or darunavir/ritonavir, check if eligible to switch to DTG  132. If not eligible, discuss with experienced ART clinician or HIV hotline  200 to switch rifampicin to rifabutin.
+         - Do FBC + differential count monthly, while on rifabutin. If Hb or neutrophil count low discuss with experienced ART clinician or HIV hotline  200.
+       • If on lopinavir/ritonavir, check if eligible to switch to DTG  132. If not eligible, doctor to increase lopinavir/ritonavir dose gradually:
+         - After 1 week of TB treatment, increase lopinavir/ritonavir to 600/150mg (3 tablets) 12 hourly for 1 week.
+         - Then increase lopinavir/ritonavir to 800/200mg (4 tablets) 12 hourly. Continue this dose until 2 weeks after TB treatment completed.
+         - Monitor for liver problem (jaundice, abdominal pain, vomiting) and check ALT if symptomatic. If symptomatic with ALT > 120, or asymptomatic with ALT ≥ 200, refer.
+         - If lopinavir/ritonavir not tolerated, discuss with experienced ART clinician or HIV hotline  200 to switch rifampicin to rifabutin.
+
+
+
+
+                                                                                        Look for and manage TB treatment side effects
+    Side effect                 Likely cause                   Management
+    Jaundice                    Most TB medications            Stop all medications and refer to hospital same day.
+    Nausea, vomiting,           Most TB medications            • Check ALT and review result within 24 hours:
+    abdominal pain                                               - If ALT > 120, stop all medications and refer to hospital same day.
+                                                                 - If ALT 50-120, assess for possible causes, consider interrupting treatment and repeat ALT within 1 week. If unsure, discuss or refer.
+                                                               • If nausea/vomiting: advise to take medication with meals or take treatment at night. If significant nausea/vomiting, give metoclopramide 10mg
+                                                                 30 minutes before TB medication.
+    Skin rash/itch              Most TB medications            Assess and manage  82.
+    Seizures                    Levofloxacin, isoniazid        Manage seizure  20 and refer to hospital same day.
+    Psychosis                   Levofloxacin, isoniazid        Manage psychosis  36 and discuss/refer to hospital same day.
+    Change in vision            Ethambutol, rifabutin          Stop ethambutol or rifabutin and refer to eye specialist same day.
+    Painful red eye with        Rifabutin                      Stop rifabutin and refer to eye specialist same day.
+    sensitivity to light
+    Joint pain                  Pyrazinamide, levofloxacin     Give ibuprofen 400mg 8 hourly as needed with/after food for up to 5 days (avoid if peptic ulcer, asthma, hypertension, heart failure or kidney disease, pregnant).
+    Orange urine                Rifampicin                     Reassure this is normal while taking rifampicin.
+    Pain/numbness of feet       Isoniazid                      Peripheral neuropathy likely  81.
+
+
+
+
+CONTENTS           CONTENTS                                                                                     CHRONIC      CARDIOMETABOLIC                                                             MUSCULOSKELETAL
+SYMPTOMS            CHRONIC      EMERGENCIES              TB                HIV          HEPATITIS B (HBV)    RESPIRATORY      CONDITIONS        MENTAL HEALTH         EPILEPSY        WOMEN'S HEALTH       DISORDERS        PALLIATIVE CARE
+                  CONDITIONS                                                                                    DISEASE
+

@@ -1,0 +1,56 @@
+                                                                                                                                                                                                                                                          10
+
+
+                                                                                              PRESCRIBE RATIONALLY                                                                                                           Scan QR code
+                                                                                                                                                                                                                              to download
+                                                                                                                                                                                                                           Medsafety App to
+                                                                                                   Assess the patient needing a prescription                                                                               report medication
+       Assess                    Note                                                                                                                                                                                        adverse events
+       Diagnosis                 Confirm patient's diagnosis, ensure the medication is necessary and that it's benefits outweigh the risks.
+       Dose                      Check that patient is on correct medication dose for weight.
+       Other conditions          If necessary, adjust the dose (e.g. hydrochlorothiazide in liver disease; tenofovir in kidney disease) or change medication (e.g. avoid ibuprofen in hypertension/asthma).
+       Other medications         Check all medication (prescribed, over-the-counter, herbal) is necessary and for possible interactions, especially if on hormonal contraceptive or treatment for TB/HIV/epilepsy.
+       Allergies                 If known allergy or previous bad reaction to medication, record in patient's notes and discuss alternative with doctor.
+       Age                       If > 65 years, consider lowering the dose or frequency of medication. Discuss with doctor if patient on diazepam, amitriptyline, codeine, ibuprofen, amlodipine or fluoxetine or is using ≥ 5
+                                 medications.
+       Pregnant/breastfeeding    If pregnant or breastfeeding, check if medication is safe. Ensure patient receives routine antenatal care  177.
+       Response to treatment     • If patient's condition does not improve, first exclude poor adherence, then consider changing treatment or an alternative diagnosis.
+                                 • Check for side effects and report medication reactions via: the MedSafety App (scan the QR code for download) or using an Adverse drug reaction reporting form1. Email form to adr@sahpra.org.za.
+
+                                                                                        Advise the patient needing a prescription
+          • Explain when and how to take the medication and what to do if side effects occur. Ask patient to repeat your explanation to ensure s/he understands how to take the medication.
+          • Ensure patient knows the generic name of all his/her medication. Advise patient to ask prescriber/pharmacist if s/he does not understand a change to regular medication.
+          • Educate on the importance of adherence and that not adhering to medication may lead to relapse or worsening of the condition and in some instances, resistance to medication.
+          • Over-the-counter medications and herbal treatments may interfere with prescribed medication. Encourage patient to discuss with prescriber before using them.
+
+                                                                                             Treat the patient needing a prescription
+          • Ensure appropriate prescriber writes prescription:
+            - Orange-highlighted medications may be prescribed by a doctor or a nurse according to his/her scope of practice.
+            - Purple-highlighted medications may be initiated by a doctor and continued by a nurse according to his/her scope of practice.
+            - Blue-highlighted medications may be prescribed by a doctor only.
+          • Consult the South African Medicines Formulary (SAMF) or MIC helpline (021) 406 6829 if unsure about medicine choice and dosing, side-effects or drug interactions.
+          • If medications listed in APC are not available, check Therapeutic Class list2 and local formulary to identify specific medicine that has been approved for use in your facility.
+          • Once patient stable on chronic medication and agrees to be registered for Central Chronic Medicines Dispensing and Distribution (CCMDD) programme, check if patient is eligible: patient is adherent
+            to medication, does not need frequent follow up clinic visits, and has a valid ID/passport/asylum seeker number.
+          • Help patient select a pick up point (PuP) or consider home delivery, if available.
+          • Inform patient that they can nominate up to two people (older than 12 years) to collect medication on their behalf.
+          • Create a 6-month repeat prescription: use the SyNCH digital system (scan QR code) or complete the official national CCMDD paper form. Write neatly and include the following on the prescription:
+            - Patient's name, surname, age, weight, gender, ID/passport/asylum number, address, contact number
+            - Health facility information and clinic folder number
+            - Generic name of medication in full including dose, strength, frequency, route, quantity, number of repeats, known allergies
+            - Dispensing cycle3                                                                                                                                                               Scan QR code to
+            - Prescriber's name, qualifications, designation, practitioner number, signature and prescription date                                                                             access SyNCH
+            - Name and signature of dispenser, date of issue
+          • Ensure the Next Scheduled Date (NSD) is correct by using the NSD calendar. Record NSD on prescription and patient’s CCMDD medicine collection card.
+          • Assess patient every 6 months for clinical review and to renew prescription.
+
+   Adverse drug reaction reporting form available from clinic pharmacy or accessed via: www.sahpra.org.za. 2Primary Health Care Essential Medicines List, latest edition accessed via: www.health.gov.za/nhi-edp-stgs-eml. 3The number of months of
+   1
+
+   medication supplied at each collection, as decided by the prescriber. For example: 3MMD means three months supply is issued at the health facility followed by a 3-month collection at PuP/home delivery.
+
+
+CONTENTS            CONTENTS                                                                                              CHRONIC         CARDIOMETABOLIC                                                                  MUSCULOSKELETAL
+SYMPTOMS             CHRONIC          EMERGENCIES               TB                 HIV           HEPATITIS B (HBV)      RESPIRATORY         CONDITIONS         MENTAL HEALTH           EPILEPSY        WOMEN'S HEALTH         DISORDERS         PALLIATIVE CARE
+                   CONDITIONS                                                                                             DISEASE
+

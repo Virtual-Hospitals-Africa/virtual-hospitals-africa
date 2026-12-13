@@ -78,6 +78,7 @@
     (clinical_finding (snomed_concept "Patient immunocompromised" "finding"))
     (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder"))
     (clinical_finding (snomed_concept "Copies of human immunodeficiency virus ribonucleic acid above reference range" "finding"))
+    (clinical_finding (snomed_concept "Noncompliance with antiretroviral medication regimen" "finding"))
     (clinical_finding (snomed_concept "Malignant neoplastic disease" "disorder"))
     (clinical_finding (snomed_concept "Transplant present" "finding"))
     (clinical_finding (snomed_concept "Pregnancy" "finding"))

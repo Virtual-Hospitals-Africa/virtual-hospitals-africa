@@ -1,0 +1,57 @@
+                                                                                                                                                                                                                                                              185
+
+
+                                                       PREVENT COMMUNICABLE INFECTIONS IN THE NEWBORN
+                                                       Assess and manage the newborn exposed to HIV, TB, hepatitis B or syphilis. If exposed to HIV, assess and manage further  186.
+
+                                                          Assess the newborn exposed to TB, or the newborn who tests positive for HIV, for TB preventive treatment (TPT)
+                                       Was baby born to patient or household contact with TB and any of: diagnosed with TB ≤ 2 months before delivery, poor clinical response to TB treatment,
+                                                                      TB smear/TB culture positive/unknown at delivery, diagnosed with TB soon after delivery?
+
+                                                             Yes                                                                                                   No. What is baby's HIV status?
+
+                                                                                                                                                              Baby HIV positive                                                      Baby HIV
+                                                                                                                                                                                                                                     negative
+                                       • If x-ray available, do anterior-posterior (AP) and lateral chest x-ray on baby and arrange doctor review.
+                                       • Does baby have any of: respiratory rate > 60, breathing problem, feeding problem, birth weight < 2500g/premature, abdominal                                                            No need for TPT.
+                                         distension/enlarged liver/spleen, jaundice, weight loss > 10%, appears unwell/lethargic?                                                                                               Give routine care.
+
+                         Yes                                                                   No. Treat further according to TB exposure history and HIV status:
+
+               Congenital TB likely                                                                    TB exposed                                                                      HIV positive not TB exposed
+            • Refer urgently and                                        • Give BCG vaccine if not yet given.                                                                          • Give BCG vaccine if not yet
+              notify1.                                                  • If exposed to drug-resistant TB, discuss with TB expert/hotline  200.                                        given.
+            • Give BCG once baby                                                                                                                                                      • Start 6H and pyridoxine
+              well/at discharge from                       HIV unexposed                                       HIV positive or HIV exposed on nevirapine                                at 14 weeks routine care visit.
+              hospital.                        • Give 3RH and pyridoxine and                    • Give 6H and pyridoxine and review after 1 month  101.                          • Repeat BCG2 after completing
+                                                 review after 1 month  101.                      • Repeat BCG2 after completing TPT3:                                                  TPT3 once stable on ART with
+                                               • Repeat BCG2 after completing TPT.                  - If HIV positive, repeat BCG once stable on ART with CD4 >25%.                     CD4 > 25%.
+
+
+                                                                                  Manage the baby born to patient with hepatitis B infection
+           • Arrange delivery at a facility that stocks immunoglobulin (HBIG) and the monovalent hepatitis B vaccine:
+             - Give hepatitis B immunoglobulin (HBIG) 200IU IM and hepatitis B vaccine 0.5mL (10mcg/0.5mL) IM, as soon after delivery as possible, within 24 hours.
+           • Continue routine hepatitis B immunisations at 6, 10, 14 weeks and 18 months.
+                                        Arrange follow up when baby is 9 months old. Take blood from baby for hepatitis B surface antigen (HBsAg) and hepatitis B surface antibodies (HBsAbs):
+
+                       HBsAg positive                              HBsAg negative and HBsAbs positive (HBsAb titre ≥ 10)                                    HBsAg negative and HBsAbs negative (HBsAb titre <10)
+               Baby has hepatitis B infection,                             Baby has immunity against hepatitis B.                               Repeat hepatitis B vaccine 0.5mL (10mcg/0.5mL) IM at this visit and again in 1 month.
+                      refer and notify1.                              Reassure parent/carer, no further testing needed.                                 Then repeat HBsAbs test 1 month later. If HBsAbs still negative, refer.
+
+
+                                                                                            Manage the baby born to patient with syphilis
+           • If rash (peeling rash, red/blue spots or bruising especially on soles and palms), jaundice, pallor (pale conjunctiva/palms of hands), distended abdomen, swelling, birth weight < 2500g, runny nose,
+             respiratory distress, hypoglycaemia, congenital syphilis likely. Refer urgently and notify1 within 7 days.
+           • If none of above and any of the following, congenital syphilis still likely. Give baby single dose benzathine benzylpenicillin 50 000 units/kg IM into outer thigh, and discuss/refer:
+              1) Patient received < 3 doses of benzathine benzylpenicillin injections                              3) > 14 day delay between maternal doses of benzathine benzylpenicillin
+              2) Patient received antibiotic other than benzathine benzylpenicillin to treat syphilis              4) Baby delivered within 30 days of patient receiving last dose of benzathine benzylpenicillin
+   1
+       Complete notifiable medical conditions (NMC) case notification form and send to NMCsurveillanceReport@nicd.ac.za or notify electronically: www.nicd.ac.za/nmc-overview/notification-process. 2Give BCG vaccination 24 hours after the last TPT dose.
+   3
+       Continue TPT until infant is eligible to receive BCG.
+
+
+CONTENTS               CONTENTS                                                                                              CHRONIC        CARDIOMETABOLIC                                                                  MUSCULOSKELETAL
+SYMPTOMS                CHRONIC          EMERGENCIES               TB                 HIV           HEPATITIS B (HBV)      RESPIRATORY        CONDITIONS          MENTAL HEALTH          EPILEPSY         WOMEN'S HEALTH        DISORDERS          PALLIATIVE CARE
+                      CONDITIONS                                                                                             DISEASE
+

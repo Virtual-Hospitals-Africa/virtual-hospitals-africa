@@ -1,0 +1,54 @@
+                                                                                                                                                                                                                                                    135
+
+
+                                                                                             CHRONIC HEPATITIS B (HBV)
+                                                                          Test for hepatitis B infection: send blood routinely for hepatitis B surface antigen (HBsAg) if:
+                                                       • HIV positive starting ART                                               • Contact1 of person known with hepatitis B infection
+                                                       • Patient starting pre-exposure prophylaxis (PrEP)                        • Pregnant (at booking visit)
+
+                                     • If patient has any of: yellow skin or eyes (jaundice), nausea/vomiting, dark urine, pale stools, severe itchy skin with no rash or confusion, refer same day.
+                                     • If not done already, also test for HIV  124 and syphilis  66. Manage further according to HBsAg result:
+
+                                                                        HBsAg positive                                                                                                          HBsAg negative
+
+                                                 Patient has chronic hepatitis B infection                                                                      Has patient been fully immunised previously with documented evidence of
+           • Notify within 7 days via NMC App (download from NICD website/app store) or www.nicd.ac.za/nmc-overview/                                                             receiving 3 doses of hepatitis B vaccine?
+             notification-process.
+           • Educate that hepatitis B spreads via blood and sexual fluids. Advise patient to:                                                                           Yes                                            No
+             - Use condoms reliably and encourage partner/s to test.
+             - Avoid sharing toothbrushes, razors or needles and advise household contact/s and needle-sharing/sexual
+               contact/s to test.                                                                                                                                    No further                  If hepatitis B vaccine available, send blood for
+           • Also screen for hepatitis C: send blood for anti-HCV (EIA-antibody). If positive, refer.                                                            treatment needed.                   hepatitis B surface antibodies (HBsAbs):
+           • Manage further according to pregnancy status:
+                                                                                                                                                                                                    HBsAbs ≥10                   HBsAbs <10
+                                       Pregnant woman                                                     Non-pregnant woman or man
+                                                                                                                                                                                                 Patient is immune,            Give 3 doses of
+                       Discuss with doctor/specialist experienced in                                • If HIV positive: start/continue ART                                                             no further                 hepatitis B
+                        managing hepatitis infection in pregnancy:                                    (usually as a fixed dose combination):                                                     treatment needed.             vaccine 1mL IM
+         • If HIV positive: start/continue ART (usually as a fixed dose                               - If eGFR > 50, include tenofovir                                                                                       at 0, 1 month and
+           combination):                                                                                 disoproxil fumarate (TDF) in regimen                                                                                     6 months.
+           - If eGFR > 50, include tenofovir disoproxil fumarate (TDF) in                             - If eGFR 30-50, include tenofovir
+              regimen                                                                                    alafenamide (TAF) in regimen
+           - If eGFR 30-50, include tenofovir alafenamide (TAF) in regimen                            - If eGFR < 30, refer.
+           - If eGFR < 30, refer.                                                                   • If HIV negative: refer to doctor to
+         • If HIV negative: consider need for oral PrEP: tenofovir/                                   manage further.
+           emtricitabine (TDF/FTC)  119, which will function as treatment
+           to prevent transmission of hepatitis B to baby.
+           - Advise patient not to stop treatment without discussing with
+              doctor first.
+         • Arrange delivery at facility where hepatitis B immunoglobulin
+           (HBIG) and hepatitis B monovalent vaccine available  185.
+           - Ensure baby receives vertical transmission prevention (VTP)
+              after delivery.
+
+
+                                                                                         Manage the baby born to mother with hepatitis B infection 185.
+
+   1
+       Contact refers to asymptomatic household contact or needle-sharing/sexual partner of person known with hepatitis B (HBsAg-positive).
+
+
+CONTENTS               CONTENTS                                                                                              CHRONIC          CARDIOMETABOLIC                                                           MUSCULOSKELETAL
+SYMPTOMS                CHRONIC          EMERGENCIES               TB                  HIV           HEPATITIS B (HBV)     RESPIRATORY          CONDITIONS        MENTAL HEALTH      EPILEPSY         WOMEN'S HEALTH       DISORDERS       PALLIATIVE CARE
+                      CONDITIONS                                                                                             DISEASE
+

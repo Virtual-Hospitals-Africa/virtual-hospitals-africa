@@ -40,6 +40,7 @@ jaundice, unwell/malaise/fatigue/body pain.
 | On ART/TB medication/co-trimoxazole/TPT? | Not modelled: the branch only routes management (refer, MIC hotline, switch ART) | — |
 | AHR likely (131) | Cross-reference to page 131, not modelled here | — |
 | ALT or eosinophil count raised | Not representable (no lab-value unit or observable in the language); routing to MIC hotline is management | — |
+| Serious drug reaction likely (page 82 red box) | Generalised rash **and** new medication ≤ 3 months **and** any of page 82's features | `Diagnose probable serious drug reaction` |
 | Fixed drug eruption likely | Drug rash **and** hyperpigmentation of skin **and** macule of skin (dark, flat spots). "Round", "anywhere on body" and the "often" itchy/red-edged start are not encoded; the "No" branch condition is not encoded | `Diagnose probable fixed drug eruption` |
 | Advise/return/refer/discuss | Management | — |
 

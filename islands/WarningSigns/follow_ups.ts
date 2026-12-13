@@ -3,6 +3,8 @@ import { parseSExpressionAsInsertableFinding } from '../../shared/parseSExpressi
 import { evaluationFullDisplay, findingFullDisplay } from '../../shared/patient_records.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { NoneOfTheAboveFindingsPostBody } from '../../shared/none_of_the_above_findings_post.ts'
+import { TaskGroupsResponse, taskGroupsUrl } from '../../shared/task_groups.ts'
+import uniq from '../../util/uniq.ts'
 import { CheckedWarningSign, sameSign } from './shared.ts'
 import { diagnosisToEvaluation, strongestDiagnosisEffect } from '../../shared/diagnosis.ts'
 import { Lang } from '../../shared/s_expression_schemas.ts'
@@ -187,4 +189,50 @@ export function noneOfTheAboveRequests(
     task_description,
     s_expressions: `(${[...s_expressions].join(' ')})`,
   }))
+}
+
+export type FollowUpRoutes = {
+  await_rules_processed: string // .../open_encounter/await_rules_processed
+  task_groups: string // .../open_encounter/task_groups
+}
+
+// The tasks the groups check for, answered or not
+export function knownTaskIds(groups: FollowUpGroup[]): string[] {
+  return uniq(groups.flatMap((group) => group.findings_to_check_for.flatMap((finding) => finding.task_ids)))
+}
+
+/*
+  The open check_for groups the rules have raised that the page doesn't show yet: once every
+  listener has run, so that a rule a No satisfied (an (and X (no Y)) task, a possible diagnosis
+  ruled out) has had its say, the groups of the tasks not among `known_task_ids`.
+*/
+export async function fetchNewFollowUpGroups(routes: FollowUpRoutes, known_task_ids: string[]): Promise<FollowUpGroup[]> {
+  const processed = await fetch(routes.await_rules_processed, { headers: { accept: 'application/json' } })
+  if (!processed.ok) throw new Error(`await_rules_processed responded ${processed.status}: ${await processed.text()}`)
+
+  const response = await fetch(taskGroupsUrl(routes.task_groups, { type: 'check_for', status: 'open', omit: known_task_ids }), {
+    headers: { accept: 'application/json' },
+  })
+  if (!response.ok) throw new Error(`task_groups responded ${response.status}: ${await response.text()}`)
+  const { groups }: TaskGroupsResponse = await response.json()
+  return groups
+}
+
+/*
+  Folds in the groups fetchNewFollowUpGroups found. The page may have learnt of some of their
+  tasks while the request was in flight, from a dry run say, so a finding is only added when a
+  task checking for it is still unknown, and a group only when something is left of it and the
+  page doesn't already hold one with its key.
+*/
+export function withNewFollowUpGroups(groups: FollowUpGroup[], new_groups: FollowUpGroup[]): FollowUpGroup[] {
+  const known_task_ids = new Set(knownTaskIds(groups))
+  const keys = new Set(groups.map((group) => group.key))
+  const additions = new_groups
+    .filter((group) => !keys.has(group.key))
+    .map((group) => ({
+      ...group,
+      findings_to_check_for: group.findings_to_check_for.filter((finding) => finding.task_ids.some((task_id) => !known_task_ids.has(task_id))),
+    }))
+    .filter((group) => group.findings_to_check_for.length)
+  return [...groups, ...additions]
 }

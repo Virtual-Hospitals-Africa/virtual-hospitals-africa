@@ -1,0 +1,60 @@
+                                                                                                                                                                                                                                                                        108
+
+                                                                                        Advise the patient with DS-TB or INH-resistant TB
+           • Provide TB counselling and refer for community or workplace adherence support.                                                                                                                   78
+           • Educate about TB treatment side effects  109 and advise to return promptly should they occur.
+           • Educate about infection control: adequate ventilation/open windows (if area is not well ventilated, to wear a face mask), cough/sneeze into upper sleeve or elbow. Wash hands with soap or use
+             sanitiser regularly.
+           • If patient smear positive, advise to stay away from work for 2 weeks, give patient a medical certificate and an appointment date for return to work assessment.
+           • Alert to the risks of smoking  164 and alcohol/drugs and support patient to change  199. If patient chooses to continue, advise safe alcohol use  165 and to continue taking TB medication daily.
+           • Give enhanced adherence support to the patient with poor adherence  195. Educate on the importance of adherence and the risks of resistance.
+
+                                                                                          Treat the patient with DS-TB or INH-resistant TB
+            • If patient pregnant, has alcohol use disorder, or has diabetes, epilepsy or BMI < 18.5: give pyridoxine 25mg daily until TB treatment completed.
+            • Decide treatment duration:
+                                                       Pulmonary TB                                                                                                            Extrapulmonary TB
+
+                                         INH-resistant TB                                            DS-TB                  • Hilar lymphadenopathy          • Pericardial TB             • TB meningitis       • TB spine/bone/joint • Miliary TB
+                                                                                                                            • TB lymphadenitis               • Abdominal TB
+              • Give treatment for 6 months from date levofloxacin added.                                                   • Pleural effusion                                                        Give a total of 9 months treatment as
+              • If extensive disease, refer to drug-resistant TB health facility.                                                                                                                         guided by doctor/specialist.
+                                                                                                                    Give total of 6 months TB treatment.
+            • If drug-sensitive TB (DS-TB):
+                                                                                                                                                                                                              Dose according to weight and
+                               Give intensive phase rifampicin/isoniazid/pyrazinamide/ethambutol (RHZE) daily for 8 weeks (see table).                                                                    adjust as weight increases
+                                                                                                                                                                                                                      RHZE (150/75/400/275mg)
+                                    Baseline smear positive                                          Baseline smear negative                          No baseline smear done
+                                   Check week 7 smear result:                                                                                                                                              25-37kg    2 tablets
+                                                                                                                                                                                                           38-54kg    3 tablets
+                   Smear positive                           Smear negative
+                                                                                                                                                                                                           55-70kg    4 tablets
+               Manage the patient                                                Are TB symptoms improving and the patient gaining weight?                                                                 ≥ 71kg     5 tablets
+                 with a positive
+               week 7 smear 110.                                   Yes                                                                          No                                                                   RH
+                                                      Change to continuation phase                            • Look for explanation: if difficulty with adherence  195,                                  25-37kg    2 tablets (150/75mg)
+                                                Give rifampicin + isoniazid (RH) daily until                  alcohol/drug use  165, stress/anxiety/depression  98 or
+                                                     TB treatment completed (see table).                        treatment side effects  109.                                                              38-54kg    3 tablets (150/75mg)
+                                                                                                              • Refer to doctor for assessment and to discuss with TB expert/                              ≥ 55kg     2 tablets (300/150mg)
+                                                                                                                PCAC.
+                                                                                                              • If doctor not available, refer to hospital for further investigation.                                 Levofloxacin
+
+            • If INH-resistant TB:                                                                                                                                                                         30-45kg    750mg
+              - Give RHZE and levofloxacin daily, for 6 months (see table). If isoniazid contraindicated give individual drugs daily as follows:                                                         ≥ 46 kg    1000mg
+                rifampicin 10mg/kg + pyrazinamide 25mg/kg + ethambutol 15mg/kg + levofloxacin 750-1000mg for 6 months.
+
+
+
+                                                          Review the patient with DS-TB or INH-resistant TB at 2 weeks, 4 weeks then monthly and at 23 weeks
+           • If stable review monthly during intensive phase, then if patient well arrange for treatment collection through RPC1. Avoid treatment collection through RPC1 if patient has TB and HIV: consider facility
+             provided multi-month dispensing (MMD2) instead. Advise to return sooner if worsening or side effects develop.
+           • Assess patient for TB preventive treatment (TPT)  100 and check for TB yearly for 2 years after completing TB treatment  102.
+   1
+       Repeat prescription collection points (RPC) include ‘facility pick-up points’ (FAC-PUP), ‘external pick-up points’ (EX-PUP), clubs. Medications are predispensed by Central Dispensing Unit (CDU) or Central Chronic Medicine Dispensing and Delivery (CCMDD).
+   2
+       Multi-month dispensing (MMD): considered for all patients for whom monthly clinical consultations are not indicated.
+
+
+CONTENTS               CONTENTS                                                                                                  CHRONIC          CARDIOMETABOLIC                                                                     MUSCULOSKELETAL
+SYMPTOMS                CHRONIC            EMERGENCIES               TB                   HIV           HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS          MENTAL HEALTH           EPILEPSY         WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                      CONDITIONS                                                                                                 DISEASE
+

@@ -1,0 +1,53 @@
+                                                                                                                                                                                                                                                           117
+
+                                                                                                    Dose RR-TB medications according to weight
+                                              Daily dose
+      Medication                                                                                                                           Note
+                                              30-35kg                  36-45kg               46-70kg                 > 70kg
+      Bedaquiline (BDQ)                      Bedaquiline dosing for all patients initiating BPAL/BPAL-L/BDLC/BDLL or                      • If already on BPAL/BPAL-L/BDLC/BDLL with loading dose of 200mg daily for 8 weeks, continue.
+                                              individualised regimen:                                                                      • If already on individualised regimen with bedaquiline dosing 200mg 3 days per week (M/W/F),
+                                              • Loading dose: 400mg daily for first 2 weeks                                                  continue.
+                                              • Then 100mg daily until treatment completed                                                 • If previous cardiac ventricular arrhythmias, severe coronary artery disease, known or family history
+                                                                                                                                             of prolonged QT syndrome, previous intolerance to bedaquiline, or on other QT-prolonging
+                                                                                                                                             medications1, discuss with PCAC/NCAC  200.
+                                                                                                                                           • If interrupted treatment after initial 2 weeks loading phase (in any regimen):
+                                                                                                                                             - If interrupted < 1 week: no reloading needed. Continue 100mg daily.
+                                                                                                                                             - If interrupted 1-4 weeks, reload with 400mg daily for 3 days then continue with 100mg daily.
+                                                                                                                                             - If interrupted 4-26 weeks, reload with 400mg daily for 7 days then continue with 100mg daily.
+                                                                                                                                             - If interrupted ≥ 26 weeks, reload with 400mg daily for 14 days then continue with 100mg daily.
+                                                                                                                                           • If eGFR < 30, present to PCAC/NCAC  200.
+      Pretomanid (Pa)                        200mg                                                                                        Currently only used as part of BPAL-L/BPAL.
+      Linezolid (LZD)                        300mg                    450mg2                600mg                   600mg                 Avoid starting/stop if Hb < 8, neutrophils < 0.75 or platelets < 50: discuss instead with PCAC/NCAC
+                                                                                                                                            200.
+      Levofloxacin3 (LFX)                    750mg                    750mg                 1000mg                  1000mg                If eGFR < 30, give dose 3 days a week (Mon/Wed/Fri).
+      Clofazimine (CFZ)                      100mg                    100mg                 100mg                   100mg                 If on other QT-prolonging medications1, discuss with PCAC/NCAC  200.
+      Isoniazid    High dose (hdINH)         450mg                    450mg                 600mg                   600mg                 • If TB meningitis or brain tuberculoma, increase dose to 15mg/kg.
+                                                                                                                                           • If phenotypic DST confirms sensitivity to INH, reduce high dose INH to normal dose INH.
+                    Normal dose (INH)         300mg                    300mg                 300mg                   300mg
+      Pyrazinamide (Z)                       1250mg                   1500mg                1500mg                  2000mg                If eGFR < 30, give 25-35mg/kg per dose 3 days a week (Mon/Wed/Fri).
+      Ethambutol (E)                         800mg                    800mg                 1200mg                  1600mg                If eGFR < 30, give 15-25mg/kg per dose 3 days a week (Mon/Wed/Fri).
+      Terizidone (TRD)                       500mg                    500mg                 750mg                   750mg                 • If previous psychosis, avoid terizidone and present to PCAC/NCAC  200. Start other medications
+                                                                                                                                             while awaiting response from PCAC/NCAC.
+                                                                                                                                           • If eGFR < 30, give 250mg daily or give 500mg 3 days per week (Mon/Wed/Fri).
+      Delamanid (DLM)                        50mg 12 hourly           50mg 12 hourly        100mg 12 hourly         100mg 12 hourly       If eGFR < 30, present to PCAC/NCAC  200.
+      Para-aminosalicylic acid (PAS)         4g 12 hourly             4g 12 hourly          4g 12 hourly            4-6g 12 hourly        If eGFR < 30, maximum 4g 12 hourly.
+      Ethionamide (ETO)                      500mg                    500mg                 750mg                   1000mg                -
+      Moxifloxacin        Normal dose        400mg                    400mg                 400mg                   400mg                 If on other QT-prolonging medications1, discuss with PCAC/NCAC  200.
+      (MFX)
+                           High dose          400-600mg                600mg                 600-800mg               800mg
+      Amikacin (Am)                          625mg                    750mg                 750-1000mg              1000mg                • Ensure audiometry (hearing test) done at baseline and then monthly.
+                                                                                                                                           • If eGFR < 30, avoid.
+      Rifabutin (RBT)                        300mg                    300mg                 300mg                   300mg                 • Give for 6 months if heteroresistance confirmed by laboratory in consultation with TB expert/helpline
+                                                                                                                                             or PCAC/NCAC 200.
+                                                                                                                                           • If on lopinavir or atazanavir, reduce rifabutin dose to 150mg daily.
+
+                         BPaL - bedaquiline, pretomanid, linezolid; BPaL-L- bedaquiline, pretomanid, linezolid, levofloxacin, BDLC - bedaquiline, delamanid, linezolid, clofazimine, BDLL - bedaquiline, delamanid, linezolid, levofloxacin
+  1
+   Medications that may prolong QT interval include anti-arrhythmics, tricyclic antidepressants, antipsychotics and chlorphenamine. Consult the South African Medicines Formulary (SAMF) or crediblemeds at www.crediblemeds.org to check medications
+  that prolong QT interval. 2Crush 1 x linezolid 600mg tablet in 10mL of water, give 7.5mL and discard the rest. 3If levofloxacin shortage, moxifloxacin must be used.
+
+
+CONTENTS            CONTENTS                                                                                                 CHRONIC           CARDIOMETABOLIC                                                                   MUSCULOSKELETAL
+SYMPTOMS             CHRONIC           EMERGENCIES                TB                  HIV            HEPATITIS B (HBV)     RESPIRATORY           CONDITIONS         MENTAL HEALTH           EPILEPSY         WOMEN'S HEALTH         DISORDERS      PALLIATIVE CARE
+                   CONDITIONS                                                                                                DISEASE
+

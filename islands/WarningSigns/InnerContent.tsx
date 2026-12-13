@@ -32,12 +32,16 @@ import {
   accumulateFollowUps,
   asCheckedFollowUpSign,
   EMPTY_RULES_DRY_RUN,
+  fetchNewFollowUpGroups,
   findCheckedFollowUp,
   FollowUpGroup,
+  FollowUpRoutes,
   indicatedDiagnosisFollowUp,
   indicatedDiagnosisNode,
   isUnanswered,
+  knownTaskIds,
   noneOfTheAboveRequests,
+  withNewFollowUpGroups,
 } from './follow_ups.ts'
 import { FollowUpsPanel } from './FollowUpsPanel.tsx'
 import { stillPresentAnswer, StillPresentFinding, StillPresentPanel } from './StillPresentPanel.tsx'
@@ -88,10 +92,13 @@ export default function WarningSignsInnerContent({
   finding_site,
   still_present_findings = [],
   findings_route = null,
+  follow_up_routes = null,
 }: {
   post_route: string // /app/organizations/[organization_id]/patients/[patient_id]/open_encounter/clinical_finding
   rules_dry_run_route: string | null // .../open_encounter/rules_dry_run, null skips prefetching (tutorial)
   none_of_the_above_findings_route: string | null // .../open_encounter/none_of_the_above_findings, null hides the button (tutorial)
+  // Where the follow ups raised by "None of the above" are fetched from. Null (the tutorial) fetches none.
+  follow_up_routes?: FollowUpRoutes | null
   search_results: Signal<null | WarningSignWithMaybeRecord[]>
   snomed_warning_signs_async_search: AsyncSearchHookResult<SnomedWarningSignSearchResult>
   warning_signs: WarningSignWithMaybeRecord[]
@@ -504,11 +511,16 @@ export default function WarningSignsInnerContent({
     The panel closes at once, leaving a spinner in its place. The groups answered stay in
     follow_ups_needed until their negatives are recorded, so a failure reopens the panel,
     while a group arriving from a save made meanwhile is left alone.
+
+    Once they are recorded, the follow ups the Nos raise (a task due to (and X (no Y)), say) are
+    fetched and folded in, the spinner staying until they arrive. The negatives are saved by
+    then, so failing to fetch them reopens nothing: the tasks are listed on additional tasks.
   */
   async function onNoneOfTheAbove() {
     if (!none_of_the_above_findings_route || none_of_the_above_saving.value) return
     none_of_the_above_saving.value = true
     const answered = new Set(follow_ups_needed.value.map((group) => group.key))
+    const known_task_ids = knownTaskIds(follow_ups_needed.value)
 
     try {
       // One after another so a finding checked for by two tasks is only recorded once
@@ -526,6 +538,18 @@ export default function WarningSignsInnerContent({
     } catch (error) {
       // The panel reopens so the health worker can try again
       console.error(error)
+      none_of_the_above_saving.value = false
+      return
+    }
+
+    try {
+      if (follow_up_routes) {
+        const new_groups = await fetchNewFollowUpGroups(follow_up_routes, known_task_ids)
+        follow_ups_needed.value = withNewFollowUpGroups(follow_ups_needed.value, new_groups)
+      }
+    } catch (error) {
+      console.error(error)
+      showAlertMessage({ message: 'Could not check for further follow ups. Any will be listed under additional tasks.', level: 'warning' })
     } finally {
       none_of_the_above_saving.value = false
     }

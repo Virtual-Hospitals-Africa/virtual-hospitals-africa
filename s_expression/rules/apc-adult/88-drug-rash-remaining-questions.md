@@ -22,6 +22,12 @@
   `Mouth region structure`, `Eye region structure` and `Genital structure`. All three were confirmed to resolve.
 - **Blisters, peeling or raw areas** are `Blister of skin`, `Peeling of skin` and `Denuded skin` (for raw areas).
 - **Unwell, malaise, fatigue, body pain** are `Generally unwell`, `Malaise`, `Fatigue` and `Generalized aches and pains`.
+- **Serious drug reaction likely** (`probable`, from page 82's red box): `Generalized rash` **and** a
+  new medication within 3 months **and** any of page 82's features. It lives here, not on page 82,
+  because page 82 now hands the diffuse rash to this page, and this page's severity task checks for
+  every feature. Diagnosis is `Adverse reaction caused by drug`; "serious" should become the
+  `Severe (severity modifier)` qualifier once `(diagnosis …)` supports qualifiers. No extra priority
+  rule: the per-feature `Urgent: drug rash with …` rules already cover every feature.
 - **Fixed drug eruption likely** (`probable`): drug rash (finding or possible diagnosis) **and**
   `Hyperpigmentation of skin` **and** `Macule of skin` ("dark coloured … flat spots").
 - The "Yes" branch box says "markers of severity¹"; footnote 1 is the shock definition, so this is

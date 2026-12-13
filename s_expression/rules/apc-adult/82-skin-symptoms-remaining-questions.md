@@ -2,66 +2,60 @@
 
 ## Decisions made
 
-- **Trigger.** "Skin symptoms" is not a recorded common symptom or warning sign. Both tasks are
-  triggered by `(or (clinical_finding Skin finding) (clinical_finding Itching))`, relying on
-  descendant matching. `Itching` is added because SNOMED does not file it under `Skin finding`,
-  while the page lists Itch among the skin symptoms. Face/tongue swelling is not a skin finding, so
-  a patient presenting only with face swelling will not trigger the task from this page.
-- **Priority rules do not repeat the trigger.** Every red-box group already starts with a skin sign
-  (itch/rash/swelling, purple/red rash, diffuse rash), so the Urgent rules are not wrapped in
-  `(and <Skin finding> …)`.
-- **Anaphylaxis bullet ("check for anaphylaxis 28").** Encoded as a `possible` Anaphylaxis rule
-  (which raises page 28's check task) and an Urgent priority rule on the same evidence, written out
-  in full rather than via `(active_condition Anaphylaxis)`, so it does not depend on page 28.
-  "Sudden" is the `Sudden onset` qualifier on itch, rash and face/tongue swelling, as on page 20.
-- **Exposure to possible allergen** expanded per footnote 1 into exposure to Drug or medicament,
-  exposure to Food, Insect bite - wound and Insect sting. "Within the past few hours" not modelled.
-- **BP < 90/60** = systolic < 90 or diastolic < 60.
-- **Shock/SBP < 80** (drug reaction) = `(or (clinical_finding Shock) (< SBP 80))`, as the page's own
-  logic. Footnote 2 ("If SBP < 80, pulse ≥ 100, RR > 30, decreased LOC, weakness, shock likely") is
-  not built into a shock definition (shared decision; also unclear whether any-of or all-of).
-- **Purple/red rash** = Purpuric rash or Erythematous rash (literal reading; unsettled, see questions).
-- **Within 3 months of starting a new medication** = `(<= (onset (clinical_finding New medication
-  commenced)) (time_ago 3 months))` (only `<=`/`>=` allowed in onset comparisons).
+- **Gate, then follow up (2026-12-13).** The page 82 check task asks only for the findings that
+  make a red-box diagnosis possible (8 items, down from about 45 across two tasks), plus any rash
+  (`Eruption of skin`) for the routing tree: a No to it, with itching, opens page 86. Each possible
+  diagnosis brings its own follow-up `check_for` (gated on `(diagnosis X possible)`) and its own
+  probable and priority rules:
+  - Anaphylaxis → page 28 (`Check for anaphylaxis`, `Diagnose probable anaphylaxis`, Urgent on
+    `(active Anaphylaxis)`). Page 82 keeps no anaphylaxis priority rules: the red box says "check
+    for anaphylaxis 28", and the cases that matter are handled there.
+  - Serious drug reaction → page 88. Page 82 asks for `Generalized rash`; page 88 asks for a new
+    medication, makes `Eruption caused by drug` possible, and checks the severity markers. The
+    "serious drug reaction likely" probable rule lives in page 88 because its evidence is checked
+    for there.
+  - Meningococcal disease → a gated task on this page, with `rules_out_diagnosis`. Temperature ≥ 38
+    still makes it probable, and a probable diagnosis is never ruled out.
+  - Mpox → page 40. Nothing is asked here: the systemic features are common symptoms (headache,
+    backache, fatigue, sore throat, cough) or the temperature vital, so they are already recorded.
+- **Trigger.** "Skin symptoms" is not a recorded common symptom or warning sign. The task is
+  triggered by `(or (clinical_finding Skin finding) (clinical_finding Itching) (clinical_finding
+  (finding_site Skin structure)))`, relying on descendant matching. `Itching` is added because
+  SNOMED does not file it under `Skin finding`.
+- **"Sudden"** is the `Sudden onset` qualifier on the generalised itch, generalised rash and
+  face/tongue swelling. These satisfy page 28's `Itching`/`Eruption` + `Sudden onset` forms through
+  descendant matching, so page 28 shows them as already answered.
+- **Purple/red rash** = `Purpuric rash` or `Non-blanching rash`. `Erythematous rash` is deliberately
+  excluded: any red rash with a headache would otherwise make meningococcal disease possible.
+- **Within 3 months of starting a new medication**: page 88's
+  `(<= (onset (clinical_finding New medication commenced)) (time_ago 3 months))`.
 - **Serious drug reaction** = `Adverse reaction caused by drug` (disorder), diagnosed `probable`.
-- **Involves mouth, eyes or genitals** (the diffuse rash involves them) = `Eruption` (morphologic
-  abnormality) with finding_site Oral cavity structure / Structure of eye proper / Genital structure.
-  The mpox "lesion/s of … genitals/anus/rectum/mouth/eyes" use `Lesion` with the same sites plus
-  Anal structure and Rectum structure, checked in the mpox task.
-- **Unwell, malaise** are encoded separately: `Generally unwell` and `Malaise`.
-- **Consider mpox** → `possible` Monkeypox rule; its extra findings are in a second check task.
+- **Mpox lesion sites** use page 40's concepts (`Lesion of genitalia`, `Lesion of rectum`,
+  `Oral lesion`, `Lesion of eye`, `Skin lesion` @ `Anal structure`), so a lesion recorded on page 40
+  counts here.
 
 ## Could not model
 
 - "**Unexplained** rash or lesion/s" (mpox): no way to express "unexplained". The rule fires on any
   rash plus one systemic feature, i.e. **more often** than the page intends (it is only `possible`).
-- "Diffuse rash appearing within 3 months **of starting** a new medication": the language cannot
-  compare the rash onset with the medication start. The rule checks that a new medication was
-  started within the last 3 months and that a generalised rash is present now. A rash that appeared
-  within 3 months of a medication started longer ago (e.g. 4 months ago, rash 2 months later) is
-  missed (**less often**).
-  Conversely, a rash that began before the medication was started still matches (**more often**).
-- "**Serious**" in "serious drug reaction" has no place on the diagnosis concept; the Urgent
-  priority rule carries the seriousness.
-- "Within the past few hours" for allergen exposure (footnote 1).
+- Mpox features that are not common symptoms (`Lymphadenopathy`, `Nasal congestion`) count only if
+  recorded elsewhere, since page 82 no longer asks for them (**less often**).
+- "Diffuse rash appearing within 3 months **of starting** a new medication": see page 88.
+- "**Serious**" in "serious drug reaction": diagnoses cannot carry a qualifier yet (see below).
 - "If rash is extensive, recurrent or difficult to treat, test for HIV 124": a test instruction,
   not a diagnosis; not modelled.
-- The routing tree (pain 83, itch 84–86, non-itchy rash 87, lumps 89, ulcers 90, crusts/flaky 93,
-  colour 94, scalp 95): routing to other pages, not modelled.
+- The routing tree (pages 83–95): routing to other pages, not modelled.
 - All management (fluids, ceftriaxone, notification, contact prophylaxis, stop medication, burns).
 
 ## SNOMED gaps
 
 - No "Mpox" FSN: used `Monkeypox` (disorder).
 - No "serious/severe drug reaction" concept: used `Adverse reaction caused by drug` (disorder).
+  The intent is `Adverse reaction caused by drug` with the `Severe (severity modifier)` qualifier,
+  but `(diagnosis …)` takes no qualifier today: `system_diagnosis_rules` stores only concept and
+  certainty, and `diagnosisNodeOf` rebuilds the node from that.
 - No "Confusion" (finding): used `Acute confusion`.
-- "Unwell": `Generally unwell` (finding).
-- "Raw areas": `Denuded skin` (disorder), matched via the synonym "raw skin".
-- "Body pain": no exact concept; `Generalized aches and pains` is used.
 - "Skin symptoms": no concept; `Skin finding` or `Itching` is used.
-- No "allergen" substance: used the footnote's medication/food/insect items.
-- No "Shock" finding: used `Shock` (disorder).
-- No precoordinated "rash of mouth/eye" or "lesion of anus/rectum": `Lesion` + finding_site.
 
 ## Checker issues left in place
 
@@ -69,16 +63,6 @@
 
 ## Questions for a clinician
 
-- Should "purple/red rash" include any erythematous rash (literal reading, used now), or only
-  purpuric / petechial rash? The literal reading makes any red rash with headache or fever
-  "meningococcal disease likely" and Urgent.
-- Is `Adverse reaction caused by drug` acceptable as the diagnosis for "serious drug reaction", or
-  should the diagnosis be a specific entity (SJS/TEN, DRESS)?
-- Should "Involves mouth, eyes or genitals" be read as mucosal involvement (for example,
-  conjunctivitis or oral ulcers) rather than the rash itself extending to those sites? And should
-  "eyes" include the eyelids and periorbital skin (`Eye region structure`) or only the eye itself?
-- Does "sudden" apply to face/tongue swelling as well as to the generalised itch/rash?
-- Should a patient with sudden face/tongue swelling but no skin finding still reach the urgent
-  anaphylaxis rule from this page (it will, via the priority rule, if those findings are recorded
-  elsewhere; but this page's check task will not be raised)?
+- Should "eyes" in "involves mouth, eyes or genitals" include the eyelids and periorbital skin
+  (page 88 uses `Eye region structure`)?
 - For mpox, how should "unexplained" be recorded by the health worker?

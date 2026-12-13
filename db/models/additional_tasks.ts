@@ -1,4 +1,5 @@
 import { pMap } from '../../util/inParallel.ts'
+import type { FollowUpGroupStatus } from '../../shared/task_groups.ts'
 import { patient_evaluations } from './patient_evaluations.ts'
 
 import { buildExpression } from './s_expression.ts'
@@ -444,7 +445,7 @@ export const additional_tasks = {
           health_worker_id,
         })
       ),
-      due_to_findings: patient_findings.getByIds(trx, due_to_record_ids, { include_invalid: true }).then((findings) =>
+      due_to_findings: patient_findings.getByIds(trx, due_to_record_ids, { include_invalid: true, include_negative: true }).then((findings) =>
         patient_record_providers.hydrateIntermediateRecords(trx, {
           records: findings,
           encounter,
@@ -621,19 +622,31 @@ export const additional_tasks = {
     islands/WarningSigns/follow_ups.ts): one per record the tasks are due to, listing each finding
     with the tasks checking for it and the record this encounter already made for it, if any. A
     task already answered is listed too, its findings showing as answered.
+
+    `omit_task_ids` leaves out the tasks the caller already shows: a finding is left out when
+    every task checking for it is omitted, and a group with nothing left is dropped. `status`
+    keeps only the groups with a finding still unanswered (open) or with none (closed).
   */
   async followUpGroups(
     trx: TrxOrDbOrQueryCreator,
-    { health_worker_id, encounter }: {
+    { health_worker_id, encounter, omit_task_ids = [], status = 'all' }: {
       health_worker_id: string
       encounter: RenderedPatientEncounter
+      omit_task_ids?: string[]
+      status?: FollowUpGroupStatus
     },
   ): Promise<{ key: string; due_to: EnteredFinding; findings_to_check_for: FindingToCheckFor[] }[]> {
     const { task_groups, check_for_task_ids_by_s_expression } = await additional_tasks.getTasksGroups(trx, { health_worker_id, encounter })
 
+    const omitted = new Set(omit_task_ids)
+    const checkedForByAnotherTask = (s_expression: string) =>
+      exists(check_for_task_ids_by_s_expression.get(s_expression)).some((task_id) => !omitted.has(task_id))
+
     const check_for_by_group = task_groups.map((group) => ({
       group,
-      tasks: group.tasks.filter((task): task is Extract<RenderedTaskToBeDone, { atom: 'finding' }> => task.atom === 'finding'),
+      tasks: group.tasks.filter((task): task is Extract<RenderedTaskToBeDone, { atom: 'finding' }> =>
+        task.atom === 'finding' && checkedForByAnotherTask(task.s_expression)
+      ),
     })).filter(({ tasks }) => tasks.length)
 
     const nodes = new Map<string, Lang['finding']>()
@@ -651,7 +664,7 @@ export const additional_tasks = {
     })
     const by_s_expression = new Map(findings.map((finding) => [finding.s_expression, finding]))
 
-    return check_for_by_group.map(({ group, tasks }) => ({
+    const groups = check_for_by_group.map(({ group, tasks }) => ({
       key: group.due_to.map((record) => record.id).join(';'),
       due_to: {
         s_expression: group.due_to.map((record) => asNormalFormSExpression(record)).join(' '),
@@ -659,6 +672,8 @@ export const additional_tasks = {
       },
       findings_to_check_for: tasks.map((task) => exists(by_s_expression.get(task.s_expression))),
     }))
+    if (status === 'all') return groups
+    return groups.filter((group) => group.findings_to_check_for.some((finding) => !finding.existing_record) === (status === 'open'))
   },
   /*
     Marks a task done from a procedure other than the additional tasks page, as when the

@@ -439,6 +439,10 @@ export async function TriageWarningSignsPage(
       post_route={`${ctx.state.open_encounter_pathname}/clinical_finding`}
       rules_dry_run_route={`${ctx.state.open_encounter_pathname}/rules_dry_run`}
       none_of_the_above_findings_route={`${ctx.state.open_encounter_pathname}/none_of_the_above_findings`}
+      follow_up_routes={{
+        await_rules_processed: `${ctx.state.open_encounter_pathname}/await_rules_processed`,
+        task_groups: `${ctx.state.open_encounter_pathname}/task_groups`,
+      }}
       warning_signs={Array.from(warning_signs)}
       finding_sites={finding_sites}
       still_present_findings={stillPresentRows(still_present_records, [...warning_signs_for_patient, ...COMMON_SYMPTOMS])}

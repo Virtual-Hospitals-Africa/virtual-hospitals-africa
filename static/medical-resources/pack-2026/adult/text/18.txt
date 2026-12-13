@@ -1,0 +1,56 @@
+                                                                                                                                                                                                                                                                   18
+
+
+                                                                                            DECREASED CONSCIOUSNESS
+                                                                          Give urgent attention to the patient with decreased consciousness:
+        • First assess and manage airway, breathing, circulation and level of consciousness  16.
+        • Identify all injuries and look for cause, undress patient and assess front and back. If injured, use log-roll to turn. Then cover and keep warm.
+        • If seizures  20, if injuries  30, if burns  31.
+        • If sudden decreased consciousness and any of: generalised itch/rash, face/tongue swelling, wheeze, difficulty breathing, abdominal pain, vomiting or exposure to possible allergen1, check for
+          anaphylaxis  28.
+        • Check glucose, temperature and pupils:
+                                        Glucose                                                                     Temperature                                                                             Pupils
+
+        < 3 (< 4 if diabetes)                             ≥ 11.1                                 ≤ 35°C                               ≥ 38°C                                    Pinpoint                       Both equally                Unequal or
+             or unable                                                                                                                                                                                           dilated                respond poorly
+            to measure                   • Give fluids:                                     • Remove cold/               • Give ceftriaxone6 2g IM for                Illegal            Excessive                                           to light
+                                           - If SBP < 80, pulse ≥ 100,                        wet clothing                 possible meningitis. Avoid                drug use             secretions           Stimulant or            • Raise head by
+       • Give dextrose                      respiratory rate > 30,                           and cover with               injecting > 1g IM at one                   and/or              or muscle             other drug               30 degrees.
+         10%2 5mL/                           weakness, shock likely. Give                     warm blankets.               injection site.                          respiratory           twitching              overdose              • If injured, keep
+         kg IV. If known                     sodium chloride 0.9%                          • Warm IV fluids             • If patient was in malaria                 rate < 12                                     likely                body straight
+         alcohol user,                       20mL/kg bolus and repeat                         to 40°C (avoid               area in past 3 months,                                                                                        and tilt to raise
+         give thiamine                      until systolic BP > 80.                          cold fluids).                manage  39.                                              Poisoning likely  27.                              head (avoid
+         200mg IM before                   - Also give sodium chloride                     • If no response             • If temperature > 40°C:                                                                                        bending spine).
+         dextrose.                           0.9% 15-20mL/kg 4 IV over                        or temperature               - Remove clothing.                                                                                          • Discuss
+       • Recheck glucose                     the first hour, then 10mL/kg/                    ≤ 32°C, also                 - Use fan and water spray to                                                                                  urgently with
+         after 15 minutes:                   hour thereafter.                                 use a warming                  cool patient.                                                                                               referral centre.
+         if still < 3, give                - If known kidney/heart                            device.                      - Apply ice-packs to axillae,
+         further dextrose                   disease, discuss fluid volume                                                   groin and neck.
+         10%2 2mL/kg IV.                     with doctor.
+       • Then give                         - Stop if breathing worsens.
+         dextrose 5%3 or                • If known diabetes and referral
+         10% 1L IV 6 hourly.               delay > 2 hours, discuss with
+                                           referral centre before giving
+                                           short-acting insulin 0.1units/
+                                           kg IM5. Insulin may cause
+                                           low potassium and heart
+                                           dysrhythmia; avoid if unable to
+                                           monitor serum electrolytes.
+
+        • Refer urgently.
+        • While awaiting transport:
+          - Check BP, pulse, respiratory rate, oxygen saturation and GCS every 15 minutes. Insert urinary catheter.
+          - If BP < 90/60, pulse > 100 or < 50, respiratory rate > 20 or < 9, oxygen saturation < 94% or drop in GCS, reassess and manage airway, breathing, circulation and level of consciousness  16.
+
+
+
+
+   1
+    Common allergens include medication, food or insect bite/sting within the past few hours. 2If dextrose 10% unavailable: mix 1 part dextrose 50% to 4 parts water for injection to make dextrose 10% solution. 3If dextrose 5% not available: add 10mL
+   dextrose 50% to each 100mL of sodium chloride 0.9%. 4Avoid giving > 50mL/kg in the first 4 hours. 5Avoid using insulin needle, use 22-25 gauge needle. 6If severe penicillin allergy (previous anaphylaxis, urticaria or angioedema), discuss with doctor.
+
+
+CONTENTS            CONTENTS                                                                                                  CHRONIC          CARDIOMETABOLIC                                                                    MUSCULOSKELETAL
+SYMPTOMS             CHRONIC           EMERGENCIES                 TB                 HIV            HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS          MENTAL HEALTH           EPILEPSY         WOMEN'S HEALTH         DISORDERS           PALLIATIVE CARE
+                   CONDITIONS                                                                                                 DISEASE
+

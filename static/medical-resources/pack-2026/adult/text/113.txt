@@ -1,0 +1,52 @@
+                                                                                                                                                                                                                                                                   113
+
+       Assess                            Note
+       Pregnancy test                    Check for pregnancy if patient is a woman of child-bearing potential. If pregnant, give routine antenatal care  175 and start RR-TB treatment.
+       Fingerprick glucose               If known with diabetes, assess glucose control more often  145. If not known with diabetes, check glucose  19.
+       HbA1c                             If HbA1c > 8%, diabetes not controlled, manage further  145.
+       HBsAg                             • If HIV positive and HBsAg positive, ensure TDF (tenofovir) is part of ART regimen. If on TDF, avoid stopping. If HIV negative, discuss with infectious diseases specialist.
+                                         • If HBsAg positive and pregnant, manage baby born to mother with hepatitis B infection  185. Discuss mother's treatment with infectious diseases specialist.
+       Anti-HCV antibody                 If positive, do HCV PCR test.
+       HIV                               If HIV positive, give routine care and start ART  126. If on ART, check if ART regimen needs adjusting  133.
+       CD4                               • Start co-trimoxazole preventive therapy (CPT) for all patients  128.
+                                         • If CD4 < 200, check CrAg result.
+       Viral load                        If VL < 50, continue ART. If VL ≥ 50, assess adherence to ART  134 and discuss with TB expert/helpline  200
+       FBC and differential count        • A point of care Hb test can also be used in addition to the FBC to prevent delay in starting treatment.
+                                         • If Hb < 8, neutrophils < 0.75 or platelets < 50, avoid/stop linezolid and discuss with TB expert/helpline  200 or refer same day.
+       ALT and bilirubin                 • If ALT ≥ 200 (or bilirubin ≥ 40) and/or jaundice, stop all medications and refer same day.
+                                         • If ALT 120-199:
+                                           - If symptoms (nausea/vomiting/abdominal pain) stop all medications and refer to hospital same day.
+                                           - If no symptoms: continue medications and monitor for symptoms. Check LFT: if abnormal, discuss. Repeat ALT weekly until < 120.
+       Creatinine (eGFR)                 If reported eGFR < 30, adjust medication doses  117 and refer/discuss.
+       Potassium                         • If potassium ≤ 2.5, refer same day.
+                                         • If potassium 2.5-3.5: do ECG to check for arrhythmia, check for symptoms (muscle weakness/vomiting) then discuss/refer same day.
+       Magnesium                         If magnesium < 0.6, discuss/refer.
+       TSH (thyroid function)            • If TSH raised, check FT4. If FT4 low, hypothyroidism likely:
+                                           - In consultation with specialist, give levothyroxine 100mcg daily and repeat TSH and FT4 after 2 months.
+                                           - If ≥ 60 years: give instead levothyroxine 50mcg daily and repeat TSH and FT4 after 1 month.
+                                           - If known ischaemic heart disease: give instead levothyroxine 25mcg daily and repeat TSH and FT4 after 1 month.
+                                         • If repeat FT4 still low, increase levothyroxine by 25mcg every 4 weeks until FT4 within normal range.
+                                         • Once RR-TB treatment completed, continue levothyroxine for 2-3 months, then wean while continuing to monitor TSH and FT4.
+
+
+                                                                                                Advise the patient with RR-TB
+          • Provide RR-TB counselling and arrange community health worker home visit. Refer to support group if available.                                                                                     65
+          • If woman of child-bearing potential, encourage to use effective contraception for the duration of treatment.
+          • Explain that duration of treatment will depend on previous treatment, site of disease and extent of drug resistance. Duration may need to be extended depending on response to treatment.
+          • Educate on the importance of adherence  195 and risks of further resistance. Educate about treatment side effects  118 and advise to return promptly should they occur.
+          • Educate about infection control: cough hygiene, adequate ventilation/open windows, avoid close contact with children/those with HIV. Give surgical mask for use at home if unable to isolate until
+            culture conversion. Advise to avoid sharing a bedroom if possible.
+          • Encourage the patient to continue breastfeeding (if breastfeeding at time of diagnosis) while on RR-TB treatment and to continue with infection control measures above.
+          • If pulmonary TB, advise to return to work only when culture conversion occurs (2 consecutive negative culture results done at least 7 days apart) and that s/he should apply for a temporary disability
+            grant. The treating doctor should assist with the application.
+          • Alert to the risks of smoking  164 and alcohol/drugs and support patient to change  199. If patient chooses to continue, advise safe alcohol use  165 and to continue taking TB medication daily.
+
+   1
+    A TB contact refers to a patient who shared an enclosed space (at work, socially, in a hostel, or in a household setting), for ≥ 1 night or for frequent/extended daytime periods, with an adult/adolescent with pulmonary TB ("index patient"), during the
+   3-month period before the index patient started their TB treatment.
+
+
+CONTENTS             CONTENTS                                                                                                  CHRONIC          CARDIOMETABOLIC                                                                      MUSCULOSKELETAL
+SYMPTOMS              CHRONIC           EMERGENCIES               TB                   HIV            HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS          MENTAL HEALTH            EPILEPSY         WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                    CONDITIONS                                                                                                 DISEASE
+

@@ -1,0 +1,49 @@
+                                                                                                                                                                                                                                                                                 62
+
+
+                                                                                                           GENITAL SYMPTOMS
+                                                                                             Assess the patient with genital symptoms and his/her partner/s
+       Assess              Note
+       Symptoms            Ask about genital discharge, rash, itch, lumps, ulcers and lower abdominal pain and manage as below. If anal symptoms (painless bleeding, passing mucus or difficulty passing stool)  60.
+       Sexual health       If risky sexual behaviour: new or multiple partner/s, uses condoms unreliably, has sex while using alcohol/drugs, give safe sex advice. Ask if patient has anal sex: if anal symptoms  61.
+       Abuse               If sexual assault  32. If domestic violence refer to social worker.
+       Family planning     Assess patient’s contraceptive needs and emphasise dual contraception  170. Discuss infertility. Exclude pregnancy  174.
+       Examination         • Woman: examine abdomen for masses, look for discharge, ulcers, rash, lumps, pubic lice. Do pelvic exam to check for pain on moving cervix/pelvic masses and speculum exam for cervical abnormalities.
+                           • Man: look for genital discharge, ulcers, rash, lumps, pubic lice or scrotal swelling, tenderness or masses. If foreskin present, pull back to check that it can retract fully and look for sores/ulcers.
+       HIV                 Test for HIV  124. If HIV positive, give routine care  126. If negative, repeat in 6 weeks. Consider need for PrEP  119.
+       Syphilis            If sexual assault, consensual sex without/burst condom, genital ulcer/s or sore/s, suspected secondary/tertiary syphilis1 or pregnant, test for syphilis 66. If results reactive, ensure appropriate treatment  67.
+       Cervical screen     Do a cervical screen if needed  70. If abnormal vaginal discharge, delay routine cervical screen until treated  64. If discharge persists after treatment, do cervical screen. If cervix looks abnormal/
+                           suspicious of cancer, refer same week.
+
+                                                                                Advise the patient with genital symptoms and his/her partner/s                                                                     69
+          • Discuss safe sex. Demonstrate and give male/female condoms, advise patient to stay with one partner at a time. Offer referral for medical male circumcision.
+          • If patient has a sexually transmitted infection (STI), educate about cause and increased risk of HIV transmission. Urge to adhere to treatment and abstain from sex for at least 1 week after treatment.
+          • Stress importance of partner treatment and give partner notification slip with the patient’s diagnosis code for each partner. Consider other notification methods like active tracing and treatment.
+
+                                                                                                             Treat the patient with genital symptoms
+                         Discharge                        Scrotal pain/swelling                                                        Itch                                                  Ulcers/sores                       Lump/s                       Warts
+
+              Woman 64              Man 63                         63                        Discharge in woman 64                Glans penis 63              Pubic area 68                 65               Groin 65                    Skin 68
+
+
+                                                                                             Treat the partner/s according to code given on notification slip
+       Notification code          Treat the asymptomatic partner/s below. If partner has other STI symptoms and signs, manage as per relevant STI algorithm found on pages listed above.
+       VDS or LAP                 Give partner single dose ceftriaxone 250mg IM2 and azithromycin 1g orally and metronidazole3 2g. If severe penicillin allergy4, omit ceftriaxone and increase azithromycin to 2g.
+       MUS or SSW                 Give partner single dose ceftriaxone 250mg IM2 and azithromycin 1g orally. If severe penicillin allergy4, omit ceftriaxone and increase azithromycin to 2g.
+       GUS (no discharge)         Give partner doxycycline5 100mg 12 hourly for 14 days. If partner pregnant, give instead single dose benzathine benzylpenicillin 2.4MU IM6.
+       GUS with VDS               Give partner single dose ceftriaxone 250mg IM2 and azithromycin 1g orally and metronidazole3 2g. If severe penicillin allergy4, omit ceftriaxone and increase azithromycin to 2g.
+       GUS with MUS               Give partner single dose ceftriaxone 250mg IM2 and azithromycin 1g orally. If severe penicillin allergy4, omit ceftriaxone and increase azithromycin to 2g.
+       RPR+                       Give partner doxycycline5 100mg 12 hourly for 14 days. If partner pregnant, give instead single dose benzathine benzylpenicillin 2.4MU IM6. Also test partner for syphilis and review results after
+                                  7 days  66.
+       Bubo                       Give partner single dose azithromycin 1g.
+          VDS: vaginal discharge syndrome         LAP: lower abdominal pain           MUS: male urethritis syndrome           SSW: scrotal swelling       GUS: genital ulcer syndrome          RPR+: syphilis positive result      BAL: balanitis
+   1
+    Secondary syphilis: 6-8 weeks after ulcer; generalised rash (includes palms/soles), flu-like symptoms, flat moist, genital papules, mouth ulcers, patchy hair loss. Tertiary syphilis: many years later; affects skin, bone, heart, nervous system. 2Dissolve ceftriaxone
+   250mg in 0.9mL lidocaine 1% without adrenaline (epinephrine). 3Advise no alcohol until 24 hours after last dose of metronidazole. 4History of angioedema, anaphylactic shock or bronchospasm. 5If breastfeeding, avoid doxycycline and refer. 6Dissolve
+   benzathine benzylpenicillin 2.4MU in 6mL lidocaine 1% without adrenaline (epinephrine). If benzathine benzylpenicillin unavailable, give instead amoxicillin 1g 8 hourly and probenecid 250mg 8 hourly for 14 days. If severe penicillin allergy, discuss/refer.
+
+
+CONTENTS              CONTENTS                                                                                                      CHRONIC           CARDIOMETABOLIC                                                                         MUSCULOSKELETAL
+SYMPTOMS               CHRONIC           EMERGENCIES                 TB                   HIV             HEPATITIS B (HBV)       RESPIRATORY           CONDITIONS           MENTAL HEALTH            EPILEPSY          WOMEN'S HEALTH           DISORDERS           PALLIATIVE CARE
+                     CONDITIONS                                                                                                     DISEASE
+

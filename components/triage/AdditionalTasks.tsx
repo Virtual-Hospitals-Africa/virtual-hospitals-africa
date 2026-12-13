@@ -81,6 +81,8 @@ export default function AdditionalTasks({
               routes={open_encounter_pathname === null ? null : {
                 clinical_finding: `${open_encounter_pathname}/clinical_finding`,
                 none_of_the_above_findings: `${open_encounter_pathname}/none_of_the_above_findings`,
+                await_rules_processed: `${open_encounter_pathname}/await_rules_processed`,
+                task_groups: `${open_encounter_pathname}/task_groups`,
               }}
             />
             {task_groups.map((group, index) => (

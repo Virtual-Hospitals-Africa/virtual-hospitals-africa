@@ -1,0 +1,56 @@
+                                                                                                                                                                                                                                                             122
+
+
+                                                                           HIV: POST-EXPOSURE PROPHYLAXIS (PEP)
+             Body fluids transmit infection through sexual exposure (rape/sexual assault or consensual sex, burst condom), occupational or non-occupational exposure (sharps injury, splash to eye, mouth, nose or
+                           broken skin), sharing needles, contact with used condom and exposure to blood. Tears, saliva (non-bloodstained), sweat, urine and stool are considered non-infectious fluids.
+
+                                                                        Give urgent attention to the patient exposed to infectious fluid. Does patient have either of:
+                                  • Exposure to blood, blood-stained fluid/tissue, pleural/pericardial/peritoneal/amniotic/synovial/cerebrospinal fluid, vaginal secretions, semen or breast milk
+                                  • Human bite severe enough to cause bleeding
+
+                                                                     Yes: was there sexual contact, sharps injury, splash to eye/open wound/mouth/nose?                                                                                        No
+
+                                                                         Yes: STEP 1. Give exposed patient immediate attention:                                                                                              No
+                                           • If broken skin, clean area immediately with soap and water.
+                                           • If splash to eye, mouth or nose, immediately rinse mouth/nose or irrigate eye thoroughly with sterile water.                                                                • If human bite severe
+                                                                                                                                                                                                                           enough to cause
+                                                STEP 2. Assess need for HIV PEP and give immediately if ≤ 72 hours since exposure. Check HIV status:                                                                       bleeding, prevent
+                                                                                                                                                                                                                           hepatitis B only. Risk
+               Patient known                                                  Patient HIV negative or unknown: obtain consent and do HIV rapid test  124.                                                                 of HIV transmission is
+                HIV positive                                                                                                                                                                                               negligible and there
+                                                    Positive                                 Negative                               Results inconclusive                     Patient refuses HIV rapid test                is no need for HIV PEP.
+                                                                                                                                                                                                                         • For all other
+                     Avoid giving HIV PEP, give instead                                      Give HIV PEP1 only if ≤ 72 hours since exposure (ideally within 1 hour) for 28 days:                                          exposures, reassure
+                          routine HIV care  126.                            • GiveTDF 300mg + 3TC 300mg + DTG 50mg once daily for 28 days as a fixed combination tablet (TLD).                                         that HIV and hepatitis
+                                                                               If kidney disease, give instead AZT 300mg + 3TC 150mg 12 hourly plus DTG 50mg once daily2.                                               transmission is
+                                                                             • Check for medication interactions and adjust doses if needed  133, especially TB, antiseizure medication,                                  unlikely, avoid
+                                                                               contraceptives and other common medications like: calcium, iron, zinc, antacids, metformin.                                                 giving PEP.
+                                                                             • If source is failing 2nd line ART, discuss PEP with HIV hotline  200.                                                                    • If unsure, discuss with
+                                                                                                                                                                                                                           HIV hotline  200 or
+                         STEP 3. Take blood from exposed patient: Do HIV ELISA, unless known HIV positive. If giving TDF, do creatinine (eGFR). If giving AZT, do FBC.                                                     specialist.
+
+                                                                                     Send blood for HBsAb titre (unless documented HBsAb titre ≥ 10).
+                                                         If source hepatitis C positive/unknown, do hepatitis C antibody. If source RPR positive/unknown, test for syphilis  66.
+
+                                                                            STEP 4. Take blood from source if possible and if source consents:
+            • Do rapid HIV test and send blood for HIV ELISA, HBsAg and hepatitis C antibody. If human bite, only do HBsAg. Also test for syphilis  66.
+            • If source HIV rapid negative, no need to continue PEP unless signs of acute HIV infection (history of flu-like symptoms - fever, sore throat, headache). If unsure, discuss PEP with HIV hotline  200.
+
+                                                                                       STEP 5. Give hepatitis B PEP if needed:
+              If exposed patient unvaccinated, vaccinations incomplete or HBsAb titre < 10, give 1st dose of hepatitis B vaccine 1mL IM within 7 days if sharps injury or within 14 days if sexual exposure.
+                                                        Also give hepatitis B immunoglobulin (HBIG)3 500IU IM as soon as possible, within 7 days of exposure.
+
+                                                                                  STEP 6. Continue to assess and manage the patient:
+                     If sexual assault  32. If emergency contraception needed  170. Record correct contact details in case of abnormal results. Review patient and blood results within 3 days 123.
+                                          AZT – zidovudine; DTG – dolutegravir; FTC – emtricitabine; TDF – tenofovir; 3TC – lamivudine; HBsAg – Hepatitis B surface antigen; HBsAbs – Hepatitis B surface antibody
+
+   1
+       Advise patient on possible side effects of HIV PEP and to return promptly if they occur. Advise condom use. 2If dolutegravir not tolerated or contraindicated, give instead atazanavir 300mg + ritonavir 100mg once daily or lopinavir 400mg +
+   ritonavir 100mg 12 hourly. 3If giving both hepatitis B vaccine and immunoglobulin, give at different sites.
+
+
+CONTENTS              CONTENTS                                                                                                CHRONIC         CARDIOMETABOLIC                                                                   MUSCULOSKELETAL
+SYMPTOMS               CHRONIC           EMERGENCIES               TB                  HIV           HEPATITIS B (HBV)      RESPIRATORY         CONDITIONS         MENTAL HEALTH           EPILEPSY         WOMEN'S HEALTH         DISORDERS         PALLIATIVE CARE
+                     CONDITIONS                                                                                               DISEASE
+

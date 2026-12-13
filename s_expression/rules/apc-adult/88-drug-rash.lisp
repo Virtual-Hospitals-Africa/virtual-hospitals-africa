@@ -50,6 +50,38 @@
   (and (clinical_finding (snomed_concept "Generalized rash" "disorder"))
        (<= (onset (clinical_finding (snomed_concept "New medication commenced" "finding"))) (time_ago 3 months)))
 )
+;; Page 82 red box bullet 3: "Diffuse rash appearing within 3 months of starting a new medication
+;; and any of the following, serious drug reaction likely". Lives here because page 82 hands the
+;; diffuse rash to this page, whose severity task checks for every feature.
+(system_diagnosis_rule
+  "Diagnose probable serious drug reaction"
+  (diagnosis
+    (snomed_concept "Adverse reaction caused by drug" "disorder")
+    probable
+  )
+  adult
+  (and (clinical_finding (snomed_concept "Generalized rash" "disorder"))
+       (<= (onset (clinical_finding (snomed_concept "New medication commenced" "finding"))) (time_ago 3 months))
+       (or (clinical_finding (snomed_concept "Shock" "disorder"))
+           (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 80)
+           (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38)
+           (clinical_finding (snomed_concept "Abdominal pain" "finding"))
+           (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
+           (clinical_finding (snomed_concept "Diarrhea" "finding"))
+           (clinical_finding (snomed_concept "Eruption caused by drug" "disorder") (finding_site (snomed_concept "Mouth region structure" "body structure")))
+           (clinical_finding (snomed_concept "Eruption caused by drug" "disorder") (finding_site (snomed_concept "Eye region structure" "body structure")))
+           (clinical_finding (snomed_concept "Eruption caused by drug" "disorder") (finding_site (snomed_concept "Genital structure" "body structure")))
+           (clinical_finding (snomed_concept "Blister of skin" "disorder"))
+           (clinical_finding (snomed_concept "Peeling of skin" "finding"))
+           (clinical_finding (snomed_concept "Denuded skin" "disorder"))
+           (clinical_finding (snomed_concept "Jaundice" "finding"))
+           (clinical_finding (snomed_concept "Generally unwell" "finding"))
+           (clinical_finding (snomed_concept "Malaise" "finding"))
+           (clinical_finding (snomed_concept "Fatigue" "finding"))
+           (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
+           (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
+       ))
+)
 (system_diagnosis_rule
   "Diagnose probable fixed drug eruption"
   (diagnosis

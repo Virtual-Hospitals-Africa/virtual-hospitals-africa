@@ -1,0 +1,54 @@
+                                                                                                                                                                                                                                                                    128
+
+                                                                                                      Advise the patient with HIV
+          • Encourage disclosure to supportive partner, family member or friend and refer to counsellor/support group. Advise patient’s partner/s and children be tested for HIV.
+          • Encourage safe sex: use condoms reliably and have only one partner at a time. Demonstrate and give male/female condoms.                                                                                        74
+          • Explain that HIV is treatable but not curable and needs lifelong adherence to treatment to stay well and to prevent resistance.
+          • Explain the benefits of starting ART early, regardless of CD4 or stage but especially if CD4 ≤ 200, stage 3 or 4, pregnant or breastfeeding.
+          • If patient chooses not to start ART: identify barriers, link to counselling and review blood results and ART readiness in 1 week. If still unwilling to start, re-educate and advise to return immediately if unwell.
+
+                                                                                                                  Treat the patient with HIV
+                                         If patient not on ART                                                                                                    If patient on ART
+                Plan to start or restart TDF + 3TC + DTG (TLD), same day if                                 • If not on a DTG-based regimen, check if eligible to switch same day  132.
+                        possible (or within 7 days). Follow Steps 1-5  129.                                    • Ask about any new medications: especially TB treatment, antiseizure medication, contraceptives, calcium, iron,
+                                                                                                                  zinc, antacids, metformin. If needed, adjust ART or dosing  133.
+          • Give influenza vaccine 0.5mL IM yearly. Avoid if CD4 ≤ 100.
+          • Give prophylaxis: TB preventive treatment (TPT), co-trimoxazole preventive therapy (CPT) and fluconazole as needed:
+       Medication           When to give/avoid                                                        What to give                                                             Side effects                                              When to stop
+       TB preventive        • Start TPT if not already had TPT and no current TB symptoms.            • If already on ART with VL < 50 in last 6 months, give 3HP             • If pain/numbness of feet, peripheral                    • If on 3HP, stop after
+       treatment (TPT)      • If pregnant start TPT based on CD4                                        and pyridoxine  100.                                                   neuropathy likely  81.                                   3 months.
+                              - If CD4 ≤ 200 start TPT                                                • If pregnant, starting DTG-based regimen, on LPVr/ATVr or               • If rash  82.                                           • If on 12H, stop after
+                              - If CD4 > 200, defer TPT until after delivery.                           on ART and viral load ≥ 50, give instead isoniazid 300mg              • If jaundice: refer same day.                              12 months.
+                            • If TB contact1: start TPT even if already had TPT.                        daily for 12 months (12H). Also give pyridoxine 25mg                 • If nausea, vomiting, abdominal pain: check ALT
+                            • Avoid if previous RR-TB, neuropathy, liver disease, alcohol               daily.                                                                   and review result within 24 hours  127.
+                              misuse.
+       Co-trimoxazole       Start if:                                                                 • If eGFR > 50, give co-trimoxazole 160/800mg daily.                    • If jaundice: refer same day.                            Stop once CD4 > 200,
+       preventive           • CD4 ≤ 200 or                                                            • If eGFR 10-50, give co-trimoxazole 80/400mg daily.                    • If nausea, vomiting, abdominal pain: check ALT          regardless of stage.
+       therapy (CPT)        • WHO stage 3 or 4 disease                                                • If eGFR < 10, give co-trimoxazole 80/400mg 3 days a                     and review result within 24 hours  127.                If started for TB and
+                                                                                                        week (Mon/Wed/Fri).                                                    • If rash  82.                                           CD4 > 200, stop after
+                                                                                                                                                                                                                                         6 months.
+       Fluconazole          • If cryptococcal antigen (CrAg) result positive, refer for lumbar        • If delay in LP, give fluconazole 1200mg daily.                        • If jaundice: refer same day.                            Stop after at least
+                              puncture (LP). If delay in referral for LP, start fluconazole.          • If CCM2 once discharged, give fluconazole 800mg daily                 • If nausea, vomiting, abdominal pain: check ALT          1 year if CD4 > 200
+                            • If pregnant/breastfeeding, liver disease, previous CCM2,                  for 2 months, then 200mg daily to complete at least 1 year.              and review result within 24 hours  127.                and VL < 50.
+                              discuss with HIV hotline before starting  200.                         • If no symptoms and LP clear: complete fluconazole
+                                                                                                        1200mg daily for 2 weeks, then 800mg daily for 2 months,
+                                                                                                        then 200mg daily to complete at least 1 year.
+
+                                                                                                                 Review the patient with HIV
+       Visit         At diagnosis                            Month 1                                 Month 3                           Month 4                       Month 10                          6-monthly                    Yearly
+       Note          • Baseline tests - follow up results    • Review patient.                       • Review patient.                 • Review results.             • Review patient.                 • Repeat medication          • Review patient.
+                       and recall patient if needed.         • If well, give 2 months ART.           • Do VL and other                 • Assess for repeat           • Do VL, CD4 and other              script.                    • Do VL and other
+                     • Start ART.                            • If unwell, review more often.           monitoring blood tests.           prescription (below).         monitoring blood tests.         • Do CD4 if needed.            monitoring blood tests.
+          • Patient eligible to use RPC3 if: 1) viral load < 50, 2) clinically well, 3) no other infections/uncontrolled long-term health conditions, 4) not pregnant in last 12 months.
+          • If patient stable on TLD for ≥ 12 months with 2 recent viral loads < 50, and prefers to avoid repeat collections from RPC locations, consider facility provided 6 month supply of treatment (6MMD).
+          • If not eligible or if RPC3 refused: if patient well enough, give more than 1 month of medication at a time.
+   1
+    A TB contact refers to a patient who shared an enclosed space (at work, socially, in a hostel, or in a household setting), for ≥ 1 night or for frequent/extended daytime periods, with an adult/adolescent with pulmonary TB ("index patient"), during the
+   3-month period before the index patient started their TB treatment. 2CCM - Cryptococcal meningitis. 3Repeat prescription collection points (RPC) include ‘facility pick-up points’ (FAC-PUP), ‘external pick-up points’ (EX-PUP), clubs. Medications are pre-
+   dispensed by Central Dispensing Unit (CDU) or Central Chronic Medicine Dispensing and Delivery (CCMDD).
+
+
+CONTENTS              CONTENTS                                                                                                 CHRONIC          CARDIOMETABOLIC                                                                      MUSCULOSKELETAL
+SYMPTOMS               CHRONIC           EMERGENCIES              TB                   HIV            HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS           MENTAL HEALTH           EPILEPSY          WOMEN'S HEALTH         DISORDERS           PALLIATIVE CARE
+                     CONDITIONS                                                                                                DISEASE
+

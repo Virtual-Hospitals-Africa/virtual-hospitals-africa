@@ -1,0 +1,49 @@
+                                                                                                                                                                                                                                                        173
+
+
+                                                                                                 PLANNING A PREGNANCY
+                                                                                                         Assess the patient planning a pregnancy
+        Assess                 When to assess              Note
+        Symptoms               Every visit                 If vaginal discharge, ulcer, lower abdominal pain  62.
+        Long-term health       Every visit                 • Assess control on long-term condition pages. If not well controlled, advise to delay pregnancy until control achieved.
+        conditions                                         • If on any of: tretinoin, doxycycline, enalapril, hydrochlorothiazide, statins, NSAIDs, sodium valproate, phenytoin or warfarin, doctor to review medications.
+        Substance use          Every visit                 Ask about alcohol/drug use, assess for dependence and support to stop  165. If patient smokes, encourage to stop  164.
+        Menstruation           Every visit                 If heavy, prolonged or irregular periods  73. If irregular periods with hot flushes, night sweats, vaginal dryness, mood changes, difficulty sleeping, menopause likely  187.
+        Family planning        First visit                 • Ask about contraception use: if previously on injectables, advise fertility should return within 9 months. If previously on oral contraceptives, advise fertility should return within
+                                                             3 months. If patient or partner with previous sterilisation, refer.
+                                                           • Ask about previous pregnancies. If ≥ 3 consecutive miscarriages, refer.
+        Psychosocial risk      First visit                 Patient at risk of mental health problem if any of: difficult life event in last year, unsupportive partner, violence at home, no social/family support, previous depression/anxiety, < 20
+                                                           years, no money for food, patient is a refugee or has long-term health conditions. Refer to social worker.
+        BP                     First visit                 • If not known hypertension and BP ≥140/90  148.
+                                                           • If known hypertension or on enalapril, discuss with doctor to switch.
+        BMI1                   First visit                 • If BMI < 18.5, test for TB  102 and HIV  124 and refer for nutritional support. If unintentional weight loss ≥ 5% of body weight in 4 weeks  37.
+                                                           • If BMI ≥ 25, advise to lose weight  156.
+        Examination            First visit                 • Do pelvic examination. If pelvic mass, refer. If scar from previous pelvic surgery, discuss, refer.
+                                                           • Do speculum examination to look for abnormalities of cervix.
+        HIV                    If status unknown,          • Test for HIV  124. If positive, give routine HIV care  126 and advise to use contraception until viral load undetectable.
+                               3 monthly                   • If negative, assess for HIV PrEP  119.
+        Haemoglobin            First visit                 If Hb < 12, anaemia likely. Investigate cause and manage further  44.
+        Cervical screen        If needed                   • If HIV negative: start screening at 25 years. Repeat every 10 years if HPV DNA test stays negative. Stop screening at 55 years  70.
+                                                           • If HIV positive: start screening at 25 years, regardless of when ART was started. Repeat every 5 years if HPV DNA test stays negative  70.
+        Thyroid                If needed                   If weight change, pulse ≥ 100, tremor, weakness/tiredness, dry skin, constipation or intolerance to cold/heat, check TSH. If abnormal, refer to doctor.
+
+                                                                                                    Advise the patient planning a pregnancy
+             • Advise patient to track menstruation in diary or app. Advise condomless sex during ovulation window:
+               - Ovulation usually occurs in the middle of the cycle. The ovulation window is 4 days before and 4 days after ovulation (e.g. if cycle is 28 days, ovulation window will be day 10-18 of cycle).
+             • Advise patient and partner to avoid smoking and alcohol/drug/anabolic steroid use, as these can affect fertility. Also advise male partner to avoid hot baths and tight fitting underwear.
+             • Educate patient/partner to report STI symptoms, test for HIV regularly, and continue safe sex practices (use condoms when not in ovulation window, avoid new partners outside of current relationship).
+             • If patient/partner HIV positive, advise to delay pregnancy until VL undetectable, ideally for 6 months, before trying to conceive. If only one partner known with HIV, offer PrEP to uninfected partner.
+
+                                                                                            Treat the patient planning a pregnancy
+                Give folic acid 5mg daily, and continue up to 13 weeks gestation. If on antiseizure medication, family history or previous baby with neural tube defect, continue folic acid throughout pregnancy.
+
+                                                                                   Review after 1 month, then 3 monthly and decide when to refer
+                                     If regular menstrual cycle and patient has regular unprotected sex (≥ 1 year if < 35 years or ≥ 6 months if ≥ 35 years), infertility likely. Refer to next level of care.
+   1
+       Body Mass Index (BMI) = weight (kg) ÷ height (m) ÷ height (m).
+
+
+CONTENTS               CONTENTS                                                                                                CHRONIC        CARDIOMETABOLIC                                                             MUSCULOSKELETAL
+SYMPTOMS                CHRONIC              EMERGENCIES             TB                  HIV           HEPATITIS B (HBV)     RESPIRATORY        CONDITIONS         MENTAL HEALTH        EPILEPSY       WOMEN'S HEALTH        DISORDERS         PALLIATIVE CARE
+                      CONDITIONS                                                                                               DISEASE
+
