@@ -1,32 +1,14 @@
 import { sql } from 'kysely'
-import type {
-  AgeDetermination,
-  ApplicableRule,
-  ApplicableRuleEffectSystemDiagnosisRule,
-  FindingRelatedModifiers,
-  FindingToCheckFor,
-  RulesDryRun,
-  TrxOrDb,
-  TrxOrDbOrQueryCreator,
-} from '../../types.ts'
+import type { AgeDetermination, ApplicableRule, ApplicableRuleEffectSystemDiagnosisRule, RulesDryRun, TrxOrDb } from '../../types.ts'
 import type { InsertableFindingBase, Lang } from '../../shared/s_expression_schemas.ts'
-import { snomed_predefined_attributes } from './snomed_predefined_attributes.ts'
-import { snomed_relevant_qualifiers } from './snomed_relevant_qualifiers.ts'
-import { snomed_onset_required } from './snomed_onset_required.ts'
-import { jsonArrayFrom } from '../helpers.ts'
-import { pMap } from '../../util/inParallel.ts'
-import { promiseProps } from '../../util/promiseProps.ts'
 import uniq from '../../util/uniq.ts'
-import assertHasProperty from '../../util/assertHasProperty.ts'
 import { rules_with_evidence } from './rules_with_evidence.ts'
 import type { RuleType } from './rules.ts'
-import { existingFindingsMatching, isCheckFor } from './additional_tasks.ts'
+import { findingsToCheckFor, isCheckFor } from './additional_tasks.ts'
 import { getTaskById } from '../../shared/tasks.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
-import { asNormalFormSExpression, formatRecord } from '../../shared/patient_records.ts'
 import { arrayIsEmpty } from '../../util/arraySize.ts'
 import sortBy from '../../util/sortBy.ts'
-import matching from '../../util/matching.ts'
 import { higherPriority, type Priority } from '../../shared/priorities.ts'
 import { exists } from '../../util/exists.ts'
 import { diagnosisToEvaluation, groupDiagnosisEffectsByConcept } from '../../shared/diagnosis.ts'
@@ -35,28 +17,6 @@ import { rule_effects } from './rule_effects.ts'
 import { patient_findings } from './patient_findings.ts'
 import { system_diagnosis_rules } from './system_diagnosis_rules.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
-
-/*
-  The modifiers the finding modal offers for each finding, looked up by its specific concept
-  the same way the warning signs search does for its results.
-  TODO: batch?
-*/
-async function modifiersOf(
-  trx: TrxOrDbOrQueryCreator,
-  nodes: Map<string, Lang['finding']>,
-): Promise<Map<string, FindingRelatedModifiers>> {
-  const entries = await pMap([...nodes.entries()], async ([s_expression, node]): Promise<[string, FindingRelatedModifiers]> => {
-    assertHasProperty(node, 'specific_snomed_concept')
-    const snomed_concept = node.specific_snomed_concept
-    const row = await trx.selectNoFrom((eb) => [
-      jsonArrayFrom(snomed_predefined_attributes.baseQuery(trx, { snomed_concept })).as('predefined_attributes'),
-      jsonArrayFrom(snomed_relevant_qualifiers.baseQuery(trx, { snomed_concept })).as('relevant_qualifiers'),
-      eb.exists(snomed_onset_required.baseQuery(trx, { snomed_concept })).$castTo<boolean>().as('onset_required'),
-    ]).executeTakeFirstOrThrow()
-    return [s_expression, row]
-  })
-  return new Map(entries)
-}
 
 type RuleEffects = {
   // The check_for findings by s_expression. The same finding may be checked for by more than one task
@@ -94,42 +54,6 @@ function collectRuleEffects(applicable_rules: ApplicableRule[]): RuleEffects {
     }
   }
   return { nodes, task_ids_by_s_expression, diagnoses, priority }
-}
-
-// Each check_for finding annotated with its modifiers and the record already made for it in
-// this encounter, if any
-async function findingsToCheckFor(
-  trx: TrxOrDbOrQueryCreator,
-  { patient_id, patient_encounter_id, nodes, task_ids_by_s_expression }: {
-    patient_id: string
-    patient_encounter_id: string
-  } & Pick<RuleEffects, 'nodes' | 'task_ids_by_s_expression'>,
-): Promise<FindingToCheckFor[]> {
-  // Rules may have indicated a diagnosis or a priority without checking for anything
-  if (!nodes.size) return []
-
-  const { existing_findings, modifiers } = await promiseProps({
-    existing_findings: existingFindingsMatching(trx, { patient_id, patient_encounter_id, nodes }),
-    modifiers: modifiersOf(trx, nodes),
-  })
-
-  return [...nodes.entries()].map(([s_expression, node]) => {
-    const existing = existing_findings.find(matching({ s_expression }))
-    assertHasProperty(node, 'specific_snomed_concept')
-    return {
-      s_expression,
-      name: node.specific_snomed_concept.name,
-      task_ids: task_ids_by_s_expression.get(s_expression)!,
-      ...modifiers.get(s_expression)!,
-      existing_record: existing
-        ? {
-          id: existing.id,
-          s_expression: asNormalFormSExpression(formatRecord(existing)),
-          existence: existing.existence,
-        }
-        : null,
-    }
-  })
 }
 
 // Names a savepoint uniquely, so dry runs nested in one transaction never shadow each other

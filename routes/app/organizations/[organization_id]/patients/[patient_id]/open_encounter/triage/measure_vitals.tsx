@@ -32,8 +32,12 @@ import { VitalAssessmentFormInputDefition, VitalMeasurementFormInputDefition } f
 import { inverseSExpression } from '../../../../../../../../shared/s_expression_inverse.ts'
 import compact from '../../../../../../../../util/compact.ts'
 import { events } from '../../../../../../../../db/models/events.ts'
-import { insertable_finding_base, measurement_comparator } from '../../../../../../../../shared/s_expression_schemas.ts'
+import { insertable_finding_base, measurement, measurement_comparator } from '../../../../../../../../shared/s_expression_schemas.ts'
 import { exists } from '../../../../../../../../util/exists.ts'
+import values from '../../../../../../../../util/values.ts'
+import compactMap from '../../../../../../../../util/compactMap.ts'
+import { additional_tasks } from '../../../../../../../../db/models/additional_tasks.ts'
+import { MeasurementToInsert } from '../../../../../../../../db/models/patient_findings.ts'
 import { redirectToRoutePatientIfEmergency, TriagePage } from './_middleware.tsx'
 
 export const TriageMeasureVitalsSchema = z.object({
@@ -50,6 +54,21 @@ export const TriageMeasureVitalsSchema = z.object({
       s_expression: sExpressionZodValidator(insertable_finding_base),
     }),
   ).default({}),
+  // Measurements open tasks ask for (additional_tasks.vitalsMeasureTasks), shaped as on the additional tasks page
+  task_measurements: z.record(
+    z.string(),
+    z.object({
+      s_expression: sExpressionZodValidator(measurement),
+      value: positive_decimal,
+      units: z.string().min(1),
+      existing_record: z.object({
+        id: z.string().uuid(),
+        value: positive_decimal,
+      }).optional(),
+    }),
+  ).optional().default({}).transform(values),
+  // The evaluations of those tasks, which the submission marks done
+  task_evaluation_ids: z.string().uuid().array().optional().default([]),
 })
 
 async function sharedVitalsDeterminations(ctx: TriageContext) {
@@ -77,6 +96,14 @@ async function sharedVitalsDeterminations(ctx: TriageContext) {
   })
 
   return { measurements, assessments }
+}
+
+function vitalsMeasureTasks(ctx: TriageContext, measurements: VitalMeasurementFormInputDefition[]) {
+  return additional_tasks.vitalsMeasureTasks(ctx.state.trx, {
+    health_worker_id: ctx.state.health_worker.id,
+    encounter: ctx.state.encounter,
+    vital_input_concept_names: measurements.map(({ vital }) => VITAL_MEASUREMENTS_SNOMED_CONCEPTS[vital].name),
+  })
 }
 
 export const handler = postHandler(
@@ -115,6 +142,17 @@ export const handler = postHandler(
         }
       }),
     )
+
+    // A task measurement already recorded with this value is not recorded again
+    const task_measurements_to_insert: MeasurementToInsert[] = compactMap(form_values.task_measurements, (task_measurement) => {
+      if (task_measurement.existing_record?.value.equals(task_measurement.value)) return
+      return {
+        atom: '=' as const,
+        type: 'measurement' as const,
+        measurement: task_measurement.s_expression,
+        value: task_measurement.value,
+      }
+    })
 
     const {
       shared: { measurements, assessments },
@@ -220,7 +258,7 @@ export const handler = postHandler(
     }
 
     function insertAll(procedure_id: string) {
-      if (!measurements_to_insert.length && !assessments_to_insert.length) {
+      if (!measurements_to_insert.length && !assessments_to_insert.length && !task_measurements_to_insert.length) {
         return Promise.resolve({
           success: true,
           procedure_id,
@@ -237,7 +275,7 @@ export const handler = postHandler(
         patient_age_determination: exists(patient_age_determination),
         procedure: { procedure_id },
         findings: assessments_to_insert,
-        measurements: measurements_to_insert,
+        measurements: [...measurements_to_insert, ...task_measurements_to_insert],
       })
     }
 
@@ -297,8 +335,8 @@ export const handler = postHandler(
     }
 
     assertOr400(
-      completed_procedure || measurements_to_insert.length || assessments_to_insert.length || scores_to_attach.length ||
-        retract_record_ids.length,
+      completed_procedure || measurements_to_insert.length || assessments_to_insert.length || task_measurements_to_insert.length ||
+        scores_to_attach.length || retract_record_ids.length,
       'Must have assessments/measurements to insert',
     )
     const { procedure_id } = await createProcedureIfNotAlreadyCompleted(ctx)
@@ -322,6 +360,12 @@ export const handler = postHandler(
     const response = await completeAndProceedToNextStep(ctx)
 
     await Promise.all([
+      additional_tasks.procedureCompletedTasks(trx, {
+        patient_id,
+        patient_encounter_id,
+        procedure_id: insert_result.procedure_id,
+        evaluation_ids: form_values.task_evaluation_ids,
+      }),
       events.insert(trx, {
         type: 'FindingsAdded',
         data: {
@@ -359,6 +403,7 @@ export async function TriageMeasureVitalsPage(
     redirectToRoutePatientIfEmergency(ctx)
   }
   const { measurements, assessments } = await sharedVitalsDeterminations(ctx)
+  const measure_tasks = await vitalsMeasureTasks(ctx, measurements)
 
   const most_recent_patient_measurements = await patient_vitals
     .getMostRecentMeasurements(
@@ -440,6 +485,7 @@ export async function TriageMeasureVitalsPage(
         ...most_recent_patient_assessments,
       ]}
       assessment_presets={assessment_presets}
+      measure_tasks={measure_tasks}
       organization_id={ctx.state.organization.id}
     />
   )

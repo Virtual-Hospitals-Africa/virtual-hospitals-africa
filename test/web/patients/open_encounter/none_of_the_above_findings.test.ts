@@ -21,6 +21,7 @@ import sortBy from '../../../../util/sortBy.ts'
 import uniq from '../../../../util/uniq.ts'
 import generateUUID from '../../../../util/uuid.ts'
 import { route } from '../../../_route.ts'
+import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../../../shared/workflow.ts'
 
 const INSECT_BITE = '(clinical_finding (snomed_concept "Insect bite - wound" "disorder"))'
 const DIZZINESS = '(clinical_finding (snomed_concept "Dizziness" "finding"))'
@@ -226,6 +227,27 @@ describeParallel('/app/organizations/[organization_id]/patients/[patient_id]/ope
         }
       },
     )
+
+    // The additional tasks page shows its check_for tasks before anything has been recorded on it
+    itParallel('records them from the additional tasks page before that step has a procedure, under a new one for the step', async () => {
+      const setup = await setupWithPossibleAnaphylaxis()
+      const { patient_id, patient_encounter_id, triageRoute } = setup
+      await events.allProcessedForEncounter(db, { patient_encounter_id })
+
+      const { records } = await postNoneOfTheAboveOk(
+        setup,
+        { task_description: CHECK_FOR_ANAPHYLAXIS, s_expressions: asLispArray(uncheckedAnaphylaxisSExpressions()) },
+        { referer: `${route}${triageRoute('additional_tasks_and_investigations')}` },
+      )
+
+      assert(records.length)
+      const record_ids = new Set(records.map((record) => record.id))
+      const recorded = (await patient_findings.findAll(db, { patient_id, include_negative: true })).filter((finding) => record_ids.has(finding.id))
+      assertEquals(
+        uniq(recorded.map((finding) => finding.as_part_of_procedure?.specific_snomed_concept_id)),
+        [WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.additional_tasks_and_investigations.snomed_concept_id],
+      )
+    })
 
     itParallel('marks the task done and dispatches FindingsAdded naming it, whose diagnosis rules downgrade the possible diagnosis to improbable', async () => {
       const setup = await setupWithPossibleAnaphylaxis()

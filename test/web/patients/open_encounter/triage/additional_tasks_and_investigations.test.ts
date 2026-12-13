@@ -21,13 +21,13 @@ import { inverseSExpression } from '../../../../../shared/s_expression_inverse.t
 import type { Lang } from '../../../../../shared/s_expression_schemas.ts'
 import uniq from '../../../../../util/uniq.ts'
 import { assertMatches } from '../../../../../util/assertMatches.ts'
-import { z } from 'zod'
 import randomDemographics from '../../../../../mocks/randomDemographics.ts'
 import { assert } from 'std/assert/assert.ts'
 import { patient_evaluations } from '../../../../../db/models/patient_evaluations.ts'
 import { BLOOD_GLUCOSE_STATUS, DIAGNOSIS } from '../../../../../shared/snomed_concepts.ts'
 import { events } from '../../../../../db/models/events.ts'
 import { getFormValues } from 'test/_helpers/form.ts'
+import { followUpDisplay } from '../../../../../islands/WarningSigns/follow_ups.ts'
 
 describeParallel('triage/additional_tasks_and_investigations', () => {
   before(waitUntilTestServerUp)
@@ -233,61 +233,25 @@ describeParallel('triage/additional_tasks_and_investigations', () => {
         'Non-urgent',
       )
 
-      const form_values = getFormValues($)
+      // The check_for tasks render as the warning signs page's follow up groups, grouped by what they are due to
+      const group = $('[data-due-to="anaphylaxis-diagnosis-possible-diagnosis"]').parent()
+      assertEquals(group.length, 1, 'Expected a follow up group due to the possible anaphylaxis')
+      const to_check = group.find('[data-checkbox-list-item]').map((_, item) => $(item).text().trim()).get()
+      for (
+        const s_expression of [
+          '(clinical_finding (snomed_concept "Itching" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))',
+          '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Peanut" "substance"))',
+        ]
+      ) {
+        const display = followUpDisplay(s_expression)
+        assert(to_check.includes(display), `Expected "${display}" among ${JSON.stringify(to_check)}`)
+      }
+      // The bite recorded at warning signs is already answered, so it shows as a checked record, not a checkbox
+      assert(!to_check.includes('Insect bite - wound'))
+      assert(group.find('[id^="follow-ups-checked-"]').text().includes('Insect bite - wound'))
 
-      assertMatches(form_values, {
-        evaluation_ids: z.string().uuid().array(),
-        check_for: {
-          'finding-sudden-onset-itching': {
-            s_expression:
-              '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Itching" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))',
-          },
-          'finding-sudden-onset-eruption': {
-            s_expression:
-              '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Eruption" "morphologic abnormality") (qualifier (snomed_concept "Sudden onset" "qualifier value")))',
-          },
-          'finding-insect-bite-wound': {
-            s_expression: '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Insect bite - wound" "disorder"))',
-            existing_record: {
-              id: z.string().uuid(),
-              existence: 'Yes',
-            },
-            existence: 'Yes',
-          },
-          'finding-sudden-onset-swelling-face-structure': {
-            s_expression:
-              '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Swelling" "finding") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Face structure" "body structure")) (qualifier (snomed_concept "Sudden onset" "qualifier value")))',
-          },
-          'finding-sudden-onset-swelling-tongue-structure': {
-            s_expression:
-              '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Swelling" "finding") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Tongue structure" "body structure")) (qualifier (snomed_concept "Sudden onset" "qualifier value")))',
-          },
-          'finding-dizziness': {
-            s_expression: '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Dizziness" "finding"))',
-          },
-          'finding-collapse': {
-            s_expression: '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Collapse" "finding"))',
-          },
-          'finding-difficulty-breathing': {
-            s_expression: '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Difficulty breathing" "finding"))',
-          },
-          'finding-exposure-to-peanut': {
-            s_expression: '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Peanut" "substance"))',
-          },
-          'finding-exposure-to-tree-nut': {
-            s_expression: '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Tree nut" "substance"))',
-          },
-          'finding-exposure-to-eggs-edible': {
-            s_expression: '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Eggs (edible)" "substance"))',
-          },
-          'finding-exposure-to-milk': {
-            s_expression: '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Milk" "substance"))',
-          },
-          'finding-exposure-to-fish': {
-            s_expression: '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Fish" "substance"))',
-          },
-        },
-      }, { strict: true })
+      // check_for answers are posted as they are given, not with the page
+      assertEquals(Object.keys(getFormValues($) as Record<string, unknown>).includes('check_for'), false)
     },
   )
 

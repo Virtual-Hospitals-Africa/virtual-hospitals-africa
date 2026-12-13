@@ -48,7 +48,14 @@ export const TUTORIAL_TARGETS = {
 
   // Additional Tasks step
   ADDITIONAL_TASKS_PANEL: "[data-tutorial='additional-tasks']",
-  CHECK_FOR_GRID: "[data-tutorial='check-for-grid']",
+  // A follow up still to check, by the hyphenated display FollowUpGroups gives its checkbox
+  CHECK_FOR_DIZZINESS: 'label[data-checkbox-list-item$=".dizziness"]',
+  CHECK_FOR_DIFFICULTY_BREATHING: 'label[data-checkbox-list-item$=".difficulty-breathing"]',
+  CHECK_FOR_SUDDEN_ONSET_ITCHING: 'label[data-checkbox-list-item$=".sudden-onset-itching"]',
+  CHECK_FOR_SUDDEN_ONSET_ERUPTION: 'label[data-checkbox-list-item$=".sudden-onset-eruption"]',
+  CHECK_FOR_NONE_OF_THE_ABOVE: 'button#follow-ups-none-of-the-above',
+  // Expands the follow ups recorded as absent before, as dizziness was at the chief complaint
+  CHECK_FOR_PREVIOUSLY_ABSENT: 'button[id^="follow-ups-previously-absent-"]',
 
   // Assign Priority step
   ASSIGN_PRIORITY_TABLE: "[data-tutorial='assign-priority-table']",

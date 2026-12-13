@@ -318,6 +318,8 @@ async function fetchWorkflowGetState(
 }
 
 const REQUIRE_EVENTS_ALL_PROCESSED_FOR_PATHS: string[] = [
+  // Shows the measure tasks the warning signs and brief history raised
+  workflowStepPath('triage', 'measure_vitals'),
   workflowStepPath('triage', 'additional_tasks_and_investigations'),
   workflowStepPath('triage', 'assign_priority'),
 ]

@@ -379,23 +379,7 @@ export const TUTORIAL_SCRIPT: ScriptItem[] = [
     dangerousHTML: true,
     text:
       `Additional tasks and investigations may be required. In this case we are prompted to check for signs related to the reported insect bite that would be <span class="text-yellow-600">urgent</span> if present`,
-    highlight: `
-      [data-due-to="insect-bite-wound"]
-    , [data-question="check_for.finding-generalized-muscle-weakness.existence"]
-    , [data-question="check_for.finding-has-drooping-eyelids.existence"]
-    , [data-question="check_for.finding-difficulty-swallowing.existence"]
-    , [data-question="check_for.finding-difficulty-talking.existence"]
-    , [data-question="check_for.finding-diplopia.existence"]
-    , [data-question="check_for.finding-deep-bite-wound.existence"]
-    , [data-question="check_for.finding-avulsion-injury.existence"]
-    , [data-question="check_for.finding-bite-wound-joint-structure.existence"]
-    , [data-question="check_for.finding-bite-wound-bone-structure.existence"]
-    , [data-question="check_for.finding-infection-of-bite-wound.existence"]
-    , [data-question="check_for.finding-excessive-bleeding.existence"]
-    , [data-question="check_for.finding-pulsatile-bleeding.existence"]
-    , [data-question="check_for.finding-snake-bite-wound.existence"]
-    , [data-question="check_for.finding-exposure-to-snake-venom.existence"]
-    `,
+    highlight: 'div:has(> [data-due-to="insect-bite-wound"])',
   },
   {
     type: 'dialogue',
@@ -403,22 +387,7 @@ export const TUTORIAL_SCRIPT: ScriptItem[] = [
     position: 'top-right',
     // dangerousHTML: true,
     text: 'The low blood pressure also could indicate anaphylaxis, which the system flagged as a possible diagnosis.',
-    highlight: `
-      [data-due-to="anaphylaxis-diagnosis-possible-diagnosis"]
-    , [data-question="check_for.finding-sudden-onset-itching.existence"]
-    , [data-question="check_for.finding-sudden-onset-eruption.existence"]
-    , [data-question="check_for.finding-insect-bite-wound.existence"]
-    , [data-question="check_for.finding-sudden-onset-swelling-face-structure.existence"]
-    , [data-question="check_for.finding-sudden-onset-swelling-tongue-structure.existence"]
-    , [data-question="check_for.finding-dizziness.existence"]
-    , [data-question="check_for.finding-collapse.existence"]
-    , [data-question="check_for.finding-difficulty-breathing.existence"]
-    , [data-question="check_for.finding-exposure-to-peanut.existence"]
-    , [data-question="check_for.finding-exposure-to-tree-nut.existence"]
-    , [data-question="check_for.finding-exposure-to-eggs-edible.existence"]
-    , [data-question="check_for.finding-exposure-to-milk.existence"]
-    , [data-question="check_for.finding-exposure-to-fish.existence"]
-    `,
+    highlight: 'div:has(> [data-due-to="anaphylaxis-diagnosis-possible-diagnosis"])',
   },
   {
     type: 'dialogue',
@@ -435,8 +404,7 @@ export const TUTORIAL_SCRIPT: ScriptItem[] = [
     position: 'bottom-right',
     // dangerousHTML: true,
     text: 'The system records negative findings, which can help narrow the investigation and save time instead of asking the same questions multiple times.',
-    highlight:
-      '.yes-no-question-label[data-question="check_for.finding-dizziness.existence"], .yes-no-question-input[data-question="check_for.finding-dizziness.existence"]',
+    highlight: TUTORIAL_TARGETS.CHECK_FOR_PREVIOUSLY_ABSENT,
   },
   {
     type: 'dialogue',
@@ -444,8 +412,8 @@ export const TUTORIAL_SCRIPT: ScriptItem[] = [
     position: 'bottom-right',
     // dangerousHTML: true,
     text: "Duduzile didn't report being dizzy when we were taking her chief complaint, but let's ask her now specifically.",
-    highlight:
-      '.yes-no-question-label[data-question="check_for.finding-dizziness.existence"], .yes-no-question-input[data-question="check_for.finding-dizziness.existence"]',
+    highlight: TUTORIAL_TARGETS.CHECK_FOR_PREVIOUSLY_ABSENT,
+    click_target_on_advance: TUTORIAL_TARGETS.CHECK_FOR_PREVIOUSLY_ABSENT,
   },
   {
     type: 'dialogue',
@@ -453,8 +421,7 @@ export const TUTORIAL_SCRIPT: ScriptItem[] = [
     position: 'bottom-left',
     // dangerousHTML: true,
     text: `"Duduzile are you feeling dizzy, short of breath? Any rash at the bite?"`,
-    highlight:
-      '.yes-no-question-label[data-question="check_for.finding-dizziness.existence"], .yes-no-question-input[data-question="check_for.finding-dizziness.existence"]',
+    highlight: TUTORIAL_TARGETS.CHECK_FOR_DIZZINESS,
   },
   {
     type: 'dialogue',
@@ -462,64 +429,63 @@ export const TUTORIAL_SCRIPT: ScriptItem[] = [
     position: 'bottom-right',
     // dangerousHTML: true,
     text: `Yes I'm quite light headed and it is getting hard to breathe. And yes the bite is getting very itchy.`,
-    highlight:
-      '.yes-no-question-label[data-question="check_for.finding-dizziness.existence"], .yes-no-question-input[data-question="check_for.finding-dizziness.existence"]',
+    highlight: TUTORIAL_TARGETS.CHECK_FOR_DIZZINESS,
+  },
+  {
+    type: 'wait_click',
+    target: TUTORIAL_TARGETS.CHECK_FOR_DIZZINESS,
+    text: 'Check "Dizziness".',
+    position: 'top-right',
+  },
+  {
+    type: 'wait_click',
+    target: TUTORIAL_TARGETS.FINDING_MODAL_SAVE,
+    text: 'As on the warning signs page, its details open. Click "Save to Record".',
+    position: 'top-left',
+  },
+  {
+    type: 'wait_click',
+    target: TUTORIAL_TARGETS.CHECK_FOR_DIFFICULTY_BREATHING,
+    text: 'Check "Difficulty breathing".',
+    position: 'top-right',
+  },
+  {
+    type: 'wait_click',
+    target: TUTORIAL_TARGETS.FINDING_MODAL_SAVE,
+    text: 'And "Save to Record".',
+    position: 'top-left',
+  },
+  {
+    type: 'wait_click',
+    target: TUTORIAL_TARGETS.CHECK_FOR_SUDDEN_ONSET_ITCHING,
+    text: 'Check "Sudden onset Itching".',
+    position: 'top-right',
+  },
+  {
+    type: 'wait_click',
+    target: TUTORIAL_TARGETS.FINDING_MODAL_SAVE,
+    text: 'And "Save to Record".',
+    position: 'top-left',
+  },
+  {
+    type: 'wait_click',
+    target: TUTORIAL_TARGETS.CHECK_FOR_SUDDEN_ONSET_ERUPTION,
+    text: 'And "Sudden onset Eruption" (rash).',
+    position: 'top-right',
+  },
+  {
+    type: 'wait_click',
+    target: TUTORIAL_TARGETS.FINDING_MODAL_SAVE,
+    text: 'And "Save to Record".',
+    position: 'top-left',
   },
   {
     type: 'dialogue',
     speaker: 'guide',
     position: 'top-right',
-    text: `We'll check "Yes" for dizziness`,
-    highlight:
-      '.yes-no-question-label[data-question="check_for.finding-dizziness.existence"], .yes-no-question-input[data-question="check_for.finding-dizziness.existence"]',
-    input: {
-      field: '.yes-no-question-input[data-question="check_for.finding-dizziness.existence"][data-existence="Yes"]',
-      value: 'Yes',
-    },
-  },
-  {
-    type: 'dialogue',
-    speaker: 'guide',
-    position: 'top-right',
-    text: '"Yes" for difficulty breathing',
-    highlight:
-      '.yes-no-question-label[data-question="check_for.finding-difficulty-breathing.existence"], .yes-no-question-input[data-question="check_for.finding-difficulty-breathing.existence"]',
-    input: {
-      field: '.yes-no-question-input[data-question="check_for.finding-difficulty-breathing.existence"][data-existence="Yes"]',
-      value: 'Yes',
-    },
-  },
-  {
-    type: 'dialogue',
-    speaker: 'guide',
-    position: 'top-right',
-    text: '"Yes" for sudden onset itching',
-    highlight:
-      '.yes-no-question-label[data-question="check_for.finding-sudden-onset-itching.existence"], .yes-no-question-input[data-question="check_for.finding-sudden-onset-itching.existence"]',
-    input: {
-      field: '.yes-no-question-input[data-question="check_for.finding-sudden-onset-itching.existence"][data-existence="Yes"]',
-      value: 'Yes',
-    },
-  },
-  {
-    type: 'dialogue',
-    speaker: 'guide',
-    position: 'top-right',
-    text: 'and "Yes" for sudden onset eruption (rash)',
-    highlight:
-      '.yes-no-question-label[data-question="check_for.finding-sudden-onset-eruption.existence"], .yes-no-question-input[data-question="check_for.finding-sudden-onset-eruption.existence"]',
-    input: {
-      field: '.yes-no-question-input[data-question="check_for.finding-sudden-onset-eruption.existence"][data-existence="Yes"]',
-      value: 'Yes',
-    },
-    click_target_on_advance: 'button.yes-no-header[data-existence="No"]',
-  },
-  {
-    type: 'dialogue',
-    speaker: 'guide',
-    position: 'top-right',
-    text: `We'll click "No" at the top to fill in "No" for all the remaining unanswered questions`,
-    highlight: 'button.yes-no-header[data-existence="No"][data-placement="bottom"]',
+    text: `We'll click "None of the above" to record each remaining question as absent`,
+    highlight: TUTORIAL_TARGETS.CHECK_FOR_NONE_OF_THE_ABOVE,
+    click_target_on_advance: TUTORIAL_TARGETS.CHECK_FOR_NONE_OF_THE_ABOVE,
   },
 
   {

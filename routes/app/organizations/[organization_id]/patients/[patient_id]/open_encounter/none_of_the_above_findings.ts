@@ -29,9 +29,9 @@ import type { InsertableFindingBase, MatchingFinding } from '../../../../../../.
   record, since a finding checked in the meantime may have left the task answered without
   anyone having said so, and it does not wait on the task having been marked done.
 
-  The step's procedure already exists: the follow ups a check_for task is shown in only
-  appear once a sign has been saved through the clinical_finding route, which creates the
-  procedure for the step under the same workflow step concept.
+  The step's procedure is created if it doesn't exist yet. On warning signs it always does, a
+  sign having been saved through the clinical_finding route first, but the additional tasks
+  page shows its check_for tasks before anything has been recorded on it.
 
   Findings that already have a record in this encounter, positive or negative, are left
   alone so that a repeated click or a finding checked in the meantime records nothing new.
@@ -91,12 +91,16 @@ export const handler = postHandler(
         return { id, s_expression, finding }
       })
 
-    const procedure = await patient_procedures.previouslyCompletedWorkflowStepQuery(trx, {
+    const { procedure_id } = await patient_procedures.ensureForWorkflowStep(trx, {
+      patient_id,
       patient_encounter_id,
-      workflow_step_snomed_concept,
-    }).executeTakeFirst()
-    assertOr400(procedure, `No ${step} procedure to record these findings under`)
-    const procedure_id = procedure.id
+      employment_id,
+      procedure: {
+        procedure_id: patient_procedures.previouslyCompletedWorkflowStepQuery(trx, { patient_encounter_id, workflow_step_snomed_concept }),
+        create_with_specific_snomed_concept_id: workflow_step_snomed_concept.id,
+        if_not_already_exists: true,
+      },
+    })
 
     if (to_insert.length) await insertNegatives()
 

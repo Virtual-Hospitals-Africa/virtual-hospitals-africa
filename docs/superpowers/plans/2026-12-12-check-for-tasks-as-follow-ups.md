@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** proposed, waiting on Will's review. Nothing here is built.
+**Status:** approved by Will 2026-12-12, with the answers below.
 
 **Goal:** Show the additional tasks page's check_for tasks in the same "Due to …" follow-up groups the warning signs
 page uses, answered the same way (checking a finding opens the FindingModal; "None of the above" posts the rest as
@@ -27,16 +27,12 @@ diagnosis, but only for a task marked `rules_out_diagnosis` (done 2026-12-12).
   unchanged.
 - check_for answers use the routes that exist now. No new POST route.
 
-## Open questions for Will (answer before Task 1)
+## Answered by Will (2026-12-12)
 
-1. **Measure tasks that vitals itself triggers.** "Measure blood glucose in decreased consciousness" is due to the
-   consciousness answer recorded *on* the vitals page, so the task doesn't exist until vitals is submitted. My pick:
-   after submitting vitals, return to the vitals page whenever that submission created new measure tasks, with the
-   same "Follow up based on new findings" banner the additional tasks page shows, and only move on once none are open.
-   The other option is to leave such tasks on the additional tasks page.
-2. **Once measure tasks move, does the additional tasks page show any measurements at all?** My pick: no. It shows
-   check_for groups and reference docs. A measure task created after vitals (by an additional-tasks answer, say)
-   sends the nurse back to vitals with the same banner.
+1. **Measure tasks that vitals itself triggers** (the blood glucose task due to the consciousness answer) stay on the
+   additional tasks page, which already renders them.
+2. **The additional tasks page shows only measure tasks vitals didn't answer:** those vitals raised, or that arose
+   after it. A measure task whose measurement was recorded at the vitals step is hidden there.
 
 ## File structure
 
@@ -48,8 +44,8 @@ diagnosis, but only for a task marked `rules_out_diagnosis` (done 2026-12-12).
   FindingModal on a check, and posts "None of the above".
 - `db/models/additional_tasks.ts`: `followUpGroups(trx, { health_worker_id, encounter })` returns `FollowUpGroup[]`
   from the open check_for tasks, with `existing_record` filled in the same way the dry run does it.
-- `components/triage/AdditionalTasks.tsx`: renders `CheckForTasks` in place of `CheckForGroup`, and drops
-  `MeasurementGroup`.
+- `components/triage/AdditionalTasks.tsx`: renders `CheckForTasks` in place of `CheckForGroup`. Its
+  `MeasurementGroup` hides measure tasks recorded at the vitals step.
 - `routes/.../triage/measure_vitals.tsx` and `components/vitals/*`: render open measure tasks under "Additional
   measurements". The POST records them with the vitals.
 - `routes/.../open_encounter/_middleware.tsx`: add `measure_vitals` to `REQUIRE_EVENTS_ALL_PROCESSED_FOR_PATHS`.
@@ -105,15 +101,20 @@ diagnosis, but only for a task marked `rules_out_diagnosis` (done 2026-12-12).
 
 **Interfaces:**
 - Consumes: `additional_tasks.getTasksGroups`, filtered to `measure` tasks.
+- The vitals POST gains `task_measurements` (the additional tasks page's `measurements` shape) and
+  `task_evaluation_ids`. The measurements are recorded with the vitals, and those task evaluations are marked DONE by
+  the vitals procedure (`additional_tasks.procedureCompletedTasks`).
 
-- [ ] Web test in `measure_vitals.test.ts`: a patient answered "Reacts to voice" whose vitals are submitted returns to
-      the vitals page, which shows "Follow up based on new findings" and a blood glucose input. Submitting 5.1 then
-      moves on to additional tasks. This follows Open question 1, answered as my pick.
-- [ ] Move the blood glucose assertions out of `additional_tasks_and_investigations.test.ts` into that test.
+- [ ] Web test `measure_vitals_tasks.test.ts`: wheezing recorded at warning signs raises "Measure PEFR in wheeze/tight
+      chest", so the vitals page shows a peak flow input. Posting it with the vitals records the measurement, and the
+      additional tasks page then shows no peak flow input.
+- [ ] The blood glucose task raised by the vitals answer "Reacts to voice" still shows on the additional tasks page
+      (the existing glucose web test, unchanged).
 - [ ] Add `measure_vitals` to `REQUIRE_EVENTS_ALL_PROCESSED_FOR_PATHS`.
-- [ ] Render open measure tasks on the vitals page and post them with the vitals. Mark the tasks DONE the same way
-      `additional_tasks.procedureCompletedTasks` does.
-- [ ] Drop `MeasurementGroup` from the additional tasks page.
+- [ ] Render the open measure tasks on the vitals page under "Additional measurements", reusing `MeasurementTask` with
+      a configurable field name. A task measuring a concept the vitals inputs already ask for (SpO2, blood glucose) isn't
+      shown twice: the vitals input answers it.
+- [ ] On the additional tasks page, hide a measure task whose measurement was recorded at the measure_vitals step.
 
 ### Task 5: Full check
 
