@@ -145,4 +145,49 @@ describeParallel('no_finding tagging by insertManyNegative', () => {
     )
     assert(!tagged.has(due_to), 'a status-attribute No is not a clinical_finding')
   })
+
+  /*
+    Decision (2026-12-12): a No satisfies a (no X …) clause when every qualifier and attribute on the
+    No is among the clause's. "No cough" denies every cough, so it satisfies "no recurrent cough";
+    "no recurrent cough" leaves other cough open, so it does not satisfy "no cough". Self reported (how
+    the answer was given) and events (when) are not what the No denies, so they are left out.
+  */
+  describeParallel("a No's qualifiers and attributes", () => {
+    const RECURRENT = '(qualifier (snomed_concept "Recurrent" "qualifier value"))'
+    const SWELLING = '(snomed_concept "Swelling" "finding")'
+    const site = (name: string) => `(attribute (snomed_concept "Finding site" "attribute") (snomed_concept "${name}" "body structure"))`
+    const noRecurrentCough = () => seededDueTo(`(no (finding (snomed_concept "Clinical finding" "finding") ${COUGH} ${RECURRENT}))`)
+    const noSwellingOfTongue = () => seededDueTo(`(no (finding (snomed_concept "Clinical finding" "finding") ${SWELLING} ${site('Tongue structure')}))`)
+
+    itParallel('T4: a bare No satisfies a qualified clause', async () => {
+      const due_to = await noRecurrentCough()
+      const tagged = await recordNo(`(no (clinical_finding ${COUGH}))`)
+      assert(tagged.has(due_to), `expected ${due_to} among ${[...tagged].join(', ')}`)
+    })
+
+    itParallel("T4b: a No with the clause's qualifier satisfies it", async () => {
+      const due_to = await noRecurrentCough()
+      const tagged = await recordNo(`(no (clinical_finding ${COUGH} ${RECURRENT}))`)
+      assert(tagged.has(due_to), `expected ${due_to} among ${[...tagged].join(', ')}`)
+    })
+
+    itParallel('T5: a qualified No does not satisfy a bare clause', async () => {
+      const due_to = await noDueTo('Cough', 'finding')
+      const tagged = await recordNo(`(no (clinical_finding ${COUGH} ${RECURRENT}))`)
+      assert(!tagged.has(due_to), `"no recurrent cough" must not satisfy ${due_to}`)
+    })
+
+    itParallel('T5b: a bare No satisfies a clause with a finding site, a No at another site does not', async () => {
+      const due_to = await noSwellingOfTongue()
+      const bare = await recordNo(`(no (clinical_finding ${SWELLING}))`)
+      const lip = await recordNo(`(no (clinical_finding ${SWELLING} ${site('Lip structure')}))`)
+      assertEquals({ bare: bare.has(due_to), lip: lip.has(due_to) }, { bare: true, lip: false })
+    })
+
+    itParallel('T5c: Self reported does not stop a No satisfying a clause', async () => {
+      const [bare_clause, qualified_clause] = await Promise.all([noDueTo('Cough', 'finding'), noRecurrentCough()])
+      const tagged = await recordNo(`(no (clinical_finding ${COUGH} (qualifier ${SELF_REPORTED_QUALIFIER.s_expression})))`)
+      assertEquals({ bare: tagged.has(bare_clause), qualified: tagged.has(qualified_clause) }, { bare: true, qualified: true })
+    })
+  })
 })

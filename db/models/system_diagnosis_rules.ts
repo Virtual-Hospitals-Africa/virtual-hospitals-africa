@@ -179,6 +179,7 @@ export const system_diagnosis_rules = {
     if (!task_description_completed) return 'No task completed'
 
     const task = getTaskById(task_description_completed)
+    if (!task.rules_out_diagnosis) return `Task "${task_description_completed}" does not rule out a diagnosis`
     const { due_to } = task
     if (!(due_to.atom === 'diagnosis' && due_to.certainty_qualifier === 'possible')) {
       return `Task "${task_description_completed}" is not due to a possible diagnosis`

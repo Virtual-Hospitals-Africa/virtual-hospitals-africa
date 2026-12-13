@@ -19,19 +19,30 @@ export type StillPresentFindingRecord = {
 /*
   What the "Since the last visit" panel of the warning signs page asks about again: the patient's
   symptom-like findings (SNOMED category "finding", not "disorder") recorded Yes at the warning
-  signs step of an earlier encounter, still valid, and neither recorded with the date they resolved
-  nor marked RESOLVED before this encounter. One marked RESOLVED by a No recorded in this encounter is listed, flagged,
-  as the panel's own No resolves it. A finding recorded in several encounters is listed once, as
-  its latest record, which is the one a No resolves.
+  signs step of the last visit (the patient's most recent earlier encounter), still valid, and
+  neither recorded with the date they resolved nor marked RESOLVED before this encounter. One marked
+  RESOLVED by a No recorded in this encounter is listed, flagged, as the panel's own No resolves it.
+  A finding recorded more than once at the last visit is listed once, as its latest record.
+
+  Only the last visit (decided 2026-12-12). This assumes the panel is answered at every encounter:
+  a symptom still present at the last visit was asked about there and, if it persisted, recorded
+  again, so nothing older needs asking about. If the panel ever stops being answered each encounter,
+  symptoms recorded before the last visit drop out of it unasked.
 */
 export const still_present_findings = {
   async forEncounter(
     trx: TrxOrDbOrQueryCreator,
     { patient_id, patient_encounter_id }: { patient_id: string; patient_encounter_id: string },
   ): Promise<StillPresentFindingRecord[]> {
+    const last_visit = trx.selectFrom('patient_encounters')
+      .where('patient_encounters.patient_id', '=', patient_id)
+      .where('patient_encounters.id', '!=', patient_encounter_id)
+      .orderBy('patient_encounters.created_at', 'desc')
+      .limit(1)
+      .select('patient_encounters.id')
     const earlier = await patient_findings_with_modifiers.findAll(trx, {
       patient_id,
-      excluding_patient_encounter_id: patient_encounter_id,
+      patient_encounter_id: last_visit,
       not_measurements: true,
     })
     const symptom_like = earlier.filter((finding) =>

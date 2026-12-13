@@ -31,6 +31,8 @@
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Drug or medicament" "substance"))
     (allergy (snomed_concept "Insect venom" "substance"))
   )
+  ;; None of these signs or exposures means anaphylaxis is improbable
+  rules_out_diagnosis
 )
 ;; Assess the patient with previous anaphylaxis, at first visit, row "Other allergy"
 (task

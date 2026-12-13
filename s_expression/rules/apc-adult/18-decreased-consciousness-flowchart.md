@@ -52,6 +52,7 @@ flowchart TD
 |---|---|---|
 | Decreased consciousness (box header) | Trigger: `or` of Decreased level of consciousness and the three recorded AVPU levels below Alert (reacts to voice, reacts to pain, unresponsive) | `Check for causes of decreased consciousness`; `Urgent: decreased consciousness` |
 | Sudden decreased consciousness + any anaphylaxis feature → check for anaphylaxis ↻ 28 | `possible` Anaphylaxis: sudden-onset decreased consciousness **and** any of generalised itch, generalised rash, face swelling, tongue swelling, wheeze, difficulty breathing, abdominal pain, vomiting, exposure to drug/food, insect bite/sting | `Diagnose possible anaphylaxis with sudden decreased consciousness` (feeds page 28's anaphylaxis check) |
+| Check glucose | Blood glucose measured whenever consciousness is decreased | `Measure blood glucose in decreased consciousness` |
 | Glucose < 3 (< 4 if diabetes) or unable to measure | Not modelled: the branch names no diagnosis, only dextrose/thiamine management | none |
 | Glucose ≥ 11.1 → SBP < 80, pulse ≥ 100, RR > 30, weakness → shock likely | `probable` Shock: trigger **and** glucose ≥ 11.1 **and** any of SBP < 80, pulse ≥ 100, RR > 30, weakness (Asthenia) | `Diagnose probable shock with decreased consciousness and glucose ≥ 11.1` |
 | Temperature ≤ 35°C | Not modelled: management only (warming) | none |

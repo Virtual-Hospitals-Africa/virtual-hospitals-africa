@@ -1030,11 +1030,19 @@ describeParallel('triage/brief_history', () => {
         })
       }
 
-      // As the modal does when the nurse confirms it has resolved
-      function postResolved() {
+      // As the modal does when the nurse marks the earlier Yes resolved: it sends the record as the page lists it
+      async function postResolved() {
+        const active_records = await brief_history.activeRecords(db, {
+          patient_id: initial.patient_id,
+          patient_encounter_id: returning.patient_encounter_id,
+          health_worker_id: initial.nurse.health_worker.id,
+          conditions: COMMON_CONDITIONS,
+        })
+        const [earlier_yes] = active_records.diabetes
+        assertEquals(earlier_yes.id, earlier_yes_id)
         return returning.nurse.fetch(returning.openEncounterRoute(`findings/${earlier_yes_id}/resolved`), {
           method: 'POST',
-          body: JSON.stringify({ s_expression: `(clinical_finding ${DIABETES_MELLITUS.s_expression})` }),
+          body: JSON.stringify({ s_expression: earlier_yes.s_expression }),
           headers: {
             'content-type': 'application/json',
             Accept: 'application/json',

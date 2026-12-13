@@ -8,7 +8,8 @@ import { FlaggedAssessment, patient_vitals, presetAssessments } from '../../db/m
 import { patient_evaluation_scores } from '../../db/models/patient_evaluation_scores.ts'
 import { markEnteredInError } from '../../db/models/patient_records_base.ts'
 import { assessmentOptionSExpression } from '../../shared/vitals.ts'
-import { EVALUATION_ACTION, TRAUMA_SCORE } from '../../shared/snomed_concepts.ts'
+import { EVALUATION_ACTION, TRAUMA_SCORE, TRIAGE_INDEX } from '../../shared/snomed_concepts.ts'
+import { rule_reconciliation } from '../../db/models/rule_reconciliation.ts'
 import { SATS_2023_RULE_NAME } from '../../shared/sats.ts'
 import { normalForm } from '../../shared/s_expression.ts'
 
@@ -42,9 +43,9 @@ async function procedureIdOf(record_id: string) {
   return procedure_id
 }
 
-function scoreTrauma(scenario: Scenario, record_id: string) {
+function scoreTrauma(scenario: Scenario, record_id: string, score = 1) {
   return patient_evaluation_scores.insertOneNested(db, {
-    score: 1,
+    score,
     patient_id: scenario.patient_id,
     patient_encounter_id: scenario.current.patient_encounter_id,
     by_system: true,
@@ -142,7 +143,76 @@ describeParallel('vitals assessments answered this encounter', () => {
         patient_id: scenario.patient_id,
         patient_encounter_id: scenario.current.patient_encounter_id,
       })
-      assertEquals(total_score ?? 0, 0)
+      assertEquals(total_score, 0)
+    })
+  })
+
+  /*
+    The TEWS total and the triage level it gives are stored when vitals are submitted. Retracting a
+    record that carries a score afterwards recomputes them, replacing the stored ones (ALTERED by
+    the system), so a lower total can lower the level.
+  */
+  describeParallel('recomputing the TEWS total on retraction', () => {
+    async function stillValidTEWS(scenario: Scenario) {
+      const patient = { patient_id: scenario.patient_id, patient_encounter_id: scenario.current.patient_encounter_id }
+      const [totals, levels] = await Promise.all([
+        patient_evaluation_scores.findAll(db, {
+          ...patient,
+          s_expression: `(evaluation ${EVALUATION_ACTION.s_expression} ${TRIAGE_INDEX.s_expression})`,
+        }),
+        db.selectFrom('patient_triage_level')
+          .innerJoin('patient_records_still_valid', 'patient_records_still_valid.id', 'patient_triage_level.id')
+          .innerJoin('patient_evaluations', 'patient_evaluations.id', 'patient_triage_level.id')
+          .innerJoin('patient_records', 'patient_records.id', 'patient_triage_level.id')
+          .where('patient_records.patient_encounter_id', '=', patient.patient_encounter_id)
+          .where('patient_evaluations.rule_id', '=', SATS_2023_RULE_NAME)
+          .select('patient_triage_level.id')
+          .execute(),
+      ])
+      return { scores: totals.map((total) => total.score), level_count: levels.length }
+    }
+
+    itParallel('replaces the stored total and level when a scored record is entered in error', async () => {
+      const scenario = await Scenario.create([yes(BITE)], NO_SECOND_ENCOUNTER)
+      const bite_id = scenario.idOf(yes(BITE))
+      const procedure_id = await procedureIdOf(bite_id)
+      await scoreTrauma(scenario, bite_id, 3)
+      const patient = { patient_id: scenario.patient_id, patient_encounter_id: scenario.current.patient_encounter_id }
+      await patient_evaluation_scores.insertTEWSTotal(db, { ...patient, patient_age_determination: 'adult', procedure_id })
+      assertEquals(await stillValidTEWS(scenario), { scores: [3], level_count: 1 })
+
+      await rule_reconciliation.enterInError(db, {
+        ...patient,
+        patient_age_determination: 'adult',
+        employment_id: scenario.current.employee.employee_id,
+        procedure_id,
+        altered_record_ids: [bite_id],
+      })
+
+      assertEquals(await stillValidTEWS(scenario), { scores: [0], level_count: 1 })
+    })
+
+    itParallel('leaves the stored total alone when the retracted record carries no score', async () => {
+      const scenario = await Scenario.create([yes(BITE), yes(BURN)], NO_SECOND_ENCOUNTER)
+      const bite_id = scenario.idOf(yes(BITE))
+      const procedure_id = await procedureIdOf(bite_id)
+      await scoreTrauma(scenario, bite_id, 3)
+      const patient = { patient_id: scenario.patient_id, patient_encounter_id: scenario.current.patient_encounter_id }
+      const { evaluation_id } = await patient_evaluation_scores.insertTEWSTotal(db, { ...patient, patient_age_determination: 'adult', procedure_id })
+
+      await rule_reconciliation.enterInError(db, {
+        ...patient,
+        patient_age_determination: 'adult',
+        employment_id: scenario.current.employee.employee_id,
+        procedure_id: await procedureIdOf(scenario.idOf(yes(BURN))),
+        altered_record_ids: [scenario.idOf(yes(BURN))],
+      })
+
+      const [total] = await patient_evaluation_scores.findAll(db, {
+        ...patient,
+        s_expression: `(evaluation ${EVALUATION_ACTION.s_expression} ${TRIAGE_INDEX.s_expression})`,
+      })
+      assertEquals(total?.id, evaluation_id)
     })
   })
 })

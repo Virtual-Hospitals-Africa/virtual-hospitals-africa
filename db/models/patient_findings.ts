@@ -7,17 +7,14 @@ import { base, QueryResult } from './_base.ts'
 
 import { buildExpression, maybeSnomedConceptBase, snomedConceptBase } from './s_expression.ts'
 import { markSuperseded } from './patient_records_base.ts'
-import uniq from '../../util/uniq.ts'
-import { arrayIsEmpty } from '../../util/arraySize.ts'
 import { Priority, PRIORITY_SNOMED_CODES, TARGET_TIME_TO_TREATMENT_MINUTES } from '../../shared/priorities.ts'
 import { tews_component } from '../../util/validators.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
-import { insertable_finding_base, InsertableFindingBase, Lang, MeasurementComparison, QueryableSingleNode } from '../../shared/s_expression_schemas.ts'
+import { insertable_finding_base, InsertableFindingBase, Lang, MeasurementComparison } from '../../shared/s_expression_schemas.ts'
 import { asNode, parseWithSchema } from '../../shared/s_expression.ts'
 import { asExistence } from '../../shared/existence.ts'
 import { formatRecord } from '../../shared/patient_records.ts'
 import {
-  asConceptSExpression,
   DUE_TO,
   EVALUATION_ACTION,
   EVENT,
@@ -26,7 +23,6 @@ import {
   PRIORITY,
   PROCEDURE,
   RELATIONSHIP,
-  SELF_REPORTED_QUALIFIER,
   SEVERITY_SCORE,
   UNKNOWN_QUALIFIER,
   YES_QUALIFIER,
@@ -41,8 +37,8 @@ import { pMap } from '../../util/inParallel.ts'
 import { patient_record_satisfying_due_tos } from './patient_record_satisfying_due_tos.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import { SATS_2023_RULE_NAME } from '../../shared/sats.ts'
-import { promiseProps } from '../../util/promiseProps.ts'
 import { assertOr409 } from '../../util/assertOr.ts'
+import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 
 export type PatientFindingsSearch = PatientRecordsSearch & {
   procedure_id?: string | IdSelection
@@ -627,44 +623,63 @@ export const patient_findings = base({
     return formatRecord(finding)
   },
   /*
-    The nurse says a finding recorded Yes earlier is no longer present: `s_expression` is the
-    finding as the page showed it, or the condition brief history asks about. Its No is recorded in
-    this encounter, then every still-valid Yes keeping that finding active, by live evaluation (a
-    finding or status on its concept or a narrower one, or a diagnosis of any certainty), is marked
-    RESOLVED with the No as the marker's evidence, so marking the No in error brings them back. With
-    those resolved the No may now satisfy (no (active (condition X))), which it could not when it
-    was tagged, so it is tagged again.
+    The nurse says the record `record_id` is no longer present. `s_expression` is that record as the
+    page showed it, a finding recorded Yes or a diagnosis, so nothing is read to know what it was.
+    The record has to be a still-valid record of this patient matching it, by live evaluation, else
+    409, before anything is written.
 
-    Returns the ids resolved. A route checks the record it was asked about is among them; when it
-    is not, the No still went in, so the route throws, rolling it back.
+    A finding's No is recorded in this encounter and the record marked RESOLVED with the No as the
+    marker's evidence, so marking the No in error brings it back. With it resolved the No may now
+    satisfy (no (active (condition X))), which it could not when it was tagged, so it is tagged again.
+
+    A diagnosis has no No: it still stands as the diagnosis made then, and is only marked RESOLVED,
+    under the procedure for the step the nurse is on. Brief history, the one page resolving
+    diagnoses, records the condition's No itself when submitted.
   */
   async recordResolved(
     trx: TrxOrDbOrQueryCreator,
     { s_expression, record_id, ...insert }: InsertProcedureCommon & {
       patient_age_determination: AgeDetermination
-      s_expression: InsertableFindingBase
+      s_expression: InsertableFindingBase | Lang['diagnosis']
       record_id: string
     },
-  ): Promise<InsertResult & { resolved_record_ids: string[] }> {
-    assertEquals(s_expression.existence, 'Yes', 'recordResolved takes the finding recorded present, as it was recorded')
-    const { patient_id, patient_encounter_id, patient_age_determination, employment_id } = insert
+  ): Promise<InsertResult> {
+    const { patient_id, patient_encounter_id, patient_age_determination, employment_id, procedure } = insert
+    const is_diagnosis = s_expression.atom === 'diagnosis'
+    if (!is_diagnosis) {
+      assertEquals(s_expression.existence, 'Yes', 'recordResolved takes the finding recorded present, as it was recorded')
+    }
 
-    const { negative_records_insert, record_being_resolved } = await promiseProps({
-      negative_records_insert: patient_findings.insertManyNegative(trx, {
-        ...insert,
-        findings: [{
-          ...s_expression,
-          existence: 'No',
-          value_snomed_concept: { atom: 'snomed_concept', name: NO_QUALIFIER.name, category: NO_QUALIFIER.category },
-        }],
-      }),
-      record_being_resolved: await buildExpression(trx, { patient_id, patient_encounter_id, record_id }, s_expression).executeTakeFirst()
+    const record_being_resolved = await buildExpression(
+      trx,
+      { patient_id, patient_encounter_id, record_id },
+      is_diagnosis ? s_expression : { ...s_expression, history: 'ever' },
+    ).executeTakeFirst()
+    assertOr409(record_being_resolved, `${record_id} is not a still-valid ${inverseSExpression(s_expression)} of this patient`)
+
+    if (is_diagnosis) {
+      const { procedure_id } = await patient_procedures.ensureForWorkflowStep(trx, { patient_id, patient_encounter_id, employment_id, procedure })
+      await markSuperseded(trx, {
+        patient_id,
+        patient_encounter_id,
+        author: { by_system: false, employment_id, procedure_id },
+        marker: 'RESOLVED',
+        superseded: [{ record_id }],
+      })
+      return { procedure_id, records: [] }
+    }
+
+    const result = await patient_findings.insertManyNegative(trx, {
+      ...insert,
+      findings: [{
+        ...s_expression,
+        existence: 'No',
+        value_snomed_concept: { atom: 'snomed_concept', name: NO_QUALIFIER.name, category: NO_QUALIFIER.category },
+      }],
     })
-    
-    assertOr409(record_being_resolved, 'xxx')
-    const [no] = negative_records_insert.records
-    
-    const author = { by_system: false as const, employment_id, procedure_id: negative_records_insert.procedure_id }
+
+    const [no] = result.records
+    const author = { by_system: false as const, employment_id, procedure_id: result.procedure_id }
     await markSuperseded(trx, {
       patient_id,
       patient_encounter_id,
@@ -681,7 +696,7 @@ export const patient_findings = base({
       record_ids: [no.id],
     })
 
-    return { ...result, resolved_record_ids }
+    return result
   },
 
   /*

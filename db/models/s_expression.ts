@@ -17,6 +17,7 @@ import {
   QUALIFIER_VALUE,
   RELATIONSHIP,
   RESOLVED,
+  SELF_REPORTED_QUALIFIER,
   STATUS_ATTRIBUTE,
 } from '../../shared/snomed_concepts.ts'
 import isKeyOf from '../../util/isKeyOf.ts'
@@ -236,6 +237,62 @@ function baseQuery(
     )
     .select('patient_records_aggregated.id')
 
+  /*
+    A No denies what it names, so it satisfies a (no X …) clause when every qualifier and attribute on
+    the No is among the clause's: "no cough" satisfies "no recurrent cough", while "no recurrent
+    cough" leaves other cough open and satisfies only clauses about recurrent cough. A clause
+    qualifier or site the same as or narrower than the No's is among them. Self reported (how the
+    answer was given) and events (when) are not what the No denies, so they are left out. Decided
+    2026-12-12; tags follow, as tagging checks each candidate with this query.
+  */
+  if (existence === 'No') {
+    // The No's concept (its qualifier, or its attribute's value) is the clause's, or broader than it
+    const covers = (on_no: 'specific_snomed_concept_id' | 'value_snomed_concept_id', clause_concept: Lang['snomed_concept']) => {
+      const no_concept = sql.ref(`on_no_record.${on_no}`)
+      const clause_concept_id = snomedConceptBase(trx, clause_concept)
+      return sql<boolean>`(${no_concept} = ${clause_concept_id} or exists (
+        select 1 from snomed_concept_active_descendants_realized as narrower
+        where narrower.ancestor_id = ${no_concept} and narrower.descendant_id = ${clause_concept_id}
+      ))`
+    }
+
+    const denying_no_more: typeof query = query.where((eb) =>
+      eb.not(eb.exists(
+        eb.selectFrom('patient_record_qualifiers as on_no')
+          .innerJoin('patient_records as on_no_record', 'on_no_record.id', 'on_no.id')
+          .whereRef('on_no.qualifies_record_id', '=', 'patient_records_aggregated.id')
+          .where('on_no_record.specific_snomed_concept_id', '!=', SELF_REPORTED_QUALIFIER.id)
+          .where((on) => on.not(on.exists(on.selectFrom('patient_events').whereRef('patient_events.id', '=', 'on_no.id').select('patient_events.id'))))
+          .where((on) =>
+            on.not(on.or([
+              ...qualifiers.map((qualifier) =>
+                on.and([
+                  on('on_no_record.root_snomed_concept_id', '=', QUALIFIER_VALUE.id),
+                  covers('specific_snomed_concept_id', qualifier.specific_snomed_concept),
+                ])
+              ),
+              ...attributes.flatMap((attribute) =>
+                attribute.value.atom === 'snomed_concept'
+                  ? [on.and([
+                    on('on_no_record.specific_snomed_concept_id', '=', snomedConceptBase(trx, attribute.specific_snomed_concept)),
+                    covers('value_snomed_concept_id', attribute.value),
+                  ])]
+                  : []
+              ),
+            ]))
+          )
+          .select('on_no.id'),
+      ))
+    )
+
+    return excluding.reduce((qb, excl): typeof query =>
+      qb.where(
+        'patient_records_aggregated.id',
+        'not in',
+        buildExpression(trx, { patient_id, patient_encounter_id }, excl.finding),
+      ), denying_no_more)
+  }
+
   const with_qualifiers: typeof query = qualifiers.reduce((qb, qualifier) => (
     qb.where(
       'patient_records_aggregated.id',
@@ -370,7 +427,7 @@ function measurement(
 
 function evaluation(
   trx: TrxOrDbOrQueryCreator,
-  { patient_id, patient_encounter_id }: PatientIdentifiers,
+  { patient_id, patient_encounter_id, record_id }: PatientIdentifiers,
   {
     root_snomed_concept,
     specific_snomed_concept,
@@ -384,6 +441,7 @@ function evaluation(
   return baseQuery(trx, {
     patient_id,
     patient_encounter_id,
+    record_id,
     root_snomed_concept,
     specific_snomed_concept,
     value_snomed_concept,
@@ -436,7 +494,7 @@ function evaluation(
 
 function finding(
   trx: TrxOrDbOrQueryCreator,
-  { patient_id, patient_encounter_id, procedure_id }: PatientIdentifiers,
+  { patient_id, patient_encounter_id, procedure_id, record_id }: PatientIdentifiers,
   {
     root_snomed_concept,
     value_snomed_concept,
@@ -451,6 +509,7 @@ function finding(
 ) {
   return baseQuery(trx, {
     patient_id,
+    record_id,
     root_snomed_concept,
     specific_snomed_concept,
     value_snomed_concept,
@@ -946,28 +1005,6 @@ export const EXPRESSION_BUILDERS = {
       attribute_query,
     )
   },
-  // any2(trx, patient, { expressions }) {
-  //   return baseQuery(trx, patient)
-  //     .where((eb) => {
-  //       // Create a CASE expression for each input expression that evaluates to 1 if true, 0 if false
-  //       const conditions = expressions.map((expression) =>
-  //         eb.case()
-  //           .when(
-  //             eb(
-  //               'patient_records_aggregated.id',
-  //               'in',
-  //               buildExpression(trx, patient, expression),
-  //             ),
-  //           )
-  //           .then(1)
-  //           .else(0)
-  //           .end()
-  //       )
-
-  //       // Sum all the boolean-to-int conversions and check if >= 2
-  //       return sql<boolean>`(${sql.join(conditions, sql` + `)}) >= 2`
-  //     })
-  // },
 } satisfies {
   [T in QueryableSingleNode['atom']]: (
     trx: TrxOrDbOrQueryCreator,

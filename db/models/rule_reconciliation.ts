@@ -13,6 +13,7 @@ import { groupBy } from '../../util/groupBy.ts'
 import { exists } from '../../util/exists.ts'
 import uniq from '../../util/uniq.ts'
 import generateUUID, { isUUID } from '../../util/uuid.ts'
+import { patient_evaluation_scores } from './patient_evaluation_scores.ts'
 
 // What the system did by rule on a record: a diagnosis, task or priority, with the rule that did it
 type Effect = {
@@ -208,6 +209,16 @@ export const rule_reconciliation = {
     const patient = { patient_id, patient_encounter_id }
     const messages: string[] = []
     let retracted = retracted_record_ids
+
+    // SATS is not an s-expression rule, so its TEWS total is recomputed apart from the rounds below
+    if (patient_age_determination) {
+      const tews = await patient_evaluation_scores.recomputeTEWSTotalAfterRetraction(trx, {
+        ...patient,
+        patient_age_determination,
+        retracted_record_ids,
+      })
+      if (tews) messages.push(tews)
+    }
 
     for (let round = 0; !arrayIsEmpty(retracted); round++) {
       assert(round < MAX_ROUNDS, `Reconciling after retracting ${retracted_record_ids.join(', ')} did not settle`)

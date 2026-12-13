@@ -83,8 +83,17 @@ async function insertFindingsAndEvaluatePriority(
   return { result, triage_levels }
 }
 
-function constipationWithOnset(hours_ago: number): string {
-  return `(clinical_finding (snomed_concept "Constipation" "finding") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(hours_ago)}"))`
+/*
+  Page 60's red box: no stools or flatus in the past 24 hours, with abdominal pain or distension. The rule
+  reads that as Obstipation and Unable to break wind, each with an onset at least 24 hours ago.
+*/
+function constipationWithOnset(hours_ago: number): string[] {
+  const onset = `(event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(hours_ago)}")`
+  return [
+    `(clinical_finding (snomed_concept "Constipation" "finding"))`,
+    `(clinical_finding (snomed_concept "Obstipation" "disorder") ${onset})`,
+    `(clinical_finding (snomed_concept "Unable to break wind" "finding") ${onset})`,
+  ]
 }
 
 const DISTENSION_OF_ABDOMEN = `(clinical_finding (snomed_concept "Distension of abdomen" "finding"))`
@@ -96,7 +105,7 @@ describeParallel('db/models/system_priority_evaluations.ts', () => {
     "is not urgent if constipation onset was only 20 hours ago even if there's also Distension of abdomen",
     async () => {
       const { result, triage_levels } = await insertFindingsAndEvaluatePriority(db, [
-        constipationWithOnset(20),
+        ...constipationWithOnset(20),
         DISTENSION_OF_ABDOMEN,
       ])
 
@@ -109,7 +118,7 @@ describeParallel('db/models/system_priority_evaluations.ts', () => {
     "is urgent if constipation onset was >24 hours ago if there's also Distension of abdomen",
     async () => {
       const { result, triage_levels } = await insertFindingsAndEvaluatePriority(db, [
-        constipationWithOnset(48),
+        ...constipationWithOnset(48),
         DISTENSION_OF_ABDOMEN,
       ])
 

@@ -25,7 +25,7 @@ import { z } from 'zod'
 import randomDemographics from '../../../../../mocks/randomDemographics.ts'
 import { assert } from 'std/assert/assert.ts'
 import { patient_evaluations } from '../../../../../db/models/patient_evaluations.ts'
-import { DIAGNOSIS } from '../../../../../shared/snomed_concepts.ts'
+import { BLOOD_GLUCOSE_STATUS, DIAGNOSIS } from '../../../../../shared/snomed_concepts.ts'
 import { events } from '../../../../../db/models/events.ts'
 import { getFormValues } from 'test/_helpers/form.ts'
 
@@ -186,7 +186,8 @@ describeParallel('triage/additional_tasks_and_investigations', () => {
   )
 
   itParallel(
-    'does give an Urgent priority + possible diagnosis for anaphylaxis given an insect bite with low blood pressure',
+    // A possible anaphylaxis is not yet Urgent: only a probable one is (`(active (condition Anaphylaxis))`)
+    'gives a possible diagnosis for anaphylaxis, but not yet an Urgent priority, given an insect bite with low blood pressure',
     async () => {
       const insect_bite_s_expr = '(clinical_finding (snomed_concept "Insect bite - wound" "disorder"))'
       const { $, patient_id: _patient_id, patient_encounter_id: _patient_encounter_id } = await setupTriageNewPatient({
@@ -221,14 +222,15 @@ describeParallel('triage/additional_tasks_and_investigations', () => {
           assessments: asVitalAssessmentFormValues({
             mobility_assessment: 'Walking',
             consciousness: 'Alert',
-            trauma_presence: 'No',
+            // Keeps the trauma preset the bite gives. "No" would enter the bite in error.
+            trauma_presence: 'Yes',
           }),
         },
       })
 
       assertEquals(
         $('#patient-drawer-priority').text(),
-        'Urgent',
+        'Non-urgent',
       )
 
       const form_values = getFormValues($)
@@ -295,9 +297,14 @@ describeParallel('triage/additional_tasks_and_investigations', () => {
     test/web/patients/open_encounter/none_of_the_above_findings.test.ts
   */
   itParallel(
-    'prompts for blood glucose status if consciousness is not alert. If between 3-6 mmol/L for a patient with high BMI, follows up for other possible diabetes risk factors',
+    /*
+      Page 18: "Check glucose, temperature and pupils". This test used to go on to a diabetes risk
+      factors follow up (sedentary lifestyle) for a glucose of 3-6 with a high BMI, but no rule in the
+      current APC rules asks for that, so it now stops at recording the glucose.
+    */
+    'prompts for blood glucose status if consciousness is not alert, and records it',
     async () => {
-      const { $, postStep } = await setupTriageNewPatient({
+      const { $, postStep, patient_id } = await setupTriageNewPatient({
         patient_demographics: randomDemographics('ZA', 'female', 'adult'),
         warning_signs: asWarningSignsAdult([], { pregnant: false }),
         brief_history: {
@@ -356,13 +363,14 @@ describeParallel('triage/additional_tasks_and_investigations', () => {
         additional_tasks_and_investigations: post_data,
       })
 
-      assert($after_post.url.endsWith('/triage/additional_tasks_and_investigations'))
-      assertEquals($after_post('span:contains("Follow up based on new findings")').length, 1)
-
-      // deno-lint-ignore no-explicit-any
-      const after_post_form_values: any = getFormValues($after_post)
-
-      assert('finding-sedentary-lifestyle' in after_post_form_values.check_for)
+      const [glucose] = await db.selectFrom('patient_measurements')
+        .innerJoin('patient_records', 'patient_records.id', 'patient_measurements.id')
+        .innerJoin('patient_records_still_valid', 'patient_records_still_valid.id', 'patient_measurements.id')
+        .where('patient_records.patient_id', '=', patient_id)
+        .where('patient_records.specific_snomed_concept_id', '=', BLOOD_GLUCOSE_STATUS.id)
+        .select('patient_measurements.value')
+        .execute()
+      assertEquals(String(glucose?.value), '5.1', `Expected the glucose recorded, the page is now ${$after_post.url}`)
     },
   )
 

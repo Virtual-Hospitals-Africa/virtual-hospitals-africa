@@ -14,8 +14,10 @@
   SpO₂ < 94%). This is a broad trigger.
 - **Priority level: Emergency** (page title "The emergency patient"), rather than Urgent from the
   header wording "Give urgent attention".
-- **Difficulty breathing is an Emergency criterion.** The page says "If difficulty breathing or
-  oxygen saturation < 94%" in one sentence, so both are kept (unsettled, see questions).
+- **Difficulty breathing is not an Emergency criterion (decided 2026-12-12).** The page's "If difficulty
+  breathing or oxygen saturation < 94%" leads to oxygen, a treatment for a patient already identified as
+  an emergency. Breathing compromise is the bag-valve-mask signs (RR < 9, blue lips or tongue) and
+  tension pneumothorax. Otherwise any shortness of breath would make a patient an Emergency.
 - **Gasping or not breathing** → `Gasping for breath`, `Agonal respiration`, `Apnea`.
 - **Shock (decision for all pages).** "shock³/SBP < 80" is an `or` of `(active_condition Shock)` and
   SBP < 80, on this page only. "pulse ≥ 100" and "heavy bleeding" in the same list are separate `or`

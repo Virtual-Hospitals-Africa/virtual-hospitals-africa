@@ -7,8 +7,9 @@ import { patient_encounters } from '../../db/models/patient_encounters.ts'
 import { markAltered, markEnteredInError } from '../../db/models/patient_records_base.ts'
 import { s_expression_evidence } from '../../db/models/s_expression_evidence.ts'
 import { parseWithSchema } from '../../shared/s_expression.ts'
-import { any_query_evidence, insertable_finding_base } from '../../shared/s_expression_schemas.ts'
-import { SELF_REPORTED_QUALIFIER, STATUS_ATTRIBUTE } from '../../shared/snomed_concepts.ts'
+import { any_query_evidence, diagnosis as diagnosis_schema, insertable_finding_base } from '../../shared/s_expression_schemas.ts'
+import { asConceptSExpression, SELF_REPORTED_QUALIFIER, STATUS_ATTRIBUTE } from '../../shared/snomed_concepts.ts'
+import { buildExpression } from '../../db/models/s_expression.ts'
 import { TrxOrDb } from '../../types.ts'
 import { anySystemDiagnosisRuleId } from './system_diagnosis_rule.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
@@ -259,24 +260,44 @@ export class Scenario {
     return { id: inserted.evaluation_id, procedure_id: evidence.procedure_id, encounter: name }
   }
 
-  // A No recorded as the resolve route records one: it resolves the Yeses keeping what it denies active
+  /*
+    The nurse answering No to something recorded Yes earlier, as the pages do it: each record keeping
+    it active is resolved in turn through the resolve route, sent as it was recorded (a finding's
+    resolution records that finding's No; a diagnosis is only marked), then the page's own No is
+    recorded when it is submitted. Unqualified, what keeps it active is (active (condition X
+    possible)), as brief history lists it; qualified, the finding itself recorded present.
+  */
   private async recordResolving(name: EncounterName, no_entry: string): Promise<void> {
     const no = parseWithSchema(no_entry, insertable_finding_base)
     assert(no.existence === 'No', `resolving(...) takes a No, got ${no_entry}`)
     const enc = this.encounter(name)
-    const result = await patient_findings.recordResolved(db, {
-      patient_id: this.patient_id,
-      patient_encounter_id: enc.patient_encounter_id,
-      patient_encounter_employee_id: enc.employee.patient_encounter_employee_id,
-      employment_id: enc.employee.employee_id,
-      patient_age_determination: 'adult',
-      procedure: {
-        create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id,
-      },
-      // What it denies, as recordResolved takes it: the same finding, recorded present
-      s_expression: { ...no, existence: 'Yes', value_snomed_concept: null },
-    })
-    for (const record of result.records) this.recorded_as.set(record.id, no_entry)
+    const qualifiers = no.qualifiers.filter((qualifier) => qualifier.specific_snomed_concept.name !== SELF_REPORTED_QUALIFIER.name)
+    const keeping_it_active = qualifiers.length || no.attributes.length
+      ? { ...no, qualifiers, existence: 'Yes' as const, value_snomed_concept: null, history: 'active' as const }
+      : `(active (condition ${asConceptSExpression(no.specific_snomed_concept)} possible))`
+    const keeping = await buildExpression(db, { patient_id: this.patient_id, patient_encounter_id: enc.patient_encounter_id }, keeping_it_active)
+      .execute()
+
+    for (const record_id of new Set(keeping.map((row) => row.id))) {
+      const recorded_as = this.recorded_as.get(record_id)
+      assert(recorded_as, `Record ${record_id} keeps ${no_entry} active but was not recorded by this scenario`)
+      const result = await patient_findings.recordResolved(db, {
+        patient_id: this.patient_id,
+        patient_encounter_id: enc.patient_encounter_id,
+        patient_encounter_employee_id: enc.employee.patient_encounter_employee_id,
+        employment_id: enc.employee.employee_id,
+        patient_age_determination: 'adult',
+        procedure: {
+          create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id,
+        },
+        s_expression: recorded_as.startsWith('(diagnosis ')
+          ? parseWithSchema(recorded_as, diagnosis_schema)
+          : parseWithSchema(recorded_as, insertable_finding_base),
+        record_id,
+      })
+      for (const record of result.records) this.recorded_as.set(record.id, `resolving ${recorded_as}`)
+    }
+    await this.recordFindings(name, [no_entry])
   }
 
   private async recordOne(name: EncounterName, s_expression: string): Promise<RecordedStep> {

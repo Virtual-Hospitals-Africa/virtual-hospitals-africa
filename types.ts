@@ -2831,8 +2831,13 @@ export type MostRecentBriefHistoryFindings = {
   [c in CommonConditionKey]?: RenderedBriefHistoryRelativeToHealthWorker
 }
 
-// The records keeping a condition active (findings, statuses, diagnoses), most recent first
-export type ActiveConditionRecord = RenderedFindingRelativeToHealthWorker | RenderedEvaluationRelativeToHealthWorker
+/*
+  A record keeping a condition active (a finding, status or diagnosis), with its s_expression: what
+  the page sends to findings/[id]/resolved to resolve it
+*/
+export type ActiveConditionRecord = (RenderedFindingRelativeToHealthWorker | RenderedEvaluationRelativeToHealthWorker) & {
+  s_expression: string
+}
 
 export type ActiveBriefHistoryRecords = {
   [c in CommonConditionKey]: ActiveConditionRecord[]

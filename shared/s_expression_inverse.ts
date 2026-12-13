@@ -225,7 +225,9 @@ export function inverseSExpression(node: AnyNode): string {
     }
 
     case 'task': {
-      return `(task ${quoted(node.description)} ${ages(node)} ${inverseSExpression(node.due_to)} ${inverseSExpression(node.to_be_done)})`
+      return `(task ${quoted(node.description)} ${ages(node)} ${inverseSExpression(node.due_to)} ${inverseSExpression(node.to_be_done)}${
+        node.rules_out_diagnosis ? ` ${quoted('rules_out_diagnosis')}` : ''
+      })`
     }
 
     case 'system_priority_evaluation': {

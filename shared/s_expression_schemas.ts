@@ -70,6 +70,10 @@ type NonQueryableBaseLang = {
     ages: AgeDetermination[]
     due_to: QueryableEvidenceNode
     to_be_done: ToBeDone
+    // Answering "None of the above" rules out the possible diagnosis the task is due to, because
+    // the task tests that diagnosis itself rather than, say, checking it for urgent signs.
+    // Written as a trailing `rules_out_diagnosis` in the lisp.
+    rules_out_diagnosis: boolean
   }
   system_priority_evaluation: {
     description: string
@@ -1191,13 +1195,20 @@ export const task: z.ZodType<Lang['task']> = z.lazy(() =>
       ages,
       any_query_evidence,
       to_be_done,
-    ]),
-  }).transform(({ atom, args: [description, ages, due_to, to_be_done] }) => ({
+    ]).or(z.tuple([
+      z.string(),
+      ages,
+      any_query_evidence,
+      to_be_done,
+      z.literal('rules_out_diagnosis'),
+    ])),
+  }).transform(({ atom, args: [description, ages, due_to, to_be_done, rules_out_diagnosis] }) => ({
     atom,
     description,
     ages,
     due_to,
     to_be_done,
+    rules_out_diagnosis: !!rules_out_diagnosis,
   }))
 ).describe('task')
 

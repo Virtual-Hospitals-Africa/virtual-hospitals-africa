@@ -84,7 +84,13 @@ export function triageNextStepRecommendations(
           to_be_notified.push(notify_staff_member.employee)
         }
       }
-      return { next_step, to_be_notified, employees_with_tasks, tasks_identified_requiring_staff_not_on_duty_at_this_facility: false }
+      return {
+        next_step,
+        // Checking with a colleague needs someone to check with: with nobody else to notify, that's the SHCP
+        to_be_notified: to_be_notified.length ? to_be_notified : notify_shcp,
+        employees_with_tasks,
+        tasks_identified_requiring_staff_not_on_duty_at_this_facility: false,
+      }
     }
 
     case 'Very urgent':

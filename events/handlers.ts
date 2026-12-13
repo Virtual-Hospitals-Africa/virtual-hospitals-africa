@@ -13,10 +13,6 @@ import { WORKFLOWS } from '../shared/workflow.ts'
 import { additional_tasks } from '../db/models/additional_tasks.ts'
 import { system_priority_evaluations } from '../db/models/system_priority_evaluations.ts'
 import { patient_evaluation_scores } from '../db/models/patient_evaluation_scores.ts'
-import { patient_triage } from '../db/models/patient_triage.ts'
-import { EVALUATION_ACTION, TRIAGE_INDEX } from '../shared/snomed_concepts.ts'
-import { triageLevelFromTEWSTotal } from '../shared/vitals.ts'
-import { SATS_2023_RULE_NAME } from '../shared/sats.ts'
 import { system_diagnosis_rules } from '../db/models/system_diagnosis_rules.ts'
 import { task_description_validator } from '../shared/tasks.ts'
 
@@ -100,31 +96,11 @@ export const EVENTS = {
       //   return due_to.addFromNewRecords(trx, payload.data)
       // },
       async insertTotalScoreAfterMeasureVitals(trx, { data: { patient_id, patient_age_determination, patient_encounter_id, procedure_id } }) {
-        const { total_score } = await patient_evaluation_scores
-          .totalTEWSEncounterScore(trx, { patient_id, patient_encounter_id })
-
-        const score_evaluation = await patient_evaluation_scores.insertOneNested(
-          trx,
-          {
-            score: total_score,
-            patient_id,
-            patient_encounter_id,
-            by_system: true,
-            rule_id: SATS_2023_RULE_NAME,
-            evaluates_record_id: procedure_id,
-            evaluation: `(evaluation ${EVALUATION_ACTION.s_expression} ${TRIAGE_INDEX.s_expression})`,
-          },
-        )
-
-        const triage_level = triageLevelFromTEWSTotal(total_score, patient_age_determination)
-        await patient_triage.insertLevel(trx, {
+        const { total_score, triage_level } = await patient_evaluation_scores.insertTEWSTotal(trx, {
           patient_id,
           patient_encounter_id,
+          patient_age_determination,
           procedure_id,
-          by_system: true,
-          rule_id: SATS_2023_RULE_NAME,
-          evaluates_record_ids: [score_evaluation.evaluation_id],
-          triage_level,
         })
         return `Inserted TEWS total score ${total_score} and triage level ${triage_level}`
       },

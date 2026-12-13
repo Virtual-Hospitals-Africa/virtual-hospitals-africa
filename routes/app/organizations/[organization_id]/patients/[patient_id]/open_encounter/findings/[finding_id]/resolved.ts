@@ -7,31 +7,29 @@ import { patient_findings } from '../../../../../../../../../db/models/patient_f
 import { patient_procedures } from '../../../../../../../../../db/models/patient_procedures.ts'
 import { events } from '../../../../../../../../../db/models/events.ts'
 import { workflowStepSnomedConcept } from '../../../../../../../../../shared/workflow.ts'
-import { assertOr400, assertOr409 } from '../../../../../../../../../util/assertOr.ts'
+import { assertOr400 } from '../../../../../../../../../util/assertOr.ts'
 import { sExpressionZodValidator } from '../../../../../../../../../shared/s_expression.ts'
-import { insertable_finding_base } from '../../../../../../../../../shared/s_expression_schemas.ts'
-import { inverseSExpression } from '../../../../../../../../../shared/s_expression_inverse.ts'
+import { diagnosis, insertable_finding_base } from '../../../../../../../../../shared/s_expression_schemas.ts'
 import { json } from '../../../../../../../../../util/responses.ts'
 
 export const FindingResolvedSchema = z.object({
-  // What is no longer present, recorded present: the finding as the page showed it, or the condition brief history asks about
-  s_expression: sExpressionZodValidator(insertable_finding_base),
-  record_id: z.string().uuid(),
+  // The record no longer present, as the page showed it: a finding recorded Yes, or a diagnosis
+  s_expression: sExpressionZodValidator(insertable_finding_base.or(diagnosis).describe('finding or diagnosis')),
 })
 
 /*
   The nurse, asked whether a finding recorded in an earlier encounter is still present (the
-  warning signs panel) or whether a condition recorded then has resolved (brief history), says
-  No. Its No is recorded under the procedure for the step they are on (identified from the
-  referer, as the sibling clinical_finding route does), and every record keeping it active is
-  marked RESOLVED, so it no longer counts for an active condition. A Yes is recorded through
-  clinical_finding instead, as a new finding. 409 when the record asked about is not among those
-  resolved, as when the s_expression sent does not cover it, or it is no longer a valid Yes; the
-  request's transaction then rolls the No back.
+  warning signs panel) or whether one of the records of a condition recorded then has resolved
+  (brief history, which asks about each in turn), says No. The record `finding_id` is marked
+  RESOLVED (patient_findings.recordResolved). For a finding its No is also recorded, under the
+  procedure for the step they are on (identified from the referer, as the sibling
+  clinical_finding route does); a diagnosis has no No. A Yes is recorded through clinical_finding
+  instead, as a new finding. 409 when `finding_id` is not a still-valid record of this patient
+  matching the s_expression sent.
 */
 export const handler = postHandler(
   FindingResolvedSchema,
-  async (ctx: OpenEncounterContext, { s_expression, record_id }) => {
+  async (ctx: OpenEncounterContext, { s_expression }) => {
     const {
       trx,
       patient_id,
@@ -44,7 +42,7 @@ export const handler = postHandler(
 
     assertOr400(encounter_employee_presence, 'You must be present with the patient to record findings')
     assertOr400(patient_age_determination, 'Need patient age to record findings')
-    assertOr400(s_expression.existence === 'Yes', 'Send the finding as it was recorded, present')
+    assertOr400(s_expression.atom === 'diagnosis' || s_expression.existence === 'Yes', 'Send the finding as it was recorded, present')
 
     const { workflow, step } = workflowStepFromReferer(ctx)
     const workflow_step_snomed_concept = workflowStepSnomedConcept(workflow, step)
@@ -61,24 +59,23 @@ export const handler = postHandler(
         create_with_specific_snomed_concept_id: workflow_step_snomed_concept.id,
         if_not_already_exists: true,
       },
-      s_expression, 
-      record_id,
+      s_expression,
+      record_id: finding_id,
     })
-    assertOr409(
-      result.resolved_record_ids.includes(finding_id),
-      `${finding_id} is not a still-valid record of this patient keeping ${inverseSExpression(s_expression)} active`,
-    )
 
-    await events.insert(trx, {
-      type: 'FindingsAdded',
-      data: {
-        patient_id,
-        patient_encounter_id,
-        patient_age_determination,
-        procedure_id: result.procedure_id,
-        records: result.records.map(({ id }) => ({ id, existence: 'No' as const })),
-      },
-    })
+    // A diagnosis is only marked resolved, so there is no new record for the rules to consider
+    if (result.records.length) {
+      await events.insert(trx, {
+        type: 'FindingsAdded',
+        data: {
+          patient_id,
+          patient_encounter_id,
+          patient_age_determination,
+          procedure_id: result.procedure_id,
+          records: result.records.map(({ id }) => ({ id, existence: 'No' as const })),
+        },
+      })
+    }
 
     return json({ success: true })
   },

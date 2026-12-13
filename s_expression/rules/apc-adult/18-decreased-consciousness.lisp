@@ -37,6 +37,17 @@
     (clinical_finding (snomed_concept "Dilated pupil" "finding") (finding_site (snomed_concept "Structure of pupil of both eyes" "body structure")))
   )
 )
+;; "Check glucose, temperature and pupils": temperature is a vital sign and pupils are checked for above
+(task
+  "Measure blood glucose in decreased consciousness"
+  adult
+  (or (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
+      (clinical_finding (snomed_concept "Impairment of mental alertness" "finding"))
+      (clinical_finding (snomed_concept "Responds to pain" "finding"))
+      (clinical_finding (snomed_concept "Unresponsive" "finding"))
+  )
+  (measure (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L))
+)
 (system_diagnosis_rule
   "Diagnose possible anaphylaxis with sudden decreased consciousness"
   (diagnosis

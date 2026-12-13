@@ -1,4 +1,5 @@
 import { afterAll } from 'std/testing/bdd.ts'
+import { HttpError } from 'fresh'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import db from '../../db/db.ts'
 import { describeParallel, itParallel } from 'test/_helpers/testParallel.ts'
@@ -25,7 +26,7 @@ import { OBSOLETE, RESOLVED } from '../../shared/snomed_concepts.ts'
 import { patient_findings } from '../../db/models/patient_findings.ts'
 import { markEnteredInError } from '../../db/models/patient_records_base.ts'
 import { parseWithSchema } from '../../shared/s_expression.ts'
-import { insertable_finding_base } from '../../shared/s_expression_schemas.ts'
+import { diagnosis as diagnosis_schema, insertable_finding_base } from '../../shared/s_expression_schemas.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
 
 /*
@@ -166,7 +167,8 @@ describeParallel('markers written when a later answer contradicts an earlier one
 
     describeParallel('by concept', () => {
       resolves([yes(DIABETES)], [resolving(no(DIABETES))], ['Yes Diabetes mellitus by Diabetes mellitus'])
-      resolves([yes(TYPE_2_DIABETES)], [resolving(no(DIABETES))], ['Yes Diabetes mellitus type 2 by Diabetes mellitus'])
+      // Each record is resolved as it was recorded, so by its own No
+      resolves([yes(TYPE_2_DIABETES)], [resolving(no(DIABETES))], ['Yes Diabetes mellitus type 2 by Diabetes mellitus type 2'])
       resolves([yes(DIABETES)], [resolving(no(TYPE_2_DIABETES))], [])
       resolves([no(DIABETES)], [yes(DIABETES)], [])
     })
@@ -179,14 +181,15 @@ describeParallel('markers written when a later answer contradicts an earlier one
 
     describeParallel('by what kind of Yes', () => {
       resolves([statusYes(DIABETES)], [resolving(no(DIABETES))], ['Yes Diabetes mellitus by Diabetes mellitus'])
-      resolves([diagnosis(DIABETES, 'probable')], [resolving(no(DIABETES))], ['Yes Diabetes mellitus by Diabetes mellitus'])
-      resolves([diagnosis(DIABETES, 'possible')], [resolving(no(DIABETES))], ['Yes Diabetes mellitus by Diabetes mellitus'])
+      // A diagnosis has no No: it is only marked, with nothing as the marker's evidence
+      resolves([diagnosis(DIABETES, 'probable')], [resolving(no(DIABETES))], ['Yes Diabetes mellitus by null'])
+      resolves([diagnosis(DIABETES, 'possible')], [resolving(no(DIABETES))], ['Yes Diabetes mellitus by null'])
     })
 
     itParallel('is undone with the No', async () => {
       const scenario = await Scenario.create([yes(DIABETES)], [resolving(no(DIABETES))])
       const resolving_no = await db.selectFrom('patient_findings')
-        .where('id', '=', scenario.idOf(no(DIABETES)))
+        .where('id', '=', scenario.idOf(`resolving ${yes(DIABETES)}`))
         .select(['id', 'procedure_id'])
         .executeTakeFirstOrThrow()
       await markEnteredInError(db, {
@@ -206,32 +209,28 @@ describeParallel('markers written when a later answer contradicts an earlier one
     })
 
     describeParallel('patient_findings.recordResolved, the nurse saying an earlier Yes is no longer present', () => {
-      // As the route uses it: what the page sent, then whether the record it asked about was among those resolved
+      // As the route uses it: what the page sent and the record it asked about; a 409 comes back as not resolved
       async function recordResolved(scenario: Scenario, record_id: string, s_expression: string) {
         const { current } = scenario
-        const result = await patient_findings.recordResolved(db, {
-          patient_id: scenario.patient_id,
-          patient_encounter_id: current.patient_encounter_id,
-          patient_encounter_employee_id: current.employee.patient_encounter_employee_id,
-          employment_id: current.employee.employee_id,
-          patient_age_determination: 'adult',
-          procedure: { create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id },
-          s_expression: parseWithSchema(s_expression, insertable_finding_base),
-        })
-        return { ...result, resolved: result.resolved_record_ids.includes(record_id) }
+        try {
+          const result = await patient_findings.recordResolved(db, {
+            patient_id: scenario.patient_id,
+            patient_encounter_id: current.patient_encounter_id,
+            patient_encounter_employee_id: current.employee.patient_encounter_employee_id,
+            employment_id: current.employee.employee_id,
+            patient_age_determination: 'adult',
+            procedure: { create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id },
+            s_expression: s_expression.startsWith('(diagnosis ')
+              ? parseWithSchema(s_expression, diagnosis_schema)
+              : parseWithSchema(s_expression, insertable_finding_base),
+            record_id,
+          })
+          return { ...result, resolved: true }
+        } catch (error) {
+          if (error instanceof HttpError && error.status === 409) return { records: [], resolved: false }
+          throw error
+        }
       }
-
-      // Brief history's case: the page asks about the condition, which several records may keep active
-      itParallel('resolves every record keeping the condition active, so it no longer is', async () => {
-        const scenario = await Scenario.create([statusYes(DIABETES), yes(TYPE_2_DIABETES), diagnosis(DIABETES, 'possible')], [])
-        const result = await recordResolved(scenario, scenario.idOf(statusYes(DIABETES)), `(clinical_finding ${DIABETES})`)
-        assertEquals({
-          resolved: result.resolved,
-          resolved_record_ids: result.resolved_record_ids.length,
-          active: (await scenario.satisfies(active(DIABETES))).satisfied,
-          no_active: (await scenario.satisfies(noActive(DIABETES))).satisfied,
-        }, { resolved: true, resolved_record_ids: 3, active: false, no_active: true })
-      })
 
       itParallel('records its No in this encounter, which resolves it', async () => {
         const scenario = await Scenario.create([YES_RECURRENT_COUGH], [])
@@ -243,15 +242,53 @@ describeParallel('markers written when a later answer contradicts an earlier one
         assertEquals(no_records, [{ patient_encounter_id: scenario.current.patient_encounter_id, existence: 'No', specific_snomed_concept_name: 'Cough' }])
       })
 
-      itParallel('does not resolve a record that is not what was sent, a No, or a record entered in error', async () => {
+      itParallel('only marks a diagnosis resolved, recording no No', async () => {
+        const probable = diagnosis(DIABETES, 'probable')
+        const scenario = await Scenario.create([probable], [])
+        const result = await recordResolved(scenario, scenario.idOf(probable), probable)
+        assertEquals({
+          resolved: result.resolved,
+          records: result.records,
+          marked: await marked(scenario.patient_id, 'RESOLVED'),
+          active: (await scenario.satisfies(active(DIABETES))).satisfied,
+        }, { resolved: true, records: [], marked: ['Yes Diabetes mellitus by null'], active: false })
+      })
+
+      itParallel('refuses a diagnosis sent with another certainty than it was made with', async () => {
+        const scenario = await Scenario.create([diagnosis(DIABETES, 'probable')], [])
+        const result = await recordResolved(scenario, scenario.idOf(diagnosis(DIABETES, 'probable')), diagnosis(DIABETES, 'definite'))
+        assertEquals(result.resolved, false)
+      })
+
+      itParallel('refuses, writing nothing, a record that is not what was sent, a No, or a record entered in error', async () => {
         const not_what_was_sent = await Scenario.create([yes(COUGH)], [])
         const a_no = await Scenario.create([no(COUGH)], [])
         const in_error = await Scenario.create([inError(yes(COUGH))], [])
+        const attempts = {
+          not_what_was_sent: await recordResolved(not_what_was_sent, not_what_was_sent.idOf(yes(COUGH)), yes(DIABETES)),
+          a_no: await recordResolved(a_no, a_no.idOf(no(COUGH)), yes(COUGH)),
+          in_error: await recordResolved(in_error, in_error.idOf(yes(COUGH)), yes(COUGH)),
+        }
+        assertEquals(
+          Object.fromEntries(Object.entries(attempts).map(([key, attempt]) => [key, attempt.resolved])),
+          { not_what_was_sent: false, a_no: false, in_error: false },
+        )
+        const nos_written = await db.selectFrom('patient_records_aggregated')
+          .where('patient_encounter_id', 'in', [not_what_was_sent, a_no, in_error].map((scenario) => scenario.current.patient_encounter_id))
+          .where('existence', '=', 'No')
+          .select('id')
+          .execute()
+        assertEquals(nos_written, [])
+      })
+
+      // The record looked up is the one asked about, not any record of the patient matching what was sent
+      itParallel('refuses when the record asked about is another record, even if one matching what was sent exists', async () => {
+        const scenario = await Scenario.create([yes(COUGH), no(DIABETES)], [])
+        const result = await recordResolved(scenario, scenario.idOf(no(DIABETES)), yes(COUGH))
         assertEquals({
-          not_what_was_sent: (await recordResolved(not_what_was_sent, not_what_was_sent.idOf(yes(COUGH)), yes(DIABETES))).resolved,
-          a_no: (await recordResolved(a_no, a_no.idOf(no(COUGH)), yes(COUGH))).resolved,
-          in_error: (await recordResolved(in_error, in_error.idOf(yes(COUGH)), yes(COUGH))).resolved,
-        }, { not_what_was_sent: false, a_no: false, in_error: false })
+          resolved: result.resolved,
+          marked: await marked(scenario.patient_id, 'RESOLVED'),
+        }, { resolved: false, marked: [] })
       })
     })
 

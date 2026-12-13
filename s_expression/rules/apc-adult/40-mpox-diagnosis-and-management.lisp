@@ -628,7 +628,10 @@
   (and
     (diagnosis (snomed_concept "Monkeypox" "disorder") possible)
     (active (condition (snomed_concept "Human immunodeficiency virus infection" "disorder")))
-    (clinical_finding (snomed_concept "Copies of human immunodeficiency virus ribonucleic acid above reference range" "finding"))
+    (or
+      (clinical_finding (snomed_concept "Copies of human immunodeficiency virus ribonucleic acid above reference range" "finding"))
+      (clinical_finding (snomed_concept "Noncompliance with antiretroviral medication regimen" "finding"))
+    )
   )
 )
 

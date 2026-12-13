@@ -47,7 +47,7 @@ export function CommonConditionRow(
       label={condition.label}
       stack_on_mobile
       earlier_active_records={earlier_active_records}
-      resolve={findings_route ? { findings_route, s_expression: `(clinical_finding ${condition.s_expression})` } : null}
+      findings_route={findings_route}
       most_recent_finding={
         <MostRecentRecord
           record={most_recent_finding}

@@ -52,6 +52,18 @@ function latestAnaphylaxisDiagnosisId(patient_id: string): Promise<string> {
 }
 
 describeParallel('db/models/system_diagnosis_rules.ts', () => {
+  /*
+    Answering "None of the above" only rules a possible diagnosis out when the task tests the
+    diagnosis itself, as "Check for anaphylaxis" does. A task checking a possible diagnosis for
+    urgent signs, like malaria's, says nothing about whether the patient has it.
+  */
+  itParallel('does not rule out a possible diagnosis from a task that only checks for its urgent signs', async () => {
+    const input = { task_description_completed: 'Check for urgent signs in suspected malaria' } as RuleRunnerInput
+    assertEquals(
+      await system_diagnosis_rules.insertImprobable(db, input, []),
+      'Task "Check for urgent signs in suspected malaria" does not rule out a diagnosis',
+    )
+  })
   afterAll(() => db.destroy())
 
   itParallel(

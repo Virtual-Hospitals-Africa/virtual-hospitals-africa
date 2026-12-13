@@ -46,8 +46,10 @@
 
 - **"Age > 65"** (red box, at-risk list): the language has no age comparison, so the priority rule fires
   less often than the page intends.
-- **"HIV not on ART"**: there is no finding for "not on ART" (ART is a procedure). Only "virologically
-  unsuppressed" (known HIV **and** HIV RNA above reference range) is encoded, so the rule fires less often.
+- **"HIV not on ART"**: there is no finding for "not on ART" (ART is a procedure). The rule needs known
+  HIV **and** either HIV RNA above reference range (virologically unsuppressed) **or** noncompliance with
+  antiretroviral medication, the closest finding to "not on ART". A patient who never started ART is
+  missed unless one of those is recorded, so the rule fires less often.
 - **"Temperature > 38.5°C in the last 2 days"**: only a temperature measured now (> 38.5) is used, so the
   rule fires less often.
 - **"In the 21 days before symptom onset"** is measured back from now, not from symptom onset.

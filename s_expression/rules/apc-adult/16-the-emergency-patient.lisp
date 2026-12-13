@@ -121,9 +121,8 @@
   adult
   Emergency
   (or
-    ;; Breathing: "If difficulty breathing or oxygen saturation < 94%"
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
-    (< (measurement (snomed_concept "Hemoglobin saturation with oxygen" "observable entity") %) 94)
+    ;; Breathing: "RR < 9 or blue lips/tongue → bag-valve-mask", or tension pneumothorax.
+    ;; "Difficulty breathing or oxygen saturation < 94% → oxygen" is a treatment trigger, not compromise.
     (< (measurement (snomed_concept "Respiratory rate" "observable entity") bpm) 9)
     (clinical_finding (snomed_concept "Blue lips" "finding"))
     (clinical_finding (snomed_concept "Blue tongue" "finding"))

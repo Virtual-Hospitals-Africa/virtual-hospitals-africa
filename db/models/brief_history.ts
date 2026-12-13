@@ -6,6 +6,8 @@ import {
   MostRecentBriefHistoryFindings,
   NonEmptyArray,
   RenderedBriefHistoryRelativeToHealthWorker,
+  RenderedEvaluationRelativeToHealthWorker,
+  RenderedFindingRelativeToHealthWorker,
   RenderedPatientEncounter,
   TrxOrDb,
   TrxOrDbOrQueryCreator,
@@ -25,6 +27,8 @@ import { patient_evaluations } from './patient_evaluations.ts'
 import uniq from '../../util/uniq.ts'
 import sortBy from '../../util/sortBy.ts'
 import { arrayIsEmpty } from '../../util/arraySize.ts'
+import { asConceptSExpression, DIAGNOSIS } from '../../shared/snomed_concepts.ts'
+import { certaintyOf } from '../../shared/diagnosis.ts'
 
 type IntermediateBriefHistory = IntermediateFinding & {
   pertaining_to_key: CommonConditionKey
@@ -141,6 +145,21 @@ function mostRecentRecord<
   return most_recent_parent_concept_finding ?? null
 }
 
+/*
+  The record as findings/[id]/resolved takes it: a diagnosis with its certainty, or a finding on its
+  concepts and value. Qualifiers are left out, since a clause without them still matches the record.
+*/
+function resolvableSExpression(record: RenderedFindingRelativeToHealthWorker | RenderedEvaluationRelativeToHealthWorker): string {
+  const specific = asConceptSExpression({ name: record.specific_snomed_concept_name, category: record.specific_snomed_concept_category })
+  if (record.type === 'evaluation') {
+    assert(record.root_snomed_concept_name === DIAGNOSIS.name, `${record.id} keeps a condition active but is not a diagnosis`)
+    return `(diagnosis ${specific} ${certaintyOf(record)})`
+  }
+  const root = asConceptSExpression({ name: record.root_snomed_concept_name, category: record.root_snomed_concept_category })
+  const value = record.value?.type === 'snomed_concept' ? ` ${asConceptSExpression(record.value)}` : ''
+  return `(finding ${root} ${specific}${value})`
+}
+
 export const brief_history = {
   mostRecentRecords,
   /*
@@ -172,7 +191,9 @@ export const brief_history = {
       patient_evaluations.searchQuery(trx, { patient_id }, (qb) => qb.where('patient_records_aggregated.id', 'in', ids)).execute()
         .then((records) => patient_record_providers.hydrateIntermediateRecords(trx, { records: records.map(formatRecord), health_worker_id })),
     ])
-    const by_id = new Map<string, ActiveConditionRecord>([...findings, ...evaluations].map((record) => [record.id, record]))
+    const by_id = new Map<string, ActiveConditionRecord>(
+      [...findings, ...evaluations].map((record) => [record.id, { ...record, s_expression: resolvableSExpression(record) }]),
+    )
 
     return fromEntries(conditions.map((condition) => {
       const records = matches
