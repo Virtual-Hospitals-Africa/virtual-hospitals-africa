@@ -11,7 +11,7 @@ import { assert } from 'std/assert/assert.ts'
 import { completedPersonal } from '../../../../../../../../shared/patient_registration.ts'
 import { COMMON_CONDITIONS, CommonConditionKey, commonConditionSnomedConcept } from '../../../../../../../../shared/brief_history.ts'
 import { SELF_REPORTED_QUALIFIER, STATUS_ATTRIBUTE } from '../../../../../../../../shared/snomed_concepts.ts'
-import { markEnteredInError } from '../../../../../../../../db/models/patient_records_base.ts'
+import { rule_reconciliation } from '../../../../../../../../db/models/rule_reconciliation.ts'
 import { promiseProps } from '../../../../../../../../util/promiseProps.ts'
 import { exists } from '../../../../../../../../util/exists.ts'
 import { BriefHistorySection } from '../../../../../../../../components/triage/BriefHistorySection.tsx'
@@ -179,11 +179,22 @@ export const handler = postHandler(
       )
     }
 
-    const { response, insert_result } = await promiseProps({
-      response: completeAndProceedToNextStep(ctx),
-      insert_result: insertFindings(),
-      _mark_altered: markAlteredRecords(),
-    })
+    assertOr400(
+      completed_procedure || !altered_records.length,
+      `With no previously completed procedure, there cannot be record alterations, but there was for ${altered_records[0]?.condition_key}`,
+    )
+
+    // The answers this submission changes are retracted, the new ones inserted, then what the
+    // system did on the retracted ones is reconciled
+    const insert_result = await rule_reconciliation.enterInError(trx, {
+      patient_id,
+      employment_id,
+      patient_encounter_id,
+      patient_age_determination,
+      altered_record_ids: altered_records.map((record) => record.record_id),
+      ...completed_procedure,
+    }, insertFindings)
+    const response = await completeAndProceedToNextStep(ctx)
 
     if (insert_result) {
       await events.insert(trx, {
@@ -206,7 +217,7 @@ export const handler = postHandler(
           completed_procedure,
           'Your first time submitting brief history there must be findings to insert',
         )
-        return Promise.resolve()
+        return Promise.resolve(undefined)
       }
 
       return patient_findings.insertMany(trx, {
@@ -219,24 +230,6 @@ export const handler = postHandler(
         procedure: completed_procedure || {
           create_with_specific_snomed_concept_id: exists(workflow_step_snomed_concept?.id),
         },
-      })
-    }
-
-    function markAlteredRecords() {
-      if (!completed_procedure) {
-        assertOr400(
-          !altered_records.length,
-          `With no previously completed procedure, there cannot be record alterations, but there was for ${altered_records[0]?.condition_key}`,
-        )
-        return
-      }
-
-      return markEnteredInError(trx, {
-        patient_id,
-        employment_id,
-        patient_encounter_id,
-        altered_record_ids: altered_records.map((record) => record.record_id),
-        ...completed_procedure,
       })
     }
   },

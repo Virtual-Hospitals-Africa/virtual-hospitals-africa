@@ -7,7 +7,7 @@ import { additional_tasks } from './additional_tasks.ts'
 import { system_priority_evaluations } from './system_priority_evaluations.ts'
 import { system_diagnosis_rules } from './system_diagnosis_rules.ts'
 import { isDiagnosisRule } from './rule_effects.ts'
-import { markAltered } from './patient_records_base.ts'
+import { markAltered, markEnteredInError } from './patient_records_base.ts'
 import { arrayIsEmpty } from '../../util/arraySize.ts'
 import { groupBy } from '../../util/groupBy.ts'
 import { exists } from '../../util/exists.ts'
@@ -154,6 +154,32 @@ async function relateToSupport(
 }
 
 export const rule_reconciliation = {
+  /*
+    Marks records entered in error, inserts what replaces them (if anything), then reconciles what
+    the system did on the retracted records. Retracting first means the replacements are not
+    taken to supersede records that are already gone; reconciling last means a rule the
+    replacements still support keeps its effect.
+  */
+  async enterInError<T = undefined>(
+    trx: TrxOrDb,
+    { patient_age_determination, ...opts }: Parameters<typeof markEnteredInError>[1] & {
+      patient_age_determination: AgeDetermination | null
+    },
+    insertReplacements?: () => Promise<T>,
+  ): Promise<T | undefined> {
+    if (!arrayIsEmpty(opts.altered_record_ids)) await markEnteredInError(trx, opts)
+    const replaced = await insertReplacements?.()
+    if (!arrayIsEmpty(opts.altered_record_ids)) {
+      await rule_reconciliation.reconcileAfterRetraction(trx, {
+        patient_id: opts.patient_id,
+        patient_encounter_id: opts.patient_encounter_id,
+        patient_age_determination,
+        retracted_record_ids: opts.altered_record_ids,
+      })
+    }
+    return replaced
+  },
+
   /*
     Once records are retracted (entered in error or altered), what the system did by rule on them
     is reconciled with what the rules say now, changing only what has changed. Run in the

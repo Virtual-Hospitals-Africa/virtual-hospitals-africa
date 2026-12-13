@@ -58,7 +58,6 @@ async function modifiersOf(
   return new Map(entries)
 }
 
-
 type RuleEffects = {
   // The check_for findings by s_expression. The same finding may be checked for by more than one task
   nodes: Map<string, Lang['finding']>

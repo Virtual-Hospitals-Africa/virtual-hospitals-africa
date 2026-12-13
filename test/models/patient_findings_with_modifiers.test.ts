@@ -78,16 +78,19 @@ const CONSTIPATION_ATTRIBUTES = [
   attribute('Interprets', 'Bowel action', 'observable entity'),
 ]
 
+// From the seizure, concussion, HAART headache, meningitis and other headache rules
 const HEADACHE_QUALIFIERS = [
+  qualifier('Chronic persistent'),
+  qualifier('Mild'),
+  qualifier('New'),
   qualifier('Severe (severity modifier)'),
   qualifier('Sudden onset'),
+  qualifier('Worsening'),
 ]
 
 const SWELLING_QUALIFIERS = [
-  qualifier('Entire'),
   qualifier('New'),
-  qualifier('Pain', 'finding'),
-  qualifier('Red color'),
+  qualifier('Severe (severity modifier)'),
   qualifier('Sudden onset'),
 ]
 
@@ -191,13 +194,14 @@ describeParallel('db/models/patient_findings_with_modifiers.ts', () => {
     ])
   })
 
+  // Severe comes from a rule on Pain itself (paraphimosis), none from Headache's many qualifiers
   itParallel('Pain, an ancestor of Headache, Chest pain and Foot pain, does not gather qualifiers from its descendants', async () => {
     const finding = await insertFindingForTest(
       '(clinical_finding (snomed_concept "Pain" "finding"))',
     )
 
     assertEquals(finding.onset_required, false)
-    assertEquals(finding.relevant_qualifiers, [])
+    assertEquals(finding.relevant_qualifiers, [qualifier('Severe (severity modifier)')])
     assertEquals(finding.predefined_attributes, [])
   })
 
@@ -227,15 +231,14 @@ describeParallel('db/models/patient_findings_with_modifiers.ts', () => {
 
   itParallel('a finding with no rules on it or its ancestors has no relevant qualifiers and no onset requirement', async () => {
     const finding = await insertFindingForTest(
-      '(clinical_finding (snomed_concept "Common cold" "disorder"))',
+      '(clinical_finding (snomed_concept "Hiccoughs" "finding"))',
     )
 
     assertEquals(finding.onset_required, false)
     assertEquals(finding.relevant_qualifiers, [])
     assertEquals(finding.predefined_attributes, [
-      attribute('Causative agent', 'Virus', 'organism'),
-      attribute('Finding site', 'Upper respiratory tract structure', 'body structure'),
-      attribute('Pathological process', 'Infectious process', 'qualifier value'),
+      attribute('Finding site', 'Diaphragm structure', 'body structure'),
+      attribute('Interprets', 'Respiratory function', 'observable entity'),
     ])
   })
 })

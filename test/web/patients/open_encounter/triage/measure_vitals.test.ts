@@ -33,8 +33,18 @@ import { AgeDetermination } from '../../../../../types.ts'
 import z from 'zod'
 import sumBy from '../../../../../util/sumBy.ts'
 import { events } from '../../../../../db/models/events.ts'
-import { additional_tasks } from '../../../../../db/models/additional_tasks.ts'
+import { additional_tasks, isCheckFor } from '../../../../../db/models/additional_tasks.ts'
 import { MEASUREMENT_FINDING } from '../../../../../shared/snomed_concepts.ts'
+import { getTaskById } from '../../../../../shared/tasks.ts'
+import { inverseSExpression } from '../../../../../shared/s_expression_inverse.ts'
+import uniq from '../../../../../util/uniq.ts'
+
+const OXYGEN_SATURATION = '(measurement (snomed_concept "Hemoglobin saturation with oxygen" "observable entity") %)'
+const EMERGENCY_ABC_CHECK_FORS = (() => {
+  const { to_be_done } = getTaskById('Check for emergency patient airway, breathing and circulation signs')
+  assert(isCheckFor(to_be_done))
+  return uniq(to_be_done.value.map((finding) => inverseSExpression(finding))).toSorted()
+})()
 
 describeParallel('triage/measure_vitals', () => {
   before(waitUntilTestServerUp)
@@ -897,24 +907,16 @@ describeParallel('triage/measure_vitals', () => {
                 ],
               },
             ],
-            'tasks': [
-              {
-                atom: 'measurement',
-                snomed_concept: {
-                  atom: 'snomed_concept',
-                  name: 'Hemoglobin saturation with oxygen',
-                  category: 'observable entity',
-                },
-                units: '%',
-                s_expression: '(measurement (snomed_concept "Hemoglobin saturation with oxygen" "observable entity") %)',
-                displays: {
-                  value: null,
-                  finding: 'Hemoglobin saturation with oxygen',
-                  full: 'Hemoglobin saturation with oxygen',
-                },
-                existing_record: null,
-              },
-            ],
+            // Oxygen saturation is measured, and a rate under 9 also checks for emergency airway,
+            // breathing and circulation signs
+            'tasks': z.array(z.object({ atom: z.string(), s_expression: z.string().optional() }).passthrough()).refine(
+              (tasks) =>
+                tasks.some((task) => task.s_expression === OXYGEN_SATURATION) &&
+                JSON.stringify(
+                    uniq(tasks.flatMap((task) => task.atom === 'finding' ? [task.s_expression!] : [])).toSorted(),
+                  ) === JSON.stringify(EMERGENCY_ABC_CHECK_FORS),
+              'the oxygen saturation measurement and every emergency airway, breathing and circulation check_for',
+            ),
           },
         ],
       },

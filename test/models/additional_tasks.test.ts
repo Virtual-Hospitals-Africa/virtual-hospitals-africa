@@ -82,16 +82,15 @@ describeParallel('db/models/additional_tasks.ts', () => {
     assert(!isString(tasks_to_insert))
 
     /*
-      An insect bite is a bite, so the snake bite check applies now that its (excluding ...)
-      clause is gone. "Wound, acute" is due to (Wound (excluding Bite - wound)) and only
-      appears because excluding clauses are no longer enforced when tagging due_tos.
+      An insect bite is a bite and a traumatic injury. "Wound, acute" is due to
+      (Wound (excluding Bite - wound)), so it does not apply.
     */
     assertMatches(sortBy(tasks_to_insert, 'description'), [
-      { description: 'Check for snake bite' },
       { description: 'Check for urgent bite/sting conditions' },
+      { description: 'Check for urgent injured patient conditions' },
+      { description: 'Check for urgent wound conditions in the injured patient' },
       { description: 'Display medical guidance for Bites' },
       { description: 'Display medical guidance for Injured patient' },
-      { description: 'Display medical guidance for Wound, acute' },
     ])
   })
 
@@ -255,8 +254,9 @@ describeParallel('db/models/additional_tasks.ts', () => {
 
     assert(!isString(tasks_to_insert))
     assertMatches(sortBy(tasks_to_insert, 'description'), [
-      { description: 'Check for urgent arm or hand symptom conditions' },
-      { description: 'Check for urgent joint conditions' },
+      { description: 'Check for causes of arm or hand symptoms' },
+      { description: 'Check for urgent arm or hand conditions' },
+      { description: 'Check for urgent joint symptom conditions' },
       { description: 'Display medical guidance for Arm symptoms' },
       { description: 'Display medical guidance for Joint symptoms' },
     ])

@@ -1,5 +1,7 @@
 # due_to_no_findings: tag No records at insert time, and `(no (active_condition X))`
 
+> **Superseded** by `docs/superpowers/plans/2026-12-12-due-to-tagging-from-live-evaluation.md` (2026-12-12). Kept for its test tables and the reasoning behind them.
+
 Status: approved by Will in conversation, 2026-11-30 and 2026-12-01.
 
 ## Intent and why

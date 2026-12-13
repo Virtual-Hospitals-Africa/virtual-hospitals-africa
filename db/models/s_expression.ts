@@ -21,7 +21,7 @@ import {
 } from '../../shared/snomed_concepts.ts'
 import isKeyOf from '../../util/isKeyOf.ts'
 import isObjectLike from '../../util/isObjectLike.ts'
-import { CERTAINTY_QUALIFIER_TO_CONCEPT, diagnosisToEvaluation } from '../../shared/diagnosis.ts'
+import { CONDITION_DIAGNOSIS_CERTAINTIES, diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import { humanReadableJson } from '../../util/humanReadableJson.ts'
 
 type PatientIdentifiers = {
@@ -211,25 +211,22 @@ function baseQuery(
       !!existence && (existence !== 'Any'),
       (qb) => qb.where('patient_records_aggregated.existence', '=', existence as Existence),
     )
-    // Active means not since resolved: no still-valid evaluation marks the record RESOLVED
-    .$if(
-      history === 'active',
-      (qb) =>
-        qb.where((eb) =>
-          eb.not(
-            eb.exists(
-              trx.selectFrom('patient_evaluations')
-                .innerJoin('patient_records as resolved_records', 'resolved_records.id', 'patient_evaluations.id')
-                .innerJoin('patient_records_still_valid as resolved_still_valid', 'resolved_still_valid.id', 'patient_evaluations.id')
-                .where('patient_evaluations.evaluates_record_id', '=', eb.ref('patient_records_aggregated.id'))
-                .where('resolved_records.specific_snomed_concept_id', 'in', [
-                  RESOLVED.id,
-                  OBSOLETE.id,
-                ])
-                .select('patient_evaluations.id'),
-            ),
-          )
+    /*
+      As patient_record_satisfying_due_tos reads tags: a record still-validly marked OBSOLETE (a No
+      since contradicted) counts for no history; one marked RESOLVED (a Yes since resolved) still
+      counts for its history, but is no longer active.
+    */
+    .where((eb) =>
+      eb.not(
+        eb.exists(
+          trx.selectFrom('patient_evaluations')
+            .innerJoin('patient_records as marker_records', 'marker_records.id', 'patient_evaluations.id')
+            .innerJoin('patient_records_still_valid as marker_still_valid', 'marker_still_valid.id', 'patient_evaluations.id')
+            .where('patient_evaluations.evaluates_record_id', '=', eb.ref('patient_records_aggregated.id'))
+            .where('marker_records.specific_snomed_concept_id', 'in', history === 'active' ? [RESOLVED.id, OBSOLETE.id] : [OBSOLETE.id])
+            .select('patient_evaluations.id'),
         ),
+      )
     )
     .select('patient_records_aggregated.id')
 
@@ -649,11 +646,10 @@ export const EXPRESSION_BUILDERS = {
   },
   measurement,
   condition(trx, { patient_id, patient_encounter_id }, node) {
-    const certainties = [CERTAINTY_QUALIFIER_TO_CONCEPT['definite'], CERTAINTY_QUALIFIER_TO_CONCEPT['probable']]
-    if (node.possible) {
-      certainties.push(CERTAINTY_QUALIFIER_TO_CONCEPT['equivocal'])
-      certainties.push(CERTAINTY_QUALIFIER_TO_CONCEPT['possible'])
-    }
+    const certainties = [
+      ...CONDITION_DIAGNOSIS_CERTAINTIES.always,
+      ...(node.possible ? CONDITION_DIAGNOSIS_CERTAINTIES.when_possible : []),
+    ]
     const existence: Existence = node.negative ? 'No' : 'Yes'
 
     return baseQuery(trx, {

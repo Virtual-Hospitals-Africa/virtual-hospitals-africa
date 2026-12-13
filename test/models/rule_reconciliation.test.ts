@@ -153,6 +153,26 @@ describeParallel('reconciling what rules did', () => {
     assertEquals(await effectsOf(encounter.patient_id, URGENT_BITE_WITH_MUSCLE_WEAKNESS), [])
   })
 
+  // How brief history retracts the records an answer replaces
+  itParallel('invalidates a priority when records it stood on are entered in error together', async () => {
+    const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
+    const bite = await insertFinding(encounter, BITE)
+    const weakness = await insertFinding(encounter, MUSCLE_WEAKNESS)
+    await system_priority_evaluations.insertSystemPriorityEvaluationsIfNotAlreadyIdentified(db, ruleRunnerInput(encounter, [bite.record, weakness.record]))
+    assertLength(await effectsOf(encounter.patient_id, URGENT_BITE_WITH_MUSCLE_WEAKNESS), 1)
+
+    await rule_reconciliation.enterInError(db, {
+      patient_id: encounter.patient_id,
+      patient_encounter_id: encounter.patient_encounter_id,
+      patient_age_determination: 'adult',
+      employment_id: encounter.employee.employee_id,
+      procedure_id: weakness.procedure_id,
+      altered_record_ids: [weakness.record.id],
+    })
+
+    assertEquals(await effectsOf(encounter.patient_id, URGENT_BITE_WITH_MUSCLE_WEAKNESS), [])
+  })
+
   itParallel('keeps a diagnosis another record still supports, relating it to that record', async () => {
     const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
     const records = await insertAllButTheChestSymptomOfAcuteBronchitis(encounter)

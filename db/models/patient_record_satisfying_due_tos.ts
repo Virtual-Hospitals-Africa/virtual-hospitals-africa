@@ -288,9 +288,9 @@ export const patient_record_satisfying_due_tos = base({
   */
   async afterInsert(trx: TrxOrDbOrQueryCreator, inserted: AfterInsert): Promise<void> {
     if (arrayIsEmpty(inserted.record_ids)) return
-    const candidateDueTos = inserted.existence === 'Yes' ? positiveCandidateDueTos : negativeCandidateDueTos
+    const candidate_due_tos = inserted.existence === 'Yes' ? positiveCandidateDueTos : negativeCandidateDueTos
     const { tags, contradictions } = await trx.selectNoFrom([
-      jsonArrayFrom(candidateDueTos(trx, inserted)).as('tags'),
+      jsonArrayFrom(candidate_due_tos(trx, inserted)).as('tags'),
       jsonArrayFrom(contradictionCandidates(trx, inserted)).as('contradictions'),
     ]).executeTakeFirstOrThrow()
     await tagSatisfied(trx, inserted, tags)
@@ -331,7 +331,7 @@ type ContradictionCandidate = {
 }
 
 /*
-  The patient's earlier still-valid answers, not already superseded, that the inserted records may
+  The patient's earlier still-valid answers that the inserted records may
   contradict: for an inserted Yes, Nos on its concept or a broader one; for an inserted No, Yeses
   (findings or diagnoses) on its concept or a narrower one. A No on a narrower concept than a Yes
   (No type 2 diabetes, Yes diabetes) does not contradict it either way. Whether they really
@@ -371,9 +371,6 @@ function contradictionCandidates(
           eb.selectFrom('patient_record_qualifiers').whereRef('patient_record_qualifiers.id', '=', 'earlier.id').select('patient_record_qualifiers.id'),
         ),
       )
-    )
-    .where((eb) =>
-      eb.not(eb.exists(evaluationsMarking(trx, { record_id: eb.ref('earlier.id'), concept_ids: [existence === 'Yes' ? OBSOLETE.id : RESOLVED.id] })))
     )
     .where((eb) => eb.exists(descendsFrom(trx, eb.ref(`${no}.specific_snomed_concept_id`), eb.ref(`${yes}.specific_snomed_concept_id`))))
     .select((eb) => [

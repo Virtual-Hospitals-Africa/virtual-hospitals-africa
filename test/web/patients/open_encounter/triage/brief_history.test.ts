@@ -550,7 +550,7 @@ describeParallel('triage/brief_history', () => {
           {
             patient_id,
             patient_encounter_id,
-            s_expression: `(active_condition ${MALIGNANT_NEOPLASTIC_DISEASE.s_expression})`,
+            s_expression: `(active (condition ${MALIGNANT_NEOPLASTIC_DISEASE.s_expression}))`,
           },
         )
 
@@ -561,7 +561,7 @@ describeParallel('triage/brief_history', () => {
           {
             patient_id,
             patient_encounter_id: returning.patient_encounter_id,
-            s_expression: `(active_condition ${MALIGNANT_NEOPLASTIC_DISEASE.s_expression})`,
+            s_expression: `(active (condition ${MALIGNANT_NEOPLASTIC_DISEASE.s_expression}))`,
           },
         )
 

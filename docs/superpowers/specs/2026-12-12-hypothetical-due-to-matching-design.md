@@ -1,5 +1,7 @@
 # Hypothetical due_to matching
 
+> **Superseded** by `docs/superpowers/plans/2026-12-12-due-to-tagging-from-live-evaluation.md` (2026-12-12). Kept for its test tables and the reasoning behind them.
+
 ## Intent
 
 `due_to.forHypotheticalPositiveFinding` (db/models/due_to.ts) answers: which due_tos would this

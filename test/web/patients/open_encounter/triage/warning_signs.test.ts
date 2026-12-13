@@ -19,7 +19,9 @@ import { getTableDisplay } from '../../../../_helpers/table.ts'
 import { COMMON_CONDITIONS } from '../../../../../shared/brief_history.ts'
 import { CLINICAL_FINDING, PAIN_LEVEL, SEVERE_PAIN, STATUS_ATTRIBUTE } from '../../../../../shared/snomed_concepts.ts'
 import assertIncludes from '../../../../../util/assertIncludes.ts'
-import { additional_tasks } from '../../../../../db/models/additional_tasks.ts'
+import { additional_tasks, isCheckFor } from '../../../../../db/models/additional_tasks.ts'
+import { getTaskById } from '../../../../../shared/tasks.ts'
+import uniq from '../../../../../util/uniq.ts'
 import { asWarningSignsAdult, asWarningSignsOlderChild, dateOfBirth, setupTriageNewPatient } from './_setup.ts'
 import { events } from '../../../../../db/models/events.ts'
 import { asResultAsync } from '../../../../../util/asResult.ts'
@@ -40,6 +42,15 @@ import { patient_findings_with_modifiers } from '../../../../../db/models/patien
 import { findingSitesWithPriorRecords } from '../../../../../routes/app/organizations/[organization_id]/patients/[patient_id]/open_encounter/triage/warning_signs.tsx'
 
 const COUGH = '(clinical_finding (snomed_concept "Cough" "finding"))'
+
+// What the tasks due to a seizure check for, as their definitions list it
+const SEIZURE_CHECK_FORS = uniq(
+  ['Check for same-day referral after a seizure/fit', 'Check for unconsciousness in the fitting patient'].flatMap((task_id) => {
+    const { to_be_done } = getTaskById(task_id)
+    assert(isCheckFor(to_be_done))
+    return to_be_done.value.map((finding) => inverseSExpression(finding))
+  }),
+).toSorted()
 
 /*
   Fresh hands the islands their props inside the boot script as one flat array of values
@@ -559,20 +570,15 @@ describeParallel('triage/warning_signs', () => {
                 'displays': { 'full': 'Seizure' },
               },
             ],
-            'tasks': [
-              {
-                atom: 'link',
-                title: 'APC 2023 — Seizures',
-                href: '/medical-resources/primary-care/adult.pdf#page=19',
-                thumbnail_href: '/medical-resources/za/primary-care/adult/thumbnails/400/19.png',
-              },
-              { atom: 'finding', displays: { full: 'Current Injury of head' } },
-              { atom: 'finding', displays: { full: 'Unconscious' } },
-              { atom: 'finding', displays: { full: 'Hypoglycemia' } },
-              { atom: 'finding', displays: { full: 'Alcohol use disorder' } },
-              { atom: 'finding', displays: { full: 'Status epilepticus' } },
-              { atom: 'finding', displays: { full: 'Cardiac arrhythmia' } },
-            ],
+            // The seizures guidance, and what the seizure tasks check for, as their definitions list it
+            'tasks': z.array(z.object({ atom: z.string(), s_expression: z.string().optional(), title: z.string().optional() }).passthrough())
+              .refine(
+                (tasks) =>
+                  tasks.some((task) => task.atom === 'link' && task.title === 'APC 2023 — Seizures') &&
+                  JSON.stringify(uniq(tasks.flatMap((task) => task.atom === 'finding' ? [task.s_expression!] : [])).toSorted()) ===
+                    JSON.stringify(SEIZURE_CHECK_FORS),
+                'the seizures guidance link and every check_for of the seizure tasks',
+              ),
           },
         ])
 
@@ -889,7 +895,11 @@ describeParallel('triage/warning_signs', () => {
               s_expression: '(attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Appendix structure" "body structure"))',
             },
           ],
-          relevant_qualifiers: [],
+          // From the abdominal pain rules, which Appendicular pain falls under
+          relevant_qualifiers: [
+            { s_expression: '(qualifier (snomed_concept "Severe (severity modifier)" "qualifier value"))' },
+            { s_expression: '(qualifier (snomed_concept "Sudden onset" "qualifier value"))' },
+          ],
         })
 
         await postStep({

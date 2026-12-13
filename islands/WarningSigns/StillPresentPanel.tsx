@@ -16,12 +16,14 @@ import cls from '../../util/cls.ts'
 
   sign is the earlier finding as a sign to check, with no existing_record: answering Yes records a
   new finding in this encounter and leaves the earlier one as it was. record_id is the earlier
-  finding, the one a No marks resolved.
+  finding, the one a No marks resolved. resolved_in_this_encounter when a No was already given in
+  this encounter, so the row shows answered.
 */
 export type StillPresentFinding = {
   record_id: string
   last_recorded: string
   sign: WarningSignWithMaybeRecord
+  resolved_in_this_encounter?: boolean
 }
 
 export type StillPresentAnswer =

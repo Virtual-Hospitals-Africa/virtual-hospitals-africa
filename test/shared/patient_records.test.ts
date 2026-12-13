@@ -42,7 +42,7 @@ describe('shared/patient_records.ts', () => {
             },
           ],
           'exact': false,
-          'history': true,
+          'history': 'active',
           'existence': 'Any',
         },
       ],

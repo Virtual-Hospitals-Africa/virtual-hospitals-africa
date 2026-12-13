@@ -13,9 +13,10 @@ describeParallel('db/models/rules.ts', () => {
     }, [
       {
         'patient_record_id': 'b72525b4-c972-4a86-af4f-c4e66c53bf89',
-        's_expression': '(history (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Bite - wound" "disorder")))',
+        // A record tagged with the due_to itself, as the tags store it
+        's_expression': '(active (condition (snomed_concept "Bite - wound" "disorder") possible))',
         'always_applies_if_present': true,
-        'history': 'this_encounter',
+        'history': 'active',
       },
     ])
 

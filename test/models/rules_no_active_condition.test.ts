@@ -307,9 +307,10 @@ describeParallel('(no (active (condition X))) and (active (condition X)) as evid
   runTests([no(DIABETES)], [], [[HISTORY_DIABETES, false], [NO_HISTORY_DIABETES, true]], 'H3')
   runTests([], [no(DIABETES)], [[HISTORY_DIABETES, false], [NO_HISTORY_DIABETES, true]], 'H4')
   runTests([], [], [[HISTORY_DIABETES, false], [NO_HISTORY_DIABETES, false]], 'H5')
-  // a later No does not clear an "ever" Yes (P14), nor a later Yes an "ever" No
+  // a later No does not clear an "ever" Yes (P14: RESOLVED only ends what is active), but a later
+  // Yes does clear an "ever" No (H6: the No is OBSOLETE, which counts for no history; 2026-12-12)
   runTests([yes(DIABETES)], [no(DIABETES)], [[HISTORY_DIABETES, true], [NO_HISTORY_DIABETES, true]], 'P14')
-  runTests([no(DIABETES)], [yes(DIABETES)], [[HISTORY_DIABETES, true], [NO_HISTORY_DIABETES, true]], 'H6')
+  runTests([no(DIABETES)], [yes(DIABETES)], [[HISTORY_DIABETES, true], [NO_HISTORY_DIABETES, false]], 'H6')
   // invalid records are not history
   runTests([inError(yes(DIABETES))], [], [[HISTORY_DIABETES, false]], 'H7a')
   runTests([inError(no(DIABETES))], [], [[NO_HISTORY_DIABETES, false]], 'H7b')

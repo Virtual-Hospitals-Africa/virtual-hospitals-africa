@@ -327,7 +327,6 @@ function schemaByAtom(atom: string) {
       return schemas.comparator
     default: {
       if (!isKeyOf(atom, schemas)) {
-        console.log(schemas)
         throw new Error(`No schema for ${atom}`)
       }
       return schemas[atom]

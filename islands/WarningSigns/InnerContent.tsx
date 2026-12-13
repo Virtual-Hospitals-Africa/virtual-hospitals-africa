@@ -168,7 +168,11 @@ export default function WarningSignsInnerContent({
   const search_input_key = useSignal(0)
 
   // Earlier findings answered No ("no longer present"), by record id, saving until the resolved post returns
-  const resolved = useSignal(new Map<string, { saving: boolean }>())
+  const resolved = useSignal(
+    new Map<string, { saving: boolean }>(
+      still_present_findings.filter((finding) => finding.resolved_in_this_encounter).map((finding) => [finding.record_id, { saving: false }]),
+    ),
+  )
   const still_present_answers = computed(() => still_present_findings.map((finding) => stillPresentAnswer(finding, checked_signs.value, resolved.value)))
 
   const root = useRef<HTMLDivElement>(null)

@@ -12,6 +12,7 @@ import {
   historyFinding,
   inError,
   no,
+  NO_SECOND_ENCOUNTER,
   noActive,
   Scenario,
   statusYes,
@@ -21,6 +22,7 @@ import {
 } from 'test/_helpers/active_condition_scenarios.ts'
 import { OBSOLETE, RESOLVED } from '../../shared/snomed_concepts.ts'
 import { patient_findings } from '../../db/models/patient_findings.ts'
+import { markEnteredInError } from '../../db/models/patient_records_base.ts'
 import { parseWithSchema } from '../../shared/s_expression.ts'
 import { insertable_finding_base } from '../../shared/s_expression_schemas.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
@@ -106,6 +108,29 @@ describeParallel('markers written when a later answer contradicts an earlier one
     describeParallel('undone with the Yes', () => {
       obsoletes([no(DIABETES)], [inError(yes(DIABETES))], [])
       obsoletes([no(DIABETES)], [altered(yes(DIABETES))], [])
+    })
+
+    // As a finding altered with a replacement is: the replacement is recorded before the original is retracted
+    itParallel('stays obsolete when the Yes that made it so is retracted after another Yes to it', async () => {
+      const scenario = await Scenario.create([no(DIABETES), statusYes(DIABETES)], [yes(DIABETES)])
+      const status_yes = await db.selectFrom('patient_findings')
+        .where('id', '=', scenario.idOf(statusYes(DIABETES)))
+        .select(['id', 'procedure_id'])
+        .executeTakeFirstOrThrow()
+      await markEnteredInError(db, {
+        patient_id: scenario.patient_id,
+        patient_encounter_id: scenario.current.patient_encounter_id,
+        employment_id: scenario.current.employee.employee_id,
+        procedure_id: status_yes.procedure_id,
+        altered_record_ids: [status_yes.id],
+      })
+      assertEquals(await marked(scenario.patient_id, 'OBSOLETE'), ['No Diabetes mellitus by Diabetes mellitus'])
+      assertEquals((await scenario.satisfies(noActive(DIABETES))).satisfied, false)
+    })
+
+    itParallel('a contradicted No no longer satisfies (no (clinical_finding X)) either', async () => {
+      const scenario = await Scenario.create([no(COUGH), yes(COUGH)], NO_SECOND_ENCOUNTER)
+      assertEquals((await scenario.satisfies(`(no (clinical_finding ${COUGH}))`)).satisfied, false)
     })
 
     itParallel('a contradicted No no longer satisfies (no (active (condition X)))', async () => {

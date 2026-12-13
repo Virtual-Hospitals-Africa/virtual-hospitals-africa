@@ -1,5 +1,7 @@
 # Hypothetical due_to matching Implementation Plan
 
+> **Superseded** by `docs/superpowers/plans/2026-12-12-due-to-tagging-from-live-evaluation.md` (2026-12-12). Kept for its test tables and the reasoning behind them.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** `due_to.forHypotheticalPositiveFinding` returns every due_to a positive, not-yet-recorded

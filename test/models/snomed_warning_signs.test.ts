@@ -308,7 +308,6 @@ describeParallel('db/models/snomed_warning_signs.ts', () => {
     itParallel('finds a single concept without a text search', async () => {
       const cardiac_arrest = await snomed_warning_signs.findOne(db, {
         snomed_concept_id: nameAndCategorySnomedConceptBase(db, {
-          atom: 'snomed_concept',
           name: 'Cardiac arrest',
           category: 'disorder',
         }),

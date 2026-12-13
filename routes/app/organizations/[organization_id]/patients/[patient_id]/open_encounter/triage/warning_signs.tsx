@@ -42,6 +42,8 @@ import { TriagePage } from './_middleware.tsx'
 import { existingFindingsMatching } from '../../../../../../../../db/models/additional_tasks.ts'
 import { inverseSExpression } from '../../../../../../../../shared/s_expression_inverse.ts'
 import { TriageWarningSignsSchema } from '../../../../../../../../shared/warning_signs_post.ts'
+import { still_present_findings, type StillPresentFindingRecord } from '../../../../../../../../db/models/still_present_findings.ts'
+import type { StillPresentFinding } from '../../../../../../../../islands/WarningSigns/StillPresentPanel.tsx'
 
 const NoInsertOnAccountOfEveryUncheckedSignAlreadyRecorded = Symbol(
   'NoInsertOnAccountOfEveryUncheckedSignAlreadyRecorded',
@@ -81,19 +83,38 @@ export const handler = postHandler(
       assertOr400(s_expression.existence === 'Yes', 'Send the unchecked signs as positive findings, they are recorded as absent here')
     }
 
-    await assertSavedRecordsAreThePositiveFindings()
+    const valid_positive_findings = await patient_findings.findAll(trx, {
+      patient_id,
+      patient_encounter_id,
+      not_measurements: true,
+    })
+    assertSavedRecordsAreThePositiveFindings()
+    await assertEveryStillPresentFindingAnswered()
     const inserted = await insertUncheckedSignsAsAbsent()
     const response = await completeAndProceedToNextStep(ctx)
     await dispatchEvent(inserted)
 
     return response
 
-    async function assertSavedRecordsAreThePositiveFindings() {
-      const valid_positive_findings = await patient_findings.findAll(trx, {
-        patient_id,
-        patient_encounter_id,
-        not_measurements: true,
-      })
+    /*
+      Each finding the "Since the last visit" panel asks about must be answered: No through the
+      resolved route, which resolves it in this encounter, or Yes, recording the finding afresh.
+      A Yes is any valid positive finding of the same concept in this encounter, as the modal may
+      add qualifiers or an onset to it.
+    */
+    async function assertEveryStillPresentFindingAnswered() {
+      const concepts_recorded_yes = new Set(valid_positive_findings.map((finding) => finding.specific_snomed_concept_id))
+      const unanswered = (await still_present_findings.forEncounter(trx, { patient_id, patient_encounter_id }))
+        .filter(({ finding, resolved_in_this_encounter }) => !resolved_in_this_encounter && !concepts_recorded_yes.has(finding.specific_snomed_concept_id))
+      assertOr400(
+        !unanswered.length,
+        `Ask whether each finding from an earlier visit is still present. Unanswered: ${
+          unanswered.map(({ finding }) => finding.specific_snomed_concept_name).join(', ')
+        }`,
+      )
+    }
+
+    function assertSavedRecordsAreThePositiveFindings() {
       const valid_positive_ids = new Set(valid_positive_findings.map((finding) => finding.id))
       const claimed_ids = new Set(saved_record_ids)
 
@@ -322,22 +343,49 @@ function* signsMatchedWithPriorRecords(
   }
 
   for (const finding of prior_findings_remaining) {
-    yield {
-      priority: finding.priority,
-      // As with every sign, the s_expression is of the finding itself; whether it was present is existing_record's to say
-      clinical_finding_s_expression: asNormalFormSExpression({ ...finding, existence: 'Yes', value: null }),
-      name: finding.specific_snomed_concept_name,
-      description: finding.specific_snomed_concept_category,
-      existing_record: {
-        id: finding.id,
-        existence: finding.existence,
-      },
-      predefined_attributes: finding.predefined_attributes,
-      relevant_qualifiers: finding.relevant_qualifiers,
-      onset_required: finding.onset_required,
-      category: 'Prior record' as const,
-    }
+    yield priorRecordSign(finding, { id: finding.id, existence: finding.existence })
   }
+}
+
+// A recorded finding no predefined sign stands for, as a sign
+function priorRecordSign(finding: PriorFinding, existing_record: WarningSignWithMaybeRecord['existing_record']): WarningSignWithMaybeRecord {
+  return {
+    priority: finding.priority,
+    // As with every sign, the s_expression is of the finding itself; whether it was present is existing_record's to say
+    clinical_finding_s_expression: asNormalFormSExpression({ ...finding, existence: 'Yes', value: null }),
+    name: finding.specific_snomed_concept_name,
+    description: finding.specific_snomed_concept_category,
+    existing_record,
+    predefined_attributes: finding.predefined_attributes,
+    relevant_qualifiers: finding.relevant_qualifiers,
+    onset_required: finding.onset_required,
+    category: 'Prior record' as const,
+  }
+}
+
+const LAST_RECORDED_FORMAT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Johannesburg' })
+
+/*
+  The rows of the "Since the last visit" panel. Each asks about the earlier finding as the sign
+  that stands for it on this page when there is one, so answering Yes checks that sign in the
+  table too, else as a Prior record sign. The sign carries no existing_record: a Yes records the
+  finding afresh in this encounter.
+*/
+function stillPresentRows(
+  records: StillPresentFindingRecord[],
+  signs: Array<WarningSign | CommonSymptom>,
+): StillPresentFinding[] {
+  const signs_by_normal_form = new Map(signs.map((sign) => [normalForm(sign.clinical_finding_s_expression), sign]))
+  return records.map(({ finding, resolved_in_this_encounter }) => {
+    const normal_form = asNormalFormSExpression({ ...finding, existence: 'Yes', value: null })
+    const sign = signs_by_normal_form.get(normal_form)
+    return {
+      record_id: finding.id,
+      last_recorded: LAST_RECORDED_FORMAT.format(new Date(finding.created_at)),
+      sign: sign ? { ...sign, existing_record: undefined } : priorRecordSign(finding, undefined),
+      resolved_in_this_encounter,
+    }
+  })
 }
 
 function getBriefHistory(
@@ -361,10 +409,15 @@ export async function TriageWarningSignsPage(
     prior_findings,
     warning_signs_for_patient,
     brief_history,
+    still_present_records,
   } = await promiseProps({
     prior_findings: getAllFindingsReportedPreviouslyOnThisPage(ctx),
     warning_signs_for_patient: getWarningSignsForPatient(ctx.state.trx, ctx.state.patient_id, ctx.state.patient_age_determination),
     brief_history: getBriefHistory(ctx),
+    still_present_records: still_present_findings.forEncounter(ctx.state.trx, {
+      patient_id: ctx.state.patient_id,
+      patient_encounter_id: ctx.state.patient_encounter_id,
+    }),
   })
 
   const warning_signs = signsMatchedWithPriorRecords(
@@ -388,6 +441,8 @@ export async function TriageWarningSignsPage(
       none_of_the_above_findings_route={`${ctx.state.open_encounter_pathname}/none_of_the_above_findings`}
       warning_signs={Array.from(warning_signs)}
       finding_sites={finding_sites}
+      still_present_findings={stillPresentRows(still_present_records, [...warning_signs_for_patient, ...COMMON_SYMPTOMS])}
+      findings_route={`${ctx.state.open_encounter_pathname}/findings`}
     />
   )
 }
