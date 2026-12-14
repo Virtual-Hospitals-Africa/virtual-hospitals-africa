@@ -23,13 +23,13 @@ on:
 jobs:
   test:
     # Pinned rather than ubuntu-latest: Ubuntu 26.04 ships a pg_restore that begins by setting
-    # transaction_timeout, which the Postgres 15 service below does not know, failing the restore
-    # of the snomed dump. Move to a newer runner together with a newer postgis image.
+    # transaction_timeout, which Postgres 17 and older do not know, failing the restore of the snomed
+    # dump. The Postgres 18 service below does know it, so the pin may no longer be needed.
     runs-on: ubuntu-24.04
 
     services:
       postgres:
-        image: postgis/postgis:15-3.3
+        image: postgis/postgis:18-3.7
         env:
           POSTGRES_USER: runner
           POSTGRES_PASSWORD: testpw
