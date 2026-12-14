@@ -30,6 +30,10 @@ type HistoricalEncounter = {
   organization_id: string
   days_ago: number
   duration_hours: number
+  // What the patient reported at triage's warning signs step. At the patient's next visit the
+  // "Since the last visit" panel asks whether each is still present.
+  reported_symptoms?: string[]
+  // What the health worker recorded: conditions, allergies, injuries
   findings: string[]
 }
 
@@ -110,9 +114,11 @@ const CLINIC_NARRATIVES: PatientNarrative[] = [
         organization_id: CLINIC_ID,
         days_ago: 180,
         duration_hours: 2,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Cough" "finding"))',
+        ],
         findings: [
           '(clinical_finding (snomed_concept "Asthma" "disorder"))',
-          '(clinical_finding (snomed_concept "Cough" "finding"))',
         ],
       },
     ],
@@ -167,9 +173,11 @@ const CLINIC_NARRATIVES: PatientNarrative[] = [
         organization_id: HOSPITAL_ID,
         days_ago: 60,
         duration_hours: 3,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Nausea" "finding"))',
+        ],
         findings: [
           '(clinical_finding (snomed_concept "Pregnancy" "finding"))',
-          '(clinical_finding (snomed_concept "Nausea" "finding"))',
         ],
       },
     ],
@@ -199,18 +207,118 @@ const CLINIC_NARRATIVES: PatientNarrative[] = [
         organization_id: HOSPITAL_ID,
         days_ago: 500,
         duration_hours: 5,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Chest pain" "finding"))',
+        ],
         findings: [
           '(clinical_finding (snomed_concept "Heart disease" "disorder"))',
-          '(clinical_finding (snomed_concept "Chest pain" "finding"))',
         ],
       },
       {
         organization_id: CLINIC_ID,
         days_ago: 150,
         duration_hours: 2,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Pain in lower limb" "finding"))',
+        ],
         findings: [
           '(clinical_finding (snomed_concept "Arthritis" "disorder"))',
-          '(clinical_finding (snomed_concept "Pain in lower limb" "finding"))',
+        ],
+      },
+    ],
+    current_findings: [],
+  },
+  // C6–C8 are follow-ups seen at the clinic in the last few weeks and now waiting for triage. They
+  // show the "Since the last visit" panel on the warning signs step.
+  {
+    // C6 — Lerato: Seen 2 weeks ago with cough and fever (bronchitis). The cough is still there;
+    // the fever has gone, so the nurse answers Yes to one and No to the other.
+    first_names: 'Lerato',
+    surname: 'Mokoena',
+    sex: 'female',
+    date_of_birth: '1988-08-19',
+    target_organization_id: CLINIC_ID,
+    arrival_minutes_ago: 50,
+    target_state: 'awaiting_triage',
+    history: [
+      {
+        organization_id: CLINIC_ID,
+        days_ago: 14,
+        duration_hours: 2,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Cough" "finding"))',
+          '(clinical_finding (snomed_concept "Fever" "finding"))',
+        ],
+        findings: [
+          '(clinical_finding (snomed_concept "Acute bronchitis" "disorder"))',
+        ],
+      },
+    ],
+    current_findings: [],
+  },
+  {
+    // C7 — Kagiso: Known hypertensive, seen 10 days ago with headache and dizziness. The headache
+    // has resolved; the dizziness has not.
+    first_names: 'Kagiso',
+    surname: 'Molefe',
+    sex: 'male',
+    date_of_birth: '1972-04-07',
+    target_organization_id: CLINIC_ID,
+    arrival_minutes_ago: 35,
+    target_state: 'awaiting_triage',
+    history: [
+      {
+        organization_id: CLINIC_ID,
+        days_ago: 400,
+        duration_hours: 2,
+        findings: [
+          '(clinical_finding (snomed_concept "Essential hypertension" "disorder"))',
+        ],
+      },
+      {
+        organization_id: CLINIC_ID,
+        days_ago: 10,
+        duration_hours: 2,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Headache" "finding"))',
+          '(clinical_finding (snomed_concept "Dizziness" "finding"))',
+        ],
+        findings: [
+          '(clinical_finding (snomed_concept "Essential hypertension" "disorder"))',
+        ],
+      },
+    ],
+    current_findings: [],
+  },
+  {
+    // C8 — Palesa: Backache 6 weeks ago, then painful urination (UTI) 18 days ago. The panel asks
+    // only about the painful urination: it asks about the last visit, not the one before.
+    first_names: 'Palesa',
+    surname: 'Mahlangu',
+    sex: 'female',
+    date_of_birth: '1990-11-23',
+    target_organization_id: CLINIC_ID,
+    arrival_minutes_ago: 12,
+    target_state: 'awaiting_triage',
+    history: [
+      {
+        organization_id: CLINIC_ID,
+        days_ago: 45,
+        duration_hours: 1,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Backache" "finding"))',
+        ],
+        findings: [],
+      },
+      {
+        organization_id: CLINIC_ID,
+        days_ago: 18,
+        duration_hours: 2,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Dysuria" "finding"))',
+        ],
+        findings: [
+          '(clinical_finding (snomed_concept "Urinary tract infectious disease" "disorder"))',
         ],
       },
     ],
@@ -271,9 +379,11 @@ const HOSPITAL_NARRATIVES: PatientNarrative[] = [
         organization_id: HOSPITAL_ID,
         days_ago: 300,
         duration_hours: 4,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Cough" "finding"))',
+        ],
         findings: [
           '(clinical_finding (snomed_concept "Tuberculosis" "disorder"))',
-          '(clinical_finding (snomed_concept "Cough" "finding"))',
         ],
       },
       {
@@ -321,9 +431,10 @@ const HOSPITAL_NARRATIVES: PatientNarrative[] = [
         organization_id: HOSPITAL_ID,
         days_ago: 100,
         duration_hours: 5,
-        findings: [
+        reported_symptoms: [
           '(clinical_finding (snomed_concept "Headache" "finding"))',
         ],
+        findings: [],
       },
     ],
     current_findings: [
@@ -361,18 +472,22 @@ const HOSPITAL_NARRATIVES: PatientNarrative[] = [
         organization_id: HOSPITAL_ID,
         days_ago: 300,
         duration_hours: 6,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Dyspnea" "finding"))',
+        ],
         findings: [
           '(clinical_finding (snomed_concept "Heart disease" "disorder"))',
-          '(clinical_finding (snomed_concept "Dyspnea" "finding"))',
         ],
       },
       {
         organization_id: HOSPITAL_ID,
         days_ago: 90,
         duration_hours: 4,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Chest pain" "finding"))',
+        ],
         findings: [
           '(clinical_finding (snomed_concept "Chronic obstructive pulmonary disease" "disorder"))',
-          '(clinical_finding (snomed_concept "Chest pain" "finding"))',
         ],
       },
     ],
@@ -402,9 +517,11 @@ const HOSPITAL_NARRATIVES: PatientNarrative[] = [
         organization_id: HOSPITAL_ID,
         days_ago: 150,
         duration_hours: 4,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Seizure" "finding"))',
+        ],
         findings: [
           '(clinical_finding (snomed_concept "Epilepsy" "disorder"))',
-          '(clinical_finding (snomed_concept "Seizure" "finding"))',
         ],
       },
     ],
@@ -473,9 +590,11 @@ const HOSPITAL_NARRATIVES: PatientNarrative[] = [
         organization_id: HOSPITAL_ID,
         days_ago: 150,
         duration_hours: 5,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Fatigue" "finding"))',
+        ],
         findings: [
           '(clinical_finding (snomed_concept "Malignant neoplastic disease" "disorder"))',
-          '(clinical_finding (snomed_concept "Fatigue" "finding"))',
         ],
       },
     ],
@@ -536,9 +655,11 @@ const HOSPITAL_NARRATIVES: PatientNarrative[] = [
         organization_id: HOSPITAL_ID,
         days_ago: 100,
         duration_hours: 3,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Pain in lower limb" "finding"))',
+        ],
         findings: [
           '(clinical_finding (snomed_concept "Arthritis" "disorder"))',
-          '(clinical_finding (snomed_concept "Pain in lower limb" "finding"))',
         ],
       },
     ],
@@ -566,9 +687,11 @@ const HOSPITAL_NARRATIVES: PatientNarrative[] = [
         organization_id: HOSPITAL_ID,
         days_ago: 200,
         duration_hours: 4,
+        reported_symptoms: [
+          '(clinical_finding (snomed_concept "Wheezing" "finding"))',
+        ],
         findings: [
           '(clinical_finding (snomed_concept "Asthma" "disorder"))',
-          '(clinical_finding (snomed_concept "Wheezing" "finding"))',
         ],
       },
     ],
@@ -763,33 +886,12 @@ async function createPatientWithHistory(
 
   const patient_id = initial_encounter.patient.id
 
-  // Insert findings for the first historical encounter
-  if (first_hist.findings.length > 0) {
-    await patient_findings.insertMany(db, {
-      patient_id,
-      patient_encounter_id: initial_encounter.patient_encounter_id,
-      patient_encounter_employee_id: initial_encounter.employee.patient_encounter_employee_id,
-      employment_id: initial_encounter.employee.employee_id,
-      patient_age_determination: narrativeAgeDetermination(narrative),
-      procedure: {
-        create_with_specific_snomed_concept_id: EVALUATION_FOR_SIGNS_AND_SYMPTOMS_OF_PHYSICAL_HEALTH_PROBLEMS.id,
-      },
-      findings: first_hist.findings,
-    })
-  }
-
-  // Close the first encounter
-  await patient_encounters.close(db, {
+  await recordAndCloseHistoricalEncounter(narrative, first_hist, {
+    patient_id,
     patient_encounter_id: initial_encounter.patient_encounter_id,
+    patient_encounter_employee_id: initial_encounter.employee.patient_encounter_employee_id,
+    employment_id: initial_encounter.employee.employee_id,
   })
-
-  // Backdate the first encounter
-  const first_created = new Date(Date.now() - first_hist.days_ago * 24 * 60 * 60 * 1000)
-  const first_closed = new Date(first_created.getTime() + first_hist.duration_hours * 60 * 60 * 1000)
-  await db.updateTable('patient_encounters')
-    .set({ created_at: first_created.toISOString(), closed_at: first_closed.toISOString() })
-    .where('id', '=', initial_encounter.patient_encounter_id)
-    .execute()
 
   // Create additional historical encounters
   for (let i = 1; i < history.length; i++) {
@@ -818,34 +920,89 @@ async function createPatientWithHistory(
     // Fetch the encounter to get employee info for findings insertion
     const encounter = await patient_encounters.getById(db, encounter_id)
 
-    // Insert findings
-    if (hist.findings.length > 0) {
-      await patient_findings.insertMany(db, {
-        patient_id,
-        patient_encounter_id: encounter_id,
-        patient_encounter_employee_id: encounter.all_employees_seen[0].patient_encounter_employee_id,
-        employment_id: encounter.all_employees_seen[0].employee_id,
-        patient_age_determination: narrativeAgeDetermination(narrative),
-        procedure: {
-          create_with_specific_snomed_concept_id: EVALUATION_FOR_SIGNS_AND_SYMPTOMS_OF_PHYSICAL_HEALTH_PROBLEMS.id,
-        },
-        findings: hist.findings,
-      })
-    }
-
-    // Close
-    await patient_encounters.close(db, { patient_encounter_id: encounter_id })
-
-    // Backdate
-    const created = new Date(Date.now() - hist.days_ago * 24 * 60 * 60 * 1000)
-    const closed = new Date(created.getTime() + hist.duration_hours * 60 * 60 * 1000)
-    await db.updateTable('patient_encounters')
-      .set({ created_at: created.toISOString(), closed_at: closed.toISOString() })
-      .where('id', '=', encounter_id)
-      .execute()
+    await recordAndCloseHistoricalEncounter(narrative, hist, {
+      patient_id,
+      patient_encounter_id: encounter_id,
+      patient_encounter_employee_id: encounter.all_employees_seen[0].patient_encounter_employee_id,
+      employment_id: encounter.all_employees_seen[0].employee_id,
+    })
   }
 
   return patient_id
+}
+
+/*
+  Records a past encounter's findings, closes it and backdates it. Reported symptoms go under the
+  warning signs step, as triage would record them, which is where the next visit's "Since the last
+  visit" panel looks for them. The encounter's records are backdated along with it, as the panel
+  shows the date each finding was recorded.
+*/
+async function recordAndCloseHistoricalEncounter(
+  narrative: PatientNarrative,
+  hist: HistoricalEncounter,
+  { patient_id, patient_encounter_id, patient_encounter_employee_id, employment_id }: {
+    patient_id: string
+    patient_encounter_id: string
+    patient_encounter_employee_id: string
+    employment_id: string
+  },
+) {
+  const recorded_by = {
+    patient_id,
+    patient_encounter_id,
+    patient_encounter_employee_id,
+    employment_id,
+    patient_age_determination: narrativeAgeDetermination(narrative),
+  }
+
+  const reported_symptoms = hist.reported_symptoms ?? []
+  if (reported_symptoms.length > 0) {
+    await patient_findings.insertMany(db, {
+      ...recorded_by,
+      procedure: {
+        create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id,
+      },
+      findings: reported_symptoms,
+    })
+  }
+
+  if (hist.findings.length > 0) {
+    await patient_findings.insertMany(db, {
+      ...recorded_by,
+      procedure: {
+        create_with_specific_snomed_concept_id: EVALUATION_FOR_SIGNS_AND_SYMPTOMS_OF_PHYSICAL_HEALTH_PROBLEMS.id,
+      },
+      findings: hist.findings,
+    })
+  }
+
+  await patient_encounters.close(db, { patient_encounter_id })
+
+  const created = new Date(Date.now() - hist.days_ago * 24 * 60 * 60 * 1000)
+  const closed = new Date(created.getTime() + hist.duration_hours * 60 * 60 * 1000)
+  await db.updateTable('patient_encounters')
+    .set({ created_at: created.toISOString(), closed_at: closed.toISOString() })
+    .where('id', '=', patient_encounter_id)
+    .execute()
+  // patient_records_add_to_still_valid_trigger inserts into patient_records_still_valid on UPDATE
+  // as well as INSERT, so take the records out of it first and update only those: the trigger puts
+  // them back, and a record that was no longer valid stays that way.
+  await db.transaction().execute(async (trx) => {
+    const still_valid = await trx.deleteFrom('patient_records_still_valid')
+      .where('id', 'in', trx.selectFrom('patient_records').where('patient_encounter_id', '=', patient_encounter_id).select('id'))
+      .returning('id')
+      .execute()
+    if (still_valid.length === 0) return
+    await trx.updateTable('patient_records')
+      .set({ created_at: created.toISOString() })
+      .where('id', 'in', still_valid.map(({ id }) => id))
+      .execute()
+    // A copy made on insert, and the one the findings queries read created_at from
+    await trx.updateTable('patient_records_aggregated')
+      .set({ created_at: created.toISOString() })
+      .where('id', 'in', still_valid.map(({ id }) => id))
+      .execute()
+  })
 }
 
 // ---------------------------------------------------------------------------
