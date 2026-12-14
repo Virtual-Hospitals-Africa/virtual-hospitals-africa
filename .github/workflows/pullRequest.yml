@@ -52,6 +52,20 @@ jobs:
       run: |
         deno task test --ignore=test/web
 
+  # test_playwright:
+  #   uses: ./.github/workflows/test-with-db.yml
+  #   with:
+  #     setup-lfs: true
+  #     artifact-name: test-web-logs
+  #     build: |
+  #       deno task compile:s_expressions
+  #       deno task db:restore snomed
+  #       deno task db:migrate all
+  #       deno task build
+  #       test -f _fresh/client/.vite/manifest.json
+  #     run: |
+  #       deno task test:playwright
+
   # TODO turn back on
   # test_chatbot:
   #   uses: ./.github/workflows/test-with-db.yml
