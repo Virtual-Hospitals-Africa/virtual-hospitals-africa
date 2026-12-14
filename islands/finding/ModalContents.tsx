@@ -196,13 +196,6 @@ export function FindingModalContents(
     >
       {/* Header */}
       <div className='relative px-6 pt-8 pb-4 text-center'>
-        <button
-          type='button'
-          className='absolute right-4 top-4 rounded-md p-1 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500'
-          onClick={handleSave}
-        >
-          <XMarkIcon className='h-5 w-5' />
-        </button>
         <DialogTitle className='text-xl font-bold text-gray-900'>
           {metadata.display}
         </DialogTitle>
