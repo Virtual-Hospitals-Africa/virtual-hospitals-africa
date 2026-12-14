@@ -2,9 +2,12 @@ import { JSX } from 'preact'
 import { useSignal } from '@preact/signals'
 import cls from '../../util/cls.ts'
 import { RenderedMessageThreadWithMostRecentMessage } from '../../types.ts'
+import { Button } from '../../components/library/Button.tsx'
+import { PlusIcon } from '../../components/library/icons/heroicons/outline.tsx'
 
 type ThreadListProps = {
   threads: RenderedMessageThreadWithMostRecentMessage[]
+  new_thread_href: string
 }
 
 // function MessageContent(content: string): JSX.Element {
@@ -139,7 +142,7 @@ function SingleThread({
 }
 
 export default function ThreadList(
-  { threads }: ThreadListProps,
+  { threads, new_thread_href }: ThreadListProps,
 ): JSX.Element {
   const is_select_all = useSignal<boolean>(false)
   const selected = useSignal<Set<RenderedMessageThreadWithMostRecentMessage>>(
@@ -162,6 +165,14 @@ export default function ThreadList(
           />
           <MessageControllers />
         </div>
+        <Button
+          href={new_thread_href}
+          title='New message'
+          aria-label='New message'
+          className='!px-2'
+        >
+          <PlusIcon className='h-5 w-5' />
+        </Button>
       </div>
       {threads.map((thread) => (
         <SingleThread

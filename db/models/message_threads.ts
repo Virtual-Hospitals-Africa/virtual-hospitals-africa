@@ -9,7 +9,7 @@ import {
   RenderedMessageThreadWithMostRecentMessage,
   TrxOrDbOrQueryCreator,
 } from '../../types.ts'
-import { jsonArrayFrom, success_true } from '../helpers.ts'
+import { blankSelection, jsonArrayFrom, success_true } from '../helpers.ts'
 import { employees } from './employees.ts'
 import { type IntermediateMessage, messages } from './messages.ts'
 import { promiseProps } from '../../util/promiseProps.ts'
@@ -33,6 +33,7 @@ function baseQuery(
     .select((eb) => [
       jsonArrayFrom(
         eb.selectFrom('message_thread_participants as participants')
+          .whereRef('participants.thread_id', '=', 'message_threads.id')
           .select([
             'participants.id as participant_id',
             'participants.table_name',
@@ -104,7 +105,7 @@ function renderedParticipants(
   return participants.map((participant) => {
     assert(participant.table_name === 'employment')
     const employee = exists(
-      employees_list.find(matching({ id: participant.row_id })),
+      employees_list.find(matching({ employee_id: participant.row_id })),
     )
     return {
       participant_type: 'employee',
@@ -143,15 +144,15 @@ export const message_threads = base({
   formatResult: (x: IntermediateMessageThread): IntermediateMessageThread => x,
   async create(
     trx: TrxOrDbOrQueryCreator,
-    { sender, recipient, subjects, initial_message }: {
+    { sender, recipients, subjects, initial_message }: {
       sender: {
         table_name: string
         row_id: string
       }
-      recipient: {
+      recipients: {
         table_name: string
         row_id: string
-      }
+      }[]
       subjects: {
         table_name: string
         row_id: string
@@ -161,9 +162,10 @@ export const message_threads = base({
       }
     },
   ) {
+    assert(recipients.length, 'A thread needs at least one recipient')
     const thread_id = generateUUID()
     const sender_participant_id = generateUUID()
-    const recipient_participant_id = generateUUID()
+    const recipient_participant_ids = recipients.map(() => generateUUID())
     const initial_message_id = generateUUID()
 
     const { success } = await trx.with(
@@ -174,11 +176,13 @@ export const message_threads = base({
     ).with(
       'inserting_thread_subjects',
       (qb) =>
-        qb.insertInto('message_thread_subjects')
-          .values(subjects.map((s) => ({
-            ...s,
-            thread_id,
-          }))),
+        subjects.length
+          ? qb.insertInto('message_thread_subjects')
+            .values(subjects.map((s) => ({
+              ...s,
+              thread_id,
+            })))
+          : blankSelection(qb),
     ).with(
       'inserting_sender',
       (qb) =>
@@ -188,14 +192,15 @@ export const message_threads = base({
             ...sender,
             id: sender_participant_id,
           }),
-    ).with('inserting_recipient', (qb) =>
+    ).with('inserting_recipients', (qb) =>
       qb.insertInto(
         'message_thread_participants',
       )
-        .values({
+        .values(recipients.map((recipient, i) => ({
           thread_id,
           ...recipient,
-        })).with('inserting_message', (qb) =>
+          id: recipient_participant_ids[i],
+        })))).with('inserting_message', (qb) =>
         qb.insertInto('messages')
           .values({
             id: initial_message_id,
@@ -212,7 +217,7 @@ export const message_threads = base({
     return {
       thread_id,
       sender_participant_id,
-      recipient_participant_id,
+      recipient_participant_ids,
       initial_message_id,
     }
   },
@@ -291,14 +296,16 @@ export const message_threads = base({
         threads,
         (thread) => messages.findFirst(trx, { thread_id: thread.id }),
       ),
-      raw_employees: employees.getByIds(
-        trx,
-        trx.selectFrom('message_thread_participants')
-          .where('message_thread_participants.thread_id', 'in', thread_ids)
-          .where('message_thread_participants.table_name', '=', 'employment')
-          .select('message_thread_participants.row_id as id')
-          .distinct(),
-      ),
+      raw_employees: thread_ids.length
+        ? employees.getByIds(
+          trx,
+          trx.selectFrom('message_thread_participants')
+            .where('message_thread_participants.thread_id', 'in', thread_ids)
+            .where('message_thread_participants.table_name', '=', 'employment')
+            .select('message_thread_participants.row_id as id')
+            .distinct(),
+        )
+        : Promise.resolve([]),
     })
 
     return Array.from(

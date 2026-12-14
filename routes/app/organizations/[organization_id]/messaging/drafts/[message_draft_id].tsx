@@ -9,10 +9,27 @@ import { HealthWorkerHomePage } from '../../../../_middleware.tsx'
 import { MessageTargetType } from '../../../../../../db.d.ts'
 import { parseRequest } from '../../../../../../backend/parseForm.ts'
 import { OrganizationContext } from '../../../../../../types.ts'
+import { message_threads } from '../../../../../../db/models/message_threads.ts'
+import { assertOr400 } from '../../../../../../util/assertOr.ts'
+import redirect from '../../../../../../util/redirect.ts'
 
 const MessageTargetSchema = z.record(z.string(), z.literal(true)).transform(
   (value) => Object.keys(value),
 ).optional()
+
+const MessageTargetsSchema = z.object({
+  organization: MessageTargetSchema,
+  employee: MessageTargetSchema,
+  role: MessageTargetSchema,
+  organization_category: MessageTargetSchema,
+  locality: MessageTargetSchema,
+  administrative_area_level_1: MessageTargetSchema,
+  administrative_area_level_2: MessageTargetSchema,
+}) satisfies ZodObject<
+  {
+    [t in MessageTargetType]: ZodTypeAny
+  }
+>
 
 const MessageDraftSchema = z.object({
   body: z.string(),
@@ -26,19 +43,8 @@ const MessageDraftSchema = z.object({
     'save_draft',
     'send_message',
   ]),
-  targets: z.object({
-    organization: MessageTargetSchema,
-    employee: MessageTargetSchema,
-    role: MessageTargetSchema,
-    organization_category: MessageTargetSchema,
-    locality: MessageTargetSchema,
-    administrative_area_level_1: MessageTargetSchema,
-    administrative_area_level_2: MessageTargetSchema,
-  }) satisfies ZodObject<
-    {
-      [t in MessageTargetType]: ZodTypeAny
-    }
-  >,
+  // Absent when no recipients have been picked yet
+  targets: MessageTargetsSchema.default({}),
 })
 
 const PartialMessageDraftSchema = MessageDraftSchema.partial()
@@ -47,6 +53,7 @@ export const handler = postHandler(
   MessageDraftSchema,
   async (ctx: OrganizationContext, form_values) => {
     const message_draft_id = getRequiredUUIDParam(ctx, 'message_draft_id')
+    const employment_id = ctx.state.organization_employment.employment_id
 
     if (form_values.action === 'save_draft') {
       await message_drafts.save(
@@ -54,14 +61,31 @@ export const handler = postHandler(
         {
           ...form_values,
           message_draft_id,
-          employment_id: ctx.state.organization_employment.employment_id,
+          employment_id,
         },
       )
+      return redirect(ctx.url.pathname)
     }
 
-    return new Response('Draft submitted (not yet implemented)', {
-      status: 200,
+    // Only messages to individual health workers can be sent for now
+    const { employee: employee_ids = [], ...group_targets } = form_values.targets
+    assertOr400(
+      Object.values(group_targets).every((ids) => !ids?.length),
+      'Messages can only be sent to individual recipients for now',
+    )
+    const recipient_ids = employee_ids.filter((id) => id !== employment_id)
+    assertOr400(recipient_ids.length, 'Please choose at least one recipient')
+    assertOr400(form_values.body.trim(), 'Please write a message')
+
+    const { thread_id } = await message_threads.create(ctx.state.trx, {
+      sender: { table_name: 'employment', row_id: employment_id },
+      recipients: recipient_ids.map((row_id) => ({ table_name: 'employment', row_id })),
+      subjects: [],
+      initial_message: { body: form_values.body },
     })
+    await message_drafts.removeById(ctx.state.trx, message_draft_id)
+
+    return redirect(`/app/messaging/threads/${thread_id}`)
   },
 )
 

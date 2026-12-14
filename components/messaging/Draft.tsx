@@ -14,9 +14,6 @@ export default function MessageDraft({ draft = {} }: DraftProps) {
   const priority = draft.priority ?? 'Emergency'
   const body = draft.body ?? ''
 
-  // const concerning = ['Patient: Andries Dlamini', 'ARIPIPRAZOLE prescription']
-  const subject = 'What is the correct dosage?'
-
   const targets = groupByCategory(draft.targets || [])
 
   return (
@@ -56,9 +53,6 @@ export default function MessageDraft({ draft = {} }: DraftProps) {
             targets={targets.get('health_workers') || []}
           />
 
-          <span class='ml-auto text-sm text-gray-600 whitespace-nowrap'>
-            Total recipient count: 98
-          </span>
           {/* Concerning Row */}
           {
             /* <div class='flex items-center gap-2 px-6 py-3 border-b border-gray-200'>
@@ -78,22 +72,6 @@ export default function MessageDraft({ draft = {} }: DraftProps) {
           </div> */
           }
 
-          {/* Subject Row */}
-          <div class='flex items-center gap-2 px-6 py-3 border-b border-gray-200'>
-            <label class='text-sm text-gray-700 w-24 flex-shrink-0'>
-              Subject:
-            </label>
-            <div class='flex-1'>
-              <input
-                type='text'
-                name='subject'
-                value={subject}
-                class='block w-full border-0 py-0 px-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm'
-                placeholder='Enter subject...'
-              />
-            </div>
-          </div>
-
           {/* Message Body with Toolbar */}
           <div class='px-6 py-4'>
             <RichTextEditor
@@ -105,13 +83,17 @@ export default function MessageDraft({ draft = {} }: DraftProps) {
           {/* Action Buttons */}
           <div class='flex justify-end gap-3 px-6 py-4'>
             <Button
-              type='button'
+              type='submit'
+              name='action'
+              value='save_draft'
               variant='secondary'
             >
               Save to drafts
             </Button>
             <Button
               type='submit'
+              name='action'
+              value='send_message'
               variant='primary'
             >
               Send Message
