@@ -5,8 +5,12 @@ health worker sees short, focused follow-up lists. Read `docs/rules-guide.md` an
 `docs/apc-adult-rules-briefing.md` first: this brief changes **how a page's questions are
 organised**, not the rule language or the file layout, which those documents cover.
 
-Worked example: page 82, skin symptoms (`82-skin-symptoms.lisp`, its flowchart and its
-remaining-questions file), done 2026-12-13.
+Worked examples, done 2026-12-13, each with its flowchart and remaining-questions file:
+
+- **Page 82, skin symptoms** (`82-skin-symptoms.lisp`): red-box diagnoses gated on their key
+  findings, with follow-ups handed to the pages that own them.
+- **Page 86, itch with no rash** (`86-itch-with-no-rash.lisp`): a Yes/No flowchart asked one
+  question at a time, each opened by the previous No. See "Gating on an absence".
 
 ## The problem
 
@@ -123,8 +127,9 @@ These are unchanged from `docs/apc-adult-rules-briefing.md`, but they shape wher
   stays in the complaint's own task. Gating only pays when one finding opens several.
 - Don't invent a possible diagnosis just to hide questions. The gate must be a diagnosis the page
   names ("likely", "consider", "suspect", "check for D").
-- Yes/No decision trees: each question node that leads to a named diagnosis can be a gate. Stop
-  when the next level would be a single question.
+- Yes/No decision trees: follow the arrows. A question asked only on an earlier answer belongs in
+  its own task, opened by that answer (a Yes finding, a possible diagnosis, or a `(no X)`), never
+  in the complaint's first list.
 
 ## Gating on an absence
 
@@ -179,7 +184,8 @@ mirrors `test/shared/compiled_s_expressions.test.ts` for the pages named, and li
 size. Open tasks over 8 items are flagged. It needs the local database for the SNOMED checks.
 
 **Done for a page means:** no issues reported for it, and every open task at 8 items or fewer, or
-the remaining-questions file says why not.
+the remaining-questions file says why not. Pages 28, 34, 36, 39, 42, 51, 63 and 98 already fail
+one check (checked-for items no rule uses); fix that as part of the page.
 
 ## Rules of the road
 
@@ -206,23 +212,25 @@ Grouped so that pages sharing a complaint, or handing off to each other, are in 
 "Open items" is the number of `check_for` items in tasks that open straight from a complaint,
 per page, at the start (from `--noise`).
 
-| Batch                               | Pages (open items)                                                              | Notes                                                                                                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Emergencies I                    | 14 (35), 15 (6), 16 (31), 17 (6), 18 (20), 19 (18), 20 (1), 21 (25)             | Vaccination, emergency patient, CPR, consciousness, glucose, seizures. Many stand-alone emergency signs: gate only where the page names a diagnosis.          |
-| 2. Emergencies II                   | 22 (22), 23 (37), 24 (39), 26 (23), 27 (21), 28 (17 + 24 gated), 29 (38)        | Owns anaphylaxis (28), the hand-off target for 14, 29, 82, 88 and others. Keep page 28's gate wording stable.                                                 |
-| 3. Injury, abuse, mental health     | 30 (58), 31 (32), 32 (8), 33 (16), 34 (9), 35 (10), 36 (42), 98 (18), 158 (4)   |                                                                                                                                                               |
-| 4. General symptoms                 | 38 (35), 39 (6 + 16 gated), 42 (35), 43 (17), 44 (13), 45 (52), 46 (27)         | Fever (38) is a hand-off target for many pages. Page 42 has an mpox task: coordinate with batch 9's page 40.                                                  |
-| 5. Head and neck                    | 47 (45), 48 (55), 49 (40), 51 (23), 52 (27), 53 (28), 54 (15), 55 (5)           |                                                                                                                                                               |
-| 6. Gut                              | 56 (51), 57 (48), 58 (11), 59 (14), 60 (18), 61 (8)                             |                                                                                                                                                               |
-| 7. Genital, urinary, women's health | 63 (16), 64 (23), 69 (29), 73 (11), 170 (3), 176 (11), 177 (21), 182 (10)       | 181 has no rules (treatment-only red box): nothing to do.                                                                                                     |
-| 8. Limbs, back, skin lesions        | 77 (21), 78 (43), 79 (34), 80 (25), 81 (30), 89 (30), 90 (27), 93 (12), 94 (23) |                                                                                                                                                               |
-| 9. Skin rashes and mpox             | 40 (19 + 67 gated), 83 (10), 84 (18), 85 (28), 86 (8), 87 (21), 88 (21)         | Page 82 is done and is the reference, read-only. Pages 84–86 share the "Itching" complaint with 82. Page 40's "who to suspect" task opens on any skin lesion. |
-| 10. Chronic conditions              | 102, 111, 122, 130, 145, 148, 151, 152, 154, 196, 197                           | Mostly small. 102 (TB) and 130 (HIV) are hand-off targets.                                                                                                    |
+| Batch                               | Pages (open items)                                                              | Notes                                                                                                                                                                                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Emergencies I                    | 14 (35), 15 (6), 16 (31), 17 (6), 18 (20), 19 (18), 20 (1), 21 (25)             | Vaccination, emergency patient, CPR, consciousness, glucose, seizures. Many stand-alone emergency signs: gate only where the page names a diagnosis.                                                                                                |
+| 2. Emergencies II                   | 22 (22), 23 (37), 24 (39), 26 (23), 27 (21), 28 (17 + 24 gated), 29 (38)        | Owns anaphylaxis (28), the hand-off target for 14, 29, 82, 88 and others. Keep page 28's gate wording stable.                                                                                                                                       |
+| 3. Injury, abuse, mental health     | 30 (58), 31 (32), 32 (8), 33 (16), 34 (9), 35 (10), 36 (42), 98 (18), 158 (4)   |                                                                                                                                                                                                                                                     |
+| 4. General symptoms                 | 38 (35), 39 (6 + 16 gated), 42 (35), 43 (17), 44 (13), 45 (52), 46 (27)         | Fever (38) is a hand-off target for many pages. Page 42 has an mpox task: coordinate with batch 9's page 40.                                                                                                                                        |
+| 5. Head and neck                    | 47 (45), 48 (55), 49 (40), 51 (23), 52 (27), 53 (28), 54 (15), 55 (5)           |                                                                                                                                                                                                                                                     |
+| 6. Gut                              | 56 (51), 57 (48), 58 (11), 59 (14), 60 (18), 61 (8)                             |                                                                                                                                                                                                                                                     |
+| 7. Genital, urinary, women's health | 63 (16), 64 (23), 69 (29), 73 (11), 170 (3), 176 (11), 177 (21), 182 (10)       | 181 has no rules (treatment-only red box): nothing to do.                                                                                                                                                                                           |
+| 8. Limbs, back, skin lesions        | 77 (21), 78 (43), 79 (34), 80 (25), 81 (30), 89 (30), 90 (27), 93 (12), 94 (23) |                                                                                                                                                                                                                                                     |
+| 9. Skin rashes and mpox             | 40 (19 + 67 gated), 83 (10), 84 (18), 85 (28), 87 (21), 88 (21)                 | Pages 82 and 86 are done and read-only. Pages 84–85 share the "Itching" complaint with 82: page 82 asks `Eruption of skin`, so a Yes can open them. Page 40's "who to suspect" task opens on any skin lesion. Page 88's severity task has 20 items. |
+| 10. Chronic conditions              | 102, 111, 122, 130, 145, 148, 151, 152, 154, 196, 197                           | Mostly small. 102 (TB) and 130 (HIV) are hand-off targets.                                                                                                                                                                                          |
 
 ## Coordinator steps after the batches
 
 1. `deno task script check_apc_pages --all`, then `deno task compile:s_expressions`.
 2. `deno task test test/shared/compiled_s_expressions.test.ts`. At the start, 8 pages already
    failed one check (28, 34, 36, 39, 42, 51, 63, 98: checked-for items that no rule uses).
-3. `deno task rules:rebuild`, then try each batch's main complaints in the triage UI.
+3. `deno task rules:rebuild`, then **restart `deno task start`**: the event processor evaluates
+   rules from the compiled `s_expression/*.ts` it loaded at startup and doesn't watch files. Try
+   each batch's main complaints in the triage UI on a new encounter.
 4. Collect the cross-batch requests from the reports and settle them in one pass.

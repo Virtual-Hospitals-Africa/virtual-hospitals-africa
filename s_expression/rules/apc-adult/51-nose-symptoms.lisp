@@ -1,4 +1,7 @@
 ;; Page 51 - Nose symptoms
+;; Each question on the approach chart is asked only on the finding its column starts from.
+;; Diphtheria ("If sore throat, mild fever and a thick grey layer in nose/throat, consider diphtheria
+;; 53") is page 53's: its sore-throat task asks about the pseudomembrane in throat and nose.
 (task
   "Check for urgent nose symptom conditions"
   adult
@@ -8,6 +11,7 @@
     (clinical_finding (finding_site (snomed_concept "Nasal structure" "body structure")))
   )
   (check_for
+    ;; Head injury with clear watery discharge from nose (-> 30)
     (clinical_finding (snomed_concept "Injury of head" "disorder"))
     (clinical_finding (snomed_concept "Nasal discharge" "finding") (qualifier (snomed_concept "Clear" "qualifier value")) (qualifier (snomed_concept "Watery" "qualifier value")))
   )
@@ -21,53 +25,71 @@
     (clinical_finding (finding_site (snomed_concept "Nasal structure" "body structure")))
   )
   (check_for
-    ;; The page's symptom columns: Blocked/runny nose, Bleeding nose
+    ;; The page's symptom columns: blocked/runny nose (runny nose is a common symptom), bleeding nose
     (clinical_finding (snomed_concept "Nasal congestion" "finding"))
     (clinical_finding (snomed_concept "Bleeding from nose" "finding"))
 
-    ;; Diphtheria
-    (clinical_finding (snomed_concept "Sore throat" "finding"))
-    (clinical_finding (snomed_concept "Fever" "finding") (qualifier (snomed_concept "Mild" "qualifier value")))
-    (clinical_finding (snomed_concept "Pseudomembrane" "morphologic abnormality") (finding_site (snomed_concept "Nasal structure" "body structure")))
-    (clinical_finding (snomed_concept "Pseudomembrane" "morphologic abnormality") (finding_site (snomed_concept "Pharyngeal structure" "body structure")))
-
-    ;; Common cold / acute viral infection
+    ;; Sinusitis column starts from a recent common cold (a Yes asks about sinus tenderness)
+    (clinical_finding (snomed_concept "Common cold" "disorder") (qualifier (snomed_concept "Recent" "qualifier value")))
+  )
+)
+;; Blocked/runny nose with sore throat or fever for less than 3 days -> any of temperature >= 38,
+;; chills, nausea, sore muscles? (temperature is a vital; nausea and muscle pain are common symptoms)
+(task
+  "Check for chills in recent blocked or runny nose with sore throat or fever"
+  adult
+  (and (or (clinical_finding (snomed_concept "Nasal discharge" "finding"))
+           (clinical_finding (snomed_concept "Nasal congestion" "finding")))
+       (or (<= (onset (clinical_finding (snomed_concept "Sore throat" "finding"))) (time_ago 3 days))
+           (<= (onset (active (condition (snomed_concept "Fever" "finding")))) (time_ago 3 days))))
+  (check_for
     (clinical_finding (snomed_concept "Chill" "finding"))
-    (clinical_finding (snomed_concept "Nausea" "finding"))
-    (clinical_finding (snomed_concept "Muscle pain" "finding"))
-
-    ;; Sinusitis
+  )
+)
+;; Pain when pushing on forehead/cheeks, headache worse on bending forward, recent common cold
+(task
+  "Check for sinusitis in nose symptoms after a recent common cold"
+  adult
+  (and (or (clinical_finding (snomed_concept "Nasal discharge" "finding"))
+           (clinical_finding (snomed_concept "Nasal congestion" "finding")))
+       (clinical_finding (snomed_concept "Common cold" "disorder") (qualifier (snomed_concept "Recent" "qualifier value"))))
+  (check_for
     (clinical_finding (snomed_concept "Tenderness over frontal sinus" "finding"))
     (clinical_finding (snomed_concept "Tenderness over maxillary sinus" "finding"))
-    (clinical_finding (snomed_concept "Headache" "finding"))
-    (clinical_finding (snomed_concept "Common cold" "disorder") (qualifier (snomed_concept "Recent" "qualifier value")))
-
-    ;; Allergic rhinitis
+  )
+)
+;; Recurrent sneezing or itchy/runny/blocked nose most days for > 4 weeks: only asked once the nose
+;; symptom has lasted 4 weeks
+(task
+  "Check for allergic rhinitis in nose symptoms for more than 4 weeks"
+  adult
+  (>= (onset (clinical_finding (snomed_concept "Nose finding" "finding"))) (time_ago 4 weeks))
+  (check_for
     (clinical_finding (snomed_concept "Sneezing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
     (clinical_finding (snomed_concept "Itching" "finding") (finding_site (snomed_concept "Nasal structure" "body structure")) (qualifier (snomed_concept "Recurrent" "qualifier value")))
     (clinical_finding (snomed_concept "Nasal discharge" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
     (clinical_finding (snomed_concept "Nasal congestion" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
-
-    ;; Upper airway cough syndrome (postnasal drip)
+  )
+)
+;; Runny nose with persistent cough and/or frequent throat clearing
+(task
+  "Check for postnasal drip in runny nose"
+  adult
+  (clinical_finding (snomed_concept "Nasal discharge" "finding"))
+  (check_for
     (clinical_finding (snomed_concept "Persistent cough" "finding"))
     (clinical_finding (snomed_concept "Clearing throat - hawking" "finding") (qualifier (snomed_concept "Frequent" "qualifier value")))
-
-    ;; Bleeding nose
+  )
+)
+;; Bleeding nose: if continually rubbing or itchy nose, consider allergic rhinitis
+(task
+  "Check for rubbing or itchy nose in bleeding nose"
+  adult
+  (clinical_finding (snomed_concept "Bleeding from nose" "finding"))
+  (check_for
     (clinical_finding (snomed_concept "Repetitive rubbing of body parts" "finding") (finding_site (snomed_concept "Nasal structure" "body structure")))
     (clinical_finding (snomed_concept "Itching" "finding") (finding_site (snomed_concept "Nasal structure" "body structure")))
   )
-)
-(system_diagnosis_rule
-  "Diagnose possible diphtheria from nose symptoms"
-  (diagnosis
-    (snomed_concept "Diphtheria caused by Corynebacterium diphtheriae" "disorder")
-    possible
-  )
-  adult
-  (and (clinical_finding (snomed_concept "Sore throat" "finding"))
-       (clinical_finding (snomed_concept "Fever" "finding") (qualifier (snomed_concept "Mild" "qualifier value")))
-       (or (clinical_finding (snomed_concept "Pseudomembrane" "morphologic abnormality") (finding_site (snomed_concept "Nasal structure" "body structure")))
-           (clinical_finding (snomed_concept "Pseudomembrane" "morphologic abnormality") (finding_site (snomed_concept "Pharyngeal structure" "body structure")))))
 )
 (system_diagnosis_rule
   "Diagnose probable common cold from nose symptoms"
@@ -138,10 +160,13 @@
   )
   adult
   ;; Recurrent sneezing or itchy/runny/blocked nose most days for > 4 weeks
-  (or (>= (onset (clinical_finding (snomed_concept "Sneezing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))) (time_ago 4 weeks))
-      (>= (onset (clinical_finding (snomed_concept "Itching" "finding") (finding_site (snomed_concept "Nasal structure" "body structure")) (qualifier (snomed_concept "Recurrent" "qualifier value")))) (time_ago 4 weeks))
-      (>= (onset (clinical_finding (snomed_concept "Nasal discharge" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))) (time_ago 4 weeks))
-      (>= (onset (clinical_finding (snomed_concept "Nasal congestion" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))) (time_ago 4 weeks)))
+  (and
+    (>= (onset (clinical_finding (snomed_concept "Nose finding" "finding"))) (time_ago 4 weeks))
+    (or (clinical_finding (snomed_concept "Sneezing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
+        (clinical_finding (snomed_concept "Itching" "finding") (finding_site (snomed_concept "Nasal structure" "body structure")) (qualifier (snomed_concept "Recurrent" "qualifier value")))
+        (clinical_finding (snomed_concept "Nasal discharge" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))
+        (clinical_finding (snomed_concept "Nasal congestion" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))
+  )
 )
 (system_diagnosis_rule
   "Diagnose probable postnasal drip from nose symptoms"

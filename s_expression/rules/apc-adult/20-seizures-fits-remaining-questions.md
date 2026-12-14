@@ -5,6 +5,8 @@ only on the priority level (A Emergency, B Urgent). See `reconcile.json`.
 
 ## Decisions made
 
+- **Gate, then follow up (reviewed 2026-12-13): no change.** The only task asks 1 item
+  (`Unconscious`) of a fitting patient.
 - **One task and one priority rule.** The red box header ("Give urgent attention to the patient who
   is unconscious and fitting") is the only triage logic on the page. `Seizure` (finding), the
   recorded warning sign for "fitting", triggers `Check for unconsciousness in the fitting patient`,

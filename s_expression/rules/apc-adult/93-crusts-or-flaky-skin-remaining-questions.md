@@ -2,10 +2,16 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** One 12-item task became three: crusts open the impetigo
+  questions (2), flaky skin opens the seborrhoeic dermatitis / psoriasis / dry-and-itchy questions
+  (6), and dry, itchy flaky skin opens the four eczema sites (4). No probable rule changed. **Fires
+  less often:** the eczema sites are asked only once dry and itchy skin are recorded, which the
+  eczema rule already required; nothing now fires less often than before.
 - **Red box is a pointer only** ("Check if the patient needs urgent attention ↻ 82"). No priority
   evaluation on this page; the element is accounted for as `cross_reference_only`.
-- **Trigger:** `Crust on skin` (finding) or `Scaly skin` (finding). Neither is a recorded common
-  symptom or warning sign, so the check task fires only when one of them is recorded.
+- **Trigger:** `Crust on skin` (finding) opens the crusts task, `Scaly skin` (finding) the flaky
+  skin task. Neither is a recorded common symptom or warning sign, so the tasks fire only when one
+  of them is recorded.
 - **Four probable diagnoses** from the four "X likely" boxes: impetigo, seborrhoeic dermatitis,
   psoriasis, eczema. Management text under each (including the Eczema "Manage ↻ 84" pointer and
   all medicines, HIV tests, urine dipstick, referral criteria) is not encoded.

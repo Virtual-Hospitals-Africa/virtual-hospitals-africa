@@ -112,13 +112,13 @@ describeParallel('tagging positive records through live evaluation', () => {
 
   itParallel('a finding whose onset is long enough ago is tagged with the event time comparison', async () => {
     const s = await setup()
-    const onset = '(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Constipation" "finding"))) (time_ago 24 hours))'
+    const onset = '(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hours))'
     const long_ago = await tagsOf(
       db,
       await insertFinding(
         db,
         s,
-        `(clinical_finding (snomed_concept "Constipation" "finding") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(48)}"))`,
+        `(clinical_finding (snomed_concept "Obstipation" "disorder") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(48)}"))`,
       ),
     )
     const recent = await tagsOf(
@@ -126,7 +126,7 @@ describeParallel('tagging positive records through live evaluation', () => {
       await insertFinding(
         db,
         s,
-        `(clinical_finding (snomed_concept "Constipation" "finding") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(2)}"))`,
+        `(clinical_finding (snomed_concept "Obstipation" "disorder") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(2)}"))`,
       ),
     )
     assertEquals({ long_ago: long_ago.has(onset), recent: recent.has(onset) }, { long_ago: true, recent: false })

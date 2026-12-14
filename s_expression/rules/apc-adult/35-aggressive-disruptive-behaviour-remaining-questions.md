@@ -2,6 +2,13 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13): no gate, two short lists.** Every red-box bullet is a
+  stand-alone urgent sign and the page names no diagnosis, so nothing is hidden behind a possible
+  diagnosis. The one list of 10 became 9 items in two lists, both opened by the complaint: verbal
+  signs (angry, challenging, insulting, provocative, loud/aggressive speech: 5) and physical signs
+  (tense posturing, restlessness/pacing, aggressive acts: 4). `Pacing up and down` was dropped as
+  a question and its Urgent rule removed: it is a descendant of `Restlessness`, so a recorded
+  pacing still matches the restlessness rule. Nothing fires less often.
 - **Scope.** Only the triage part of the red box is encoded: one `check_for` task and one `Urgent`
   priority evaluation. Everything below "Manage urgently:" (safety, verbal calming, involuntary
   admission, restraint, the sedation flowchart, monitoring, referral) is management and is
@@ -19,7 +26,8 @@
     behavior` (for "insulting"), `Provocative behavior`.
   - Tense posturing → `Feeling physically tense` (low confidence; see SNOMED gaps).
   - Loud, aggressive speech → `Verbal aggression`.
-  - Frequently changing body position, pacing → `Restlessness`, `Pacing up and down`.
+  - Frequently changing body position, pacing → `Restlessness` (covers its descendant `Pacing up
+    and down`).
   - Aggressive acts like pounding walls, throwing objects, hitting → `Physical aggression`,
     `Destructive behavior`.
 - **The "likely cause" boxes** (stimulant withdrawal, alcohol withdrawal, seizures, delirium,

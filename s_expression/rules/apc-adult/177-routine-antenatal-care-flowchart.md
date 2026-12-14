@@ -8,6 +8,10 @@ the miscarriage/ectopic diagnoses.
 flowchart TD
   P[Pregnant patient] --> RB{Any red-box item?}
   RB -->|Seizures| SZ[Seizures]
+  P -->|BP ≥ 140/90| SPEP[Severe pre-eclampsia possible: ask headache, blurred vision, abdominal pain, proteinuria]
+  SPEP --> RB
+  P -->|T ≥ 38 °C| FEV[Ask severe back/abdominal pain]
+  FEV --> RB
   RB -->|BP ≥ 140/90 + persistent headache / blurred vision / abdominal pain| SPE[Treat as severe pre-eclampsia]
   RB -->|BP ≥ 160/110 + ≥ 1+ proteinuria| SPE
   RB -->|BP ≥ 160/110 without proteinuria| SHT[Treat as severe hypertension]
@@ -33,9 +37,12 @@ flowchart TD
 
 | Node | Rule(s) in `177-routine-antenatal-care.lisp` |
 |---|---|
-| Pregnant patient → red-box checks | task "Check for urgent routine antenatal care conditions" |
+| Pregnant patient → red-box checks | task "Check for urgent routine antenatal care conditions" (8 items; seizure is a warning sign and difficulty breathing the `Dyspnea` common symptom, already recorded) |
 | Any red-box item → Urgent | priority "Urgent: pregnant patient with <bullet>" |
+| BP ≥ 140/90 (vitals) → severe pre-eclampsia possible | diagnosis "Diagnose possible severe pre-eclampsia from raised BP in antenatal patient" → gated task "Check for severe pre-eclampsia" (headache, blurred vision, abdominal pain, proteinuria; `rules_out_diagnosis`) |
 | Treat as severe pre-eclampsia | diagnosis "Diagnose probable severe pre-eclampsia in antenatal patient" (referenced by the priority rule) |
+| Temperature ≥ 38 °C (vital) → severe back/abdominal pain? | task "Check for severe back or abdominal pain in pregnant patient with fever" |
+| Sudden gush of fluid → contractions? | task "Check for contractions in pregnant patient with sudden gush of fluid" |
 | Treat as severe hypertension | inlined in the priority rule (no SNOMED concept) |
 | Preterm labour likely | diagnosis "Diagnose probable preterm labour in antenatal patient" (gestation < 37 weeks not representable) |
 | PROM likely | diagnosis "Diagnose probable prelabour rupture of membranes in antenatal patient" |

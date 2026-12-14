@@ -5,6 +5,11 @@ This file merges both builders' notes and questions.
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The task is already small and opened by COC use, so it is
+  not gated further. `Nausea` is dropped from its `check_for` (3 items → 2): it is a common symptom,
+  recorded before follow-ups appear. The possible-pregnancy rule still uses it. Nothing fires less
+  often, as long as nausea is recorded through the common symptoms.
+
 - **The red box is management only.** "Give emergency contraception if patient had unprotected sex
   in past 5 days and does not want pregnancy" is the indication for a medicine or device (Copper IUD or
   levonorgestrel). It is followed by a pregnancy test, doses, method changes for weight/BMI/interacting
@@ -15,7 +20,8 @@ This file merges both builders' notes and questions.
   suspected (nausea/breast tenderness/missed period when using combined oral contraceptive), check
   for pregnancy 174". This becomes `Diagnose possible pregnancy on combined oral contraceptive`:
   `(and Uses combined oral contraception (or Nausea, Tenderness of breast, Missed period))`. A
-  `check_for` task triggered by COC use asks for the three signs so the rule can fire.
+  `check_for` task triggered by COC use asks for breast tenderness and missed period; nausea is a
+  common symptom.
 - "When using combined oral contraceptive" is applied to all three signs (the narrower reading).
 - The diagnosis concept is `Pregnancy` (finding) at `possible` certainty, as used elsewhere in VHA's
   rules, rather than the narrower `Pregnancy on oral contraceptive` (finding) or the

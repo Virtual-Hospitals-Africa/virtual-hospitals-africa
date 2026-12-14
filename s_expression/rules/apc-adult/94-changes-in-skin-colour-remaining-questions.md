@@ -2,10 +2,24 @@
 
 ## Decisions made
 
-- **Two tasks.** `Check for causes of changes in skin colour` (trigger `Discoloration of skin`)
-  checks the findings that steer the page's top-level question to each "likely" diagnosis.
-  `Check for urgent jaundice conditions (changes in skin colour)` (trigger: jaundice) checks the red
-  box.
+- **Gate, then follow up (2026-12-13).** The causes task went from 10 items to 4, the page's
+  top-level question (yellow, dark patches, light patches, absence of colour). Each answer opens
+  its column: dark patches → where (3); dark patches on the trunk or light patches → fine scale
+  (1); absence of colour → patchy or generalised from birth (2); generalised from birth → white
+  hair, pale irises (2). No probable rule changed.
+  - **Red box (jaundice) keeps 11 items, over the 8 target.** It is already gated (it opens only
+    on jaundice), and every item is a red-box bullet; temperature and SBP < 80 come from vitals.
+    Two near-duplicates were dropped (13 → 11): `Clouded consciousness` (drowsy/confused is
+    `Drowsy` or `Acute confusion`) and `Bleeds easily`, replaced by its parent `Finding of tendency
+    to bleed`, which still matches a recorded `Bleeds easily`. **Fires less often:** a recorded
+    `Clouded consciousness` (the AVPU "Confused" finding) with jaundice no longer makes the patient
+    Urgent on this page.
+- **Tasks.** `Check for causes of changes in skin colour` (trigger `Discoloration of skin`) asks
+  the top-level question; its answers open the column tasks. `Check for urgent jaundice conditions
+  (changes in skin colour)` (trigger: jaundice) checks the red box. `Hyperpigmentation of skin`,
+  `Hypopigmentation of skin` and `Achromia of skin` are not descendants of `Discoloration of skin`
+  (checked in the local database), so a patient recorded directly with one of them skips the first
+  task but still gets that column's questions.
 - **Jaundice is diagnosed at `probable` from `Yellow skin`** ("Yellow skin: jaundice likely"). The
   red-box task and the priority rule accept either a recorded `Jaundice` finding or that probable
   diagnosis (`or` of `clinical_finding` and `active_condition`).
@@ -14,10 +28,10 @@
   shock likely) is not turned into a shock definition.
 - **Severe abdominal pain** = `Abdominal pain` + `Severe (severity modifier)` (no precoordinated
   concept).
-- **Drowsy or confused** = `Drowsy`, `Acute confusion` (the Confusion warning sign's form) or
-  `Clouded consciousness` (the app's AVPU "Confused" finding). Reconciler kept both recorded forms.
-- **Easy bruising or bleeding** = `Easy bruising`, `Bleeds easily` or its parent `Finding of tendency to
-  bleed` (VHA's common form). Reconciler kept both bleeding forms.
+- **Drowsy or confused** = `Drowsy` or `Acute confusion` (the Confusion warning sign's form; it is
+  a child-only warning sign, so it is still asked for adults).
+- **Easy bruising or bleeding** = `Easy bruising` or `Finding of tendency to bleed` (VHA's common
+  form, parent of `Bleeds easily`).
 - **Using any medication** = exposure to `Drug or medicament` (page 20's exposure pattern), since
   `Taking medication` exists only as an observable entity.
 - **Dark patches by site** = `Hyperpigmentation of skin` with `finding_site` lower leg (`Structure

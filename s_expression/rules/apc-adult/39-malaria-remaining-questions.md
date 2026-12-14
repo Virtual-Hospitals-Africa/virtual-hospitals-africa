@@ -4,37 +4,53 @@ Final build reconciled from two independent builds (base: builder B). See `recon
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The key finding is being in a malaria area.
+  - `Check for exposure to a malaria area` now asks only that (6 → 1 item). It opens on fever
+    (`(active_condition Fever)`, added so page 38's "consider malaria 39" hands off here) or T ≥ 38
+    or one of the page's recorded common symptoms.
+  - A Yes (with onset within 3 months) opens `Check for malaria symptoms after being in a malaria
+    area` (5 items: severe headache, shivering, joint pain, flu-like illness, dry cough).
+  - The gated red-box task went from 16 to 8 items. Not asked again, because already recorded:
+    decreased consciousness and drowsy/confused (ACVPU), seizure and post-ictal state (warning
+    signs), persistent vomiting (warning sign), known diabetes (patient history; the rule uses
+    `(active_condition Diabetes mellitus)`, probable on page 19).
+  - **Checker fix:** the travel finding is now used in plain form by the follow-up task's trigger,
+    and `Anuria` in plain form beside its onset condition, so neither is "checked for but never
+    used".
+- **Fever counts as a symptom** in the possible-malaria rule (`(active_condition Fever)`), so a
+  reported fever plus the malaria area makes malaria possible, as page 38 says. Before, only a
+  measured T ≥ 38 counted (fires **more often** than before, as page 38 intends).
 - **Suspected malaria is a `possible` diagnosis** ("Suspect malaria if patient in a malaria area in
   the past 3 months and now presents with …"): travel/exposure within 3 months **and** any one of
   the listed symptoms. The list is read as "any of".
 - **"Nausea and vomiting or diarrhoea"** is read as (nausea **and** vomiting) **or** diarrhoea,
   literally. The alternative reading (each alone) would fire more often.
-- **"Temperature ≥ 38°C"** uses the measured temperature only, not the self-reported Fever symptom,
-  in both the diagnosis rule and the exposure task's trigger, because the page gives a number.
-- **Exposure question.** A pre-screen task, `Check for exposure to a malaria area`, fires on any of
-  the page's symptoms that the app records (temperature ≥ 38, headache, fatigue, muscle pain,
-  cough, nausea, vomiting, diarrhoea) and asks about being in a high-risk area, plus the page's
-  symptoms that are not common symptoms (severe headache, shivering, joint pain, flu-like illness,
-  dry cough). Without it nothing would ever record the exposure. This fires widely (every headache
-  or cough patient is asked about travel). Plain Headache and Cough are triggers only; the
-  diagnosis rule uses the page's "severe headache" and "dry cough".
+- **Exposure question.** `Check for exposure to a malaria area` fires on fever or any of the
+  page's symptoms that the app records and asks only about being in a high-risk area. Without it
+  nothing would ever record the exposure. This fires widely (every headache or cough patient is
+  asked one question about travel). Plain Headache and Cough are triggers only; the diagnosis rule
+  uses the page's "severe headache" and "dry cough", asked after a Yes.
 - **"In the past 3 months"** is `(<= (onset …) (time_ago 3 months))`, the brief's form for "within".
 - **Red box → `Urgent`**, `(and (diagnosis Malaria possible) (or …red-box items…))`. The page says
-  "give urgent attention" and does not escalate further. Seizure, confusion and persistent vomiting
-  are also warning signs at their own levels.
+  "give urgent attention" and does not escalate further. Seizure, post-ictal state and persistent
+  vomiting are also adult warning signs at their own levels.
 - **"Manage as suspected severe malaria"** → `possible` Complicated malaria with the same evidence
   as the urgent rule. SNOMED has no "Severe malaria"; Complicated malaria is a child of Malaria.
 - **Shock:** per the shared decision, "Shock²/systolic BP < 80" is `(or Shock (disorder), SBP < 80)`
   on this page only. Footnote 2 ("If systolic BP < 80, pulse ≥ 100, respiratory rate > 30,
   confusion/restlessness, weakness, shock likely") is not turned into a shock diagnosis rule.
 - **Glucose < 3 (< 4 if diabetes):** glucose < 3, or known diabetes and glucose < 4 (mmol/L).
-  Known diabetes uses the `Known present` form in both the `check_for` and the rules.
+  Known diabetes is `(active_condition Diabetes mellitus)` from the patient's history; it is no
+  longer asked.
 - **"No urine passed in past 12 hours":** Anuria with onset at least 12 hours ago,
   `(>= (onset Anuria) (time_ago 12 hours))`.
-- **"Decreased consciousness, drowsy/confused":** Decreased level of consciousness, Drowsy, and for
-  "confused" both Clouded consciousness (the app's "Confused" AVPU level) and Acute confusion (the
-  "Confusion" warning sign), so either way the app records confusion counts.
-- **"Just had a seizure"** → Post-ictal state.
+- **"Decreased consciousness, drowsy/confused":** the ACVPU level taken with the vitals, below
+  Alert: `Impairment of mental alertness` (reacts to voice, i.e. drowsy), `Clouded consciousness`
+  (confused), `Responds to pain`, `Unresponsive`. One urgent rule covers them (was four rules on
+  `Decreased level of consciousness`, `Drowsy`, `Clouded consciousness`, `Acute confusion`).
+  `Acute confusion` is a warning sign only for older children, not adults.
+- **"Just had a seizure"** → Post-ictal state (an adult warning sign).
+- **Easy bleeding** = `Bleeds easily`, the same concept page 38 now asks.
 - **"Severe general body weakness"** → Asthenia with Severe qualifier.
 - The lower algorithm (test positive / negative, the risk question, treatment regimens, review)
   only routes between management options and laboratory results, so it is not modelled. No
@@ -55,6 +71,16 @@ Final build reconciled from two independent builds (base: builder B). See `recon
   not when the travel happened, so the 3-month window is approximate.
 - **Onset of anuria:** if the onset is not recorded as a past time, the 12-hour criterion will not
   fire (fires less often).
+
+## Fires less often than before
+
+- Drowsy/confused/decreased consciousness count only through the ACVPU level; a `Drowsy`,
+  `Acute confusion` or `Decreased level of consciousness` finding recorded elsewhere no longer
+  makes the patient urgent here.
+- The page's non-common symptoms (severe headache, shivering, joint pain, flu-like illness, dry
+  cough) are asked only after a Yes to the malaria area with an onset within 3 months. If the
+  onset is not recorded, they are not asked; a fever, fatigue, muscle pain, nausea and vomiting,
+  or diarrhoea still makes malaria possible.
 
 ## SNOMED gaps
 
@@ -77,9 +103,12 @@ Final build reconciled from two independent builds (base: builder B). See `recon
 
 - Should residence in a malaria area (Limpopo, Mpumalanga, northern KwaZulu-Natal) count as well
   as travel? If so, a separate concept or a VHA-local finding is needed.
-- Should a self-reported fever (no measured temperature) trigger the exposure question, or count
-  towards suspecting malaria? The page says "temperature ≥ 38°C", so currently it does neither.
-  (Builder A also triggered the exposure question on reported Fever; the final build does not.)
+- A self-reported fever now triggers the exposure question and counts towards suspecting malaria
+  (page 38: "if patient has been in a malaria area in past 3 months, consider malaria"). Is that
+  right, given page 39 itself says "temperature ≥ 38°C"?
+- Page 44 used `Disease that is endemic in recent area visited` = `Malaria` (observable entity),
+  which is malaria-specific. Pages 39 and 44 now both use the travel situation with a 3-month
+  onset. Which should the app record?
 - Is it acceptable that every patient with a recorded headache, cough, fatigue, muscle pain, nausea,
   vomiting or diarrhoea is asked about travel to a malaria area, or should the exposure question be
   triggered by temperature ≥ 38 only?

@@ -1,30 +1,13 @@
 ;; Page 81 - Foot symptoms
-(task
-  "Check for urgent foot symptom conditions"
-  adult
-  (or
-    (clinical_finding (snomed_concept "Finding of foot region" "finding"))
-    (clinical_finding (finding_site (snomed_concept "Foot structure" "body structure")))
-  )
-  (check_for
-    ;; Unable to bear weight following injury: fracture likely
-    (clinical_finding (snomed_concept "Unable to weight-bear" "finding"))
-    (clinical_finding (snomed_concept "Traumatic injury" "disorder"))
-
-    ;; Sudden severe foot pain at rest with numbness, weakness, pallor or no pulse in the leg: acute limb ischaemia likely
-    (clinical_finding (snomed_concept "Foot pain" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")) (qualifier (snomed_concept "At rest" "qualifier value")))
-    (clinical_finding (snomed_concept "Numbness of lower limb" "finding"))
-    (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding"))
-    (clinical_finding (snomed_concept "White discoloration of skin" "finding") (finding_site (snomed_concept "Skin structure of lower limb" "body structure")))
-    (clinical_finding (snomed_concept "Peripheral pulse absent" "finding"))
-
-    ;; Muscle pain in legs or buttocks on exercise with foot pain at rest, ulcer or gangrene on foot: critical limb ischaemia likely
-    (clinical_finding (snomed_concept "Intermittent claudication" "finding"))
-    (clinical_finding (snomed_concept "Foot pain" "finding") (qualifier (snomed_concept "At rest" "qualifier value")))
-    (clinical_finding (snomed_concept "Ulcer of foot" "disorder"))
-    (clinical_finding (snomed_concept "Gangrene of foot" "disorder"))
-  )
-)
+;; Red box: handed to page 80. Every foot finding is also a lower-limb finding (`Finding of foot
+;; region` is a descendant of `Finding of lower limb`), so a foot complaint opens page 80's red-box
+;; task, which asks the same three items in leg terms: unable to weight-bear after injury (fracture),
+;; sudden severe pain at rest (acute limb ischaemia possible -> page 80's follow-up) and muscle pain
+;; on exercise (critical limb ischaemia possible -> page 80's follow-up). Foot pain, foot injury,
+;; foot ulcer and gangrene of foot are descendants of page 80's leg concepts, so page 80's probable
+;; and Urgent rules fire for them. No red-box rules are repeated here.
+;; Approach: the first task asks the tinea pedis signs and which kind of foot pain; each kind opens
+;; its own column's questions.
 (task
   "Check for causes of foot symptoms not needing urgent attention"
   adult
@@ -37,63 +20,48 @@
     (clinical_finding (snomed_concept "Fissure in skin" "disorder") (finding_site (snomed_concept "Structure of interdigital space of foot" "body structure")))
     (clinical_finding (snomed_concept "Peeling of skin" "finding") (finding_site (snomed_concept "Structure of interdigital space of foot" "body structure")))
     (clinical_finding (snomed_concept "Scaly skin" "finding") (finding_site (snomed_concept "Structure of interdigital space of foot" "body structure")))
-    (clinical_finding (snomed_concept "Thick skin" "finding") (finding_site (snomed_concept "Skin structure of sole of foot" "body structure")))
-    (clinical_finding (snomed_concept "Scaly skin" "finding") (finding_site (snomed_concept "Skin structure of sole of foot" "body structure")))
-    (clinical_finding (snomed_concept "Thick skin" "finding") (finding_site (snomed_concept "Skin structure of heel" "body structure")))
-    (clinical_finding (snomed_concept "Scaly skin" "finding") (finding_site (snomed_concept "Skin structure of heel" "body structure")))
-    (clinical_finding (snomed_concept "Thick skin" "finding") (finding_site (snomed_concept "Skin structure of border of foot" "body structure")))
-    (clinical_finding (snomed_concept "Scaly skin" "finding") (finding_site (snomed_concept "Skin structure of border of foot" "body structure")))
+    (clinical_finding (snomed_concept "Thick skin" "finding") (finding_site (snomed_concept "Skin structure of foot" "body structure")))
+    (clinical_finding (snomed_concept "Scaly skin" "finding") (finding_site (snomed_concept "Skin structure of foot" "body structure")))
 
-    ;; Generalised foot pain: peripheral neuropathy, peripheral vascular disease
+    ;; Generalised foot pain (opens the neuropathy and PVD questions)
     (clinical_finding (snomed_concept "Foot pain" "finding") (qualifier (snomed_concept "Generalized" "qualifier value")))
+
+    ;; Localised pain: heel pain (plantar fasciitis), foot deformity (bunion)
+    (clinical_finding (snomed_concept "Heel pain" "finding"))
+    (clinical_finding (snomed_concept "Deformity of foot" "finding"))
+  )
+)
+;; Generalised foot pain: "Constant burning pain, pins/needles or numbness of feet worse at night"
+;; (peripheral neuropathy likely) or "Foot pain with muscle pain in legs or buttocks" (PVD likely)
+(task
+  "Check for causes of generalised foot pain"
+  adult
+  (clinical_finding (snomed_concept "Foot pain" "finding") (qualifier (snomed_concept "Generalized" "qualifier value")))
+  (check_for
     (clinical_finding (snomed_concept "Burning feet" "finding"))
     (clinical_finding (snomed_concept "Paresthesia of foot" "finding"))
     (clinical_finding (snomed_concept "Numbness of foot" "finding"))
     (clinical_finding (snomed_concept "Muscle pain" "finding") (finding_site (snomed_concept "Lower limb structure" "body structure")))
     (clinical_finding (snomed_concept "Muscle pain" "finding") (finding_site (snomed_concept "Buttock structure" "body structure")))
-
-    ;; Localised pain: plantar fasciitis, bunion
-    (clinical_finding (snomed_concept "Heel pain" "finding"))
+  )
+)
+;; Localised pain: "Heel pain, worse on starting walking": plantar fasciitis likely
+(task
+  "Check for plantar fasciitis in heel pain"
+  adult
+  (clinical_finding (snomed_concept "Heel pain" "finding"))
+  (check_for
     (clinical_finding (snomed_concept "Pain aggravated by walking" "finding"))
-    (clinical_finding (snomed_concept "Deformity of foot" "finding"))
+  )
+)
+;; Localised pain: "Foot deformity. Bony lump at base of big toe": bunion likely
+(task
+  "Check for bunion in foot deformity"
+  adult
+  (clinical_finding (snomed_concept "Deformity of foot" "finding"))
+  (check_for
     (clinical_finding (snomed_concept "Bony swelling of toe joint" "finding") (finding_site (snomed_concept "First metatarsophalangeal joint structure" "body structure")))
   )
-)
-(system_diagnosis_rule
-  "Diagnose probable fracture with foot symptoms"
-  (diagnosis
-    (snomed_concept "Fracture of bone" "disorder")
-    probable
-  )
-  adult
-  (and (clinical_finding (snomed_concept "Finding of foot region" "finding"))
-       (clinical_finding (snomed_concept "Unable to weight-bear" "finding"))
-       (clinical_finding (snomed_concept "Traumatic injury" "disorder")))
-)
-(system_diagnosis_rule
-  "Diagnose probable acute lower limb ischaemia with foot symptoms"
-  (diagnosis
-    (snomed_concept "Acute lower limb ischemia" "disorder")
-    probable
-  )
-  adult
-  (and (clinical_finding (snomed_concept "Foot pain" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")) (qualifier (snomed_concept "At rest" "qualifier value")))
-       (or (clinical_finding (snomed_concept "Numbness of lower limb" "finding"))
-           (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding"))
-           (clinical_finding (snomed_concept "White discoloration of skin" "finding") (finding_site (snomed_concept "Skin structure of lower limb" "body structure")))
-           (clinical_finding (snomed_concept "Peripheral pulse absent" "finding"))))
-)
-(system_diagnosis_rule
-  "Diagnose probable critical lower limb ischaemia with foot symptoms"
-  (diagnosis
-    (snomed_concept "Critical lower limb ischemia" "disorder")
-    probable
-  )
-  adult
-  (and (clinical_finding (snomed_concept "Intermittent claudication" "finding"))
-       (or (clinical_finding (snomed_concept "Foot pain" "finding") (qualifier (snomed_concept "At rest" "qualifier value")))
-           (clinical_finding (snomed_concept "Ulcer of foot" "disorder"))
-           (clinical_finding (snomed_concept "Gangrene of foot" "disorder"))))
 )
 (system_diagnosis_rule
   "Diagnose probable tinea pedis from foot skin changes"
@@ -105,12 +73,8 @@
   (or (clinical_finding (snomed_concept "Fissure in skin" "disorder") (finding_site (snomed_concept "Structure of interdigital space of foot" "body structure")))
       (clinical_finding (snomed_concept "Peeling of skin" "finding") (finding_site (snomed_concept "Structure of interdigital space of foot" "body structure")))
       (clinical_finding (snomed_concept "Scaly skin" "finding") (finding_site (snomed_concept "Structure of interdigital space of foot" "body structure")))
-      (and (clinical_finding (snomed_concept "Thick skin" "finding") (finding_site (snomed_concept "Skin structure of sole of foot" "body structure")))
-           (clinical_finding (snomed_concept "Scaly skin" "finding") (finding_site (snomed_concept "Skin structure of sole of foot" "body structure"))))
-      (and (clinical_finding (snomed_concept "Thick skin" "finding") (finding_site (snomed_concept "Skin structure of heel" "body structure")))
-           (clinical_finding (snomed_concept "Scaly skin" "finding") (finding_site (snomed_concept "Skin structure of heel" "body structure"))))
-      (and (clinical_finding (snomed_concept "Thick skin" "finding") (finding_site (snomed_concept "Skin structure of border of foot" "body structure")))
-           (clinical_finding (snomed_concept "Scaly skin" "finding") (finding_site (snomed_concept "Skin structure of border of foot" "body structure")))))
+      (and (clinical_finding (snomed_concept "Thick skin" "finding") (finding_site (snomed_concept "Skin structure of foot" "body structure")))
+           (clinical_finding (snomed_concept "Scaly skin" "finding") (finding_site (snomed_concept "Skin structure of foot" "body structure")))))
 )
 (system_diagnosis_rule
   "Diagnose probable peripheral neuropathy from foot symptoms"
@@ -154,43 +118,4 @@
   adult
   (and (clinical_finding (snomed_concept "Deformity of foot" "finding"))
        (clinical_finding (snomed_concept "Bony swelling of toe joint" "finding") (finding_site (snomed_concept "First metatarsophalangeal joint structure" "body structure"))))
-)
-
-(system_priority_evaluation
-  "Urgent: foot symptoms with fracture or limb ischaemia: fracture of bone"
-  adult
-  Urgent
-  (and
-    (or
-      (clinical_finding (snomed_concept "Finding of foot region" "finding"))
-      (clinical_finding (finding_site (snomed_concept "Foot structure" "body structure")))
-    )
-    (active (condition (snomed_concept "Fracture of bone" "disorder")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: foot symptoms with fracture or limb ischaemia: acute lower limb ischemia"
-  adult
-  Urgent
-  (and
-    (or
-      (clinical_finding (snomed_concept "Finding of foot region" "finding"))
-      (clinical_finding (finding_site (snomed_concept "Foot structure" "body structure")))
-    )
-    (active (condition (snomed_concept "Acute lower limb ischemia" "disorder")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: foot symptoms with fracture or limb ischaemia: critical lower limb ischemia"
-  adult
-  Urgent
-  (and
-    (or
-      (clinical_finding (snomed_concept "Finding of foot region" "finding"))
-      (clinical_finding (finding_site (snomed_concept "Foot structure" "body structure")))
-    )
-    (active (condition (snomed_concept "Critical lower limb ischemia" "disorder")))
-  )
 )

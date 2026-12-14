@@ -1,4 +1,7 @@
 ;; Page 73 - Abnormal vaginal bleeding
+;; Red box: stand-alone signs, asked in the first list. Each pointer is a hand-off: pregnant -> 177,
+;; recent delivery -> 182 (Postpartum state is its trigger), recent TOP -> 176, sexual assault -> 32
+;; (Sexual assault is its trigger). Pallor's companions are asked only once pallor is present.
 (task
   "Check for urgent abnormal vaginal bleeding conditions"
   adult
@@ -12,12 +15,20 @@
     (clinical_finding (snomed_concept "Shock" "disorder"))
 
     (clinical_finding (snomed_concept "Pallor of skin of face" "finding"))
-    (clinical_finding (snomed_concept "Dizziness" "finding"))
-    (clinical_finding (snomed_concept "Asthenia" "finding"))
-    (clinical_finding (snomed_concept "Chest pain" "finding"))
 
-    (clinical_finding (snomed_concept "Victim of sexual aggression" "finding"))
-    (clinical_finding (snomed_concept "Victim of rape" "finding"))
+    ;; Sexual assault and/or rape (Rape is a descendant)
+    (clinical_finding (snomed_concept "Sexual assault" "event"))
+  )
+)
+;; "Pallor with pulse >= 100, respiratory rate >= 30, dizziness/weakness or chest pain": pulse and RR
+;; are vitals, dizziness is a common symptom and chest pain a warning sign, so only weakness is asked
+(task
+  "Check for weakness with pallor in abnormal vaginal bleeding"
+  adult
+  (and (clinical_finding (snomed_concept "Bleeding from vagina" "finding"))
+       (clinical_finding (snomed_concept "Pallor of skin of face" "finding")))
+  (check_for
+    (clinical_finding (snomed_concept "Asthenia" "finding"))
   )
 )
 ;; Red box: "Give urgent attention to the patient with vaginal bleeding and any of: ..."
@@ -99,22 +110,13 @@
   )
 )
 
+;; Sexual assault and/or rape (Rape is a descendant of Sexual assault)
 (system_priority_evaluation
-  "Urgent: abnormal vaginal bleeding with victim of sexual aggression"
+  "Urgent: abnormal vaginal bleeding with sexual assault and/or rape"
   adult
   Urgent
   (and
     (clinical_finding (snomed_concept "Bleeding from vagina" "finding"))
-    (clinical_finding (snomed_concept "Victim of sexual aggression" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: abnormal vaginal bleeding with victim of rape"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Bleeding from vagina" "finding"))
-    (clinical_finding (snomed_concept "Victim of rape" "finding"))
+    (clinical_finding (snomed_concept "Sexual assault" "event"))
   )
 )

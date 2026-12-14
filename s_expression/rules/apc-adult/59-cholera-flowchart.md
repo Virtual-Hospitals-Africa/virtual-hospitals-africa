@@ -1,45 +1,43 @@
 # Page 59 – Cholera: flowchart
 
-Source: `inputs/2026/p59.png` (APC 2026 e-book, page 59; four red boxes).
+Source: APC 2026 page 59 (`static/medical-resources/pack-2026/adult/pages/59.png`; four red boxes).
+
+"Cholera likely" is diagnosed on page 58, which asks watery diarrhoea and the cholera outbreak area
+for every diarrhoea (the same bullet is in its red box). This page follows the dehydration
+questions one at a time: Q2 is asked only on Q1's No.
 
 ```mermaid
 flowchart TD
-    C["Watery diarrhoea (± vomiting) and in cholera outbreak area in past 5 days<br/>→ cholera likely. Discuss all suspected cases with doctor.<br/>Isolate; glucose &lt; 3 (&lt; 4 if diabetes) ↻ 19; record each episode"]
-    C --> Q1["Does patient have any of: drowsy/decreased consciousness, confused,<br/>difficulty breathing, weak pulse<br/><i>or</i> ≥ 2 of: unable to drink (or drinking poorly), poor skin turgor, sunken eyes?"]
-    Q1 -- Yes --> SEV["RED BOX 2: Manage as severe dehydration and refer urgently<br/>(IV fluids / ORS / NGT, ongoing losses)"]
-    SEV --> RE15["RED BOX 3: Reassess every 15-30 minutes.<br/>No better/worse → discuss with referral centre.<br/>Awake, able to drink and pulse &lt; 100 → also manage as some dehydration"]
-    RE15 --> CIPRO1["Give single dose ciprofloxacin 1g. Send stool for MCS and cholera"]
-    Q1 -- No --> Q2["Does patient have ≥ 2 of: restless, thirsty, dry mouth, pulse ≥ 100?"]
-    Q2 -- Yes --> SOME["RED BOX 1: Some dehydration likely<br/>ORS 75mL/kg over 4 hours + after each episode"]
-    Q2 -- No --> NONE["Dehydration unlikely. ORS at least 2L over 4 hours"]
-    SOME --> STOOL["Send stool specimen for MCS and cholera"]
-    NONE --> STOOL
-    STOOL --> RH["Reassess hourly. Either of: signs of dehydration (unable to drink/drinking poorly,<br/>poor skin turgor, sunken eyes, weak pulse/pulse ≥ 100, not passing urine,<br/>unable to walk unaided) or ongoing diarrhoea or vomiting?"]
-    RH -- Yes --> SEV2["RED BOX 4: Manage as severe dehydration and refer urgently (see adjacent)"]
-    RH -- No --> TR["Reliable transport to return if worse?"]
-    TR -- No --> DR["Discuss/refer; keep reassessing hourly;<br/>ciprofloxacin if some dehydration, pregnant, ≥ 60 y or long-term condition"]
-    TR -- Yes --> DC["Discharge to reliable carer; advice; ORS after each stool; handwashing"]
-    CIPRO1 --> N["Notify as suspected cholera"]
-    DR --> N
-    DC --> N
+    C["p58: watery diarrhoea (± vomiting) and cholera outbreak area<br/>→ cholera likely. Glucose (vital) ↻ 19; isolate; record episodes"]
+    C --> Q1{"Q1: any of drowsy/decreased consciousness, confused (consciousness assessment),<br/>difficulty breathing, weak pulse<br/><i>or</i> ≥ 2 of: unable to drink (or drinking poorly), poor skin turgor, sunken eyes?"}
+    Q1 -- Yes --> SEV["Severe dehydration likely (probable).<br/>RED BOX 2: Manage as severe dehydration and refer urgently. Urgent"]
+    SEV --> RE15["RED BOX 3: Reassess every 15-30 minutes (not modelled)"]
+    Q1 -- "No (alert, and the answers say No)" --> Q2{"Q2: ≥ 2 of restless, thirsty, dry mouth, pulse ≥ 100 (vital)?"}
+    Q2 -- Yes --> SOME["RED BOX 1: Some dehydration likely. Urgent"]
+    Q2 -- No --> NONE["Dehydration unlikely (not modelled)"]
+    SOME --> RH["Reassess hourly → RED BOX 4 if signs persist (not modelled)"]
+    NONE --> RH
+    RH --> N["Transport / discharge / ciprofloxacin / notify (management)"]
 ```
 
 ## Decision nodes → rules
 
-| Node | Modelled as | Rule |
-|---|---|---|
-| Diarrhoea presents (entry) | `Diarrhea` (common symptom) triggers the questions for cholera | `Check for cholera (cholera page)` |
-| C: cholera likely | Watery diarrhoea (Diarrhea + `Watery` qualifier) **and** exposure to *Vibrio cholerae* with onset within the past 5 days (`<=`). "With or without vomiting" adds no condition | `Diagnose probable cholera` |
-| Cholera → dehydration questions | `(active_condition Cholera)` triggers the dehydration check | `Check for level of dehydration in cholera` |
-| Q1 = Yes | Cholera **and** (any of drowsy / decreased consciousness / confused / difficulty breathing / weak pulse **or** `any2` of unable to drink-or-drinking-poorly, poor skin turgor, sunken eyes) | `Urgent: cholera with severe dehydration: <bullet>` |
-| Q1 = No → Q2 = Yes | Cholera **and** `(not Q1)` **and** `any2` of restless, thirsty, dry mouth, pulse ≥ 100 | `Diagnose probable some dehydration in cholera` → `Urgent: cholera with some dehydration` (red box 1) |
-| Q2 = No: dehydration unlikely | Not modelled ("unlikely" has no form) | — |
-| Reassess every 15–30 min (red box 3) | Not modelled: reassessment after IV treatment; management | — |
-| Reassess hourly → red box 4 | Not modelled: a re-evaluation after ORS, which the language cannot tell apart from the first assessment (see remaining questions) | — |
-| Transport / discharge / ciprofloxacin / notify | Management | — |
+| Node                                   | Modelled as                                                                                                                                                       | Rule                                                                                           |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Cholera likely                         | Page 58 asks and diagnoses                                                                                                                                        | page 58: `Diagnose probable cholera in diarrhoea`                                              |
+| Q1 questions                           | `(active Cholera)` → difficulty breathing, weak pulse, unable to drink, difficulty drinking, poor skin turgor, sunken eyes; consciousness from the vitals         | `Check for severe dehydration in cholera`                                                      |
+| Q1 = Yes                               | Cholera and (reacts to voice / confused / reacts to pain / unresponsive, difficulty breathing, weak pulse, or `any2` of the three drinking/turgor/eyes groups)    | `Diagnose probable severe dehydration in cholera`; `Urgent: cholera with severe dehydration`   |
+| Q1 = No → Q2 questions                 | Cholera, `Mentally alert`, `(no …)` for difficulty breathing and weak pulse, `any2` of Nos over the three groups → restless, thirsty, dry mouth                    | `Check for some dehydration in cholera`                                                        |
+| Q1 = No → Q2 = Yes                     | The same plus `any2` of restless, thirsty, dry mouth, pulse ≥ 100                                                                                                 | `Diagnose probable some dehydration in cholera`; `Urgent: cholera with some dehydration`       |
+| Q2 = No: dehydration unlikely          | Not modelled                                                                                                                                                      | —                                                                                              |
+| Red boxes 3 and 4 (reassessment)       | Not modelled: reassessment after treatment                                                                                                                        | —                                                                                              |
+| Transport / discharge / cipro / notify | Management                                                                                                                                                        | —                                                                                              |
 
 ## Notes
 
 - "Pulse ≥ 100" is `(>= (measurement "Pulse, function" bpm) 100)`.
-- "Confused" is either `Acute confusion` (checked for) or `Clouded consciousness` (the AVPU "Confused" vital).
-- "Unable to drink (or drinking poorly)" is one group: `Unable to drink` or `Difficulty drinking`, counted once inside the `any2`.
+- Drowsy/decreased consciousness/confused are the consciousness assessment in the vitals: reacts to
+  voice (`Impairment of mental alertness`), confused (`Clouded consciousness`), reacts to pain,
+  unresponsive. "Alert" (`Mentally alert`) is Q1's No for these.
+- "Unable to drink (or drinking poorly)" is one group: `Unable to drink` or `Difficulty drinking`,
+  counted once inside the `any2`.

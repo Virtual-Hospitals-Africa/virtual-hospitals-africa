@@ -38,7 +38,11 @@ flowchart TD
 
 | Node | Modelled as | Rule |
 |---|---|---|
-| Presenting complaint (skin colour change) | `Discoloration of skin` | `Check for causes of changes in skin colour` (task) |
+| Presenting complaint (skin colour change) | `Discoloration of skin`; asks yellow skin, dark patches, light patches, absence of colour | `Check for causes of changes in skin colour` (task) |
+| Dark patches → where? | `Hyperpigmentation of skin` opens lower legs, face, trunk | `Check where dark skin patches are` |
+| Trunk dark patches or light patches → fine scale? | Hyperpigmentation at trunk **or** hypopigmentation opens `Scaly skin` | `Check for fine scale in light patches or dark patches on the trunk` |
+| Absence of colour → patchy or generalised? | `Achromia of skin` opens patchy, generalised from birth | `Check whether absence of skin colour is patchy or generalised` |
+| Generalised from birth → hair and eyes | Generalised congenital achromia opens white hair, iris hypopigmentation | `Check hair and eyes in generalised absence of skin colour` |
 | Yellow skin → jaundice likely | `Yellow skin` | `Diagnose probable jaundice (changes in skin colour)` |
 | Red box | `Jaundice` (finding or probable diagnosis) **and** any red-box item | `Check for urgent jaundice conditions (changes in skin colour)` (task), `Urgent: jaundice with danger signs (changes in skin colour): <bullet>` |
 | Dark patches → lower legs → venous stasis likely | `Hyperpigmentation of skin` at `Structure of lower limb from knee to ankle` | `Diagnose probable venous stasis (changes in skin colour)` |

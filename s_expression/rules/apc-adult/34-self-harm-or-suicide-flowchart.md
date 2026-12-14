@@ -25,11 +25,19 @@ the "High risk" box. It is Urgent through the header rule and is not diagnosed a
 
 ## Decision nodes → rules
 
+Each question is its own task, opened by "considered" (`Suicidal thoughts` or `Thoughts of self
+harm`) plus the earlier answers, so the health worker is never asked a question the flowchart
+would have skipped (the page 86 pattern).
+
 | Node | Modelled as | Rule |
 |---|---|---|
-| Header: attempted/considered self-harm or suicide | Trigger: `Suicide attempt`, `Intentionally harming self`, `Suicidal thoughts`, `Thoughts of self harm` (covers `Suicidal thoughts`, `Planning suicide`, `Thoughts of deliberate self harm` and their descendants) | `Check for self-harm or suicide risk`; `Urgent: attempted/considered self-harm or suicide: <bullet>` |
-| Q1 = Yes | `Suicide attempt` or `Intentionally harming self` recorded in the encounter | `Urgent: attempted/considered self-harm or suicide: <bullet>` (no risk diagnosis) |
+| Header: attempted/considered self-harm or suicide | `Suicide attempt`, `Intentionally harming self` or `Thoughts of self harm` (covers `Suicidal thoughts`, `Planning suicide`, `Thoughts of deliberate self harm`) | `Urgent: attempted/considered self-harm or suicide: <bullet>` |
+| Q1 asked | Opened by `Suicidal thoughts` or `Thoughts of self harm`; asks `Suicide attempt`, `Intentionally harming self` | `Check for a self-harm or suicide attempt` |
+| Q1 = Yes | `Suicide attempt` or `Intentionally harming self` recorded in the encounter | `Urgent: attempted/considered self-harm or suicide: <bullet>` (no risk diagnosis); the chain ends |
+| Q1 = No → Q2 asked | Trigger plus `(no Suicide attempt)` and `(no Intentionally harming self)`; asks `Suicidal thoughts` / `Planning suicide` + `Current` | `Check for current suicidal thoughts or plans` |
 | Q2 = Yes | `Suicidal thoughts` or `Planning suicide`, each with qualifier `Current` | `Diagnose probable high risk of self-harm or suicide`, first branch |
+| Q2 = No → Q3 asked | Trigger plus the Q1 Nos and both Current Nos; asks `History of attempted suicide`, `History of deliberate self harm`. "Thoughts in the past month" is the onset of the recorded thoughts, not a question | `Check for a self-harm or suicide act in the past year` |
+| Q3 = Yes → Q4 asked | Q2 trigger plus (onset of the thoughts within 1 month, or either history situation recorded); asks the four Q4 findings | `Check for agitation, violence, distress or withdrawal` |
 | Q3 = Yes → Q4 = Yes | (onset of `Thoughts of self harm`, `Suicidal thoughts` or `Planning suicide` within 1 month, **or** onset of `History of attempted suicide` / `History of deliberate self harm` within 1 year) **and** any of `Feeling agitated`, `Aggressive behavior`, `Distress`, `Does not communicate` | same rule, second branch |
 | Q4 = No → Low risk | No attempt, no current suicidal thoughts/plans, and none of the four Q4 findings (explicit `no` records) | `Diagnose probable low risk of self-harm or suicide` |
 | Q3 = No → Low risk | Not modelled: "no thoughts in past month" cannot be expressed as a time-limited negative | see remaining-questions, Could not model |

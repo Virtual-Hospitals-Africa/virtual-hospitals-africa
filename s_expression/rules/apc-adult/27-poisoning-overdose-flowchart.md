@@ -20,6 +20,6 @@ flowchart TD
 | Node | Modelled as | Rule |
 |---|---|---|
 | Suspected poisoning/overdose | `(clinical_finding Poisoning)` (warning sign) | trigger of `Check for urgent poisoning/overdose conditions` |
-| Red box "any of" | `(and Poisoning (or …13 items…))` | `Urgent: poisoning/overdose with <bullet>` |
+| Red box "any of" | `(and Poisoning <bullet>)` for each item. Asked (15): self-harm, suicide attempt, ↓LOC, dilated/pinpoint pupils, confused, agitated, hallucinating, weakness, twitching, drooling, sweating, tight chest, shallow breathing, shock. Already recorded: seizure, post-ictal, persistent vomiting (warning signs), dyspnoea (common symptom), RR, SBP, pulse (vitals) | `Check for urgent poisoning/overdose conditions`; `Urgent: poisoning/overdose with <bullet>` |
 | Organophosphate signs | `(and Poisoning (or signs))` | `Diagnose probable organophosphate poisoning` |
 | Toxic / unknown / non-toxic dose | Not modelled: needs a toxic-dose judgment from PIH, management routing | — |

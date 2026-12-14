@@ -4,6 +4,13 @@ Reconciled final build (base: builder B; A and B encoded identical conditions).
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The open task drops from 8 to 7 items: "anal itch worse at
+  night" is asked only once worms are recorded (`Check for pinworm in suspected worms`), following
+  the arrows (suspected worms → … → itch worse at night → pinworm likely). Nothing else changes:
+  the two red-box bullets are stand-alone signs, and the proctitis features name no key finding to
+  gate on (see the anal-sex question below). Fires **less often** only in that night-time anal itch
+  is no longer asked without worms; the pinworm rule always needed both.
+
 - **Presenting complaint.** "Anal symptoms" is encoded as `(clinical_finding (snomed_concept "Anal finding" "finding"))`, the general SNOMED parent. Anal pain, Pruritus ani, Anal fissure, Ulcer of anus and Anal warts are descendants and match in `due_to`. It is **not** a recorded common symptom or warning sign, so the task fires only if the app records an anal finding.
 - **Red box → `Urgent`** as `(and Anal finding (or (and Perianal lump, Anal pain + Severe) Does not defecate))`. The page doesn't escalate to Very urgent or Emergency.
 - **"Extremely painful lump on anus"** = Perianal lump **and** Anal pain with `Severe (severity modifier)`. No "painful lump" concept exists.

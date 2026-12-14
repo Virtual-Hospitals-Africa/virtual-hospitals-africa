@@ -86,6 +86,7 @@ describeParallel('db/models/additional_tasks.ts', () => {
       (Wound (excluding Bite - wound)), so it does not apply.
     */
     assertMatches(sortBy(tasks_to_insert, 'description'), [
+      { description: 'Check for local reaction or cellulitis after bite/sting' },
       { description: 'Check for urgent bite/sting conditions' },
       { description: 'Check for urgent injured patient conditions' },
       { description: 'Check for urgent wound conditions in the injured patient' },

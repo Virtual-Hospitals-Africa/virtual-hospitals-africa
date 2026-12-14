@@ -39,10 +39,12 @@ or long-term corticosteroids.
 | Node | Modelled as | Rule |
 |---|---|---|
 | Patient with a bite/sting | `(or Bite - wound, Venomous sting)`. `Insect bite - wound` (common symptom), `Snake bite - wound`, `Spider bite wound` and `Poisoning due to bite of Scorpiones` all descend from `Bite - wound`; `Insect sting` descends from `Venomous sting` | Trigger of `Check for urgent bite/sting conditions` |
-| Red box items | Each item a `check_for` finding; deep or large wound as `Deep bite wound` or `Bite - wound` + `Large`; venom in eyes as `Toxic effect of venom` at `Structure of eye proper`; spider bite as `(and Spider bite wound (or drooling, restlessness, cramp))`; shock as `(or Shock, systolic BP < 80)` | `Urgent: bite/sting with <bullet>` |
-| Anaphylaxis likely | Bite/sting **and** any sudden-onset item of the list | `Diagnose probable anaphylaxis after bite/sting`; consumed by `Urgent: bite/sting with <bullet>` via `(active_condition Anaphylaxis)` |
-| Papular urticaria likely | Spider/insect bite or insect sting **and** extensive insect bite reaction | `Diagnose probable papular urticaria after bite/sting` |
-| Cellulitis likely | Bite/sting **and** erythema **and** warm skin **and** pain of skin | `Diagnose probable cellulitis after bite/sting` |
+| Red box items | Each item a `check_for` finding (14); deep or large wound as `Deep bite wound` or `Bite - wound` + `Large`; venom in eyes as `Toxic effect of venom` at `Structure of eye proper`; shock as `(or Shock, systolic BP < 80)` | `Check for urgent bite/sting conditions`; `Urgent: bite/sting with <bullet>` |
+| Spider bite with drooling, restlessness, muscle cramps | `Spider bite wound` opens the three features; `(and Spider bite wound (or …))` | `Check spider bite for drooling, restlessness or muscle cramps`; `Urgent: bite/sting with spider bite wound and …` |
+| Anaphylaxis gate | `Acute allergic reaction` (asked in the red-box task) opens the anaphylaxis features | `Check for anaphylaxis after bite/sting` (11 sudden-onset items) |
+| Anaphylaxis likely | Bite/sting **and** any sudden-onset item of the list; or a confirmed acute allergic reaction **and** a recorded cough, dyspnoea, chest pain, dizziness, nausea, vomiting or diarrhoea | `Diagnose probable anaphylaxis after bite/sting`; page 28's `Urgent: anaphylaxis` |
+| Papular urticaria likely | Spider/insect bite or insect sting **and** extensive insect bite reaction | `Check for local reaction or cellulitis after bite/sting`; `Diagnose probable papular urticaria after bite/sting` |
+| Cellulitis likely | Bite/sting **and** erythema **and** warm skin **and** pain of skin | `Check for local reaction or cellulitis after bite/sting`; `Diagnose probable cellulitis after bite/sting` |
 | Animal-bite rabies questions (Q2, Q3) and human bite | Management routing only (PEP, rabies vaccine/immunoglobulin, antibiotics); no "likely"/"consider" diagnosis | Not modelled (management) |
 
 ## Notes

@@ -2,65 +2,60 @@
 
 ## Decisions made
 
-- **Trigger.** Constipation is a recorded common symptom, so `(clinical_finding Constipation)` anchors
-  all three tasks and the rules.
-- **Red box: "No stools or flatus/wind in the past 24 hours with abdominal pain/distension".** I read
-  this as *neither* stools *nor* flatus for at least 24 hours, **and** (abdominal pain **or**
-  distension). "No stools" is encoded as `Obstipation` (disorder, a kind of Constipation). SNOMED has no
-  "absent bowel movement" finding. "No flatus" is `Unable to break wind`. Each has
-  `(>= (onset …) (time_ago 24 hours))`, using `>=` because the database rejects other comparators in
-  onset comparisons. The priority is `Urgent` ("Give urgent attention … Refer same day"). The
-  referral itself is a management step.
-- **Faecal impaction.** The page says: "If > 65 years, bed-bound/receiving palliative care, or overflow
-  diarrhoea, check for solid immobile bulk of stool in rectum. If present, impaction likely." This is
-  encoded as a task that checks the rectum when the gate is met, plus a `probable` Fecal impaction
-  rule: constipation, the gate, and hard stool with finding site rectum.
-- **Colorectal cancer.** The page says "Assess the patient with constipation for colorectal cancer …
-  If patient has any of above symptoms, discuss/refer". I read this as "consider colorectal cancer"
-  and wrote a `possible` rule for `Malignant neoplasm of cecum and/or colon and/or rectum`, which fires
-  on any listed symptom in a constipated patient.
-- **Change in bowel habits.** I first used `Altered bowel function`. The gate flagged that
-  Constipation is a kind of Altered bowel function, which made the rule true for every constipated
-  patient. It is replaced by `Diarrhea` (the page's other example). Note that `Chronic constipation
-  with overflow` is a kind of Diarrhea, so overflow diarrhoea also raises possible colorectal cancer.
-  That fits the page's wording.
+- **Gate, then follow up (2026-12-13).** Before: open tasks of 7, 1 and 10 items. Now 6, 1 and 7.
+  The colorectal cancer list no longer asks what is already recorded: `Diarrhea` and `Fatigue`
+  (common symptoms) and `Abdominal pain` (warning sign, which also matches cramps, `Abdominal
+  colic`). They still count in the possible rule.
+- **This page owns "no stools or flatus/wind for past 24 hours"** for pages 56 and 57 too. Their
+  copies of the question and their Urgent rules are removed: constipation is a recorded common
+  symptom, so this page's task opens, and its Urgent rule needs only abdominal pain or distension,
+  which covers page 56's "abdominal pain and" and page 57's "abdominal pain/distension and".
+- **Red box rule**: `Obstipation` and `Unable to break wind`, each present and each with
+  `(>= (onset …) (time_ago 24 hours))`, and (abdominal pain or distension). The plain findings are
+  now listed beside their onset comparisons; the checker does not count a finding that appears only
+  inside an onset as used (it flagged `Unable to break wind` on pages 56 and 60).
+- **Faecal impaction is one rule for pages 58 and 60**: probable `Fecal impaction` on `Fullness of
+  rectum due to feces`. Who is examined is decided by each page's rectal-check task: here,
+  constipation with bed-bound (`Bed-ridden`, or `Unable to walk` on the mobility assessment),
+  palliative care, or overflow diarrhoea, now also `(active Chronic constipation with overflow)` so
+  page 58's probable overflow diarrhoea opens the check. Before, page 60 used `Hard stool` at
+  `Rectum structure` and page 58 used `Fullness of rectum due to feces`, with two probable rules.
+- **Colorectal cancer**: "If patient has any of above symptoms, discuss/refer" → `possible`
+  `Malignant neoplasm of cecum and/or colon and/or rectum` on constipation and any listed symptom.
+- **Overflow diarrhoea**: `Chronic constipation with overflow` (disorder).
 
-- **Reconciled build.** This is the reconciler's final build, based on builder A. Builder B's
-  build was narrower (no colorectal cancer rule, ungated impaction check). Every difference and its
-  reason is in `reconcile.json`.
-- **Overflow diarrhoea.** `Chronic constipation with overflow` (disorder; a kind of Chronic
-  constipation and of Chronic diarrhea) matches the page's "prolonged constipation followed by
-  watery stool". The other builder's `Spurious diarrhea - overflow` (finding) sits under
-  Incontinence of feces, so it describes soiling rather than the page's definition; not used.
+## Fires more or less often than before
+
+- **More often:** probable impaction no longer requires the gate in the rule (the rectal finding is
+  asked only behind a gate), and the rectal check also opens on stretcher/immobile at vitals and on
+  page 58's probable overflow diarrhoea.
+- **More often:** the urgent questions now also serve abdominal pain and nausea/vomiting patients
+  who report constipation (they asked the same before on their own pages).
+- **Unchanged:** possible colorectal cancer reads the same symptoms; only the recorded ones are no
+  longer asked.
 
 ## Could not model
 
-- **"> 65 years"** (impaction gate) has no age-in-years expression in the language. The impaction task
-  and rule fire **less often** than the page intends: a patient over 65 who is not bed-bound, not
-  receiving palliative care and has no overflow diarrhoea is not checked.
-- **"Check Hb. If < 12 (woman) or < 13 (man), anaemia likely"**: Hb has no observable or unit in the
-  language, and the rule has nothing left without it. Not encoded.
-- **"If weakness/tiredness, weight gain, low mood, dry skin or cold intolerance, check TSH. If abnormal,
-  refer"**: TSH is a lab value with no unit, and the page names no diagnosis. Not encoded.
-- **Colorectal cancer risk ("> 50 years old and any of" previous colorectal cancer/polyps/UC/Crohn's,
-  family history, Lynch syndrome)**: this is a risk statement, not a diagnosis, and age in years is
-  not representable. Not encoded.
-- **"Persistent"** abdominal discomfort and **"Unexplained"** weakness/fatigue: no qualifier for these.
-  Unqualified concepts are used, so the possible rule fires **more often** than the page intends.
-- **"Change in stool consistency"**: there is no concept that would not overlap with constipation
-  itself. Not encoded.
+- **"> 65 years"** (impaction gate): no age-in-years expression. Fires **less often** for patients
+  over 65 who are not bed-bound, not in palliative care and have no overflow diarrhoea.
+- **"Check Hb. If < 12 (woman) or < 13 (man), anaemia likely"**: Hb has no observable or unit.
+- **TSH bullet**: a lab value, no diagnosis named.
+- **Colorectal cancer risk** (> 50 years plus history/family history): a risk statement; age not
+  representable.
+- **"Persistent"** abdominal discomfort and **"unexplained"** weakness/fatigue: unqualified concepts
+  are used, so the possible rule fires **more often**.
+- **"Change in stool consistency"**: no concept that does not overlap with constipation itself.
 - Medication review, pregnancy (175), palliative care (191), lifestyle advice, laxatives and the
-  referral criteria in "Treat the patient with constipation" are management. They are not encoded.
+  referral criteria are management.
 
 ## SNOMED gaps
 
-- "No stools / absolute constipation": no concept found. `Obstipation` (disorder) was used instead.
-- "Receiving palliative care": no situation or finding found. `Seen by palliative care service`
-  (finding) was used instead (low confidence).
-- "Solid immobile bulk of stool in rectum": no precoordinated concept. `Hard stool` was used with
-  finding site `Rectum structure`. `Feces in rectum` was rejected because it does not say solid or
-  immobile.
-- "Tenesmus" alone is not a finding. `Tenesmus of anus and/or rectum` was used.
+- "No stools / absolute constipation": no concept. `Obstipation` (disorder).
+- "Receiving palliative care": `Seen by palliative care service` (low confidence).
+- "Bed-bound": `Bed-ridden`, or `Unable to walk` from the mobility assessment.
+- "Solid immobile bulk of stool in rectum": no precoordinated concept. `Fullness of rectum due to
+  feces` (page 58's choice); `Hard stool` at `Rectum structure` was this page's earlier choice.
+- "Tenesmus": `Tenesmus of anus and/or rectum`.
 
 ## Checker issues left in place
 
@@ -70,13 +65,8 @@
 
 1. Does "No stools or flatus/wind" mean neither stools nor flatus (as encoded), or either one?
 2. Is Obstipation an acceptable stand-in for "no stools in 24 hours"?
-3. Should the colorectal cancer symptoms raise a possible colorectal cancer diagnosis for *every*
-   constipated patient who has them, or only for patients with the risk factors (> 50 years plus
-   history)?
-4. Should the impaction rule fire on the rectal finding alone, without the gate (the "> 65 years"
-   part of the gate is lost)?
-5. The colorectal cancer section says "assess … for colorectal cancer" and "discuss/refer", not
-   "consider" or "likely". Should it produce a `possible` colorectal cancer diagnosis (as encoded),
-   or only a referral flag once management tasks are in scope? (The other builder left it out.)
-6. If Obstipation is not acceptable, is constipation with onset ≥ 24 hours ago (the other builder's
-   choice) a better stand-in for "no stools in the past 24 hours"?
+3. Should the colorectal cancer symptoms raise a possible diagnosis for every constipated patient
+   who has them, or only with the risk factors (> 50 years plus history)?
+4. Is `Fullness of rectum due to feces` or `Hard stool` in the rectum the better record of "solid
+   immobile bulk of stool"?
+5. Is "Stretcher/Immobile" on the mobility assessment a fair reading of "bed-bound"?

@@ -2,6 +2,14 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** One task asked 15 items on every gum/teeth complaint. Now:
+  unable to eat / drink (2) and the approach's examination findings (7, including tooth pain) are
+  asked on the complaint; the face/jaw/next-to-tooth swelling questions only once temperature is
+  ≥ 38 °C; the "felt without touching / wakes at night" questions and the abscess signs (pus,
+  swelling next to tooth) only once there is tooth pain. No possible diagnosis is needed: each
+  follow-up opens on a Yes finding or a vital. Nothing fires less often, as long as temperature
+  is taken: every Urgent and "likely" rule already needed the finding its questions now wait for.
+
 - **Presenting complaint.** "Gum/teeth symptoms" is not a recorded common symptom or warning sign. It is
   modelled as `(or (clinical_finding "Tooth finding") (clinical_finding "Gingivae finding"))`; descendants
   (Toothache, Bleeding gums, Swollen gums, Mobile tooth …) match.

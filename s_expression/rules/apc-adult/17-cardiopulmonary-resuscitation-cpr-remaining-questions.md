@@ -2,6 +2,10 @@
 
 ## Decisions made
 
+- **Gate, then follow up (reviewed 2026-12-13): no change.** The one task opens on cardiac arrest
+  or absent pulse and asks 6 items, the evidence for the two "likely" causes. Splitting it would add
+  steps during CPR without shortening anything. The page's own tension pneumothorax rule stays
+  separate from page 16's, which page 16 now asks only after sudden breathlessness.
 - **Emergency priority for no pulse.** `(or Cardiac arrest, Absent pulse)` is the trigger and the
   `Emergency` priority. Cardiac arrest is the adult Emergency warning sign. Absent pulse is the
   page's literal "no pulse". Emergency because the page is CPR (Will's briefing names CPR as explicit

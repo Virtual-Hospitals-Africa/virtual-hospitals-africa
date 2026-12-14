@@ -1,7 +1,11 @@
 # Page 14 – Observation post vaccination: flowchart
 
-Source: `inputs/2026/p14.png` (APC 2026, page 14). The only red box is the pointer
-"Treat as anaphylaxis → 28"; the decision logic that leads to it sits outside the red box.
+Source: APC 2026 page 14 (`static/medical-resources/pack-2026/adult/pages/14.png`). The only red box
+is the pointer "Treat as anaphylaxis → 28"; the decision logic that leads to it sits outside the
+red box.
+
+The open task asks one question per body system (skin/mucosal item by item), and the questions
+the flowchart reaches only through a Yes are asked in their own small task, opened by that Yes.
 
 ```mermaid
 flowchart TD
@@ -29,14 +33,17 @@ flowchart TD
 
 ## Decision nodes → rules
 
-| Node | Modelled as | Rule |
-|---|---|---|
-| START (check for adverse reaction) | `Vaccination given` (situation) triggers a `check_for` of every listed sign and symptom, plus "Generally unwell" for "otherwise well" | `Check for adverse reaction after vaccination` |
-| Collapse → 15 | Cross-reference only; page 15 handles collapse | not encoded |
-| IMP (improve quickly?) | **Not modelled**: the language cannot express "improved within minutes". Faint/unwell symptoms count as a body system in D1 whether or not they improved | — |
-| D1 = Yes | `any2` of the four groups (faint/unwell, skin/mucosal, respiratory, GI), each group an `or` so it counts once | `Diagnose probable anaphylaxis after vaccination`, `any2` branch |
-| D2 = Yes | `Urticaria` with qualifier `Generalized` | same rule, second branch |
-| D3 = Yes | `(active_condition Low blood pressure)` (diagnosed from SBP < 90 or DBP < 60), `Respiratory distress`, `Swelling` of tongue or lip with `Severe (severity modifier)` | same rule, remaining branches |
-| TREAT | `probable` Anaphylaxis; urgency and treatment are on page 28 (pointer-only red box) | no priority evaluation on this page |
-| ISO | Vaccination given, urticaria, and recorded absence (`no`) of every other checked sign including generalised urticaria and "generally unwell" | `Diagnose probable pseudoallergic rash after vaccination` |
-| "If in doubt, treat as anaphylaxis" | Not representable (clinical judgment) | — |
+| Node                               | Modelled as                                                                                                                                                                                                         | Rule                                                                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| START (check for adverse reaction) | `Vaccination given` (situation) opens a 7-item task: `Feeling faint`, `Itching`, `Urticaria`, `Angioedema`, `Nasal congestion`, `Respiratory finding`, `Gastrointestinal symptom`                                    | `Check for adverse reaction after vaccination`                                                                             |
+| Body systems already recorded      | Dizziness (faint), cough and shortness of breath (respiratory), nausea, vomiting and diarrhoea (GI) are common symptoms; sats < 92% is a vital                                                                       | used directly in the anaphylaxis rule                                                                                      |
+| Collapse → 15                      | Cross-reference only; page 15 handles collapse                                                                                                                                                                      | not encoded                                                                                                                |
+| IMP (improve quickly?)             | **Not modelled**: the language cannot express "improved within minutes". Faint/unwell symptoms count as a body system in D1 whether or not they improved                                                             | —                                                                                                                          |
+| D1 = Yes                           | `any2` of the four groups (faint/unwell, skin/mucosal, respiratory, GI), each group an `or` so it counts once                                                                                                       | `Diagnose probable anaphylaxis after vaccination`, `any2` branch                                                           |
+| D2 question                        | Opened by `Vaccination given` + `Urticaria`: `Urticaria` + `Generalized`                                                                                                                                            | `Check whether the hives cover the whole body after vaccination`                                                           |
+| D2 = Yes                           | `Urticaria` with qualifier `Generalized`                                                                                                                                                                            | same anaphylaxis rule, second branch                                                                                       |
+| D3 questions                       | Significant tongue/lip swelling: opened by `Vaccination given` + `Angioedema`. Respiratory distress: opened by `Vaccination given` + any respiratory symptom. Hypotension: `(active_condition Low blood pressure)` | `Check for significant tongue or lip swelling after vaccination`, `Check for respiratory distress after vaccination`       |
+| D3 = Yes                           | `(active_condition Low blood pressure)`, `Respiratory distress`, `Swelling` of tongue or lip with `Severe (severity modifier)`                                                                                       | same anaphylaxis rule, remaining branches                                                                                  |
+| TREAT                              | `probable` Anaphylaxis; urgency and treatment are on page 28 (pointer-only red box)                                                                                                                                 | no priority evaluation on this page                                                                                        |
+| ISO                                | Vaccination given, urticaria, and a recorded No to generalised urticaria, itching, angioedema, nasal congestion and the faint, respiratory and GI questions; BP ≥ 90/60                                              | `Diagnose probable pseudoallergic rash after vaccination`                                                                  |
+| "If in doubt, treat as anaphylaxis" | Not representable (clinical judgment)                                                                                                                                                                              | —                                                                                                                          |

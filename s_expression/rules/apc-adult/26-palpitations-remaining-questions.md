@@ -2,6 +2,26 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The open red-box task went from 19 items to 6:
+  - **Already recorded, no longer asked:** dizziness and difficulty breathing (common symptoms
+    `Dizziness` and `Dyspnea`; the difficulty-breathing Urgent rule now uses `Dyspnea`), chest pain
+    (warning sign), known diabetes (the glucose < 4 rule uses `(active (condition Diabetes
+    mellitus))`, made probable on page 19 or recorded in the history).
+  - **Faint:** `Syncope` is a descendant of `Loss of consciousness`, so one item and one Urgent
+    rule cover both.
+  - **Light-headedness** is no longer asked and its Urgent rule was removed: it is taken to be
+    reported as dizziness. **Fires less often** if a patient is recorded as light-headed but not
+    dizzy.
+  - **Calf or thigh:** one leg-pain and one leg-swelling question open the four calf/thigh
+    questions; the four Urgent rules are unchanged.
+  - **Heart failure:** `Orthopnea` → possible heart failure → page 23's `Check for heart failure`
+    (leg swelling) and probable rule. This page's probable rule was removed; `Urgent: palpitations
+    with heart failure` stays.
+  - **Stroke/TIA:** the four sudden-onset neurological items, the two `possible` rules and four
+    Urgent rules were removed. The bullet is the Focal neurology warning sign ("acute; Stroke",
+    recorded as `Cerebrovascular accident`), which the triage nurse records first and which is
+    already Very urgent, above this page's Urgent. **Fires less often:** no `possible` stroke/TIA
+    diagnosis from this page when the nurse records the individual signs without the warning sign.
 - **Reconciled build.** Builder B's encoding was taken as the base; see `reconcile.json`.
 
 - **Trigger.** Both tasks and every rule are anchored on `(clinical_finding Palpitations)`.
@@ -13,20 +33,15 @@
 - **BP ≥ 180/110 or < 90/60**: systolic ≥ 180 or diastolic ≥ 110; systolic < 90 or diastolic < 60
   (Will's convention for the pair).
 - **Pulse > 150 / < 50**: strict comparisons on `Pulse, function` (bpm), as written.
-- **Glucose < 3 (< 4 if diabetes)**: `< 3 mmol/L` or (known diabetes and `< 4 mmol/L`). Diabetes uses
-  the `clinical_finding … Known present` form in both the check and the priority rule.
-- **Faint or loss of consciousness**: `Syncope` and `Loss of consciousness` (Syncope is a descendant
-  of LOC; both are listed so the health worker sees the page's word).
-- **Dizziness or light-headedness**: `Dizziness` and `Lightheadedness` (not related by is-a in SNOMED).
+- **Glucose < 3 (< 4 if diabetes)**: `< 3 mmol/L` or (known diabetes and `< 4 mmol/L`). Diabetes is
+  `(active (condition Diabetes mellitus))`, from the record.
+- **Faint or loss of consciousness**: `Loss of consciousness` (a recorded `Syncope` matches by descent).
 - **Confusion**: `Clouded consciousness` (VHA's AVPU "Confused" record).
 - **Calf or thigh pain and/or swelling**: Pain in calf, Thigh pain, Swollen calf, and Swelling at
-  Thigh structure, joined by `or`.
-- **Heart failure likely** → `probable` Heart failure (Palpitations + Orthopnea + Leg swelling
-  symptom), referenced from the priority rule as `(active_condition Heart failure)`.
-- **Consider stroke/TIA** → two `possible` rules (Cerebrovascular accident, Transient ischemic
-  attack). The four findings themselves are in the priority rule. "New sudden" is encoded as the
-  `Sudden onset` qualifier on all four. "Asymmetric" is the `Asymmetry` qualifier on weakness and
-  numbness only.
+  Thigh structure, asked once `Pain in lower limb` or `Swelling of lower limb` is recorded. A
+  calf or thigh finding recorded elsewhere is shown as already answered.
+- **Heart failure likely** → `probable` Heart failure (Orthopnea + Leg swelling symptom) on page 23,
+  referenced from this page's priority rule as `(active_condition Heart failure)`.
 - **Dehydration likely** → `probable` Dehydration: Palpitations and any of thirst, dry mouth, poor
   skin turgor, decreased urine output. A second task, `Check for causes of palpitations`, checks for
   these four.
@@ -82,14 +97,11 @@
 - Should the thyroid/electrolyte `possible` rules require an explicit "No" to each dehydration
   sign and a temperature < 38 °C? The alternative is to fire on any palpitations patient, since most
   of "none of the above" cannot be checked.
-- Does "New sudden" apply to difficulty speaking and visual disturbance as well as to
-  weakness/numbness? Should "asymmetric" be recorded as `Asymmetry` or as `Unilateral`?
+- Is it safe to rely on the Focal neurology warning sign for "new sudden asymmetric weakness or
+  numbness, difficulty speaking or visual disturbance", rather than asking the four signs here?
 - Is `Clouded consciousness` the right record for "Confusion", or should `Acute confusion` also
   count?
 - Should a recorded history of heart failure with palpitations be Urgent? The priority rule uses
   `(active_condition Heart failure)`, which matches a known heart failure diagnosis as well as the
   current orthopnoea + leg swelling combination the page names. (Raised by builder A.)
-- Should "asymmetric" weakness/numbness be restricted to the limbs (`Muscle weakness of limb`,
-  `Numbness of limbs`)? The page does not say "limb"; the final build uses the general concepts
-  with an `Asymmetry` qualifier. (Reconciler: builder A used the limb concepts without asymmetry.)
 - Should "Faint" also include `Feeling faint` (presyncope), or only syncope / loss of consciousness?

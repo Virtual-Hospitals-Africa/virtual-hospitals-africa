@@ -1,6 +1,10 @@
 # Page 16 – The emergency patient: flowchart
 
-Source: `inputs/2026/p16.png` (one red box, "Give urgent attention to the emergency patient").
+Source: APC 2026 page 16 (`static/medical-resources/pack-2026/adult/pages/16.png`), one red box,
+"Give urgent attention to the emergency patient".
+
+The open task asks only the airway, breathing and bleeding signs (7 items). Each question the page
+asks only after an earlier answer has its own task, opened by that answer (see the table).
 
 ```mermaid
 flowchart TD
@@ -29,22 +33,29 @@ confusion/restlessness, weakness, **shock likely**. (The page numbers both footn
 
 | Node | Modelled as | Rule |
 |---|---|---|
-| Q1 = No (does not respond to voice or physical stimulation) | `Unresponsive` | trigger of `Check for emergency patient airway, breathing and circulation signs`; `Emergency: emergency patient unresponsive, pulseless or not breathing` |
+| Emergency patient | `Unresponsive`, `Cardiac arrest`, `Respiratory obstruction`, `Difficulty breathing`, or a vital the page acts on (SBP < 80, pulse < 50 or ≥ 100, RR < 9 or > 30, SpO₂ < 94%) opens the 7-item task: snoring, gurgling, noisy breathing, blue lips, blue tongue, sudden breathlessness, heavy bleeding | `Check for emergency patient airway, breathing and circulation signs` |
+| Q1 = No (does not respond to voice or physical stimulation) | `Unresponsive` (AVPU) opens the pulse question | `Check for a pulse in the unresponsive emergency patient`; `Emergency: emergency patient unresponsive, pulseless or not breathing` |
 | Q2 = No pulse felt or unsure | `Absent pulse`, or `Cardiac arrest` (warning sign) | `Emergency: emergency patient unresponsive, pulseless or not breathing` |
+| Q2 = Pulse felt → check breathing | `Unresponsive` and `(no Absent pulse)` open the breathing questions | `Check breathing in the unresponsive emergency patient with a pulse` |
 | Q3 = Gasping or not breathing | `Gasping for breath`, `Agonal respiration`, `Apnea` | `Emergency: emergency patient unresponsive, pulseless or not breathing` |
-| Q3 = Breathing well / Q1 = Yes | No rule of its own; the patient goes on to the ABC assessment, whose findings drive the second priority rule | — |
-| Airway obstructed (snoring, gurgling, noisy breathing) | `Respiratory obstruction` (warning sign) or `Snoring`, `Gurgling`, `Noisy respiration` | `Emergency: emergency patient with airway obstructed (snoring, gurgling, noisy breathing)`, `Emergency: emergency patient with breathing compromise`, `Emergency: emergency patient with pulse < 50 and unstable`, `Emergency: emergency patient with shock, SBP < 80, pulse >= 100 or severe bleeding` and `Emergency: emergency patient with Glasgow coma scale 8 or less` |
-| Difficulty breathing or SpO₂ < 94% | `Difficulty breathing`, SpO₂ < 94 | same |
-| RR < 9 or blue lips/tongue | RR < 9, `Blue lips`, `Blue tongue` | same |
-| Tension pneumothorax likely | Sudden-onset dyspnoea **and** (hyperresonance, decreased breath sounds or chest pain, each unilateral) **and** `Trachea displaced` | `Diagnose probable tension pneumothorax (emergency patient)`, then `(active_condition Tension pneumothorax)` in the second priority rule |
-| Pulse < 50 and unstable | pulse < 50 **and** (SBP < 90 or DBP < 60, decreased consciousness, chest pain, `Acute heart failure`, or leg swelling **and** orthopnoea/dyspnoea on exertion from footnote 3) | second priority rule |
-| Shock³/SBP < 80, pulse ≥ 100 or heavy bleeding | `(active_condition Shock)` or SBP < 80, pulse ≥ 100, severe bleeding | second priority rule |
+| Q3 = Breathing well / Q1 = Yes | No rule of its own; the patient goes on to the ABC assessment | — |
+| Airway obstructed (snoring, gurgling, noisy breathing) | `Respiratory obstruction` (warning sign) or `Snoring`, `Gurgling`, `Noisy respiration` | `Emergency: emergency patient with airway obstructed (snoring, gurgling, noisy breathing)` |
+| Difficulty breathing or SpO₂ < 94% | Treatment trigger (oxygen) only; part of the task trigger | — |
+| RR < 9 or blue lips/tongue | RR < 9, `Blue lips`, `Blue tongue` | `Emergency: emergency patient with breathing compromise` |
+| Sudden breathlessness → one-sided signs | `Dyspnea` + `Sudden onset` opens the 4 tension pneumothorax signs | `Check for tension pneumothorax signs in sudden breathlessness` |
+| Tension pneumothorax likely | Sudden-onset dyspnoea **and** (hyperresonance, decreased breath sounds or chest pain, each unilateral) **and** `Trachea displaced` | `Diagnose probable tension pneumothorax (emergency patient)`, then `(active_condition Tension pneumothorax)` in `Emergency: emergency patient with breathing compromise` |
+| Pulse < 50 → unstable? | Pulse < 50 opens acute heart failure and its footnote 3 features. BP is a vital, decreased consciousness the AVPU assessment, chest pain a warning sign | `Check for acute heart failure when pulse is below 50` |
+| Pulse < 50 and unstable | pulse < 50 **and** (SBP < 90 or DBP < 60, AVPU below Alert [not Confused], chest pain, `Acute heart failure`, or leg swelling **and** orthopnoea/dyspnoea on exertion) | `Emergency: emergency patient with pulse < 50 and unstable` |
+| Shock³/SBP < 80, pulse ≥ 100 or heavy bleeding | `(active_condition Shock)` or SBP < 80, pulse ≥ 100, severe bleeding | `Emergency: emergency patient with shock, SBP < 80, pulse >= 100 or severe bleeding` |
+| Shock features (footnote) | SBP < 80 **and** pulse ≥ 100 **and** RR > 30 open `Acute confusion`, `Restlessness`, `Asthenia` (AVPU "Confused" is already recorded) | `Check for shock features when SBP < 80, pulse >= 100 and respiratory rate > 30` |
 | Shock likely (footnote) | SBP < 80 **and** pulse ≥ 100 **and** RR > 30 **and** (confusion [`Clouded consciousness` or `Acute confusion`] or restlessness) **and** weakness | `Diagnose probable shock (emergency patient)` |
-| GCS ≤ 8 | `Glasgow coma scale, 3` … `Glasgow coma scale, 8` findings | second priority rule |
+| GCS | AVPU below Alert (or `Decreased level of consciousness`) opens `Glasgow coma scale, 3` … `8` | `Check Glasgow coma scale in the emergency patient who is not alert` |
+| GCS ≤ 8 | `Glasgow coma scale, 3` … `Glasgow coma scale, 8` findings | `Emergency: emergency patient with Glasgow coma scale 8 or less` |
 | Manage further and refer urgently | Management and cross-references only | not encoded |
 
 ## Notes
 
 - Every action (CPR, AED, bag-valve-mask, airway manoeuvres, oxygen, atropine, fluids, intubation,
   chest decompression, tourniquet, recovery position) is management and is not modelled.
-- Difficulty breathing is an Emergency criterion with SpO₂ < 94%, because the page lists them in one sentence (reconciler decision, unsettled; see remaining questions).
+- Difficulty breathing and SpO₂ < 94% are not Emergency criteria on their own (decided 2026-12-12;
+  see remaining questions): they lead to oxygen for a patient already identified as an emergency.

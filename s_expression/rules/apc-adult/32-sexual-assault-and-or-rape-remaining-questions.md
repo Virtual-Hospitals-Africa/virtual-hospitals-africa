@@ -2,6 +2,13 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13): unchanged.** The one task asks the red box only (8 items):
+  sex (for the 5-day/3-day window), pregnancy, injuries, and suicidal thoughts/plans, overdose or
+  self harm. Each is a stand-alone urgent sign and the page names no diagnosis to gate on. A Yes
+  to `Suicidal thoughts` or `Planning suicide` opens page 34's chain ("↻ 34"), and a Yes to
+  `Traumatic injury` opens page 30's lists ("↻ 30"). Sex could be asked only after the event is
+  known to be recent, but the window is in the event's onset, not a question, so there is nothing
+  to gate it on.
 - **Trigger.** The presenting complaint is `(or Sexual assault (event), Rape (event))`. Rape is a
   descendant of Sexual assault, so the `or` is redundant for matching. It is written out to mirror
   the page's "and/or". Neither concept is a recorded common symptom or warning sign, so the

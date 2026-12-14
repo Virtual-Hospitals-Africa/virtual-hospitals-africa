@@ -1,6 +1,7 @@
 # Page 73 – Abnormal vaginal bleeding: flowchart
 
-Source: `inputs/2026/p73.png` (red box plus the "not needing urgent attention" approach).
+Source: APC 2026 page 73 (`static/medical-resources/pack-2026/adult/pages/73.png`), red box plus
+the "not needing urgent attention" approach.
 
 ```mermaid
 flowchart TD
@@ -22,7 +23,9 @@ flowchart TD
 
 | Node | Modelled as | Rule |
 |---|---|---|
-| Vaginal bleeding (trigger) | `(clinical_finding "Bleeding from vagina")` | `Check for urgent abnormal vaginal bleeding conditions` |
-| Red box = Yes | `(and bleeding (or pregnancy, postpartum, recent miscarriage, recent termination, shock, SBP < 80, (and pallor (or pulse ≥ 100, RR ≥ 30, dizziness, asthenia, chest pain)), victim of sexual aggression, victim of rape))`. Hb < 6 not representable | `Urgent: abnormal vaginal bleeding with <bullet>` |
+| Vaginal bleeding (trigger) | `(clinical_finding "Bleeding from vagina")`: pregnancy, postpartum, recent miscarriage, recent termination, shock, pallor, sexual assault (7 items) | `Check for urgent abnormal vaginal bleeding conditions` |
+| Pallor → weakness? | Opened by `Pallor of skin of face`; dizziness (common symptom), chest pain (warning sign), pulse and RR (vitals) are already recorded | `Check for weakness with pallor in abnormal vaginal bleeding` |
+| Red box = Yes | `(and bleeding (or pregnancy, postpartum, recent miscarriage, recent termination, shock, SBP < 80, (and pallor (or pulse ≥ 100, RR ≥ 30, dizziness, asthenia, chest pain)), sexual assault))`. Hb < 6 not representable | `Urgent: abnormal vaginal bleeding with <bullet>` |
+| Pointers → 177, → 182, → 32 | Hand-offs: `Pregnancy` opens page 177, `Postpartum state` opens page 182, `Sexual assault` (or its child `Rape`) opens page 32 | — |
 | Approach / type of bleeding problem | Not modelled: management, examinations, investigations and referral only | — |
 | Hb < 12: likely anaemia | Not modelled: needs a haemoglobin value | — |

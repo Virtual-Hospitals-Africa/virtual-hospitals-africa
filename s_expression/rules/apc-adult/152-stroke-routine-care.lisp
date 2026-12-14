@@ -1,9 +1,14 @@
 ;; Page 152 - Stroke: routine care
-;; Reconciled from builds A and B (base B). "Sudden onset of one or more of the following
-;; suggests a stroke" and the red box "Give urgent attention to the patient with a new stroke/TIA".
-;; Every red-box bullet is management and is not encoded (see the remaining-questions file).
+;; "Sudden onset of one or more of the following suggests a stroke (or a TIA if symptoms lasted
+;; < 24 hours and resolved completely)" and the red box "Give urgent attention to the patient with
+;; a new stroke/TIA". Every red-box bullet is management and is not encoded.
+;; Gate: one task per bullet of the symptom list, opened only by a symptom from that bullet, asks
+;; whether that bullet's symptoms started suddenly. A sudden-onset symptom makes stroke possible,
+;; which opens the TIA question.
+
+;; Bullet 1: weakness or numbness of face/arm/leg
 (task
-  "Check for new stroke/TIA"
+  "Check for sudden weakness or numbness (stroke)"
   adult
   (or
     (clinical_finding (snomed_concept "Weakness of face muscles" "finding"))
@@ -12,40 +17,67 @@
     (clinical_finding (snomed_concept "Numbness of face" "finding"))
     (clinical_finding (snomed_concept "Numbness of upper limb" "finding"))
     (clinical_finding (snomed_concept "Numbness of lower limb" "finding"))
-    (clinical_finding (snomed_concept "Blurring of visual image" "finding"))
-    (clinical_finding (snomed_concept "Reduced visual acuity" "finding"))
-    (clinical_finding (snomed_concept "Diplopia" "disorder"))
-    (clinical_finding (snomed_concept "Difficulty talking" "finding"))
-    (clinical_finding (snomed_concept "Difficulty understanding verbal language" "finding"))
-    (clinical_finding (snomed_concept "Difficulty walking" "finding"))
-    (clinical_finding (snomed_concept "Dizziness" "finding"))
-    (clinical_finding (snomed_concept "Impairment of balance" "finding"))
-    (clinical_finding (snomed_concept "Decreased coordination" "finding"))
-    ;; recorded stroke (Focal neurology warning sign)
-    (clinical_finding (snomed_concept "Cerebrovascular accident" "disorder"))
   )
   (check_for
     (clinical_finding (snomed_concept "Weakness of face muscles" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Muscle weakness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-
     (clinical_finding (snomed_concept "Numbness of face" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Numbness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Numbness of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-
+  )
+)
+;; Bullet 2: blurred or decreased vision in one/both eyes or double vision
+(task
+  "Check for sudden vision change (stroke)"
+  adult
+  (or
+    (clinical_finding (snomed_concept "Blurring of visual image" "finding"))
+    (clinical_finding (snomed_concept "Reduced visual acuity" "finding"))
+    (clinical_finding (snomed_concept "Diplopia" "disorder"))
+  )
+  (check_for
     (clinical_finding (snomed_concept "Blurring of visual image" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Reduced visual acuity" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Diplopia" "disorder") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-
+  )
+)
+;; Bullet 3: difficulty speaking or understanding
+(task
+  "Check for sudden difficulty speaking or understanding (stroke)"
+  adult
+  (or
+    (clinical_finding (snomed_concept "Difficulty talking" "finding"))
+    (clinical_finding (snomed_concept "Difficulty understanding verbal language" "finding"))
+  )
+  (check_for
     (clinical_finding (snomed_concept "Difficulty talking" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Difficulty understanding verbal language" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-
+  )
+)
+;; Bullet 4: difficulty walking, dizziness, loss of balance or co-ordination
+(task
+  "Check for sudden difficulty walking, dizziness or loss of balance (stroke)"
+  adult
+  (or
+    (clinical_finding (snomed_concept "Difficulty walking" "finding"))
+    (clinical_finding (snomed_concept "Dizziness" "finding"))
+    (clinical_finding (snomed_concept "Impairment of balance" "finding"))
+    (clinical_finding (snomed_concept "Decreased coordination" "finding"))
+  )
+  (check_for
     (clinical_finding (snomed_concept "Difficulty walking" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Dizziness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Impairment of balance" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Decreased coordination" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-
-    ;; "a new stroke/TIA"
+  )
+)
+;; "... suggests a stroke (or a TIA if symptoms lasted < 24 hours and resolved completely)"
+(task
+  "Check for new TIA in suspected stroke"
+  adult
+  (diagnosis (snomed_concept "Cerebrovascular accident" "disorder") possible)
+  (check_for
     (clinical_finding (snomed_concept "Transient ischemic attack" "disorder") (qualifier (snomed_concept "New" "qualifier value")))
   )
 )
@@ -180,6 +212,7 @@
   (clinical_finding (snomed_concept "Decreased coordination" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
 )
 
+;; Recorded stroke: the Focal neurology warning sign
 (system_priority_evaluation
   "Urgent: new stroke/TIA: cerebrovascular accident"
   adult

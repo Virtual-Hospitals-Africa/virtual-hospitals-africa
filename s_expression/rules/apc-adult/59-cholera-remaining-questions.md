@@ -2,64 +2,59 @@
 
 ## Decisions made
 
-- **Entry point.** `Check for cholera (cholera page)` fires on `Diarrhea` (a recorded common
-  symptom) and asks about watery diarrhoea and exposure to cholera. "With or without vomiting" adds
-  no condition.
-- **Cholera likely → probable Cholera**: watery diarrhoea (`Diarrhea` + `Watery` qualifier) **and**
-  exposure to *Vibrio cholerae* with onset within the past 5 days, written
-  `(<= (onset …) (time_ago 5 days))`, as the brief requires for time comparisons.
-- **The dehydration flowchart is anchored on `(active_condition Cholera)`**, because the page applies
-  it to this patient ("Decide on further management according to level of dehydration"). A
-  second task, `Check for level of dehydration in cholera`, asks for every Q1/Q2 sign.
-- **Q1 = Yes → `Urgent: cholera with severe dehydration: <bullet>`** (red box 2, "refer urgently"). I wrote no
-  probable *Severe dehydration* diagnosis, because the page says "manage as", not "likely".
+- **Gate, then follow up (2026-12-13).** Before: a 2-item cholera task on every diarrhoea (the same
+  2 items page 58 asks) and a 12-item dehydration task on cholera. Now: Q1 (6 items) on cholera, and
+  Q2 (3 items) only on Q1's No, following the arrows.
+- **Cholera likely is diagnosed on page 58.** The first bullet here is page 58's red-box bullet.
+  Page 58 asks watery diarrhoea and the outbreak area for every diarrhoea and holds the one probable
+  cholera rule; this page's duplicate task and rule are removed. The dehydration tasks open on
+  `(active Cholera)`.
+- **Drowsy/decreased consciousness/confused come from the consciousness assessment** in the vitals
+  (reacts to voice, confused, reacts to pain, unresponsive), so `Drowsy`, `Decreased level of
+  consciousness` and `Acute confusion` are no longer asked.
+- **Q1 = No is written with answers that exist**: `Mentally alert` on the consciousness assessment,
+  a recorded No for difficulty breathing and weak pulse, and `any2` of Nos over the three "≥ 2 of"
+  groups (at most one present). Before, it needed a No to `Drowsy`, `Decreased level of
+  consciousness` and `Acute confusion`; the vitals never record those Nos.
+- **Q1 = Yes → probable `Severe dehydration`** (new), and Urgent on `(active Severe dehydration)`
+  with cholera. Before, Q1 = Yes was seven per-sign Urgent rules and no diagnosis, because the page
+  says "manage as severe dehydration", not "likely". The diagnosis tells the health worker which
+  management box applies and lets one priority rule carry it. See the questions below.
 - **Q1 = No → Q2 = Yes → probable `Moderate dehydration`** ("Some dehydration likely", red box 1),
-  then `Urgent: cholera with some dehydration`. `Moderate dehydration` is the concept VHA uses for
-  the "Some Dehydration" warning sign.
-- **How "Q1 = No" is written.** It uses recorded "No" answers: `(no X)` for each of drowsy,
-  decreased consciousness, confused, difficulty breathing and weak pulse, plus `any2` of "No" over
-  the three "≥ 2 of" groups, which means at most one of them is present. I tried `(not …)` first,
-  but VHA's evidence walker throws `Not supported not`, so the gate could not run. As a result, the
-  rule fires only when the health worker has explicitly answered No.
-- **"Confused"** is `Acute confusion` (checked for) **or** `Clouded consciousness` (the AVPU
-  "Confused" vital) in the positive branch. The `(no …)` branch uses only `Acute confusion`,
-  because the AVPU vital does not record a "No".
-- **"Unable to drink (or drinking poorly)"** is one group, `Unable to drink` or `Difficulty drinking`,
-  and counts once inside the `any2`.
-- **Priority:** Urgent for both red boxes. Weak pulse, confusion and decreased consciousness are also
-  warning signs with their own (higher) priority.
+  then `Urgent: cholera with some dehydration`.
+- **"Unable to drink (or drinking poorly)"** is one group, `Unable to drink` or `Difficulty
+  drinking`, counted once inside the `any2`.
+
+## Fires more or less often than before
+
+- **Less often:** a `Drowsy`, `Decreased level of consciousness` or `Acute confusion` finding
+  recorded elsewhere no longer makes severe dehydration; the consciousness assessment does.
+- **More often:** Q2 and some dehydration now open once the patient is alert on the consciousness
+  assessment and the Q1 answers say No; before, they also needed Nos that the vitals never record.
+- **Unchanged:** Urgent for severe dehydration (now through the diagnosis) and for some
+  dehydration.
+- Cholera itself now comes from page 58 without page 59's 5-day check on the exposure (see page 58).
 
 ## Could not model
 
-- **Red box 4 and the hourly reassessment.** After ORS, the patient is reassessed hourly: signs of
-  dehydration (including "not passing urine" and "unable to walk unaided") or ongoing diarrhoea or
-  vomiting lead to "manage as severe dehydration and refer urgently". The language cannot tell this
-  reassessment apart from the first assessment. Encoding it would make cholera with ongoing
-  diarrhoea Urgent at presentation, which contradicts the Q1/Q2 logic. Not encoded, so the rules
-  fire **less often** than the page intends for patients who do not improve.
-- **Red box 3** (reassess every 15–30 minutes; "awake, able to drink and pulse < 100" → also ORS)
-  is a response to treatment plus management. Not encoded.
+- **Red box 4 and the hourly reassessment.** The language cannot tell a reassessment after ORS from
+  the first assessment. Not encoded, so the rules fire **less often** than the page intends for
+  patients who do not improve.
+- **Red box 3** (reassess every 15–30 minutes) is a response to treatment plus management.
 - **"Dehydration unlikely"** has no form in the language.
-- **Fingerprick glucose < 3 (< 4 if diabetes) ↻ 19** is left to page 19.
-- **Transport/discharge, ciprofloxacin criteria (pregnant, ≥ 60 years, long-term condition), stool
-  specimen, isolation and notification** are management.
+- **Fingerprick glucose < 3 (< 4 if diabetes) ↻ 19** is left to page 19 (glucose is a vital).
+- **Transport/discharge, ciprofloxacin criteria, stool specimen, isolation and notification** are
+  management.
 
 ## SNOMED gaps
 
-- **"Watery diarrhoea":** no precoordinated concept. Used `Diarrhea` + qualifier `Watery`.
-- **"In cholera outbreak area":** no concept for being in an outbreak area. Used
-  `Exposure to (contextual qualifier)` + `Vibrio cholerae` (organism). `Exposure to Vibrio cholerae`
-  is an *event* concept, and `History of travel with high risk of exposure to communicable disease`
-  (situation) was the alternative.
-- **"Drinking poorly":** no exact concept. Used `Difficulty drinking` (sibling of `Unable to drink`
-  under *Finding related to ability to drink*). `Reduced fluid intake` was the alternative.
-- **"Thirsty":** `Thirst finding` is a grouper that includes normal thirst. Used
-  `Increased thirst`. VHA's vocabulary has `Thirst due to water deprivation`, but it names a cause
-  (water deprivation) the page does not state; diarrhoeal loss is a different mechanism.
-- **"Some dehydration":** no such concept. Used `Moderate dehydration` (VHA's "Some Dehydration"
-  warning sign); `Dehydration` (disorder) was the alternative.
-- **"Dry mouth":** the concept is named `Xerostomia`.
-- **"Weak pulse":** used `Weak arterial pulse`. `Thready pulse` is not a descendant of it.
+- **"Drinking poorly":** `Difficulty drinking`.
+- **"Thirsty":** `Increased thirst` (also on pages 57 and 58).
+- **"Some dehydration":** `Moderate dehydration` (VHA's "Some Dehydration" warning sign).
+- **"Severe dehydration":** `Severe dehydration` (disorder).
+- **"Dry mouth":** `Xerostomia`.
+- **"Weak pulse":** `Weak arterial pulse`. `Thready pulse` is not a descendant of it.
+- **"Drowsy/confused":** the consciousness-assessment concepts; "alert" is `Mentally alert`.
 
 ## Checker issues left in place
 
@@ -67,19 +62,12 @@
 
 ## Questions for a clinician
 
-- Should "Q1 = No" need explicit "No" answers, as encoded? Or should some dehydration be diagnosed
-  whenever Q2 is met, accepting that it also fires alongside severe dehydration?
-- Is exposure to *Vibrio cholerae* an acceptable way to record "has been in a cholera outbreak area
-  in the past 5 days"? Will the onset of that exposure be captured?
-- Should severe dehydration in cholera be Urgent, as written, or Very urgent / Emergency, given IV
-  lines and urgent referral?
-- Is "some dehydration" better recorded as `Moderate dehydration` (as encoded, matching VHA's
-  "Some Dehydration" warning sign), `Mild dehydration`, or the general `Dehydration`?
-- Does "drinking poorly" mean difficulty drinking (`Difficulty drinking`, as encoded) or drinking
-  less than usual (`Reduced fluid intake`)?
-- Should severe dehydration be a probable `Severe dehydration` diagnosis as well as Urgent? It is
-  encoded as Urgent only, because the page says "manage as", not "likely".
-- The onset of an exposure record may be its recording time, so the 5-day window may add little in
-  practice. Is that acceptable?
+- Is a probable `Severe dehydration` diagnosis right for "manage as severe dehydration and refer
+  urgently" (new in this pass), or should it stay a priority only?
+- Is the consciousness assessment (reacts to voice or worse, or confused) the right reading of
+  "drowsy/decreased consciousness, confused"?
+- Should severe dehydration in cholera be Urgent, as written, or Very urgent / Emergency?
+- Is "some dehydration" better recorded as `Moderate dehydration`, `Mild dehydration`, or the
+  general `Dehydration`?
 - How should the hourly reassessment (red box 4) be represented once the app can record
   reassessment after treatment?

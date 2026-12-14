@@ -515,7 +515,7 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
   )
 
   itParallel(
-    'no tension pneumothorax diagnosis if missing one of the findings is not present',
+    'no probable tension pneumothorax diagnosis if one of the findings is not present',
     async () => {
       const { employee, patient_id, patient_encounter_id } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
       const inserted_findings = await patient_findings.insertMany(
@@ -555,9 +555,11 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
         }),
       )
 
+      // Sudden breathlessness alone makes tension pneumothorax possible (page 23's gate for the
+      // "Check for tension pneumothorax" follow-up), but without a displaced trachea it is not probable
       const evaluations = await patient_evaluations.findAll(db, { patient_id })
-      const tension_pneumothorax = evaluations.find((evaluation) => evaluation.specific_snomed_concept_name === 'Tension pneumothorax')
-      assert(!tension_pneumothorax)
+      const tension_pneumothorax = evaluations.filter((evaluation) => evaluation.specific_snomed_concept_name === 'Tension pneumothorax')
+      assertEquals(tension_pneumothorax.map((evaluation) => evaluation.displays.value), ['Possible diagnosis'])
     },
   )
 

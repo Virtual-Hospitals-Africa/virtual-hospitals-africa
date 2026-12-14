@@ -2,6 +2,25 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** Before, one 11-item task on PVD. Now:
+  - `Check for urgent peripheral vascular disease conditions` (PVD): leg pain at rest, ulcer of
+    leg, gangrene of leg, pulsatile abdominal mass (4): the key finding of each red-box bullet.
+  - `Check for sudden severe leg pain at rest in peripheral vascular disease` (PVD **and** leg pain
+    at rest): was it sudden and severe? (1)
+  - New `Diagnose possible acute limb ischaemia in peripheral vascular disease`: PVD and sudden
+    severe leg pain at rest.
+  - **Handed to page 80**, which owns acute limb ischaemia: its `Check for acute limb ischaemia`,
+    gated on `(diagnosis Acute lower limb ischemia possible)`, asks numbness, weakness, pallor and
+    no pulse in the leg (4), with `rules_out_diagnosis`. Page 80's probable rule (sudden severe
+    leg pain at rest plus any of them) is this page's without the PVD condition, so this page's
+    own follow-up task and probable rule were removed as duplicates (2026-12-13 coordinator pass;
+    both batches had written a task of the same name). A No to all four makes acute limb
+    ischaemia improbable; the pain at rest still makes critical limb ischaemia probable, so the
+    patient stays Urgent.
+  - Abdominal pain (adult warning sign) and back pain (`Backache`, common symptom) are no longer
+    asked; the ruptured-AAA rule still uses them.
+  - Fires less often: none. The sudden-severe question needs a recorded leg pain at rest, which
+    the PVD task asks, and a sudden severe pain at rest is itself a pain at rest.
 - **No flowchart file.** The page has a red box with three bullets and no Yes/No branches.
 - **Trigger.** The check_for task fires on `(clinical_finding Peripheral vascular disease)`. PVD is a
   known chronic condition, not a recorded common symptom or warning sign. No rule on this page

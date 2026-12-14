@@ -4,9 +4,22 @@ Final build, reconciled from builders A and B (base: B). See `reconcile.json`.
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The red box names only one diagnosis (postpartum
+  haemorrhage, from a stand-alone sign), so there is nothing to gate on a possible diagnosis. The
+  first list went from 10 items to 5:
+  - Not asked, already recorded: `Seizure` and `Chest pain` (adult warning signs), `Dizziness`
+    (common symptom). Their priority rules are unchanged.
+  - "Faint" is asked only once pallor is present (one-question task), since it counts only with
+    pallor. "Unwell" is asked only once temperature ≥ 38 °C (a vital), since it counts only with
+    fever.
+  - Nothing fires less often than before, as long as the warning signs and common symptoms are
+    recorded at triage.
+  - Page 64 and page 73 now ask `Postpartum state` for "recent delivery", so a Yes there opens
+    this page's red box.
 - **Trigger.** The red box applies to "the postnatal patient (within 6 weeks of delivery)". The
   `check_for` task, the BMI `measure` task and the priority rule are triggered by
-  `(clinical_finding (snomed_concept "Postpartum state" "finding"))`. This is not a recorded common
+  `(clinical_finding (snomed_concept "Postpartum state" "finding"))` (the two small follow-ups add
+  pallor or temperature ≥ 38 to it). This is not a recorded common
   symptom or warning sign, so the rules fire only if something upstream records the postnatal state.
 - **Timing.** "Within 6 weeks of delivery" (priority rule and the PPH rule) is
   `(<= (onset Postpartum state) (time_ago 6 weeks))`; "up to 1 week postpartum" (seizure) is

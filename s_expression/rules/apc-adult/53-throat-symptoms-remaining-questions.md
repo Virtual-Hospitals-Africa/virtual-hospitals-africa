@@ -2,6 +2,25 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** Two open tasks asked 18 and 10 items. Now:
+  - **Anaphylaxis → page 28.** The red-box task asks 6 items: unable to open mouth, unable to
+    swallow, the two "red swelling blocking airway" findings and sudden face/tongue swelling. The
+    swelling alone makes anaphylaxis `possible`; page 28's `Check for anaphylaxis` asks the
+    features and exposures, and its probable and Urgent rules decide. Page 53's 12 feature and
+    exposure items and its anaphylaxis Urgent rule are removed, as on pages 49, 52 and 82.
+  - **Assess box and flowchart** follow the arrows: sore throat → swallowing problems and the
+    pseudomembrane (Q1, 4 items). Difficult/painful swallowing → white patches (oesophageal
+    candida). Q1 No (both pseudomembranes answered No) → Q2: swollen tonsils, exudate, cough,
+    runny nose, red throat.
+  - Cough and runny nose are common symptoms but stay in the Q2 task: the bacterial rule needs
+    their **No** ("no cough or no runny nose"), and a recorded Yes shows as already answered.
+  - **Diphtheria** stays here; page 51 ("consider diphtheria 53") hands its diphtheria question
+    to this page's sore-throat task.
+- **Less often since 2026-12-13:** page 53's own Urgent rule for "sudden face/tongue swelling and
+  any of …" is gone. Urgency now needs page 28's probable anaphylaxis (an exposure plus two symptom
+  groups, or an exposure to a known allergen). Page 28's check task doesn't ask about **wheeze**,
+  which this red box lists.
+
 - **Trigger (reconciled).** "Throat symptoms" has no SNOMED concept. The red-box task
   (`Check for urgent throat symptom conditions`), the Urgent rule and the possible-anaphylaxis
   rule use `(or Sore throat, Difficulty swallowing, Swallowing painful)`, so a patient whose throat
@@ -15,15 +34,9 @@
   also matches the existing Emergency warning sign `Respiratory obstruction` by descent.
 - **"Red swelling blocking airway"** is encoded as `(and Pharyngeal swelling, Upper respiratory
   tract obstruction)`. "Red" isn't coded separately.
-- **The anaphylaxis bullet** is not treated as a pointer only, because it lists its own criteria.
-  It is encoded twice: as part of the Urgent rule, and as a `possible` anaphylaxis diagnosis
-  (throat symptom AND sudden face/tongue swelling AND any of the listed features), so that page
-  28's anaphylaxis check is triggered ("check for anaphylaxis 28").
-- **"Generalised itch/rash"** → `Generalized pruritus` or `Generalized rash`. **BP < 90/60** →
-  systolic < 90 or diastolic < 60.
-- **"Exposure to possible allergen¹"**: footnote 1 lists medication, food or insect bite/sting.
-  These are encoded as exposure to `Drug or medicament`, exposure to `Food`, `Insect bite - wound`
-  and `Insect sting`.
+- **The anaphylaxis bullet** is a `possible` anaphylaxis diagnosis on the sudden swelling alone, so
+  that page 28's anaphylaxis check is triggered ("check for anaphylaxis 28"); see "Gate, then
+  follow up".
 - **Oesophageal candida likely** → probable `Candidiasis of esophagus` from (difficulty or pain on
   swallowing) AND white patches on oral mucosa.
 - **Q1 = Yes** → possible `Diphtheria caused by Corynebacterium diphtheriae` from sore throat AND
@@ -51,9 +64,6 @@
 
 - "If food/liquid gets stuck with swallowing, refer": this is a referral (management) with no
   diagnosis, so it isn't encoded.
-- "Within the past few hours" (footnote 1): the page gives no number, so it has no time
-  comparison. Exposures recorded in the current encounter count as recent. This fires more
-  often than the page intends.
 - The supporting features of bacterial tonsillopharyngitis (rash, red spots, strawberry tongue)
   are "may also have". They are not diagnostic criteria, so they aren't encoded.
 - "Tender neck lymph nodes" in the viral descriptive box isn't required, so the viral rule
@@ -75,15 +85,8 @@
 
 ## Checker issues left in place
 
-- `PROBABLE DIAGNOSIS EVIDENCE NOT CHECKED FOR`:
-  `(no (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pseudomembrane" "morphologic abnormality") (snomed_concept "No" "qualifier value") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Pharyngeal structure" "body structure"))))`
-- `PROBABLE DIAGNOSIS EVIDENCE NOT CHECKED FOR`:
-  `(no (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pseudomembrane" "morphologic abnormality") (snomed_concept "No" "qualifier value") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Nasal structure" "body structure"))))`
-
-  Reason (both): the gate's `NO_RE` expects the `No` qualifier last. When the finding has a
-  finding site, the canonical form puts `No` before the attribute, so `(no X)` isn't mapped back
-  to X. Both pseudomembranes are checked for in `Assess throat symptoms not needing urgent
-  attention`. This is a tool problem, not a missing check.
+- None (`deno task script check_apc_pages 53` reports no issues on 2026-12-13; the two
+  `(no Pseudomembrane …)` items once listed here are no longer reported).
 
 ## Questions for a clinician
 
@@ -91,7 +94,6 @@
   any sore throat without the bacterial features count as viral?
 - Bacterial/viral rules need an explicit "No" for pseudomembrane at both pharynx and nose. Is that
   workable at the point of care, or should a single pseudomembrane finding be used?
-- Is "Food" (in general) the intended allergen exposure, or the anaphylaxis page's list of specific foods?
 
 - Should "throat symptoms" include anything beyond sore throat and difficult or painful
   swallowing (e.g. hoarseness, throat irritation)? And should a patient presenting only with

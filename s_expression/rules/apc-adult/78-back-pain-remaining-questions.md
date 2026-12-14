@@ -2,6 +2,31 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** Open items went from 21 + 3 + 19 to 12 + 3 + 5 + 2 + 2 +
+  8 + 3, and no patient sees more than the first task, the Q1 task and whichever branch applies:
+  - The first task keeps **12 items, over the 8 target**: the red box has eight stand-alone
+    bullets, and three of them need several concepts (retention / urinary incontinence / faecal
+    incontinence; saddle / leg numbness; leg weakness / difficulty walking). None of them names a
+    diagnosis to gate on, and none can be dropped without losing a red-box sign.
+  - Nausea and vomiting (pancreatitis) are common symptoms and are no longer asked.
+  - Flank pain → dipstick (unchanged). Leucocytes/nitrites → `Check for complicated
+    pyelonephritis in back pain` (confusion, diabetes, male, pregnant, post menopause; vomiting and
+    sepsis vitals are already recorded). Blood → `Check for kidney stone in back pain` (sudden
+    severe one-sided flank pain, radiating to groin). Before, all seven were in the first task. No
+    possible diagnosis was invented for these gates: uncomplicated pyelonephritis is already
+    probable on leucocytes/nitrites, and the page names no "consider kidney stone".
+  - Approach Q1 (`Check for TB symptoms in back pain`: weight loss, night sweats; cough and fever
+    are common symptoms recorded Yes or No at triage). Q1 = Yes → TB possible → page 102.
+  - Q2 (`Check for back pain needing an x-ray`, 8 items) opens only on No to all four Q1 items.
+  - Q3 (`Check for inflammatory back pain`, 3 items) opens only on No to every Q2 item and backache
+    onset ≤ 6 weeks. `Exercise relieves symptom` (pain better with exercise) is new, and is now a
+    No-condition of mechanical back pain.
+  - Mpox: the page's own possible-mpox rule and its six lesion items are removed. Page 82's
+    `Diagnose possible mpox from skin symptoms` already fires on a rash/lesion plus backache, and
+    page 40 follows up. **Fires less often:** a back-pain patient's rash or lesion is no longer
+    asked about here, so it counts only once recorded (e.g. through the skin complaint, page 82).
+  - The mechanical rule's Q2 No-conditions now use `(no (clinical_finding …))`, the exact form the
+    Q2 task asks, instead of `(no (active (condition …)))`.
 - **Trigger.** Every task and the Urgent rule are anchored to the common symptom
   `(clinical_finding (snomed_concept "Backache" "finding"))`.
 - **Urine dipstick** is a separate task, triggered by back pain **and** flank pain, as in "If flank
@@ -33,7 +58,7 @@
   their `(no …)` form in the mechanical rule matches the check_for.
 - **Uncomplicated pyelonephritis**: probable Acute pyelonephritis from flank pain and
   leucocytes/nitrites. It also fires whenever the complicated rule fires (same concept, harmless).
-- **Mpox** (consider → `possible` Monkeypox): rash or skin lesion and ≥ 1 of the listed features.
+- **Mpox** (consider → `possible` Monkeypox): handed to page 82's rule (see above).
 
 ## Could not model
 
@@ -42,13 +67,13 @@
   Inflammatory back pain isn't encoded at all (see SNOMED gaps).
 - **"x-ray unavailable or abnormal"** and **"recent"** (injury): not representable. The Urgent rule
   fires **more often** (any recorded traumatic injury with back pain).
-- **"Unexplained"** rash: not expressible, so the mpox rule fires more often (any rash/lesion).
-  Anal lesions have no concept (genitals, rectum, mouth, eyes and skin are encoded), so it fires
-  less often for anal lesions only.
+- **"Unexplained"** rash: see page 82.
 - **"Sleep disturbed by pain"** → `Sleep pattern disturbance` (cause not expressible).
   **"Morning stiffness lasting > 30 minutes"** → `Stiff back` qualified `Morning`; the duration is not expressible.
-- **"Pain better with exercise", "does not get better with rest"**: no concepts. They are not part of the
-  mechanical rule's No-conditions, so that rule can fire for patients with these features.
+- **"Pain better with exercise"** → `Exercise relieves symptom` (finding).
+- **"Does not get better with rest"**: no concept (`Pain relief by rest` exists, but a No to it is
+  not a Yes-answerable question). Not part of the mechanical rule's No-conditions, so that rule can
+  fire for patients with this feature.
 - **Q2 = Yes → doctor back x-ray** and **Unsure** branches: management only, no diagnosis named.
 - "May also have fatigue": descriptive note, not encoded.
 
@@ -66,17 +91,13 @@
 - Back surgery → `History of spinal surgery` (situation).
 - Lesion of anus (disorder): not found; anal lesions not encoded.
 - Weight loss → `Weight decreased`; body pain → `Generalized aches and pains`; mpox → `Monkeypox`.
-- Pain better with exercise, not better with rest, pain disturbing sleep: none.
+- Not better with rest, pain disturbing sleep: none. Pain better with exercise → `Exercise
+  relieves symptom` (generic, not pain-specific).
+- Inflammatory back pain: `Inflammatory pain` (finding) exists but is not back-specific; not used.
 
 ## Checker issues left in place
 
-The checker doesn't match a qualified finding inside `(no …)`: the `no` form inserts
-`(snomed_concept "No" "qualifier value")` before the qualifier. These items are used as evidence
-(Q2/Q3 = No in "Diagnose probable mechanical back pain").
-
-- `CHECKED FOR BUT NEVER USED AS EVIDENCE`: `(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Backache" "finding") (qualifier (snomed_concept "Progressive" "qualifier value")))`
-- `CHECKED FOR BUT NEVER USED AS EVIDENCE`: `(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Stiff back" "finding") (qualifier (snomed_concept "Morning" "qualifier value")))`
-- `PROBABLE DIAGNOSIS EVIDENCE NOT CHECKED FOR`: `(no (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Stiff back" "finding") (snomed_concept "No" "qualifier value") (qualifier (snomed_concept "Morning" "qualifier value"))))`
+- None. The first task's 12 items are over the 8 target (see Decisions made).
 
 ## Questions for a clinician
 
@@ -89,7 +110,9 @@ The checker doesn't match a qualified finding inside `(no …)`: the `no` form i
   factor for complicated pyelonephritis never matches and needs a different form.
 - Is `Traumatic injury` alone acceptable for "recent injury and x-ray unavailable or abnormal",
   given that primary-care clinics usually cannot x-ray on the spot?
-- Mechanical back pain cannot exclude patients over 50 or under 40, or pain better with exercise /
-  not better with rest (no age criterion, no concepts), so it can also fire for patients the page
+- Should "Inflammatory back pain likely" be diagnosed as `Inflammatory pain` (finding), so Q3 = Yes
+  has a rule of its own?
+- Mechanical back pain cannot exclude patients over 50 or under 40, or pain not better with rest
+  (no age criterion, no concept), so it can also fire for patients the page
   would route to x-ray or to inflammatory back pain. Should the rule stay, or be dropped until
   these can be expressed?

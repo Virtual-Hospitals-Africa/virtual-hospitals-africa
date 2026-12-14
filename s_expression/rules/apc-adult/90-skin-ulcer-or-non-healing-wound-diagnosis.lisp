@@ -1,36 +1,54 @@
 ;; Page 90 - SKIN ULCER OR NON-HEALING WOUND: DIAGNOSIS
 ;; See 90-skin-ulcer-or-non-healing-wound-diagnosis-flowchart.md
+;; Gate, then follow up: the first task asks only the red box's key findings (infection, exercise
+;; muscle pain) and the flowchart's first question's gate (bedridden / wheelchair). Infection opens
+;; its systemic and severe signs. Exercise muscle pain (claudication) makes critical limb ischaemia
+;; possible: page 80's gated follow-up asks pain at rest and gangrene, and page 80 makes it probable.
+;; The flowchart is a chain: each question is its own task, opened by the previous question's No.
 (task
   "Check for urgent skin ulcer or non-healing wound conditions"
   adult
   (or (clinical_finding (snomed_concept "Skin ulcer" "disorder"))
       (clinical_finding (snomed_concept "Wound, non-healed" "morphologic abnormality")))
   (check_for
-    ;; Infection (surrounding skin red/warm/swollen)
+    ;; Infection (surrounding skin red/warm/swollen): opens its signs below
     (clinical_finding (snomed_concept "Infected ulcer of skin" "disorder"))
     (clinical_finding (snomed_concept "Local infection of wound" "disorder"))
 
-    ;; ... with any of (vitals are routine: systolic BP, pulse, temperature)
+    ;; Muscle pain in legs or buttocks on exercise: critical limb ischaemia possible (page 80
+    ;; follows up); also the arterial-ulcer question (Q3)
+    (clinical_finding (snomed_concept "Intermittent claudication" "finding"))
+
+    ;; Q1, first half: bedridden or in wheelchair (opens the pressure ulcer sites)
+    (clinical_finding (snomed_concept "Bed-ridden" "finding"))
+    (clinical_finding (snomed_concept "Dependence on wheelchair" "finding"))
+  )
+)
+;; Red box bullet 1: "Infection with any of: systolic BP < 80, pulse > 100, temperature >= 38°C (vitals),
+;; confused, blisters, crepitus or severe pain"
+(task
+  "Check for severe infection of a skin ulcer or non-healing wound"
+  adult
+  (and (or (clinical_finding (snomed_concept "Skin ulcer" "disorder"))
+           (clinical_finding (snomed_concept "Wound, non-healed" "morphologic abnormality")))
+       (or (clinical_finding (snomed_concept "Infected ulcer of skin" "disorder"))
+           (clinical_finding (snomed_concept "Local infection of wound" "disorder"))))
+  (check_for
     (clinical_finding (snomed_concept "Acute confusion" "finding"))
     (clinical_finding (snomed_concept "Blister of skin" "disorder"))
     (clinical_finding (snomed_concept "Subcutaneous crepitus" "finding"))
     (clinical_finding (snomed_concept "Severe pain" "finding"))
-
-    ;; Critical limb ischaemia; claudication is also the arterial-ulcer question
-    (clinical_finding (snomed_concept "Intermittent claudication" "finding"))
-    (clinical_finding (snomed_concept "Pain provoked by rest" "finding"))
-    (clinical_finding (snomed_concept "Gangrenous disorder" "disorder"))
   )
 )
+;; Q1, second half: "is ulcer in common pressure ulcer site (see below)?" (sites from the page's figure)
 (task
-  "Check for the cause of a skin ulcer or non-healing wound"
+  "Check for an ulcer at a pressure ulcer site"
   adult
-  (or (clinical_finding (snomed_concept "Skin ulcer" "disorder"))
-      (clinical_finding (snomed_concept "Wound, non-healed" "morphologic abnormality")))
+  (and (or (clinical_finding (snomed_concept "Skin ulcer" "disorder"))
+           (clinical_finding (snomed_concept "Wound, non-healed" "morphologic abnormality")))
+       (or (clinical_finding (snomed_concept "Bed-ridden" "finding"))
+           (clinical_finding (snomed_concept "Dependence on wheelchair" "finding"))))
   (check_for
-    ;; Q1: bedridden/in wheelchair and ulcer in a common pressure ulcer site (sites from the page's figure)
-    (clinical_finding (snomed_concept "Bed-ridden" "finding"))
-    (clinical_finding (snomed_concept "Dependence on wheelchair" "finding"))
     (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Occipital region structure" "body structure")))
     (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Structure of vertebral column" "body structure")))
     (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Structure of scapular region of back" "body structure")))
@@ -39,36 +57,88 @@
     (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Hip region structure" "body structure")))
     (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Ankle region structure" "body structure")))
     (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Heel structure" "body structure")))
-
-    ;; Q2: ulcer on the lower leg or foot
-    (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Structure of lower limb from knee to ankle" "body structure")))
-    (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Foot structure" "body structure")))
-
-    ;; Q3: reduced/absent foot pulses (muscle pain on exercise is checked in the urgent task)
-    (clinical_finding (snomed_concept "Weak arterial pulse" "finding") (finding_site (snomed_concept "Foot structure" "body structure")))
-    (clinical_finding (snomed_concept "Foot pulse absent" "finding"))
-
-    ;; Q4: darkening of skin around ulcer, varicose veins, chronic swelling of the leg
-    (clinical_finding (snomed_concept "Hyperpigmentation of skin" "disorder"))
-    (clinical_finding (snomed_concept "Varicose veins of lower extremity" "disorder"))
-    (clinical_finding (snomed_concept "Swelling of lower limb" "finding") (qualifier (snomed_concept "Chronic" "qualifier value")))
-
-    ;; Q5: known with diabetes
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
   )
 )
-(system_diagnosis_rule
-  "Diagnose probable critical limb ischaemia in a patient with a skin ulcer or non-healing wound"
-  (diagnosis
-    (snomed_concept "Critical lower limb ischemia" "disorder")
-    probable
-  )
+;; Q2, asked on Q1 = No: "Is ulcer on the lower leg or foot?"
+(task
+  "Check whether the ulcer is on the lower leg or foot"
   adult
   (and (or (clinical_finding (snomed_concept "Skin ulcer" "disorder"))
            (clinical_finding (snomed_concept "Wound, non-healed" "morphologic abnormality")))
-       (clinical_finding (snomed_concept "Intermittent claudication" "finding"))
-       (or (clinical_finding (snomed_concept "Pain provoked by rest" "finding"))
-           (clinical_finding (snomed_concept "Gangrenous disorder" "disorder"))))
+       ;; Q1 = No
+       (or (and (no (clinical_finding (snomed_concept "Bed-ridden" "finding")))
+                (no (clinical_finding (snomed_concept "Dependence on wheelchair" "finding"))))
+           (and
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Occipital region structure" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Structure of vertebral column" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Structure of scapular region of back" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Elbow region structure" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Sacral region back structure" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Hip region structure" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Ankle region structure" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Heel structure" "body structure")))))))
+  (check_for
+    (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Structure of lower limb from knee to ankle" "body structure")))
+    (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Foot structure" "body structure")))
+  )
+)
+;; Q3, asked on Q1 = No and Q2 = Yes: "Does patient have muscle pain in legs/buttocks on exercise
+;; (first task) or reduced/absent foot pulses?". Q4 and Q5 need Q3's Nos, so they follow Q1 = No too.
+(task
+  "Check foot pulses in a lower leg or foot ulcer"
+  adult
+  (and (or (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Structure of lower limb from knee to ankle" "body structure")))
+           (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Foot structure" "body structure"))))
+       ;; Q1 = No
+       (or (and (no (clinical_finding (snomed_concept "Bed-ridden" "finding")))
+                (no (clinical_finding (snomed_concept "Dependence on wheelchair" "finding"))))
+           (and
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Occipital region structure" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Structure of vertebral column" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Structure of scapular region of back" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Elbow region structure" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Sacral region back structure" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Hip region structure" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Ankle region structure" "body structure"))))
+             (no (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Heel structure" "body structure")))))))
+  (check_for
+    (clinical_finding (snomed_concept "Weak arterial pulse" "finding") (finding_site (snomed_concept "Foot structure" "body structure")))
+    (clinical_finding (snomed_concept "Foot pulse absent" "finding"))
+  )
+)
+;; Q4, asked on Q3 = No: "Is there darkening of skin around ulcer, varicose veins or chronic swelling of the leg?"
+(task
+  "Check for venous ulcer features in a lower leg or foot ulcer"
+  adult
+  (and (or (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Structure of lower limb from knee to ankle" "body structure")))
+           (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Foot structure" "body structure"))))
+       ;; Q3 = No
+       (no (clinical_finding (snomed_concept "Intermittent claudication" "finding")))
+       (no (clinical_finding (snomed_concept "Weak arterial pulse" "finding") (finding_site (snomed_concept "Foot structure" "body structure"))))
+       (no (clinical_finding (snomed_concept "Foot pulse absent" "finding"))))
+  (check_for
+    (clinical_finding (snomed_concept "Hyperpigmentation of skin" "disorder"))
+    (clinical_finding (snomed_concept "Varicose veins of lower extremity" "disorder"))
+    (clinical_finding (snomed_concept "Swelling of lower limb" "finding") (qualifier (snomed_concept "Chronic" "qualifier value")))
+  )
+)
+;; Q5, asked on Q4 = No: "Is patient known with diabetes?"
+(task
+  "Check for known diabetes in a lower leg or foot ulcer"
+  adult
+  (and (or (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Structure of lower limb from knee to ankle" "body structure")))
+           (clinical_finding (snomed_concept "Skin ulcer" "disorder") (finding_site (snomed_concept "Foot structure" "body structure"))))
+       ;; Q3 = No
+       (no (clinical_finding (snomed_concept "Intermittent claudication" "finding")))
+       (no (clinical_finding (snomed_concept "Weak arterial pulse" "finding") (finding_site (snomed_concept "Foot structure" "body structure"))))
+       (no (clinical_finding (snomed_concept "Foot pulse absent" "finding")))
+       ;; Q4 = No
+       (no (clinical_finding (snomed_concept "Hyperpigmentation of skin" "disorder")))
+       (no (clinical_finding (snomed_concept "Varicose veins of lower extremity" "disorder")))
+       (no (clinical_finding (snomed_concept "Swelling of lower limb" "finding") (qualifier (snomed_concept "Chronic" "qualifier value")))))
+  (check_for
+    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
+  )
 )
 (system_diagnosis_rule
   "Diagnose probable pressure ulcer (APC 2026 page 90)"

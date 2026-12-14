@@ -4,6 +4,21 @@ Final build, reconciled from builders A and B (see `reconcile.json`).
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The first task went from 23 items to 8: each column's
+  headline (mole; painful lump; papule; purple or brown lump; pustule, nodule, blackhead). Each
+  headline opens that column's features: painful lump → boil/abscess (5), papule → warts,
+  molluscum and red papules (5), small dimpled papule → palms/soles (2), purple/brown lump →
+  painless (1). A lump beneath the skin (`Mass of subcutaneous tissue`, the complaint) opens the
+  cyst/lipoma features (3). The mole task (7) and width measurement are unchanged. No probable or
+  priority rule changed, and no possible diagnosis was added: the gates are findings, because each
+  column's headline is itself part of its "likely" criterion.
+  - **Fires less often:** boil/abscess features are asked only once the lump is recorded as
+    painful (`Pain of skin`), which the boil rule already required; the wart, molluscum and red-papule
+    features only once a papule is recorded. Neither changes when a rule fires.
+  - Boil/abscess goes to page 83 (another batch), whose rules use `Abscess of skin and/or
+    subcutaneous tissue`; this page keeps its own probable rules because its evidence (firm, red,
+    warm, fluctuant, discharging lump) is asked here.
+
 - **"Refer same week" became `Urgent`.** The language has only `Emergency`, `"Very urgent"` and `Urgent`. Urgent is the lowest, but it still ranks a same-week referral above routine care, so this over-triages somewhat.
 - **Mole = `Melanocytic nevus` (disorder)**, the page's word. The red-box feature concepts (Irregular outline / Mixed color / Changing shape / Changing color / Itching of pigmented skin lesion) are children of `Pigmented skin lesion`, which is *not* a descendant of `Melanocytic nevus`, so a recorded feature does not by itself satisfy the mole condition. (Both builders' notes on this hierarchy were wrong and have been corrected.) The skin-lump task checks for the mole, which triggers the mole task, the width measurement and the priority rule.
 - **The lump task fires on `Mass of skin` or `Mass of subcutaneous tissue`.** SNOMED doesn't place lumps beneath the skin under `Mass of skin`.
@@ -38,12 +53,7 @@ Final build, reconciled from builders A and B (see `reconcile.json`).
 
 ## Checker issues left in place
 
-These four all come from the molluscum rule's `(no …)` evidence with a finding_site. The rendered `(no …)` puts the `"No"` qualifier before the finding_site attribute, so neither the gate's `NO_RE` nor VHA's `(no ${s})` lookup matches it to the checked-for form. The findings are checked for and used.
-
-- `CHECKED FOR BUT NEVER USED AS EVIDENCE`: `(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Papule of skin" "disorder") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Palm (region) structure" "body structure")))`
-- `CHECKED FOR BUT NEVER USED AS EVIDENCE`: `(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Papule of skin" "disorder") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Structure of sole of foot" "body structure")))`
-- `PROBABLE DIAGNOSIS EVIDENCE NOT CHECKED FOR`: `(no (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Papule of skin" "disorder") (snomed_concept "No" "qualifier value") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Palm (region) structure" "body structure"))))`
-- `PROBABLE DIAGNOSIS EVIDENCE NOT CHECKED FOR`: `(no (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Papule of skin" "disorder") (snomed_concept "No" "qualifier value") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Structure of sole of foot" "body structure"))))`
+- None (the checker now matches `(no …)` of a finding with a finding_site).
 
 ## Questions for a clinician
 

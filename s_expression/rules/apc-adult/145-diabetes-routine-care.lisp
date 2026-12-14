@@ -1,30 +1,30 @@
 ;; Page 145 - Diabetes: routine care
+;; Red box: "Give urgent attention to the patient with diabetes and any of: ...". Every bullet is a
+;; stand-alone sign and the page names no diagnosis to gate on, so the list stays open on diabetes.
+;; Already recorded, so not asked here: chest pain, seizures, abdominal pain (warning signs);
+;; dizziness, nausea, vomiting (common symptoms); decreased consciousness and confusion (the
+;; consciousness assessment); temperature, BP and pulse (vitals); dehydration (diagnosed probable
+;; on other pages, and its signs are asked below).
 (task
   "Check for urgent diabetes conditions"
   adult
   (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
   (check_for
-    (clinical_finding (snomed_concept "Chest pain" "finding"))
-    (clinical_finding (snomed_concept "Seizure" "finding"))
-    (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
     (clinical_finding (snomed_concept "Drowsy" "finding"))
-    (clinical_finding (snomed_concept "Acute confusion" "finding"))
     (clinical_finding (snomed_concept "Abnormal behavior" "finding"))
-
     (clinical_finding (snomed_concept "Asthenia" "finding"))
-    (clinical_finding (snomed_concept "Dizziness" "finding"))
+
+    ;; Shaking, sweating, palpitations, rapid deep breathing
     (clinical_finding (snomed_concept "Tremor" "finding"))
     (clinical_finding (snomed_concept "Sweating" "finding"))
     (clinical_finding (snomed_concept "Palpitations" "finding"))
     (clinical_finding (snomed_concept "Kussmaul's respiration" "finding"))
 
-    (clinical_finding (snomed_concept "Nausea" "finding"))
-    (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-    (clinical_finding (snomed_concept "Abdominal pain" "finding"))
+    ;; Thirst or hunger
     (clinical_finding (snomed_concept "Excessive thirst" "finding"))
     (clinical_finding (snomed_concept "Hungry" "finding"))
 
-    (clinical_finding (snomed_concept "Dehydration" "disorder"))
+    ;; Dehydration: dry mouth, poor skin turgor (BP < 90/60 and pulse >= 100 are vitals)
     (clinical_finding (snomed_concept "Xerostomia" "finding"))
     (clinical_finding (snomed_concept "Decreased skin turgor" "finding"))
   )
@@ -67,13 +67,17 @@
   )
 )
 
+;; Decreased consciousness: the consciousness assessment's "Reacts to voice", "Reacts to pain" and
+;; "Unresponsive"
 (system_priority_evaluation
-  "Urgent: diabetes with decreased level of consciousness"
+  "Urgent: diabetes with decreased consciousness"
   adult
   Urgent
   (and
     (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
-    (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
+    (or (clinical_finding (snomed_concept "Impairment of mental alertness" "finding"))
+        (clinical_finding (snomed_concept "Responds to pain" "finding"))
+        (clinical_finding (snomed_concept "Unresponsive" "finding")))
   )
 )
 
@@ -87,13 +91,14 @@
   )
 )
 
+;; Confusion: the consciousness assessment's "Confused"; also matches a recorded Acute confusion (a descendant)
 (system_priority_evaluation
-  "Urgent: diabetes with acute confusion"
+  "Urgent: diabetes with clouded consciousness"
   adult
   Urgent
   (and
     (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
-    (clinical_finding (snomed_concept "Acute confusion" "finding"))
+    (clinical_finding (snomed_concept "Clouded consciousness" "finding"))
   )
 )
 
@@ -234,7 +239,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
-    (clinical_finding (snomed_concept "Dehydration" "disorder"))
+    (active (condition (snomed_concept "Dehydration" "disorder")))
   )
 )
 

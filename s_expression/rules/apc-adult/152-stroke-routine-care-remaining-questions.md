@@ -4,6 +4,24 @@ Reconciled from two independent builds (A and B); base B. See `reconcile.json` f
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** Before, one task opened on any of the 15 symptoms (or a
+  recorded stroke) and asked "sudden onset?" for all 15 plus a new TIA (16 items): every dizzy
+  patient (Dizziness is a common symptom) and everyone the mobility assessment records as
+  "Difficulty walking" saw all 16. Now:
+  - One task per bullet of the page's symptom list, opened only by a symptom from that bullet,
+    asking whether that bullet's symptoms started suddenly: weakness or numbness of face/arm/leg
+    (6), vision (3), speaking or understanding (2), walking/dizziness/balance/co-ordination (4).
+    A dizzy patient now sees 4 questions.
+  - `Check for new TIA in suspected stroke`, gated on `(diagnosis Cerebrovascular accident
+    possible)`, asks the new-TIA question (1). The page reads "suggests a stroke (or a TIA if …)",
+    so the TIA question follows the possible stroke that the sudden-onset symptoms make. Page 148's
+    stroke rule (probable) does not open it unless a sudden symptom has also made stroke possible.
+  - A recorded stroke (`Cerebrovascular accident`, the Focal neurology warning sign) no longer
+    opens a list: it is Urgent on its own (and Very urgent as a warning sign), so asking the 15
+    onsets could not change anything.
+  - Fires less often: a patient whose transient, resolved symptoms are recorded **without**
+    "Sudden onset" is not asked about a new TIA. Before, any one of the symptoms opened that
+    question.
 - **Possible, not probable.** "Sudden onset of one or more of the following suggests a stroke" →
   `possible` Cerebrovascular accident (`Diagnose possible stroke from sudden-onset neurological
   symptoms`), an `or` of 15 symptom concepts, each with the `Sudden onset` qualifier. The page gives
@@ -14,11 +32,10 @@ Reconciled from two independent builds (A and B); base B. See `reconcile.json` f
   symptoms, a recorded stroke (the `Focal neurology` warning-sign form, `Cerebrovascular
   accident`), or a `New` TIA. The warning sign itself already carries `Very urgent`; this rule does
   not lower it.
-- **Trigger.** `Check for new stroke/TIA` fires on any of the symptoms recorded without an onset
-  qualifier, or on the recorded stroke warning sign, and asks whether each symptom started
-  suddenly and whether there is a new TIA. Of the symptoms, only Dizziness is a recorded common
-  symptom; the others fire only if another page or the intake records them. The possible-stroke
-  diagnosis is not used as a trigger: it only fires from findings this task records.
+- **Triggers.** Each per-bullet task fires on any of its symptoms recorded without an onset
+  qualifier. Of the symptoms, Dizziness is a recorded common symptom and Difficulty walking a
+  mobility-assessment value; the others fire only if another page or the intake records them. The
+  possible-stroke diagnosis opens only the TIA question.
 - **Symptom mapping.** "Weakness or numbness of face/arm/leg" → six concepts (weakness and
   numbness × face, upper limb, lower limb). "Blurred or decreased vision … or double vision" →
   Blurring of visual image, Reduced visual acuity, Diplopia. "Difficulty speaking or

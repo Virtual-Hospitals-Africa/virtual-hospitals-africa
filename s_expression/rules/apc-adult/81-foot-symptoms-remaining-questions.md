@@ -4,26 +4,33 @@ Reconciled final build from builders A and B (see `reconcile.json`).
 
 ## Decisions made
 
-- **Presenting complaint.** "Foot symptoms" is not a recorded common symptom or warning sign. Both
-  tasks and the priority rule use `(clinical_finding "Finding of foot region")`, whose descendants
-  (Foot pain, Heel pain, Numbness of foot, Ulcer of foot, Gangrene of foot, Tinea pedis, Deformity
-  of foot …) match. Foot pain alone was rejected because it would miss non-pain complaints.
-- **Two check tasks**, following the page's layout: the red box (`Check for urgent foot symptom
-  conditions`) and the "Approach to the patient with foot symptoms not needing urgent attention"
-  (`Check for causes of foot symptoms not needing urgent attention`).
-- **Red box → three `probable` rules + one Urgent priority.** Fracture (`Fracture of bone`, since
-  the page says "fracture" without a site), `Acute lower limb ischemia`, `Critical lower limb
-  ischemia`. `Urgent: foot symptoms with fracture or limb ischaemia: <bullet>` is
-  `(and foot-symptom (or active_condition …))`. "Refer urgently" is management.
-- **Fracture:** foot symptoms AND Unable to weight-bear AND `Traumatic injury` (the page says
-  "injury" without a site; the foot-symptoms condition keeps the rule in this page's context).
-- **Acute limb ischaemia:** one Foot pain finding with Sudden onset, Severe and At rest qualifiers,
-  AND any of Numbness of lower limb, Weakness of muscle of lower limb, White discoloration of skin
-  at Skin structure of lower limb (pallor), Peripheral pulse absent ("no pulse" in the leg).
-- **Critical limb ischaemia:** "Muscle pain in legs or buttocks on exercise" = `Intermittent
-  claudication`, AND any of foot pain at rest (Foot pain + At rest), ulcer of foot, gangrene of foot.
+- **Gate, then follow up (2026-12-13).** Open items went from 11 + 19 to 8 + 5 + 1 + 1 (the last
+  three only for generalised foot pain, heel pain or foot deformity):
+  - **Red box handed to page 80.** `Finding of foot region` is a descendant of `Finding of lower
+    limb`, and `Foot structure` of `Lower limb structure` (checked in the local database), so every
+    foot complaint already opened page 80's red-box task, which asked the same items in leg terms.
+    The foot versions are descendants of page 80's concepts (`Foot pain` < `Pain in lower limb`,
+    `Ulcer of foot` < `Ulcer of lower extremity`, `Gangrene of foot` < `Gangrenous disorder`,
+    `Injury of foot` < `Injury of lower limb`, `Peripheral pulse absent` < `Absent pulse`), so page
+    80's possible, probable and Urgent rules fire for them. This page's urgent task (11 items),
+    its fracture, acute and critical limb ischaemia probable rules and its three Urgent rules are
+    removed. Page 80's acute and critical limb ischaemia follow-ups are gated on a possible
+    diagnosis.
+  - **Fires less often:** a recorded generic `Traumatic injury` (not sited to the leg or foot)
+    with unable to weight-bear no longer makes a fracture probable here; page 80 needs `Injury of
+    lower limb`, which its task asks. Fracture is now `Fracture of lower limb` (page 80) rather
+    than `Fracture of bone`.
+  - Approach: generalised foot pain opens the neuropathy/PVD question, heel pain opens "worse on
+    walking", foot deformity opens "bony lump at base of big toe".
+  - Tinea pedis "thickened scaly skin on soles/heels/sides" is now thick **and** scaly skin at
+    `Skin structure of foot` (2 items instead of 6). **Fires more often:** thick scaly skin on the
+    top of the foot also counts.
+- **Presenting complaint.** "Foot symptoms" is not a recorded common symptom or warning sign. The
+  tasks use `(clinical_finding "Finding of foot region")`, whose descendants (Foot pain, Heel pain,
+  Numbness of foot, Ulcer of foot, Gangrene of foot, Tinea pedis, Deformity of foot …) match. Foot
+  pain alone was rejected because it would miss non-pain complaints.
 - **Tinea pedis:** cracks / peeling / scaly skin at Structure of interdigital space of foot, OR
-  Thick skin AND Scaly skin at the same site, for sole, heel and border of foot ("sides of feet").
+  Thick skin AND Scaly skin at Skin structure of foot.
 - **Peripheral neuropathy:** generalised foot pain (Foot pain + Generalized) AND any of Burning
   feet, Paresthesia of foot (pins/needles), Numbness of foot. Diagnosis concept `Peripheral nerve
   disease` (no FSN "Peripheral neuropathy").
@@ -38,7 +45,9 @@ Reconciled final build from builders A and B (see `reconcile.json`).
 
 ## Could not model
 
-- **"following injury"** (injury before inability to bear weight): co-occurrence only.
+- **"following injury"** (injury before inability to bear weight): co-occurrence only (page 80).
+- **"Sudden severe foot pain at rest"** is asked by page 80 as sudden severe **leg** pain at rest;
+  a health worker who reads "leg" narrowly may answer No for foot-only pain.
 - **"Constant" and "worse at night"** (neuropathy): not encoded. Fires more often than the page
   intends.
 - **"Localised" pain** (plantar fasciitis, bunion): not required as a qualifier; the specific
@@ -54,8 +63,8 @@ Reconciled final build from builders A and B (see `reconcile.json`).
 ## SNOMED gaps
 
 - **Pallor of the leg**: no pallor/pale concept for limb skin (`Pallor`, `Pale skin`, `Pallor of
-  skin` do not exist; `Pale complexion` is face-specific). Substitute: `White discoloration of
-  skin` at `Skin structure of lower limb`.
+  skin` do not exist; `Pale complexion` is face-specific). Page 80 uses `White discoloration of
+  skin` at `Lower limb structure`.
 - **Peripheral neuropathy** (disorder): not an FSN. Substitute: `Peripheral nerve disease`.
 - **Bunion** (disorder): not an FSN. Substitute: `Hallux valgus AND bunion` (a descendant of
   `Swelling of first metatarsophalangeal joint of hallux`, the FSN `exists` suggests).
@@ -75,12 +84,9 @@ Reconciled final build from builders A and B (see `reconcile.json`).
   exercise", including buttock claudication?
 - Should the PVD branch ("foot pain with muscle pain in legs or buttocks") require exertional pain
   (claudication), as the red-box CLI item does?
-- Should acute limb ischaemia require sudden, severe and at rest all on the same recorded foot
-  pain, or would any sudden severe foot pain do?
-- Is "no pulse" best checked as any absent peripheral pulse, or restricted to foot pulses
-  (dorsalis pedis / posterior tibial)?
-- Should a fracture anywhere (not only foot/ankle) be urgent on this page, and does any injury
-  count, or only an injury of the leg/foot?
+- Is it acceptable that the foot red box is asked in page 80's leg terms (see Decisions made)?
+- Is thick, scaly skin anywhere on the foot (not only soles, heels, sides) acceptable for tinea
+  pedis?
 - Is requiring generalised foot pain for peripheral neuropathy right, or should numbness/burning of
   the feet alone suffice?
 - Should the bunion rule also require (localised) foot pain, since it sits under "Localised pain"?

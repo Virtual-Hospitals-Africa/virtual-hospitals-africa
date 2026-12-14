@@ -2,6 +2,18 @@
 
 ## Decisions made
 
+- **Don't ask for what is already recorded (2026-12-13).** The red box 2 task ("Check if patient
+  needs urgent attention") went from 10 items to 4: decreased consciousness, drowsiness, rapid deep
+  breathing and dehydration. The rest are already recorded before the follow-ups appear: confusion
+  is the AVPU assessment's "Confused" (`Clouded consciousness`), seizures, chest pain and abdominal
+  pain are adult warning signs, nausea and vomiting are common symptoms, and temperature is a
+  vital. Their Urgent rules are unchanged and still fire on those records. The footnote 8 task no
+  longer asks about tiredness (`Fatigue`, a common symptom; 6 → 5 items); the diabetes rule still
+  uses it. No gate on a possible diagnosis was added: every red box 2 item is a stand-alone sign,
+  and every task here is already opened by the glucose reading or an earlier answer.
+- **Fires less often than before:** none of the dropped items was a different concept from the
+  recorded one, so nothing fires less often, provided triage records the AVPU level, warning signs
+  and common symptoms (it does for every patient).
 - **Trigger is the routine glucose vital.** Every rule hangs off the random fingerprick glucose,
   `(measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L)`, which the app
   records as a vital. No `measure` task is needed for it.

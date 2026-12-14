@@ -4,6 +4,19 @@ Final build, reconciled from builders A and B (base B). See `reconcile.json`.
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The first list went from 11 items to 7. The red box names
+  no diagnosis to gate on, so the signs stay in the first list, with three changes:
+  - Pallor's companions: pulse and RR are vitals, dizziness is a common symptom and chest pain a
+    warning sign, all recorded already, so they are no longer asked. Weakness (`Asthenia`) is asked
+    in a one-question task opened by pallor. The Urgent rule is unchanged.
+  - Sexual assault and/or rape is one item, `Sexual assault` (event), replacing
+    `Victim of sexual aggression` and `Victim of rape`. `Rape` (event) is its descendant, so it
+    still matches, and these are page 32's trigger concepts, so a Yes opens page 32 ("→ 32").
+  - The two victim priority rules became one, `Urgent: abnormal vaginal bleeding with sexual
+    assault and/or rape`.
+  - The other pointers are hand-offs too: `Pregnancy` opens page 177 and `Postpartum state` opens
+    page 182. Page 64 now asks the same `Postpartum state`, so it is answered once.
+  - Nothing fires less often than before.
 - **Trigger** is `(clinical_finding "Bleeding from vagina")`, the parent of "Abnormal vaginal bleeding",
   so heavier/abnormal descendants also match. Vaginal bleeding is not a recorded common symptom or
   warning sign, so the task fires only when a health worker records it.
@@ -18,11 +31,9 @@ Final build, reconciled from builders A and B (base B). See `reconcile.json`.
   `Pale complexion`, which also exists. Neither is an is-a relative of the other.
 - **Recent delivery** = `Postpartum state`; **recent miscarriage / termination of pregnancy** = the
   disorder plus the `Recent` qualifier. The page gives no time window.
-- **Sexual assault and/or rape** = `Victim of sexual aggression` (parent of the sexual-assault victim
-  findings) and `Victim of rape` (its child, listed explicitly because the page names rape), both
-  checked for and both evidence.
-- **Priority** is `Urgent`, as the box says "Give urgent attention"; the pointers (→177, →182, →32)
-  are not followed.
+- **Sexual assault and/or rape** = `Sexual assault` (event), which `Rape` (event) is under; see
+  above.
+- **Priority** is `Urgent`, as the box says "Give urgent attention".
 - **Flowchart file** kept (from builder A) to document the page's structure; the lower half
   (type of bleeding → treatment per contraceptive method) is a management tree with no
   "X likely"/"consider X" that the language can express, so no rule traces to it.
@@ -47,8 +58,9 @@ Final build, reconciled from builders A and B (base B). See `reconcile.json`.
 - "Pallor" (finding): does not exist → `Pallor of skin of face` (finding). Alternatives:
   `Pale complexion`, `Pale conjunctiva`.
 - "Weakness" (finding): does not exist → `Asthenia` (finding).
-- "Sexual assault" and "Rape" exist only as `event`; "Victim of sexual assault" (finding) does not
-  exist → `Victim of sexual aggression` and `Victim of rape` (findings).
+- "Sexual assault" and "Rape" exist only as `event`; `Sexual assault` (event) is used, as on
+  page 32. (`Victim of sexual aggression` and `Victim of rape` findings exist but don't open
+  page 32.)
 
 ## Checker issues left in place
 

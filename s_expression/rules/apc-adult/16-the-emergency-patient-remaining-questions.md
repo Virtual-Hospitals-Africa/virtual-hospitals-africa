@@ -2,6 +2,27 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** One task of 31 items became an open task of 7 (snoring,
+  gurgling, noisy breathing, blue lips, blue tongue, sudden breathlessness, heavy bleeding) and six
+  small tasks, each opened by the answer the page asks it after. The page names no "consider D",
+  so no possible diagnosis is added; the gates are findings, vitals and the AVPU assessment:
+  - `Unresponsive` → pulse (1 item); `Unresponsive` + `(no Absent pulse)` → gasping, agonal
+    respiration, apnoea (3).
+  - Sudden-onset `Dyspnea` → the 4 tension pneumothorax signs.
+  - Pulse < 50 → acute heart failure, leg swelling, orthopnoea, dyspnoea on exertion (4).
+  - SBP < 80 **and** pulse ≥ 100 **and** RR > 30 → acute confusion, restlessness, weakness (3):
+    the shock rule needs all three vitals, so its features are asked only then.
+  - AVPU below Alert (or `Decreased level of consciousness`) → GCS 3 … 8 (6): GCS ≤ 8 is not
+    possible in an alert patient.
+  - Dropped from the asks because they are already recorded: chest pain (warning sign) and
+    decreased consciousness, now read from the AVPU assessment (`Impairment of mental alertness`,
+    `Responds to pain`, `Unresponsive`) in the pulse < 50 rule, as page 18 does. `Clouded
+    consciousness` (AVPU "Confused") still counts for shock.
+- **Fires less often than before:** the pulse < 50 rule no longer accepts a `Decreased level of
+  consciousness` finding recorded on another page; it relies on the AVPU assessment, which triage
+  records for every patient. GCS is no longer asked of an alert emergency patient (GCS ≤ 8 can't
+  apply). Nothing else changes: every rule's evidence is still asked whenever the rule could fire.
+- **Hand-offs:** none needed. Page 17 has its own tension pneumothorax rule for the CPR context.
 - **Base build.** Builder A's structure: one `check_for` task, two `probable` diagnosis rules
   (tension pneumothorax, shock) and two `Emergency` priority rules (unresponsive / pulseless / not
   breathing; ABC and consciousness compromise). Builder B's single priority rule repeated the

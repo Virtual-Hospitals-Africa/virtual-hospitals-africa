@@ -5,6 +5,15 @@
 - **Pointer-only red box.** The red box only points to page 82, so this page has no priority
   evaluation. The page's four "likely" panels and the "hidradenitis suppurativa likely" line are
   encoded as `probable` diagnosis rules, with one `check_for` task.
+- **Gate, then follow up (2026-12-13).** The painful-skin task asks only for each panel's opening
+  description (5 items, down from 10): red (`Erythema`), warm, lump (`Mass of skin`), swollen skin,
+  and blisters in a band. The questions inside a panel are asked only on that panel's Yes, each in
+  its own task: a swollen skin opens "are borders poorly or clearly defined?" (2), and a lump opens
+  the recurrent abscess sites (3). No possible diagnosis is used as a gate: the page names none, so
+  the follow-ups open on the Yes finding. Cellulitis and erysipelas already required `Swelling of
+  skin`, so they fire as before. Hidradenitis suppurativa now fires **less often**: its sites are
+  asked only when a lump is recorded, following the page, which nests it under the boil/abscess
+  panel. A recurrent abscess recorded elsewhere still counts.
 - **Trigger.** The task is triggered by `(clinical_finding (snomed_concept "Pain of skin" "finding"))`,
   from the page title. "Pain of skin" is not a recorded common symptom or warning sign, so the task
   fires only if that finding is recorded.

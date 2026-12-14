@@ -15,25 +15,15 @@
     (clinical_finding (snomed_concept "Unable to complete a sentence in one breath" "finding"))
     (clinical_finding (snomed_concept "Feeling agitated" "finding"))
 
-    ;; Heart failure likely: difficulty breathing worse on lying flat and leg swelling
+    ;; Difficulty breathing worse on lying flat: heart failure possible. Page 23's
+    ;; "Check for heart failure" asks about leg swelling and decides "heart failure likely"
     (clinical_finding (snomed_concept "Orthopnea" "finding"))
-    (clinical_finding (snomed_concept "Leg swelling symptom" "finding"))
 
-    ;; Check for anaphylaxis: sudden wheeze/tight chest and any of the listed features
+    ;; Sudden wheeze/tight chest: anaphylaxis possible ("check for anaphylaxis 28"). Page 28's
+    ;; "Check for anaphylaxis" asks the itch/rash, swelling, BP, dizziness/collapse, abdominal pain,
+    ;; vomiting and allergen questions and decides
     (clinical_finding (snomed_concept "Wheezing" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Tight chest" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Generalized pruritus" "finding"))
-    (clinical_finding (snomed_concept "Generalized rash" "disorder"))
-    (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Face structure" "body structure")))
-    (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Tongue structure" "body structure")))
-    (clinical_finding (snomed_concept "Dizziness" "finding"))
-    (clinical_finding (snomed_concept "Collapse" "finding"))
-    (clinical_finding (snomed_concept "Abdominal pain" "finding"))
-    (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-    (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Drug or medicament" "substance"))
-    (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Food" "substance"))
-    (clinical_finding (snomed_concept "Insect bite - wound" "disorder"))
-    (clinical_finding (snomed_concept "Insect sting" "disorder"))
   )
 )
 (task
@@ -53,23 +43,11 @@
   ;; PEFR is expressed as a percentage of the predicted normal value (footnote 2)
   (measure (measurement (snomed_concept "Recorded/predicted peak expiratory flow rate ratio" "observable entity") %))
 )
-(system_diagnosis_rule
-  "Diagnose probable heart failure from wheeze/tight chest"
-  (diagnosis
-    (snomed_concept "Heart failure" "disorder")
-    probable
-  )
-  adult
-  ;; "If difficulty breathing worse on lying flat and leg swelling ... heart failure likely".
-  ;; The other branch ("patient >= 50 years with first episode of wheeze/tight chest") needs age,
-  ;; which the language cannot express; see remaining questions.
-  (and
-    (or (clinical_finding (snomed_concept "Wheezing" "finding"))
-        (clinical_finding (snomed_concept "Tight chest" "finding")))
-    (clinical_finding (snomed_concept "Orthopnea" "finding"))
-    (clinical_finding (snomed_concept "Leg swelling symptom" "finding"))
-  )
-)
+;; "If difficulty breathing worse on lying flat and leg swelling ... heart failure likely": Orthopnea
+;; makes heart failure possible (page 23's "Diagnose possible heart failure from breathlessness lying
+;; flat"), and page 23's follow-up and probable rule take it from there. The other branch ("patient
+;; >= 50 years with first episode of wheeze/tight chest") needs age, which the language cannot
+;; express; see remaining questions.
 (system_diagnosis_rule
   "Diagnose possible anaphylaxis from sudden wheeze/tight chest"
   (diagnosis
@@ -77,27 +55,12 @@
     possible
   )
   adult
-  ;; "If sudden wheeze/tight chest and any of: ... check for anaphylaxis 28"
-  (and
-    (or (clinical_finding (snomed_concept "Wheezing" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-        (clinical_finding (snomed_concept "Tight chest" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value"))))
-    (or (clinical_finding (snomed_concept "Generalized pruritus" "finding"))
-        (clinical_finding (snomed_concept "Generalized rash" "disorder"))
-        (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Face structure" "body structure")))
-        (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Tongue structure" "body structure")))
-        (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 90)
-        (< (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 60)
-        (clinical_finding (snomed_concept "Dizziness" "finding"))
-        (clinical_finding (snomed_concept "Collapse" "finding"))
-        (clinical_finding (snomed_concept "Abdominal pain" "finding"))
-        (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-        ;; exposure to possible allergen: medication, food or insect bite/sting (footnote 1)
-        (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Drug or medicament" "substance"))
-        (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Food" "substance"))
-        (clinical_finding (snomed_concept "Insect bite - wound" "disorder"))
-        (clinical_finding (snomed_concept "Insect sting" "disorder"))
-    )
-  )
+  ;; "If sudden wheeze/tight chest and any of: generalised itch/rash, face/tongue swelling,
+  ;; BP < 90/60, dizziness/collapse, abdominal pain, vomiting or exposure to possible allergen,
+  ;; check for anaphylaxis 28". Sudden wheeze/tight chest is the gate; page 28's check task asks
+  ;; the features, and a No to all of them makes anaphylaxis improbable.
+  (or (clinical_finding (snomed_concept "Wheezing" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+      (clinical_finding (snomed_concept "Tight chest" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value"))))
 )
 
 (system_priority_evaluation

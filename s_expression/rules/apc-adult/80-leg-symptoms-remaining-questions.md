@@ -5,6 +5,29 @@ and strain rule. See `reconcile.json` for every difference and why it was resolv
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** Open items went from 13 + 12 to 6 + 7 + 1 + 1 + 3, plus
+  two gated follow-ups:
+  - Sudden severe leg pain at rest → `Acute lower limb ischemia` possible → `Check for acute limb
+    ischaemia` (numbness, weakness, pallor, no pulse; `rules_out_diagnosis`).
+  - Intermittent claudication → `Critical lower limb ischemia` possible → `Check for critical limb
+    ischaemia` (pain at rest, ulcer, gangrene; `rules_out_diagnosis`). A No to all three does not
+    affect peripheral vascular disease, which the flowchart still makes probable.
+  - These two follow-ups also serve page 81: `Finding of foot region` is a descendant of `Finding
+    of lower limb` (checked in the local database), so every foot complaint opens this page's
+    tasks, and sudden severe foot pain at rest, foot ulcer and gangrene of foot are descendants of
+    the leg concepts here. Page 81 no longer repeats the red box.
+  - Approach: "Is there leg swelling?" is asked alone; Yes opens "both legs swollen?" (and that
+    opens orthopnoea), No opens the buttock / radiating pain question. Before, all were asked at
+    once.
+  - **Fires less often:** none of the probable rules changed. Orthopnoea is asked only once both
+    legs are recorded swollen; buttock/radiating pain only once leg swelling is answered No (the
+    sciatica rule already required that No).
+  - Page 154 (PVD, another batch) diagnoses the same two limb-ischaemia disorders from its own
+    task. It could hand off to these follow-ups instead of repeating the features.
+- **Foot complaints also see this page's non-urgent questions** (joint screen, leg swelling): "If
+  the problem is only in the foot → 81" is not modelled, because excluding foot findings from the
+  trigger would also need an `excluding` on the `finding_site` branch, which was not attempted.
+
 - **Presenting complaint** is `(or (clinical_finding (snomed_concept "Finding of lower limb" "finding"))
   (clinical_finding (snomed_concept "Muscle pain" "finding")))` in both tasks and the priority rule.
   *Finding of lower limb* is not a recorded common symptom; its descendants (leg pain, calf pain and

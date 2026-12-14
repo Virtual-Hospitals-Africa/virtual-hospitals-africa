@@ -3,6 +3,10 @@
 ;; (Bruising and blood in urine / Wound and any of / Fracture and any of / Head injury and any of).
 ;; Footnote 1 (shock likely) and the lower "Head injury" box (concussion likely) give the
 ;; diagnosis rules. Management (fluids, morphine, splinting, collar, referral, monitoring) is not encoded.
+;; Every red-box sign is a stand-alone urgent sign for its group, so nothing is gated on a possible
+;; diagnosis: each group's signs are asked once its injury is recorded, split into short themed lists.
+;; Already recorded, so not asked here: Seizure and Fracture, open (adult warning signs),
+;; Finding of vomiting and Dizziness (common symptoms).
 
 (task
   "Check for urgent injured patient conditions"
@@ -18,7 +22,7 @@
     (clinical_finding (snomed_concept "Contusion" "disorder"))
     (clinical_finding (snomed_concept "Blood in urine" "finding"))
 
-    ;; Footnote 1: shock likely
+    ;; Footnote 1: shock likely (SBP, pulse and RR come from vitals)
     (clinical_finding (snomed_concept "Acute confusion" "finding"))
     (clinical_finding (snomed_concept "Restlessness" "finding"))
     (clinical_finding (snomed_concept "Asthenia" "finding"))
@@ -29,11 +33,8 @@
   adult
   (clinical_finding (snomed_concept "Wound" "disorder"))
   (check_for
-    ;; Poor perfusion (cold, pale, numb, no pulse) below injury: the named sign plus its listed parts (no limb pallor concept)
-    (clinical_finding (snomed_concept "Limb ischemia" "disorder"))
-    (clinical_finding (snomed_concept "Cold extremity" "finding"))
-    (clinical_finding (snomed_concept "Numbness of limbs" "finding"))
-    (clinical_finding (snomed_concept "Peripheral pulse absent" "finding"))
+    ;; Poor perfusion (cold, pale, numb, no pulse) below injury
+    (clinical_finding (snomed_concept "Impairment of peripheral tissue perfusion" "finding"))
 
     ;; Excessive or pulsatile bleeding
     (clinical_finding (snomed_concept "Bleeding" "finding") (qualifier (snomed_concept "Excessive" "qualifier value")))
@@ -47,73 +48,98 @@
   )
 )
 (task
-  "Check for urgent fracture conditions in the injured patient"
+  "Check circulation and nerves below the fracture"
   adult
   (clinical_finding (snomed_concept "Fracture of bone" "disorder"))
   (check_for
     ;; Poor perfusion (cold, pale, numb, no pulse) below fracture
-    (clinical_finding (snomed_concept "Limb ischemia" "disorder"))
-    (clinical_finding (snomed_concept "Cold extremity" "finding"))
-    (clinical_finding (snomed_concept "Peripheral pulse absent" "finding"))
+    (clinical_finding (snomed_concept "Impairment of peripheral tissue perfusion" "finding"))
 
     ;; Increasing pain, muscle tightness, numbness in limb / Weak/numb below fracture
     (clinical_finding (snomed_concept "Pain in limb" "finding") (qualifier (snomed_concept "Increasing" "qualifier value")))
     (clinical_finding (snomed_concept "Numbness of limbs" "finding"))
     (clinical_finding (snomed_concept "Muscle weakness of limb" "finding"))
-
+  )
+)
+(task
+  "Check for serious fracture types in the injured patient"
+  adult
+  (clinical_finding (snomed_concept "Fracture of bone" "disorder"))
+  (check_for
     ;; Suspected femur, pelvis or spine fracture
     (clinical_finding (snomed_concept "Fracture of femur" "disorder"))
     (clinical_finding (snomed_concept "Fracture of pelvis" "disorder"))
     (clinical_finding (snomed_concept "Fracture of vertebral column" "disorder"))
 
-    ;; Open fracture / > 2 rib fractures / Severe deformity
-    (clinical_finding (snomed_concept "Fracture, open" "morphologic abnormality"))
+    ;; Any rib fracture: a Yes asks how many (> 2 rib fractures)
+    (clinical_finding (snomed_concept "Fracture of rib" "disorder"))
+
+    ;; Severe deformity (open fracture is an adult warning sign, recorded at triage)
+    (clinical_finding (snomed_concept "Deformity" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
+  )
+)
+(task
+  "Check for more than 2 rib fractures"
+  adult
+  (clinical_finding (snomed_concept "Fracture of rib" "disorder"))
+  (check_for
+    ;; > 2 rib fractures (Fracture of multiple ribs would include two)
     (clinical_finding (snomed_concept "Fracture of three ribs" "disorder"))
     (clinical_finding (snomed_concept "Fracture of four ribs" "disorder"))
     (clinical_finding (snomed_concept "Fracture of five ribs" "disorder"))
     (clinical_finding (snomed_concept "Fracture of six ribs" "disorder"))
     (clinical_finding (snomed_concept "Fracture of seven ribs" "disorder"))
     (clinical_finding (snomed_concept "Fracture of eight OR more ribs" "disorder"))
-    (clinical_finding (snomed_concept "Deformity" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
   )
 )
 (task
-  "Check for urgent head injury conditions in the injured patient"
+  "Check consciousness and neurology after head injury"
   adult
   (clinical_finding (snomed_concept "Injury of head" "disorder"))
   (check_for
-    ;; Consciousness and seizure
+    ;; Any loss of consciousness, amnesia, severe headache (seizure is a warning sign)
     (clinical_finding (snomed_concept "Loss of consciousness" "finding"))
-    (clinical_finding (snomed_concept "Seizure" "finding"))
     (clinical_finding (snomed_concept "Amnesia" "finding"))
-
-    ;; Headache, vomiting
     (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
-    (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
 
-    ;; Signs of skull fracture
+    ;; Pupils unequal or respond poorly to light
+    (clinical_finding (snomed_concept "Anisocoria" "disorder"))
+    (clinical_finding (snomed_concept "Sluggish pupil movement" "finding"))
+    (clinical_finding (snomed_concept "No pupillary reaction to light" "finding"))
+
+    ;; Weak/numb limb/s
+    (clinical_finding (snomed_concept "Muscle weakness of limb" "finding"))
+    (clinical_finding (snomed_concept "Numbness of limbs" "finding"))
+  )
+)
+(task
+  "Check for skull fracture signs after head injury"
+  adult
+  (clinical_finding (snomed_concept "Injury of head" "disorder"))
+  (check_for
+    ;; Suspected skull fracture, bruising around eyes or behind ears, blood behind eardrum
     (clinical_finding (snomed_concept "Fracture of skull" "disorder"))
     (clinical_finding (snomed_concept "Ecchymosis of periorbital region" "disorder"))
     (clinical_finding (snomed_concept "Ecchymosis of postauricular region" "finding"))
     (clinical_finding (snomed_concept "Hematotympanum" "disorder"))
+
+    ;; Blood/clear fluid leaking from nose/ear
     (clinical_finding (snomed_concept "Bleeding from nose" "finding"))
     (clinical_finding (snomed_concept "Bleeding from ear" "disorder"))
     (clinical_finding (snomed_concept "Nasal discharge" "finding") (qualifier (snomed_concept "Clear" "qualifier value")))
     (clinical_finding (snomed_concept "Ear discharge" "finding") (qualifier (snomed_concept "Clear" "qualifier value")))
-
-    ;; Pupils and limbs
-    (clinical_finding (snomed_concept "Anisocoria" "disorder"))
-    (clinical_finding (snomed_concept "Sluggish pupil movement" "finding"))
-    (clinical_finding (snomed_concept "No pupillary reaction to light" "finding"))
-    (clinical_finding (snomed_concept "Muscle weakness of limb" "finding"))
-    (clinical_finding (snomed_concept "Numbness of limbs" "finding"))
-
-    ;; Other injury, intoxication
+  )
+)
+(task
+  "Check for other injuries, intoxication and concussion after head injury"
+  adult
+  (clinical_finding (snomed_concept "Injury of head" "disorder"))
+  (check_for
+    ;; >= 1 other injury, drug/alcohol intoxication (vomiting is a common symptom)
     (clinical_finding (snomed_concept "Multiple injuries" "disorder"))
     (clinical_finding (snomed_concept "Intoxication" "disorder"))
-    (clinical_finding (snomed_concept "Alcohol intoxication" "disorder"))
 
-    ;; Lower "Head injury" box: concussion likely
+    ;; Lower "Head injury" box: mild headache, dizziness (common symptom) or mental fogginess, concussion likely
     (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Mild" "qualifier value")))
     (clinical_finding (snomed_concept "Clouded consciousness" "finding"))
   )
@@ -169,42 +195,12 @@
 )
 
 (system_priority_evaluation
-  "Urgent: injured patient with wound danger signs: limb ischemia"
+  "Urgent: injured patient with wound danger signs: poor perfusion below injury"
   adult
   Urgent
   (and
     (clinical_finding (snomed_concept "Wound" "disorder"))
-    (clinical_finding (snomed_concept "Limb ischemia" "disorder"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: injured patient with wound danger signs: cold extremity"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Wound" "disorder"))
-    (clinical_finding (snomed_concept "Cold extremity" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: injured patient with wound danger signs: numbness of limbs"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Wound" "disorder"))
-    (clinical_finding (snomed_concept "Numbness of limbs" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: injured patient with wound danger signs: peripheral pulse absent"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Wound" "disorder"))
-    (clinical_finding (snomed_concept "Peripheral pulse absent" "finding"))
+    (clinical_finding (snomed_concept "Impairment of peripheral tissue perfusion" "finding"))
   )
 )
 
@@ -269,32 +265,12 @@
 )
 
 (system_priority_evaluation
-  "Urgent: injured patient with fracture danger signs: limb ischemia"
+  "Urgent: injured patient with fracture danger signs: poor perfusion below fracture"
   adult
   Urgent
   (and
     (clinical_finding (snomed_concept "Fracture of bone" "disorder"))
-    (clinical_finding (snomed_concept "Limb ischemia" "disorder"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: injured patient with fracture danger signs: cold extremity"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Fracture of bone" "disorder"))
-    (clinical_finding (snomed_concept "Cold extremity" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: injured patient with fracture danger signs: peripheral pulse absent"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Fracture of bone" "disorder"))
-    (clinical_finding (snomed_concept "Peripheral pulse absent" "finding"))
+    (clinical_finding (snomed_concept "Impairment of peripheral tissue perfusion" "finding"))
   )
 )
 
@@ -358,6 +334,7 @@
   )
 )
 
+;; Open fracture: "Fracture, open" is the adult "Compound Fracture" warning sign, recorded at triage
 (system_priority_evaluation
   "Urgent: injured patient with fracture danger signs: fracture, open"
   adult
@@ -369,62 +346,18 @@
 )
 
 (system_priority_evaluation
-  "Urgent: injured patient with fracture danger signs: fracture of three ribs"
+  "Urgent: injured patient with fracture danger signs: more than 2 rib fractures"
   adult
   Urgent
   (and
     (clinical_finding (snomed_concept "Fracture of bone" "disorder"))
-    (clinical_finding (snomed_concept "Fracture of three ribs" "disorder"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: injured patient with fracture danger signs: fracture of four ribs"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Fracture of bone" "disorder"))
-    (clinical_finding (snomed_concept "Fracture of four ribs" "disorder"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: injured patient with fracture danger signs: fracture of five ribs"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Fracture of bone" "disorder"))
-    (clinical_finding (snomed_concept "Fracture of five ribs" "disorder"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: injured patient with fracture danger signs: fracture of six ribs"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Fracture of bone" "disorder"))
-    (clinical_finding (snomed_concept "Fracture of six ribs" "disorder"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: injured patient with fracture danger signs: fracture of seven ribs"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Fracture of bone" "disorder"))
-    (clinical_finding (snomed_concept "Fracture of seven ribs" "disorder"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: injured patient with fracture danger signs: fracture of eight OR more ribs"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Fracture of bone" "disorder"))
-    (clinical_finding (snomed_concept "Fracture of eight OR more ribs" "disorder"))
+    (or (clinical_finding (snomed_concept "Fracture of three ribs" "disorder"))
+        (clinical_finding (snomed_concept "Fracture of four ribs" "disorder"))
+        (clinical_finding (snomed_concept "Fracture of five ribs" "disorder"))
+        (clinical_finding (snomed_concept "Fracture of six ribs" "disorder"))
+        (clinical_finding (snomed_concept "Fracture of seven ribs" "disorder"))
+        (clinical_finding (snomed_concept "Fracture of eight OR more ribs" "disorder"))
+    )
   )
 )
 
@@ -448,6 +381,7 @@
   )
 )
 
+;; Seizure is an adult warning sign, recorded at triage
 (system_priority_evaluation
   "Urgent: injured patient with head injury danger signs: seizure"
   adult
@@ -607,8 +541,8 @@
     (clinical_finding (snomed_concept "Numbness of limbs" "finding"))
   )
 )
-;; "Vomiting >= 2 times": the count cannot be expressed; any vomiting is used (see remaining questions)
 
+;; "Vomiting >= 2 times": the count cannot be expressed; any vomiting (a common symptom) is used
 (system_priority_evaluation
   "Urgent: injured patient with head injury danger signs: finding of vomiting"
   adult
@@ -629,6 +563,7 @@
   )
 )
 
+;; Drug/alcohol intoxication: Alcohol intoxication is a descendant of Intoxication, so one rule covers both
 (system_priority_evaluation
   "Urgent: injured patient with head injury danger signs: intoxication"
   adult
@@ -636,15 +571,5 @@
   (and
     (clinical_finding (snomed_concept "Injury of head" "disorder"))
     (clinical_finding (snomed_concept "Intoxication" "disorder"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: injured patient with head injury danger signs: alcohol intoxication"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Injury of head" "disorder"))
-    (clinical_finding (snomed_concept "Alcohol intoxication" "disorder"))
   )
 )

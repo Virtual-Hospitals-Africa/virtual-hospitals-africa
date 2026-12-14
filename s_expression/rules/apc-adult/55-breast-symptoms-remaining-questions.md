@@ -4,6 +4,12 @@ Reconciled from two independent builds (base: builder A; see `reconcile.json`).
 
 ## Decisions made
 
+- **Follow the arrows (2026-12-13).** The page was already at 5 items. Two questions now wait for
+  the answer their arrow leads from: body pain is asked only once the breast is painful (every
+  rule that uses it needs `Pain of breast`), and "breast exam normal" only for a painful breast in
+  a patient recorded as not breastfeeding (the mastalgia branch). Nothing fires less often. No
+  possible-diagnosis gate: the red box's breast abscess fires on its full criteria directly.
+
 - **Trigger.** "Breast symptoms" is not a recorded common symptom or warning sign. The check-for
   task is triggered by the general `Breast finding`, so any recorded breast finding (lump, pain,
   breastfeeding, …) starts it.

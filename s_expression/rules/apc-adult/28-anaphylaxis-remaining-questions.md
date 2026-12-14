@@ -2,6 +2,25 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** Page 28 is the hand-off target for anaphylaxis: pages 14,
+  15, 18, 22, 29, 45, 49, 52, 53, 56, 57 and 82 make anaphylaxis `possible`, and `Check for
+  anaphylaxis` (gated on `(diagnosis Anaphylaxis possible)`, `rules_out_diagnosis`), `Diagnose
+  probable anaphylaxis` and `Urgent: anaphylaxis` take it from there. Their concepts, qualifiers and
+  wording are unchanged so that answers recorded on those pages carry over.
+- **"Other allergy" asked one bullet at a time (2026-12-13).** The open task on `History of
+  anaphylaxis` went from 17 items to 9: the key finding of each bullet. Itchy skin opens a 6-item
+  follow-up (scaly skin at four sites, dry skin, sudden wheals: eczema and urticaria); itchy eyes
+  open a 1-item follow-up (watery eye: conjunctivitis). Both follow-ups are opened by the Yes
+  finding with `History of anaphylaxis`, not by a possible diagnosis, so the nurse is not shown
+  "possible eczema" for every itch and other pages' eczema/urticaria rules are not touched. Runny
+  nose (`Nasal discharge`) is a common symptom, so it is no longer asked: the rhinitis rule uses
+  the recorded one. Nothing fires less often than before.
+- **Why 9, not 8.** The row names five conditions, and the asthma bullet alone has four key
+  findings (recurrent cough, wheeze, tight chest, difficulty breathing), none of them a common
+  symptom with the "Recurrent" qualifier. Merging them would drop part of the bullet.
+- **Allergic rhinitis rule** now requires one of the nose symptoms to be present **and** one of
+  them to have started > 4 weeks ago. Before, it had only the onset comparisons, which the checker
+  does not count as evidence, so recurrent sneezing was flagged as checked for but unused.
 - **Red box follows the gold standard (2023 page 20).** The 2026 red-box algorithm has the same
   questions and branches. Q1 = Yes is exposure to substance X **and** an allergy to X (fish, milk,
   egg, peanut, tree nut, drug), or insect bite/sting **and** an insect venom allergy. Q2 = Yes → Q3
@@ -64,14 +83,9 @@
 
 ## Checker issues left in place
 
-All four are CHECKED FOR BUT NEVER USED AS EVIDENCE. These findings are used only inside
-`(> (onset …) (time_ago 4 weeks))` in `Diagnose probable allergic rhinitis in previous
-anaphylaxis`, and the checker does not count findings inside an onset comparison.
-
-- `(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Sneezing" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))`
-- `(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Itching" "finding") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Nasal structure" "body structure")))`
-- `(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Nasal discharge" "finding"))`
-- `(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Nasal congestion" "finding"))`
+- None. (The rhinitis findings used to be flagged because they appeared only inside onset
+  comparisons; the rule now also names them plainly.)
+- The open "other allergy" task has 9 items, over the 8-item aim: see Decisions made.
 
 ## Questions for a clinician
 
@@ -93,3 +107,10 @@ anaphylaxis`, and the checker does not count findings inside an onset comparison
    (unsettled)
 9. In "recurrent sneezing or itchy/runny/blocked nose most days for > 4 weeks", does "> 4 weeks"
    also qualify recurrent sneezing, as encoded, or only the nose symptoms? (unsettled)
+10. (For the coordinator.) The rash item here is `Eruption` (morphologic abnormality) + `Sudden
+    onset`. `Generalized rash` (disorder), which pages 29, 45 and 82 record, is **not** a
+    descendant of it (checked against the SNOMED closure 2026-12-13), so a sudden generalised rash
+    recorded on page 82 is asked again here and does not count in `Diagnose probable anaphylaxis`.
+    `Generalized pruritus` does count as `Itching`. Kept unchanged because other pages rely on the
+    current strings; switching to `Generalized rash` + `Sudden onset` (or adding it as an
+    alternative) would be a one-line change if the coordinator agrees.

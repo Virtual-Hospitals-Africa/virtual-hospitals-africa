@@ -2,6 +2,24 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The causes task asked 21 items on every nose complaint.
+  Now it asks 3 (blocked nose, bleeding nose, recent common cold), and each approach column is its
+  own task opened by the finding the column starts from:
+  - chills ← blocked/runny nose with sore throat or fever of < 3 days (nausea and muscle pain are
+    common symptoms, temperature a vital: not asked);
+  - sinus tenderness ← blocked/runny nose with a recent cold (headache is a common symptom);
+  - the four recurrent allergic-rhinitis findings ← a nose finding with onset ≥ 4 weeks ago;
+  - persistent cough, frequent throat clearing ← runny nose;
+  - rubbing / itchy nose ← bleeding nose.
+- **Diphtheria → page 53.** "Consider diphtheria 53": page 53's sore-throat task asks the
+  pseudomembrane in throat and nose and makes diphtheria possible. Page 51's own possible rule
+  (sore throat + `Fever` + `Mild` + pseudomembrane) and its questions are removed: it was a
+  narrower copy of page 53's.
+- **Fixes the checker issue.** The allergic rhinitis rule wrapped each recurrent finding in
+  `(onset …)`, which the checks don't count as using the finding, so the four recurrent items were
+  "checked for but never used". The rule is now `(and (>= (onset Nose finding) 4 weeks) (or …four
+  recurrent findings…))`. This also clears page 28's identical `Sneezing` + `Recurrent` item.
+
 - **Entry trigger.** "Nose symptoms" is not one recorded symptom. Both check_for tasks fire on the
   general `(clinical_finding "Nose finding")`, since descendants match in `due_to` and the page names
   the complaint generally. Nasal discharge (a recorded common symptom), Nasal congestion and Bleeding
@@ -21,15 +39,15 @@
   chill, nausea, muscle pain.
 - **Sinusitis.** All of: blocked/runny nose, frontal or maxillary sinus tenderness ("pain when pushing
   on forehead/cheeks"), headache, recent common cold. The page gives no and/or between the features.
-- **Allergic rhinitis.** Any of recurrent sneezing, itchy nose, runny nose or blocked nose with onset
-  at least 4 weeks ago ("> 4 weeks" written as `>=`). "May have itchy eyes, ears or throat" is
-  descriptive and doesn't change the logic, so it is not encoded.
+- **Allergic rhinitis.** Any of recurrent sneezing, itchy nose, runny nose or blocked nose, with the
+  nose complaint's onset at least 4 weeks ago ("> 4 weeks" written as `>=`). Before 2026-12-13 the
+  onset was taken from each recurrent finding; now it is the onset of any nose finding, which is
+  what the nurse records with the complaint. "May have itchy eyes, ears or throat" is descriptive
+  and doesn't change the logic, so it is not encoded.
 - **Upper airway cough syndrome (postnasal drip).** Runny nose **and** (persistent cough **or**
   frequent throat clearing); "and/or" read as `or`.
 - **Bleeding nose.** "If continually rubbing or itchy nose, consider allergic rhinitis" → possible
   allergic rhinitis from bleeding nose plus repetitive rubbing of the nose or itchy nose.
-- **Diphtheria.** "Consider diphtheria" → possible: sore throat, mild fever (Fever + Mild) and a
-  pseudomembrane in the nose or pharynx.
 - No Shock/SBP < 80 rule: the SBP < 80 on this page is a management step in the bleeding-nose column.
 - No `measure` tasks: the only measurements (temperature, BP) are routine vitals.
 
@@ -38,8 +56,11 @@
 - "Headache worse on bending forward": encoded as general Headache, so the sinusitis rule fires
   **more often** than the page intends on that element.
 - "Most days" (allergic rhinitis): only the Recurrent qualifier and onset ≥ 4 weeks.
-- "Mild" fever (diphtheria) uses `Fever` + `Mild` qualifier, a form that fires only when the fever is
-  recorded with that qualifier; the plain `(active_condition Fever)` anchor would fire more often.
+- "Mild" fever (diphtheria): page 53's rule doesn't require fever ("with or without"), so diphtheria
+  is considered **more often** than page 51's wording.
+- **Less often since 2026-12-13:** the allergic-rhinitis questions appear only when the nose
+  complaint's onset is recorded as ≥ 4 weeks ago (the rule needed that onset before too). A nose
+  complaint with no onset recorded never gets them.
 - The common cold "No" branch needs chill, nausea and muscle pain each recorded as absent, and a
   temperature; if any is unrecorded the rule does not fire (fires less often).
 - "Thick grey layer": only the Pseudomembrane morphology with finding site.
@@ -68,7 +89,6 @@
 - Sinusitis: should all three features be needed, or is sinus tenderness with a recent cold enough?
 - Should the urgent rule use Cerebrospinal fluid rhinorrhea, or is the observable form (clear watery
   nasal discharge after head injury) right for a primary-care nurse?
-- Is "mild fever" for diphtheria best captured with a Mild qualifier, or should any fever count?
 - Allergic rhinitis: does "Recurrent" apply only to sneezing, or also to itchy/runny/blocked nose? The
   final build requires the Recurrent qualifier on all four (plus onset ≥ 4 weeks).
 - Should the common cold "No" branch fire when chills/nausea/muscle pain are simply not recorded?

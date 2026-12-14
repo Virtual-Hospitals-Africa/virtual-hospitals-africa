@@ -1,4 +1,8 @@
 ;; Page 89 - Skin lump/s
+;; Gate, then follow up: the page sorts lumps by what they look like. The first task asks only the
+;; headline of each column (a mole, a painful lump, papules, purple/brown lumps, acne lesions); each
+;; headline opens that column's remaining features. A lump beneath the skin (the complaint itself)
+;; opens the epidermoid cyst / lipoma questions.
 (task
   "Check for skin lump/s features"
   adult
@@ -8,39 +12,85 @@
     ;; Mole (red box: refer same week)
     (clinical_finding (snomed_concept "Melanocytic nevus" "disorder"))
 
-    ;; Boil/abscess: painful, firm, red, warm lump which softens in the centre to discharge pus
+    ;; Painful lump: opens the boil/abscess features
     (clinical_finding (snomed_concept "Pain of skin" "finding"))
+
+    ;; Papules: open the wart, molluscum and red-papule (acne) features
+    (clinical_finding (snomed_concept "Papule of skin" "disorder"))
+
+    ;; Purple/brown lumps: Kaposi's sarcoma
+    (clinical_finding (snomed_concept "Mass of skin" "finding") (qualifier (snomed_concept "Purple color" "qualifier value")))
+    (clinical_finding (snomed_concept "Mass of skin" "finding") (qualifier (snomed_concept "Brown color" "qualifier value")))
+
+    ;; Acne: pustules, nodules and blackheads (red papules are asked with the papules)
+    (clinical_finding (snomed_concept "Pustule" "disorder"))
+    (clinical_finding (snomed_concept "Skin nodule" "disorder"))
+    (clinical_finding (snomed_concept "Comedone" "disorder"))
+  )
+)
+;; "If painful, firm, red, warm lump which softens in the centre to discharge pus, boil/abscess likely"
+(task
+  "Check for boil or abscess in a painful skin lump"
+  adult
+  (and (or (clinical_finding (snomed_concept "Mass of skin" "finding"))
+           (clinical_finding (snomed_concept "Mass of subcutaneous tissue" "finding")))
+       (clinical_finding (snomed_concept "Pain of skin" "finding")))
+  (check_for
     (clinical_finding (snomed_concept "Mass of skin" "finding") (qualifier (snomed_concept "Firm" "qualifier value")))
     (clinical_finding (snomed_concept "Redness of skin over lesion" "finding"))
     (clinical_finding (snomed_concept "Temperature of skin over lesion warm" "finding"))
     (clinical_finding (snomed_concept "Fluctuant" "finding"))
     (clinical_finding (snomed_concept "Skin discharge" "finding"))
-
+  )
+)
+;; Papule columns: warts (round, raised, rough), molluscum (small, central dimple), acne (red papules)
+(task
+  "Check papule features (skin lump/s)"
+  adult
+  (clinical_finding (snomed_concept "Papule of skin" "disorder"))
+  (check_for
     ;; Warts: round, raised papules with rough surfaces
     (clinical_finding (snomed_concept "Papule of skin" "disorder") (qualifier (snomed_concept "Round shape" "qualifier value")) (qualifier (snomed_concept "Raised" "qualifier value")))
     (clinical_finding (snomed_concept "Rough skin" "finding"))
 
-    ;; Molluscum contagiosum: small pearly bumps with central dimples; does not involve palms/soles
+    ;; Molluscum contagiosum: small pearly bumps with central dimples
     (clinical_finding (snomed_concept "Papule of skin" "disorder") (qualifier (snomed_concept "Small" "qualifier value")))
     (clinical_finding (snomed_concept "Skin dimple" "finding"))
+
+    ;; Acne: red papules
+    (clinical_finding (snomed_concept "Papule of skin" "disorder") (qualifier (snomed_concept "Red color" "qualifier value")))
+  )
+)
+;; Molluscum: "Does not involve palms/soles", asked once small dimpled papules are recorded
+(task
+  "Check palms and soles for molluscum contagiosum (skin lump/s)"
+  adult
+  (and (clinical_finding (snomed_concept "Papule of skin" "disorder") (qualifier (snomed_concept "Small" "qualifier value")))
+       (clinical_finding (snomed_concept "Skin dimple" "finding")))
+  (check_for
     (clinical_finding (snomed_concept "Papule of skin" "disorder") (finding_site (snomed_concept "Palm (region) structure" "body structure")))
     (clinical_finding (snomed_concept "Papule of skin" "disorder") (finding_site (snomed_concept "Structure of sole of foot" "body structure")))
-
-    ;; Kaposi's sarcoma: painless, purple/brown lumps on skin
+  )
+)
+;; Kaposi's sarcoma: "Painless, purple/brown lumps on skin"
+(task
+  "Check for Kaposi's sarcoma in purple or brown skin lumps"
+  adult
+  (or (clinical_finding (snomed_concept "Mass of skin" "finding") (qualifier (snomed_concept "Purple color" "qualifier value")))
+      (clinical_finding (snomed_concept "Mass of skin" "finding") (qualifier (snomed_concept "Brown color" "qualifier value"))))
+  (check_for
     (clinical_finding (snomed_concept "Mass of skin" "finding") (qualifier (snomed_concept "Painless" "qualifier value")))
-    (clinical_finding (snomed_concept "Mass of skin" "finding") (qualifier (snomed_concept "Purple color" "qualifier value")))
-    (clinical_finding (snomed_concept "Mass of skin" "finding") (qualifier (snomed_concept "Brown color" "qualifier value")))
-
-    ;; Lump beneath skin: epidermoid cyst / lipoma
+  )
+)
+;; "Smooth, well defined lump beneath skin": epidermoid cyst (round, firm) or lipoma (soft, painless)
+(task
+  "Check for epidermoid cyst or lipoma in a lump beneath the skin"
+  adult
+  (clinical_finding (snomed_concept "Mass of subcutaneous tissue" "finding"))
+  (check_for
     (clinical_finding (snomed_concept "Mass of subcutaneous tissue" "finding") (qualifier (snomed_concept "Smooth" "qualifier value")) (qualifier (snomed_concept "Well defined" "qualifier value")))
     (clinical_finding (snomed_concept "Mass of subcutaneous tissue" "finding") (qualifier (snomed_concept "Round shape" "qualifier value")) (qualifier (snomed_concept "Firm" "qualifier value")))
     (clinical_finding (snomed_concept "Mass of subcutaneous tissue" "finding") (qualifier (snomed_concept "Soft" "qualifier value")) (qualifier (snomed_concept "Painless" "qualifier value")))
-
-    ;; Acne: red papules, pustules, nodules and blackheads
-    (clinical_finding (snomed_concept "Papule of skin" "disorder") (qualifier (snomed_concept "Red color" "qualifier value")))
-    (clinical_finding (snomed_concept "Pustule" "disorder"))
-    (clinical_finding (snomed_concept "Skin nodule" "disorder"))
-    (clinical_finding (snomed_concept "Comedone" "disorder"))
   )
 )
 (task

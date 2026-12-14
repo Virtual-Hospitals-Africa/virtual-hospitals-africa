@@ -1,91 +1,142 @@
 ;; Page 69 - Urinary symptoms
 ;; Presenting complaint "urinary symptoms" is not a recorded common symptom or warning sign;
 ;; the trigger is the most natural clinical finding (see remaining questions).
+;; The first two lists ask only the key findings (symptoms, sex, dipstick). Every other question is
+;; asked only once the finding the page draws it from is present:
+;;   unable to pass urine -> lower abdominal discomfort/distension
+;;   blood/protein in urine -> kidney disease features; blood in urine -> kidney stone pain
+;;   pyelonephritis likely -> complicating factors (complicated pyelonephritis: Urgent)
+;;   woman with leucocytes/nitrites -> catheter, diabetes, pregnancy, urinary tract problem
+;;   man with burning/frequency/urgency or leucocytes/nitrites -> discharge, perineal/body pain, prostate
 (task
   "Check for urgent urinary symptom conditions"
   adult
   (clinical_finding (snomed_concept "Urinary symptoms" "finding"))
   (check_for
-    ;; Unable to pass urine with lower abdominal discomfort/distension
+    ;; Red box: unable to pass urine; flank pain (pyelonephritis)
     (clinical_finding (snomed_concept "Unable to void urine" "finding"))
-    (clinical_finding (snomed_concept "Abdominal discomfort" "finding") (finding_site (snomed_concept "Lower abdomen structure" "body structure")))
-    (clinical_finding (snomed_concept "Distension of abdomen" "finding") (finding_site (snomed_concept "Lower abdomen structure" "body structure")))
-
-    ;; Pyelonephritis: flank pain with leucocytes/nitrites, and the complicating factors
     (clinical_finding (snomed_concept "Flank pain" "finding"))
+
+    ;; Approach: burning/frequency/urgency
+    (clinical_finding (snomed_concept "Dysuria" "finding"))
+    (clinical_finding (snomed_concept "Increased frequency of urination" "finding"))
+    (clinical_finding (snomed_concept "Urgent desire to urinate" "finding"))
+
+    ;; Approach: woman or man
+    (clinical_finding (snomed_concept "Female" "finding"))
+    (clinical_finding (snomed_concept "Male" "finding"))
+  )
+)
+(task
+  "Check urine dipstick in urinary symptoms"
+  adult
+  (clinical_finding (snomed_concept "Urinary symptoms" "finding"))
+  (check_for
     (clinical_finding (snomed_concept "Leukocytes in urine" "finding"))
     (clinical_finding (snomed_concept "Nitrite detected in urine" "finding"))
-    (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
-    (clinical_finding (snomed_concept "Male" "finding"))
-    (clinical_finding (snomed_concept "Pregnancy" "finding"))
-    (clinical_finding (snomed_concept "Postmenopausal state" "finding"))
-
-    ;; Kidney disease: blood/protein in urine with new swelling of face/feet or passing little urine
     (clinical_finding (snomed_concept "Blood in urine" "finding"))
     (clinical_finding (snomed_concept "Proteinuria" "finding"))
+    (clinical_finding (snomed_concept "Glycosuria" "finding"))
+  )
+)
+;; Red box bullet 1: "Unable to pass urine with lower abdominal discomfort/distension"
+(task
+  "Check for urinary retention"
+  adult
+  (and (clinical_finding (snomed_concept "Urinary symptoms" "finding"))
+       (clinical_finding (snomed_concept "Unable to void urine" "finding")))
+  (check_for
+    (clinical_finding (snomed_concept "Abdominal discomfort" "finding") (finding_site (snomed_concept "Lower abdomen structure" "body structure")))
+    (clinical_finding (snomed_concept "Distension of abdomen" "finding") (finding_site (snomed_concept "Lower abdomen structure" "body structure")))
+  )
+)
+;; Red box bullet 2: "Blood/protein in urine with new swelling of face/feet, BP >= 140/90 or passing
+;; little urine: kidney disease likely" (BP from vitals)
+(task
+  "Check for kidney disease in urinary symptoms"
+  adult
+  (and (clinical_finding (snomed_concept "Urinary symptoms" "finding"))
+       (or (clinical_finding (snomed_concept "Blood in urine" "finding"))
+           (clinical_finding (snomed_concept "Proteinuria" "finding"))))
+  (check_for
     (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Face structure" "body structure")) (qualifier (snomed_concept "New" "qualifier value")))
     (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Foot structure" "body structure")) (qualifier (snomed_concept "New" "qualifier value")))
     (clinical_finding (snomed_concept "Oliguria" "finding"))
-
-    ;; Kidney stone: sudden, severe, one-sided pain in flank or groin
+  )
+)
+;; Red box bullet 3: "Blood in urine and sudden, severe, one-sided pain in flank or groin: kidney
+;; stone likely"
+(task
+  "Check for kidney stone in urinary symptoms"
+  adult
+  (and (clinical_finding (snomed_concept "Urinary symptoms" "finding"))
+       (clinical_finding (snomed_concept "Blood in urine" "finding")))
+  (check_for
     (clinical_finding (snomed_concept "Flank pain" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")) (qualifier (snomed_concept "Unilateral" "qualifier value")))
     (clinical_finding (snomed_concept "Inguinal pain" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")) (qualifier (snomed_concept "Unilateral" "qualifier value")))
   )
 )
-;; Approach to the patient with urinary symptoms not needing urgent attention
+;; Red box bullet 4: "Flank pain with leucocytes/nitrites on dipstick and any of: vomiting, BP < 90/60,
+;; pulse >= 100, diabetes, male, pregnant or post menopause: complicated pyelonephritis likely".
+;; Flank pain with leucocytes/nitrites is pyelonephritis (probable, below); these questions decide
+;; whether it is complicated. Vomiting is a common symptom, BP and pulse are vitals, male is asked above.
 (task
-  "Check for urinary infection features"
+  "Check for complicated pyelonephritis"
   adult
-  (clinical_finding (snomed_concept "Urinary symptoms" "finding"))
+  (and (clinical_finding (snomed_concept "Urinary symptoms" "finding"))
+       (active (condition (snomed_concept "Acute pyelonephritis" "disorder"))))
   (check_for
-    ;; Approach not needing urgent attention: burning/frequency/urgency, sex, glucose on dipstick
-    (clinical_finding (snomed_concept "Dysuria" "finding"))
-    (clinical_finding (snomed_concept "Increased frequency of urination" "finding"))
-    (clinical_finding (snomed_concept "Urgent desire to urinate" "finding"))
-    (clinical_finding (snomed_concept "Female" "finding"))
-    (clinical_finding (snomed_concept "Glycosuria" "finding"))
-
-    ;; Woman: catheter, diabetes, pregnancy or urinary tract problem
+    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
+    (clinical_finding (snomed_concept "Pregnancy" "finding"))
+    (clinical_finding (snomed_concept "Postmenopausal state" "finding"))
+  )
+)
+;; Approach, woman with leucocytes/nitrites: "is there a catheter, diabetes, pregnancy or urinary
+;; tract problem?"
+(task
+  "Check for complicated UTI in a woman"
+  adult
+  (and (clinical_finding (snomed_concept "Urinary symptoms" "finding"))
+       (clinical_finding (snomed_concept "Female" "finding"))
+       (or (clinical_finding (snomed_concept "Leukocytes in urine" "finding"))
+           (clinical_finding (snomed_concept "Nitrite detected in urine" "finding"))))
+  (check_for
     (clinical_finding (snomed_concept "Urinary catheter in situ" "finding"))
+    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
+    (clinical_finding (snomed_concept "Pregnancy" "finding"))
     (clinical_finding (snomed_concept "Disorder of urinary system" "disorder"))
-
-    ;; Man: urethral discharge; perineal/body pain or prostate tender on rectal exam
+  )
+)
+;; Approach, man (under "burning/frequency/urgency or leucocytes/nitrites"): "Check for urethral
+;; discharge. If present, MUS likely -> 63. Any of perineal/body pain or prostate tender on rectal exam?"
+(task
+  "Check for urethritis or prostatitis in a man"
+  adult
+  (and (clinical_finding (snomed_concept "Urinary symptoms" "finding"))
+       (clinical_finding (snomed_concept "Male" "finding"))
+       (or (clinical_finding (snomed_concept "Dysuria" "finding"))
+           (clinical_finding (snomed_concept "Increased frequency of urination" "finding"))
+           (clinical_finding (snomed_concept "Urgent desire to urinate" "finding"))
+           (clinical_finding (snomed_concept "Leukocytes in urine" "finding"))
+           (clinical_finding (snomed_concept "Nitrite detected in urine" "finding"))))
+  (check_for
     (clinical_finding (snomed_concept "Urethral discharge" "finding"))
     (clinical_finding (snomed_concept "Perineal pain" "finding"))
     (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
     (clinical_finding (snomed_concept "Tenderness of prostate" "finding"))
   )
 )
+;; Complicated and uncomplicated pyelonephritis are one diagnosis: diagnoses can't carry a qualifier
+;; yet, so "complicated" lives only in the Urgent rule below (see remaining questions).
 (system_diagnosis_rule
-  "Diagnose probable complicated pyelonephritis (urinary symptoms)"
+  "Diagnose probable pyelonephritis (urinary symptoms)"
   (diagnosis
     (snomed_concept "Acute pyelonephritis" "disorder")
     probable
   )
   adult
-  (and (clinical_finding (snomed_concept "Flank pain" "finding"))
-       (or (clinical_finding (snomed_concept "Leukocytes in urine" "finding"))
-           (clinical_finding (snomed_concept "Nitrite detected in urine" "finding")))
-       (or (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-           (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 90)
-           (< (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 60)
-           (>= (measurement (snomed_concept "Pulse, function" "observable entity") bpm) 100)
-           (active (condition (snomed_concept "Diabetes mellitus" "disorder")))
-           (clinical_finding (snomed_concept "Male" "finding"))
-           (clinical_finding (snomed_concept "Pregnancy" "finding"))
-           (clinical_finding (snomed_concept "Postmenopausal state" "finding")))
-  )
-)
-(system_diagnosis_rule
-  "Diagnose probable uncomplicated pyelonephritis (urinary symptoms)"
-  (diagnosis
-    (snomed_concept "Acute pyelonephritis" "disorder")
-    probable
-  )
-  adult
-  ;; "Not needing urgent attention": flank pain with leucocytes/nitrites. The complicating factors are
-  ;; not negated (see remaining questions); both rules diagnose the same concept.
+  ;; "If flank pain with leucocytes/nitrites, uncomplicated pyelonephritis likely"; the red box's
+  ;; complicated pyelonephritis is the same finding plus a complicating factor
   (and (clinical_finding (snomed_concept "Flank pain" "finding"))
        (or (clinical_finding (snomed_concept "Leukocytes in urine" "finding"))
            (clinical_finding (snomed_concept "Nitrite detected in urine" "finding")))
@@ -244,7 +295,7 @@
 )
 ;; Unable to pass urine with lower abdominal discomfort/distension
 (system_priority_evaluation
-  "Urgent: urinary symptoms with unable to void urine and abdominal discomfort (site: lower abdomen structure) …"
+  "Urgent: urinary symptoms with unable to pass urine and lower abdominal discomfort or distension"
   adult
   Urgent
   (and
@@ -254,18 +305,14 @@
         (clinical_finding (snomed_concept "Distension of abdomen" "finding") (finding_site (snomed_concept "Lower abdomen structure" "body structure"))))
   )
 )
-;; Complicated pyelonephritis likely (criteria written out: Acute pyelonephritis is also
-;; diagnosed by the non-urgent uncomplicated rule)
-
+;; Complicated pyelonephritis likely: pyelonephritis with any complicating factor
 (system_priority_evaluation
-  "Urgent: urinary symptoms with flank pain and leukocytes in urine or nitrite detected in urine and finding of vomiting …"
+  "Urgent: urinary symptoms with complicated pyelonephritis likely"
   adult
   Urgent
   (and
     (clinical_finding (snomed_concept "Urinary symptoms" "finding"))
-    (clinical_finding (snomed_concept "Flank pain" "finding"))
-    (or (clinical_finding (snomed_concept "Leukocytes in urine" "finding"))
-        (clinical_finding (snomed_concept "Nitrite detected in urine" "finding")))
+    (active (condition (snomed_concept "Acute pyelonephritis" "disorder")))
     (or (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
         (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 90)
         (< (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 60)

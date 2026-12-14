@@ -2,75 +2,90 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The open lists went from 14 + 21 items to 6 + 7, plus
+  three small follow-ups opened by an earlier answer:
+  - **Not asked again, because already recorded:** seizure (warning sign), decreased consciousness
+    and drowsy/confused (the ACVPU consciousness level taken with the vitals), difficulty breathing
+    (`Dyspnea`, a common symptom), RR and SBP (vitals). Headache, backache, fatigue, sore throat
+    and cough for mpox and the viral branch are common symptoms.
+  - **Abdominal pain** is an adult warning sign, so "tender in right lower abdomen" and "severe
+    abdominal pain" are asked only once abdominal pain is recorded
+    (`Check for appendicitis and severe abdominal pain in fever`). **Severe back pain** is asked
+    only once backache (a common symptom) is recorded.
+  - **Tick question = No** opens `Check for acute viral infection in fever with no tick bite`
+    (body pain, recent common cold), following the arrow.
+  - **Malaria → page 39.** Page 39's exposure question now opens on `(active_condition Fever)` as
+    well as T ≥ 38, and its possible rule counts fever as a symptom. Page 38 asks nothing for it.
+  - **Mpox → page 40.** Page 38 asks only for the lesion sites (6 items); the systemic features are
+    already recorded. Page 40's tasks take it from there.
+  - **Diphtheria → page 53**, which asks about the pseudomembrane for every sore throat. Page 38
+    keeps only the `possible` rule.
 - **Fever term.** Every rule's fever condition is `(or (active_condition Fever) (>= Body temperature
-  38 °C))`, following the page's definition ("temperature ≥ 38°C now or in the past 3 days").
-  `active_condition Fever` covers the common symptom; the temperature comparison covers a measured
-  fever.
-- **Shock/SBP < 80** is encoded on this page only, as an `or` of `Shock` (disorder) and systolic BP
-  < 80 (decision for all pages). Footnote 1 ("If SBP < 80, pulse ≥ 100, respiratory rate > 30,
-  confusion/restlessness, weakness, shock likely") is not built into a shock definition. Its and/or
-  reading is ambiguous, and SBP < 80 alone already makes the patient urgent.
-- **Seizure.** "Having/just had a seizure" is the `Seizure` warning-sign finding. `Post-ictal state`
-  was not added (the other build added it; left as a question below).
-- **Confused** = `Acute confusion` (a warning sign). SNOMED has no plain `Confusion` finding. The
-  alternative was `Clouded consciousness`.
-- **Purple/red rash** = `Purpuric rash`.
-- **Easy bleeding** = `Finding of tendency to bleed` (the parent of `Bleeds easily`), and **bruising** =
-  `Easy bruising`.
-- **Severe abdominal or back pain** = `Abdominal pain` and `Backache`, each with the `Severe (severity
-  modifier)` qualifier.
-- **Meningitis likely / appendicitis likely** are `probable` rules (fever and the red-box items on
-  that line). The urgent rule references them through `active_condition`, following Will's pattern.
-- **Appendicitis** uses the page's word (`Appendicitis`) rather than the vocabulary's `Acute
-  appendicitis`.
-- **Tick bite fever** = `South African tick-bite fever`, the SNOMED name closest to the page term.
-  "Tick present" = `Infestation caused by Ixodidae` or `Infestation caused by Argasidae`.
-  (Reconciled: the other build used the parent `Spotted fever group rickettsial disease`; left as a
-  question below.)
-- **Acute viral infection likely** (the tick question's No branch) requires the tick bite and both tick
-  infestations to be recorded No, plus any of headache, body pain (`Generalized aches and pains`)
-  or recent common cold (`Common cold` + `Recent`).
-- **Mpox and diphtheria** are `possible` rules ("consider").
-- **Two check_for tasks:** one for the red box, one for the "not needing urgent attention" approach,
-  both triggered by fever.
+  38 °C))`, following the page's definition.
+- **Decreased consciousness** = ACVPU `Impairment of mental alertness` (reacts to voice), `Responds
+  to pain` or `Unresponsive`, the same concepts page 18 uses. **Drowsy** = ACVPU reacts to voice and
+  **confused** = ACVPU `Clouded consciousness` in the meningitis rule. These replace the asked
+  `Decreased level of consciousness`, `Drowsy` and `Acute confusion`.
+- **Difficulty breathing** = the common symptom `Dyspnea` in the urgent rule. `Dyspnea` is a
+  descendant of `Difficulty breathing`, so before this change the old rule already fired on any
+  recorded dyspnoea; now nothing asks the broader concept again.
+- **Easy bleeding** = `Bleeds easily` (was its parent `Finding of tendency to bleed`), the concept
+  page 39 asks, so an answer on either page carries over.
+- **Tick bite or tick present** = `Tick bite` only. An attached tick is a tick bite; the two
+  infestation concepts (`Infestation caused by Ixodidae` / `Argasidae`) were dropped. This also
+  lets a single `(no Tick bite)` open the viral branch.
+- **Rash/lesion sites** use page 82's and page 40's concepts: `Skin lesion` (covers `Eruption of
+  skin`, its descendant), `Lesion of genitalia`, `Skin lesion` @ `Anal structure`, `Lesion of
+  rectum`, `Oral lesion`, `Lesion of eye`. The previous `Eruption` and `Lesion` (morphologic
+  abnormality) forms were replaced.
+- **Shock/SBP < 80** is an `or` of `Shock` (disorder) and systolic BP < 80. Footnote 1 is not built
+  into a shock definition.
+- **Purple/red rash** = `Purpuric rash`. **Severe abdominal or back pain** = `Abdominal pain` /
+  `Backache` with `Severe (severity modifier)`.
+- **Meningitis likely / appendicitis likely** are `probable` rules; the urgent rules reference them
+  through `active_condition`.
+- **Appendicitis** uses the page's word (`Appendicitis`). **Tick bite fever** = `South African
+  tick-bite fever`. **Acute viral infection** = `Acute viral disease`.
 
 ## Could not model
 
-- **"Or in the past 3 days"** (fever definition): a measurement cannot be compared with a time
-  window. Only the current temperature counts, so the rules may fire less often than intended (a
-  fever recorded only as a past measurement is missed unless the Fever finding is recorded).
-- **"Not needing urgent attention", "None of the above, or previous malaria test/s negative"**: these
-  sequencing preconditions are not modelled. The mpox, diphtheria, tick-bite-fever and viral rules
-  can fire alongside the urgent rule (more often than intended).
+- **"Or in the past 3 days"** (fever definition): only the current temperature or an active Fever
+  counts.
+- **"Not needing urgent attention", "None of the above, or previous malaria test/s negative"**: not
+  modelled. The tick question is asked alongside the mpox lesion questions rather than after them,
+  and the mpox, diphtheria, tick-bite-fever and viral rules can fire alongside the urgent rule
+  (more often than intended).
 - **"Unexplained" rash/lesion** (mpox): not modelled, so the rule fires more often.
-- **Diphtheria: "mild" fever, "thick grey" layer, "bleeds easily if touched"**: not modelled. The
-  rule requires sore throat, fever and a pseudomembrane in the nose or throat, so it fires more often.
-- **Abacavir → check for AHR (131)**: a pointer to page 131. It is not encoded here.
-- **Glucose < 3 (< 4 if diabetes) or ≥ 11.1 → 19** sits in the management list and is a pointer.
-- **"If none of above": urine dipstick (69), TB (102), HIV (124), return/refer advice**: routing and
-  management.
-- **Tick bite fever box** ("May also have headache, body pain, rash or localised lymphadenopathy",
-  treatment, refer/return advice): supporting features and management. Not encoded.
+- **Diphtheria: "mild" fever, "thick grey" layer, "bleeds easily if touched"**: not modelled.
+- **Abacavir → check for AHR (131)**, **glucose → 19**, **"if none of above"** (dipstick, TB, HIV,
+  return/refer), the tick-bite-fever box's supporting features and all management: not encoded.
+
+## Fires less often than before
+
+- **RLQ tenderness and severe abdominal pain** are asked only when abdominal pain is recorded. A
+  febrile patient with RLQ tenderness but no recorded abdominal pain is not asked. Abdominal pain
+  on its own is already an Urgent warning sign, so urgency is unchanged.
+- **Severe back pain** is asked only when backache is recorded.
+- **Decreased consciousness / drowsy / confused** now count only through the ACVPU level (or an
+  `Impairment of mental alertness`/`Clouded consciousness` record); a `Decreased level of
+  consciousness`, `Drowsy` or `Acute confusion` finding recorded on another page no longer fires
+  page 38's rules (page 18 has its own rules for decreased consciousness).
+- **Difficulty breathing** recorded as the parent `Difficulty breathing` (e.g. on page 39) rather
+  than `Dyspnea` no longer fires page 38's urgent rule.
+- **Tick present** without a recorded tick bite no longer makes tick bite fever probable.
+- **Diphtheria** depends on page 53 having asked about the pseudomembrane (it does so for every
+  sore throat, and sore throat is a common symptom).
 
 ## SNOMED gaps
 
-- **Having been in a malaria area in the past 3 months**: no concept (searched "malaria", "malarial",
-  "travel", "endemic", "exposure"). So "consider malaria" is **not encoded**. `Exposure to
-  (contextual qualifier)` + `Plasmodium` (organism) was rejected as a proxy, because exposure to the
-  organism is not the same as being in an area.
-- **Tick bite fever**: no concept with that name. `South African tick-bite fever` was used. The
-  alternatives were `African tick bite fever` and `Spotted fever group rickettsial disease` (the
-  common parent).
-- **Mpox**: the SNOMED name is `Monkeypox`.
-- **Diphtheria**: no plain concept. `Diphtheria caused by Corynebacterium diphtheriae` was used.
-- **Confusion** (finding): absent. `Acute confusion` was used.
-- **Lesion of skin/genitals/anus/rectum/mouth/eyes**: precoordinated concepts are used where they
-  exist: `Skin lesion`, `Lesion of genitalia`, `Lesion of rectum`, `Oral lesion`, `Lesion of eye` (all
-  disorders). The anus has no precoordinated concept, so it is `Lesion` (morphologic abnormality) with
-  finding site `Anal structure`. **Rash** is `Eruption` (morphologic abnormality), the form VHA's
-  vocabulary already uses.
-- **Throat**: `Pharyngeal structure`. **Nose**: `Nasal structure` (the alternative was `Nasal cavity structure`).
-- **Swollen lymph nodes**: `Lymphadenopathy` (disorder).
+- **Having been in a malaria area**: see page 39 (`History of travel with high risk of exposure to
+  communicable disease`).
+- **Tick bite fever**: no concept with that name; `South African tick-bite fever` used.
+- **Mpox** = `Monkeypox`. **Diphtheria** = `Diphtheria caused by Corynebacterium diphtheriae`.
+- **Confusion** (finding): absent; ACVPU `Clouded consciousness` used.
+- **Anal lesion**: no precoordinated concept; `Skin lesion` @ `Anal structure`.
+- **Throat** = `Pharyngeal structure`; **nose** = `Nasal structure`; **swollen lymph nodes** =
+  `Lymphadenopathy`.
 
 ## Checker issues left in place
 
@@ -79,14 +94,11 @@
 ## Questions for a clinician
 
 - Does "purple/red rash" mean only a purpuric (non-blanching) rash, or any red rash with fever?
-- Does "Tick bite fever" in South Africa map better to `South African tick-bite fever` (R. conorii),
-  `African tick bite fever` (R. africae), or their parent `Spotted fever group rickettsial disease`?
-- Should the acute-viral-infection rule require the tick question to be answered No explicitly, as
-  encoded? If not, it would also fire for patients never asked about ticks.
-- How should "been in a malaria area in past 3 months" be recorded so that a malaria rule can use it?
+- Does "Tick bite fever" map better to `South African tick-bite fever`, `African tick bite fever`,
+  or their parent `Spotted fever group rickettsial disease`?
+- Is `Tick bite` alone enough for "tick bite or tick present"?
+- Is ACVPU "reacts to voice" an acceptable reading of "drowsy" for meningitis likely?
 - Is footnote 1 (shock likely) meant as "any of" or "all of"?
-- Should "just had a seizure" also include `Post-ictal state`, or is a recorded `Seizure` enough?
-- Should "confused" be `Acute confusion` (used) or `Confusional state` / `Clouded consciousness`? Should
-  "purple/red rash" also include petechiae?
+- Should "just had a seizure" also include `Post-ictal state` (a warning sign)?
 - Should the acute-viral-infection (and tick-bite-fever) rules also require the absence of the
   mpox/diphtheria features ("If none of the above")?

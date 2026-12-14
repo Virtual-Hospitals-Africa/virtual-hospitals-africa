@@ -4,21 +4,32 @@ Final build, reconciled from two independent builds (A and B). See `reconcile.js
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The open task went from 17 to 8 items:
+  - **Stroke/TIA signs: 6 → 2 items.** `Muscle weakness` and `Numbness` (each `Sudden onset` +
+    `Asymmetry`) replace the face/upper-limb/lower-limb concepts, which are their descendants, so a
+    site-specific record from another page still matches. "Face, arm or leg" covers almost every
+    site anyway. Stroke/TIA are possible only; page 152 owns stroke routine care.
+  - **Not asked again, because already recorded:** chest pain (warning sign), difficulty breathing
+    (the common symptom `Dyspnea` is a descendant of `Difficulty breathing`, so the rule matches
+    it), known diabetes (`(active_condition Diabetes mellitus)`, probable on page 19).
+  - **Heart failure** ("difficulty breathing worse on lying flat and leg swelling") is asked only
+    once difficulty breathing is recorded: `Check for heart failure in weakness or tiredness with
+    difficulty breathing` (orthopnoea, leg swelling). Orthopnoea is itself a descendant of
+    difficulty breathing.
 - **Presenting complaint** is `Fatigue` (a recorded common symptom; `Tired` is its child) or
   `Asthenia` (SNOMED has no plain "Weakness" finding). It is the `due_to` of the `check_for` task,
   the first conjunct of the urgent rule, and the first conjunct of **every diagnosis rule**, because
   the red box applies only to "the patient with weakness or tiredness". `Muscle weakness` was not
   added to the trigger because the red box's limb-weakness items are its descendants.
 - **Stroke/TIA item** ("New sudden asymmetric weakness or numbness of face, arm or leg; difficulty
-  speaking or visual disturbance: consider stroke or TIA"): six weakness/numbness findings (face,
-  upper limb, lower limb), each qualified `Sudden onset` **and** `Asymmetry` (the page says
-  "sudden asymmetric"). "New" is taken as implied by sudden onset. "Difficulty speaking"
+  speaking or visual disturbance: consider stroke or TIA"): `Muscle weakness` and `Numbness`, each
+  qualified `Sudden onset` **and** `Asymmetry` (the page says "sudden asymmetric"). "New" is taken as implied by sudden onset. "Difficulty speaking"
   (`Difficulty talking`, the exact SNOMED match and VHA's usual term) and "visual disturbance" are
   **not** qualified, because "New sudden" grammatically governs only the clause before the
   semicolon (see questions). These feed the urgent rule and two `possible` rules
   (Cerebrovascular accident, Transient ischemic attack), since the page says "consider".
-- **Glucose**: `< 3`, or `< 4` **and** known diabetes (`Diabetes mellitus` + `Known present`, the
-  same form checked for and used), or `≥ 11.1` mmol/L.
+- **Glucose**: `< 3`, or `< 4` **and** known diabetes (`(active_condition Diabetes mellitus)`,
+  from the patient's history; no longer asked), or `≥ 11.1` mmol/L.
 - **Heart failure likely**: `probable` Heart failure from `Orthopnea` **and** `Leg swelling symptom`;
   the urgent rule references `(active_condition Heart failure)`.
 - **Dehydration likely**: `probable` Dehydration from **any** of increased thirst, xerostomia,
@@ -54,6 +65,16 @@ Final build, reconciled from two independent builds (A and B). See `reconcile.js
   rules fire **more often** than if "new sudden" applied to them too.
 - "Muscle weakness on examination" and duration of tiredness are routing questions that lead only
   to management; not encoded.
+
+## Fires less often than before
+
+- **Heart failure** questions are asked only once difficulty breathing (or dyspnoea) is recorded.
+  Orthopnoea is a form of difficulty breathing, so a patient with orthopnoea should already have it
+  recorded; if not, heart failure is not made probable.
+- **Known diabetes** for the glucose < 4 rule now comes only from the patient's history
+  (`active_condition`); a diabetic whose diabetes is not on record is not asked here.
+- A `Difficulty breathing`, `Chest pain` or diabetes finding is no longer asked on this page; the
+  rules still use the recorded common symptom, warning sign and history.
 
 ## SNOMED gaps
 

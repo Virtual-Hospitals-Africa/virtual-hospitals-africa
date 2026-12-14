@@ -1,17 +1,16 @@
 ;; Page 79 - Neck pain
+;; Gate, then follow up: each section's first task asks only the red box's key and stand-alone
+;; findings. Neck stiffness makes meningitis possible, a recent neck injury opens the x-ray
+;; question, a recent arm injury makes a fracture possible, and the arm's site (wrist/hand, elbow,
+;; thumb) opens that column's question.
 ;; Top half of the page: NECK PAIN (red box 2 in the element list).
 (task
   "Check for urgent neck pain conditions"
   adult
   (clinical_finding (snomed_concept "Neck pain" "finding"))
   (check_for
-    ;; Meningitis likely: neck stiffness and any of T >= 38 (routine vital), headache, drowsy/confused, purple/red rash
+    ;; Neck stiffness: meningitis possible
     (clinical_finding (snomed_concept "Stiff neck" "finding"))
-    (clinical_finding (snomed_concept "Headache" "finding"))
-    (clinical_finding (snomed_concept "Drowsy" "finding"))
-    (clinical_finding (snomed_concept "Acute confusion" "finding"))
-    (clinical_finding (snomed_concept "Purpuric rash" "disorder"))
-    (clinical_finding (snomed_concept "Erythematous rash" "disorder"))
 
     ;; Neurological symptoms in arms/legs
     (clinical_finding (snomed_concept "Muscle weakness of limb" "finding"))
@@ -21,8 +20,33 @@
     (clinical_finding (snomed_concept "Abnormal gait" "finding"))
     (clinical_finding (snomed_concept "Decreased coordination" "finding"))
 
-    ;; Recent injury
+    ;; Recent injury (opens the x-ray question below)
     (clinical_finding (snomed_concept "Injury of neck" "disorder") (qualifier (snomed_concept "Recent" "qualifier value")))
+  )
+)
+;; Neck red box bullet 1: "Neck stiffness and any of: temperature >= 38°C, headache, drowsy/confused
+;; or purple/red rash: meningitis likely". Temperature is a vital and headache a common symptom.
+(task
+  "Check for meningitis in neck pain"
+  adult
+  (diagnosis (snomed_concept "Meningitis" "disorder") possible)
+  (check_for
+    (clinical_finding (snomed_concept "Drowsy" "finding"))
+    (clinical_finding (snomed_concept "Acute confusion" "finding"))
+    (clinical_finding (snomed_concept "Purpuric rash" "disorder"))
+    (clinical_finding (snomed_concept "Erythematous rash" "disorder"))
+  )
+  ;; None of these (and no headache, temperature < 38) means meningitis is improbable
+  rules_out_diagnosis
+)
+;; Neck red box bullet 3: "Recent injury and x-ray unavailable/abnormal or neurological symptoms"
+;; (neurological symptoms are asked in the first task)
+(task
+  "Check cervical spine x-ray after recent neck injury"
+  adult
+  (and (clinical_finding (snomed_concept "Neck pain" "finding"))
+       (clinical_finding (snomed_concept "Injury of neck" "disorder") (qualifier (snomed_concept "Recent" "qualifier value"))))
+  (check_for
     (clinical_finding (snomed_concept "Plain X-ray of cervical spine abnormal" "finding"))
   )
 )
@@ -37,20 +61,30 @@
     (clinical_finding (finding_site (snomed_concept "Hand structure" "body structure")))
   )
   (check_for
-    ;; Arm pain with chest pain
+    ;; Arm pain with chest pain (chest pain is a warning sign, already recorded)
     (clinical_finding (snomed_concept "Pain in upper limb" "finding"))
-    (clinical_finding (snomed_concept "Chest pain" "finding"))
 
-    ;; Recent injury and severe pain/swelling or deformity: fracture likely
+    ;; Recent injury: fracture possible
     (clinical_finding (snomed_concept "Injury of upper extremity" "disorder") (qualifier (snomed_concept "Recent" "qualifier value")))
-    (clinical_finding (snomed_concept "Pain in upper limb" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
-    (clinical_finding (snomed_concept "Swelling of upper limb" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
-    (clinical_finding (snomed_concept "Deformity of upper limb" "finding"))
 
     ;; New sudden onset of weakness of arm: consider stroke or TIA
     (clinical_finding (snomed_concept "Muscle weakness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
   )
 )
+;; Arm red box bullet 2: "If recent injury and severe pain/swelling or deformity, fracture likely"
+(task
+  "Check for fracture after recent arm injury"
+  adult
+  (diagnosis (snomed_concept "Fracture of upper limb" "disorder") possible)
+  (check_for
+    (clinical_finding (snomed_concept "Pain in upper limb" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
+    (clinical_finding (snomed_concept "Swelling of upper limb" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
+    (clinical_finding (snomed_concept "Deformity of upper limb" "finding"))
+  )
+  ;; None of these: fracture improbable
+  rules_out_diagnosis
+)
+;; The approach's joint question and its site columns: each site opens its own column's question
 (task
   "Check for causes of arm or hand symptoms"
   adult
@@ -60,7 +94,7 @@
     (clinical_finding (finding_site (snomed_concept "Hand structure" "body structure")))
   )
   (check_for
-    ;; Joint warm/tender/swollen or unable to do all actions comfortably: joint problem likely
+    ;; Joint warm/tender/swollen or unable to do all actions comfortably: joint problem likely (-> 77)
     (clinical_finding (snomed_concept "Joint warm" "finding"))
     (clinical_finding (snomed_concept "Tenderness of joint" "finding"))
     (clinical_finding (snomed_concept "Joint swelling" "finding"))
@@ -69,20 +103,59 @@
     ;; Painful shoulder: referred pain likely
     (clinical_finding (snomed_concept "Pain of shoulder region" "finding"))
 
-    ;; Wrist/hand pain: intermittent, worse at night: carpal tunnel syndrome likely
+    ;; Wrist/hand pain (also opens the thumb column: the thumb is part of the hand)
+    (clinical_finding (snomed_concept "Pain of wrist region" "finding"))
+    (clinical_finding (snomed_concept "Hand pain" "finding"))
+
+    ;; Elbow pain
+    (clinical_finding (snomed_concept "Pain of elbow region" "finding"))
+  )
+)
+;; Column 2: "Wrist/hand pain: intermittent, worse at night, relieved by shaking": carpal tunnel syndrome likely
+(task
+  "Check for carpal tunnel syndrome in wrist or hand pain"
+  adult
+  (or (clinical_finding (snomed_concept "Pain of wrist region" "finding"))
+      (clinical_finding (snomed_concept "Hand pain" "finding")))
+  (check_for
     (clinical_finding (snomed_concept "Pain of wrist region" "finding") (qualifier (snomed_concept "Intermittent" "qualifier value")) (qualifier (snomed_concept "Night time" "qualifier value")))
     (clinical_finding (snomed_concept "Hand pain" "finding") (qualifier (snomed_concept "Intermittent" "qualifier value")) (qualifier (snomed_concept "Night time" "qualifier value")))
-
-    ;; Elbow pain with or after elbow flexion/extension: tennis or golfer's elbow likely
+  )
+)
+;; Column 3: "Elbow pain with or after elbow flexion/extension": tennis or golfer's elbow likely
+(task
+  "Check for tennis or golfer's elbow in elbow pain"
+  adult
+  (clinical_finding (snomed_concept "Pain of elbow region" "finding"))
+  (check_for
     (clinical_finding (snomed_concept "Pain provoked by movement" "finding") (finding_site (snomed_concept "Elbow region structure" "body structure")))
-
-    ;; Thumb pain worse with thumb/wrist movement or catching/locking of finger: tenosynovitis likely
+  )
+)
+;; Column 4: "Thumb pain: worse with thumb/wrist movement or catching/locking of finger": tenosynovitis likely
+(task
+  "Check for tenosynovitis in hand or wrist pain"
+  adult
+  (or (clinical_finding (snomed_concept "Pain of wrist region" "finding"))
+      (clinical_finding (snomed_concept "Hand pain" "finding")))
+  (check_for
     (clinical_finding (snomed_concept "Pain in thumb" "finding"))
     (clinical_finding (snomed_concept "Pain provoked by movement" "finding") (finding_site (snomed_concept "Thumb structure" "body structure")))
     (clinical_finding (snomed_concept "Pain provoked by movement" "finding") (finding_site (snomed_concept "Wrist region structure" "body structure")))
     (clinical_finding (snomed_concept "Joint catching" "finding") (finding_site (snomed_concept "Finger structure" "body structure")))
     (clinical_finding (snomed_concept "Locking of joint" "finding") (finding_site (snomed_concept "Finger structure" "body structure")))
   )
+)
+
+;; Neck pain: neck stiffness makes meningitis possible
+(system_diagnosis_rule
+  "Diagnose possible meningitis from neck pain with neck stiffness"
+  (diagnosis
+    (snomed_concept "Meningitis" "disorder")
+    possible
+  )
+  adult
+  (and (clinical_finding (snomed_concept "Neck pain" "finding"))
+       (clinical_finding (snomed_concept "Stiff neck" "finding")))
 )
 
 ;; Neck pain: meningitis likely
@@ -100,6 +173,17 @@
            (clinical_finding (snomed_concept "Acute confusion" "finding"))
            (clinical_finding (snomed_concept "Purpuric rash" "disorder"))
            (clinical_finding (snomed_concept "Erythematous rash" "disorder"))))
+)
+
+;; Arm or hand symptoms: a recent injury makes a fracture possible
+(system_diagnosis_rule
+  "Diagnose possible fracture of upper limb from recent arm injury"
+  (diagnosis
+    (snomed_concept "Fracture of upper limb" "disorder")
+    possible
+  )
+  adult
+  (clinical_finding (snomed_concept "Injury of upper extremity" "disorder") (qualifier (snomed_concept "Recent" "qualifier value")))
 )
 
 ;; Arm or hand symptoms: fracture likely

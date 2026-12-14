@@ -78,6 +78,13 @@ const CONSTIPATION_ATTRIBUTES = [
   attribute('Interprets', 'Bowel action', 'observable entity'),
 ]
 
+const OBSTIPATION_ATTRIBUTES = [
+  attribute('Finding site', 'Intestinal structure', 'body structure'),
+  attribute('Has interpretation', 'Altered', 'qualifier value'),
+  attribute('Interprets', 'Bowel action', 'observable entity'),
+  attribute('Interprets', 'Gastrointestinal tract function', 'observable entity'),
+]
+
 // From the seizure, concussion, HAART headache, meningitis and other headache rules
 const HEADACHE_QUALIFIERS = [
   qualifier('Chronic persistent'),
@@ -97,21 +104,23 @@ const SWELLING_QUALIFIERS = [
 describeParallel('db/models/patient_findings_with_modifiers.ts', () => {
   afterAll(() => db.destroy())
 
-  itParallel('Constipation requires an onset because a rule compares its onset against a duration', async () => {
+  // Page 60's "no stools or flatus for 24 hours" and page 42's strangulated hernia rules compare
+  // the onset of Obstipation (not Constipation) against 24 hours
+  itParallel('Obstipation requires an onset because a rule compares its onset against a duration', async () => {
     const finding = await insertFindingForTest(
-      '(clinical_finding (snomed_concept "Constipation" "finding"))',
+      '(clinical_finding (snomed_concept "Obstipation" "disorder"))',
     )
 
-    assertEquals(finding.displays.full, 'Constipation')
+    assertEquals(finding.displays.full, 'Obstipation')
     assertEquals(finding.onset_required, true)
     assertEquals(finding.relevant_qualifiers, [])
-    assertEquals(finding.predefined_attributes, CONSTIPATION_ATTRIBUTES)
+    assertEquals(finding.predefined_attributes, OBSTIPATION_ATTRIBUTES)
   })
 
-  itParallel('onset_required stays true for Constipation even once an onset has been recorded', async () => {
+  itParallel('onset_required stays true for Obstipation even once an onset has been recorded', async () => {
     const finding = await insertFindingForTest(`
       (clinical_finding
-        (snomed_concept "Constipation" "finding")
+        (snomed_concept "Obstipation" "disorder")
         (event (snomed_concept "Time of onset" "observable entity") "2025-12-28 19:51:18-05"))
     `)
 
@@ -119,23 +128,33 @@ describeParallel('db/models/patient_findings_with_modifiers.ts', () => {
     assertEquals(finding.attributes.map((a) => a.displays.finding), ['Time of onset'])
   })
 
-  itParallel('a descendant of Constipation inherits onset_required but reports its own predefined attributes', async () => {
+  // Page 58 compares the onset of Diarrhea against 2 weeks
+  itParallel('a descendant of Diarrhea inherits onset_required but reports its own predefined attributes', async () => {
     const finding = await insertFindingForTest(
-      '(clinical_finding (snomed_concept "Chronic constipation" "disorder"))',
+      '(clinical_finding (snomed_concept "Acute diarrhea" "disorder"))',
     )
 
     assertEquals(finding.onset_required, true)
-    assertEquals(finding.relevant_qualifiers, [])
+    assertEquals(finding.relevant_qualifiers, [qualifier('Watery')])
     assertEquals(finding.predefined_attributes, [
-      attribute('Clinical course', 'Chronic', 'qualifier value'),
       attribute('Finding site', 'Intestinal structure', 'body structure'),
       attribute('Has interpretation', 'Altered', 'qualifier value'),
       attribute('Interprets', 'Bowel action', 'observable entity'),
-      attribute('Interprets', 'Gastrointestinal tract function', 'observable entity'),
     ])
   })
 
-  itParallel('an ancestor of Constipation does not require an onset', async () => {
+  itParallel('Constipation, an ancestor of Obstipation, does not require an onset', async () => {
+    const finding = await insertFindingForTest(
+      '(clinical_finding (snomed_concept "Constipation" "finding"))',
+    )
+
+    assertEquals(finding.displays.full, 'Constipation')
+    assertEquals(finding.onset_required, false)
+    assertEquals(finding.relevant_qualifiers, [])
+    assertEquals(finding.predefined_attributes, CONSTIPATION_ATTRIBUTES)
+  })
+
+  itParallel('a more distant ancestor of Obstipation does not require an onset either', async () => {
     const finding = await insertFindingForTest(
       '(clinical_finding (snomed_concept "Altered bowel function" "finding"))',
     )
@@ -146,7 +165,7 @@ describeParallel('db/models/patient_findings_with_modifiers.ts', () => {
     assertEquals(finding.predefined_attributes, CONSTIPATION_ATTRIBUTES)
   })
 
-  itParallel('Unable to break wind requires an onset without sharing any ancestry with Constipation below Clinical finding', async () => {
+  itParallel('Unable to break wind requires an onset through its own rule, not through ancestry shared with Obstipation', async () => {
     const finding = await insertFindingForTest(
       '(clinical_finding (snomed_concept "Unable to break wind" "finding"))',
     )

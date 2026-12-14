@@ -154,10 +154,11 @@ describeParallel('no_finding tagging by insertManyNegative', () => {
   */
   describeParallel("a No's qualifiers and attributes", () => {
     const RECURRENT = '(qualifier (snomed_concept "Recurrent" "qualifier value"))'
-    const SWELLING = '(snomed_concept "Swelling" "finding")'
+    const TENDERNESS = '(snomed_concept "Tenderness" "finding")'
     const site = (name: string) => `(attribute (snomed_concept "Finding site" "attribute") (snomed_concept "${name}" "body structure"))`
     const noRecurrentCough = () => seededDueTo(`(no (finding (snomed_concept "Clinical finding" "finding") ${COUGH} ${RECURRENT}))`)
-    const noSwellingOfTongue = () => seededDueTo(`(no (finding (snomed_concept "Clinical finding" "finding") ${SWELLING} ${site('Tongue structure')}))`)
+    // Page 47 (headache): no tenderness over the forehead or cheeks
+    const noTendernessOfForehead = () => seededDueTo(`(no (finding (snomed_concept "Clinical finding" "finding") ${TENDERNESS} ${site('Forehead structure')}))`)
 
     itParallel('T4: a bare No satisfies a qualified clause', async () => {
       const due_to = await noRecurrentCough()
@@ -178,10 +179,10 @@ describeParallel('no_finding tagging by insertManyNegative', () => {
     })
 
     itParallel('T5b: a bare No satisfies a clause with a finding site, a No at another site does not', async () => {
-      const due_to = await noSwellingOfTongue()
-      const bare = await recordNo(`(no (clinical_finding ${SWELLING}))`)
-      const lip = await recordNo(`(no (clinical_finding ${SWELLING} ${site('Lip structure')}))`)
-      assertEquals({ bare: bare.has(due_to), lip: lip.has(due_to) }, { bare: true, lip: false })
+      const due_to = await noTendernessOfForehead()
+      const bare = await recordNo(`(no (clinical_finding ${TENDERNESS}))`)
+      const cheek = await recordNo(`(no (clinical_finding ${TENDERNESS} ${site('Cheek structure')}))`)
+      assertEquals({ bare: bare.has(due_to), cheek: cheek.has(due_to) }, { bare: true, cheek: false })
     })
 
     itParallel('T5c: Self reported does not stop a No satisfying a clause', async () => {

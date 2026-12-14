@@ -2,15 +2,22 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** Two open tasks asked 13 and 14 items. Now:
+  - **Anaphylaxis → page 28.** The red-box task asks only unable to open mouth and sudden
+    face/tongue swelling (3 items). The swelling alone makes anaphylaxis `possible`; page 28's
+    `Check for anaphylaxis` asks the features and exposures, and its probable and Urgent rules
+    decide. Page 52's 10 feature/exposure items and its anaphylaxis Urgent rule are removed, as on
+    pages 49, 53 and 82.
+  - **Approach columns:** the first task asks each column's examination finding (6 items); a Yes
+    opens that column's follow-up: white patches → difficult/painful swallowing (oesophageal
+    candida); cracked corners → perioral crusts, blisters, severe itch (impetigo, contact
+    dermatitis); dry mouth → thirst, urinary frequency, weight loss (diabetes).
+- **Less often since 2026-12-13:** page 52's own Urgent rule for "sudden face/tongue swelling and
+  any of …" is gone. Urgency now needs page 28's probable anaphylaxis (an exposure plus two symptom
+  groups, or an exposure to a known allergen). Page 28's check task doesn't ask about **wheeze**,
+  which this red box lists.
 - **Presenting complaint** is `(clinical_finding (snomed_concept "Mouth symptoms" "finding"))`. It is
   not a recorded common symptom or warning sign, so the tasks only fire when it is recorded.
-- **Red box bullet 2 (sudden face/tongue swelling and any of …, check for anaphylaxis 28)** is
-  encoded twice: as an Urgent criterion, because it sits inside "Give urgent attention … any of" with
-  "Refer urgently", and as a `possible` anaphylaxis rule, so that page 28's check is prompted. Swelling forms
-  match page 20 exactly (Swelling + face/tongue site + Sudden onset).
-- **BP < 90/60** is read as systolic < 90 or diastolic < 60 (Will's convention).
-- **"Exposure to possible allergen¹"** uses footnote 1: exposure to Drug or medicament, exposure to
-  Food (in general, as the footnote says), Insect bite - wound, Insect sting.
 - **"X likely" columns → probable rules:** oral thrush (white patches on oral mucosa), herpes simplex
   (blister on lip or in oral cavity), aphthous ulcer (ulcer of mouth), angular cheilitis (fissure at
   angle of mouth).
@@ -34,8 +41,6 @@
   available, so the herpes simplex and aphthous ulcer rules fire more often than the page intends (any
   lip/oral blister; any mouth ulcer).
 - **"Red"** in "red, cracked corners of mouth": only the fissure at the angle of the mouth is encoded.
-- **"Within the past few hours"** (footnote 1) is not modelled; exposures recorded in the encounter
-  count as recent, as on page 20.
 - Pointers with no criteria (abacavir hypersensitivity 131, swelling of lips 49, gum or tooth problem 54,
   runny or blocked nose 51, palliative care 191) and all treatment, testing and advice text are not
   encoded.
@@ -68,8 +73,9 @@
 - Is `Mouth symptoms` the right complaint concept for intake, or should a specific finding (e.g. sore
   mouth) be recorded?
 
-- Should the anaphylaxis bullet in the red box make the patient Urgent on this page, or only redirect to
-  page 28 (where anaphylaxis is already Urgent)?
+- Since 2026-12-13 the anaphylaxis bullet only redirects to page 28 (where probable anaphylaxis is
+  Urgent). Is it acceptable that sudden swelling with one feature but no known exposure is no
+  longer Urgent from this page?
 - Is "very itchy" well expressed as Itching + Severe?
 - Does "thirst, urinary frequency, weight loss" mean any one or all three?
 - Should oesophageal candida need oral white patches, or is difficulty/pain on swallowing enough?

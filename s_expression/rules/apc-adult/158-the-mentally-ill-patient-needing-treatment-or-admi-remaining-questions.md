@@ -2,6 +2,8 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13): unchanged.** The one task asks the four red-box risks
+  (4 items), each a stand-alone urgent sign, and the page names no diagnosis to gate on.
 - **Risk findings, not events.** The red box gives urgent attention when "a delay in referral *may
   lead to*" harm, so its items are encoded as risk findings: `At increased risk of self-injurious
   behavior`, `At increased risk for suicide`, `High risk of harm to others`, `At increased risk for

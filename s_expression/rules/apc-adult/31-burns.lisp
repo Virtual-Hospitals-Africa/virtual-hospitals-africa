@@ -1,20 +1,70 @@
 ;; Page 31 - Burns
+;; Red box: "Give urgent attention to the patient with burn/s and any of: ...". Each bullet is a
+;; stand-alone urgent sign, so the burn opens short themed lists rather than one long one:
+;;   urgent features (below), burn sites, inhalation injury signs, and burn extent (asked only for a
+;;   partial thickness burn, the only bullet that needs % TBSA).
+;; Already recorded, so not asked here: Burn of face and Chemical burn (adult warning signs),
+;; Dyspnea (common symptom), SpO2, temperature and SBP (vitals). Shock comes from page 30's
+;; "Diagnose probable shock in the injured patient" (Burn is a Traumatic injury).
 (task
   "Check for urgent burn features"
   adult
   (clinical_finding (snomed_concept "Burn" "disorder"))
   (check_for
-    ;; Level of consciousness
+    ;; Drowsy or confused
     (clinical_finding (snomed_concept "Drowsy" "finding"))
     (clinical_finding (snomed_concept "Clouded consciousness" "finding"))
 
-    ;; Type and depth of burn
+    ;; Electrical burn (chemical burn is a warning sign)
     (clinical_finding (snomed_concept "Electrical burn" "disorder"))
-    (clinical_finding (snomed_concept "Chemical burn" "disorder"))
+
+    ;; Depth: full thickness burn; partial thickness burn opens the % TBSA question
     (clinical_finding (snomed_concept "Full thickness burn" "disorder"))
     (clinical_finding (snomed_concept "Partial thickness burn" "disorder"))
 
-    ;; Extent of burn (% TBSA, SNOMED bands of 10% or more)
+    ;; Other injury (Burn is_a Traumatic injury, so burn records are excluded)
+    (clinical_finding (snomed_concept "Traumatic injury" "disorder") (excluding (clinical_finding (snomed_concept "Burn" "disorder"))))
+
+    ;; Approach box: cigarette burns, consider abuse 33 and self-harm 34
+    (clinical_finding (snomed_concept "Cigarette burn" "disorder"))
+  )
+)
+(task
+  "Check burn sites"
+  adult
+  (clinical_finding (snomed_concept "Burn" "disorder"))
+  (check_for
+    ;; Circumferential burn of chest/limbs
+    (clinical_finding (snomed_concept "Burn of chest wall" "disorder") (qualifier (snomed_concept "Circumferential" "qualifier value")))
+    (clinical_finding (snomed_concept "Burn of upper limb" "disorder") (qualifier (snomed_concept "Circumferential" "qualifier value")))
+    (clinical_finding (snomed_concept "Burn of lower limb" "disorder") (qualifier (snomed_concept "Circumferential" "qualifier value")))
+
+    ;; Burn to (face,) hand/foot, genitals, joint. Face burn is a warning sign.
+    (clinical_finding (snomed_concept "Burn of hand" "disorder"))
+    (clinical_finding (snomed_concept "Burn of foot" "disorder"))
+    (clinical_finding (snomed_concept "Burn of genitalia" "disorder"))
+    (clinical_finding (snomed_concept "Burn" "disorder") (finding_site (snomed_concept "Joint structure" "body structure")))
+  )
+)
+(task
+  "Check for inhalation injury in burns"
+  adult
+  (clinical_finding (snomed_concept "Burn" "disorder"))
+  (check_for
+    ;; Inhalation injury likely (burns to face/neck, difficulty breathing, hoarse voice, stridor or
+    ;; black sputum). Face burn is a warning sign and difficulty breathing a common symptom.
+    (clinical_finding (snomed_concept "Burn of neck" "disorder"))
+    (clinical_finding (snomed_concept "Hoarse" "finding"))
+    (clinical_finding (snomed_concept "Stridor" "finding"))
+    (clinical_finding (snomed_concept "Finding of color of sputum" "finding") (qualifier (snomed_concept "Black color" "qualifier value")))
+  )
+)
+(task
+  "Check burn extent in partial thickness burn"
+  adult
+  (clinical_finding (snomed_concept "Partial thickness burn" "disorder"))
+  (check_for
+    ;; Partial thickness burn > 10% TBSA (SNOMED bands of 10% or more)
     (clinical_finding (snomed_concept "Burn any degree involving 10-19 percent of body surface" "disorder"))
     (clinical_finding (snomed_concept "Burn any degree involving 20-29 percent of body surface" "disorder"))
     (clinical_finding (snomed_concept "Burn any degree involving 30-39 percent of body surface" "disorder"))
@@ -24,33 +74,6 @@
     (clinical_finding (snomed_concept "Burn any degree involving 70-79 percent of body surface" "disorder"))
     (clinical_finding (snomed_concept "Burn any degree involving 80-89 percent of body surface" "disorder"))
     (clinical_finding (snomed_concept "Burn any degree involving 90 percent OR more of body surface" "disorder"))
-    (clinical_finding (snomed_concept "Over 70 percent body burnt" "disorder"))
-
-    ;; Site of burn
-    (clinical_finding (snomed_concept "Burn of chest wall" "disorder") (qualifier (snomed_concept "Circumferential" "qualifier value")))
-    (clinical_finding (snomed_concept "Burn of upper limb" "disorder") (qualifier (snomed_concept "Circumferential" "qualifier value")))
-    (clinical_finding (snomed_concept "Burn of lower limb" "disorder") (qualifier (snomed_concept "Circumferential" "qualifier value")))
-    (clinical_finding (snomed_concept "Burn of face" "disorder"))
-    (clinical_finding (snomed_concept "Burn of hand" "disorder"))
-    (clinical_finding (snomed_concept "Burn of foot" "disorder"))
-    (clinical_finding (snomed_concept "Burn of genitalia" "disorder"))
-    (clinical_finding (snomed_concept "Burn" "disorder") (finding_site (snomed_concept "Joint structure" "body structure")))
-    (clinical_finding (snomed_concept "Burn of neck" "disorder"))
-
-    ;; Inhalation injury
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
-    (clinical_finding (snomed_concept "Hoarse" "finding"))
-    (clinical_finding (snomed_concept "Stridor" "finding"))
-    (clinical_finding (snomed_concept "Finding of color of sputum" "finding") (qualifier (snomed_concept "Black color" "qualifier value")))
-
-    ;; Shock
-    (clinical_finding (snomed_concept "Shock" "disorder"))
-
-    ;; Other injury (Burn is_a Traumatic injury, so burn records are excluded)
-    (clinical_finding (snomed_concept "Traumatic injury" "disorder") (excluding (clinical_finding (snomed_concept "Burn" "disorder"))))
-
-    ;; Abuse or self-harm
-    (clinical_finding (snomed_concept "Cigarette burn" "disorder"))
   )
 )
 (system_diagnosis_rule
@@ -64,7 +87,7 @@
     (clinical_finding (snomed_concept "Burn" "disorder"))
     (or (clinical_finding (snomed_concept "Burn of face" "disorder"))
         (clinical_finding (snomed_concept "Burn of neck" "disorder"))
-        (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
+        (clinical_finding (snomed_concept "Dyspnea" "finding"))
         (clinical_finding (snomed_concept "Hoarse" "finding"))
         (clinical_finding (snomed_concept "Stridor" "finding"))
         (clinical_finding (snomed_concept "Finding of color of sputum" "finding") (qualifier (snomed_concept "Black color" "qualifier value")))
@@ -120,6 +143,7 @@
   )
 )
 
+;; Chemical burn is the adult "Burn Chemical" warning sign, recorded at triage
 (system_priority_evaluation
   "Urgent: burns with chemical burn"
   adult
@@ -141,7 +165,7 @@
 )
 
 (system_priority_evaluation
-  "Urgent: burns with partial thickness burn and burn any degree involving 10-19 percent of body surface …"
+  "Urgent: burns with partial thickness burn over 10% TBSA"
   adult
   Urgent
   (and
@@ -156,7 +180,6 @@
         (clinical_finding (snomed_concept "Burn any degree involving 70-79 percent of body surface" "disorder"))
         (clinical_finding (snomed_concept "Burn any degree involving 80-89 percent of body surface" "disorder"))
         (clinical_finding (snomed_concept "Burn any degree involving 90 percent OR more of body surface" "disorder"))
-        (clinical_finding (snomed_concept "Over 70 percent body burnt" "disorder"))
     )
   )
 )
@@ -201,6 +224,7 @@
   )
 )
 
+;; Burn of face is the adult "Burn Facial" warning sign, recorded at triage
 (system_priority_evaluation
   "Urgent: burns with burn of face"
   adult
@@ -271,13 +295,14 @@
   )
 )
 
+;; Shock (footnote 1): page 30 diagnoses probable shock in any injured patient, burns included
 (system_priority_evaluation
   "Urgent: burns with shock"
   adult
   Urgent
   (and
     (clinical_finding (snomed_concept "Burn" "disorder"))
-    (clinical_finding (snomed_concept "Shock" "disorder"))
+    (active (condition (snomed_concept "Shock" "disorder")))
   )
 )
 

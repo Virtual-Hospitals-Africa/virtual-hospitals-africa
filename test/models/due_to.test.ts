@@ -12,10 +12,10 @@ import { nameAndCategorySnomedConceptBase } from '../../db/models/s_expression.t
 import type { Lang } from '../../shared/s_expression_schemas.ts'
 import { ATTRIBUTE, CLINICAL_FINDING, FINDING_SITE } from '../../shared/snomed_concepts.ts'
 
-// Seeded via the system_priority_evaluation "Urgent: constipation lasting over
-// 24 hours with abdominal pain"
-const CONSTIPATION_ONSET_S_EXPRESSION =
-  `(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Constipation" "finding"))) (time_ago 24 hours))`
+// Seeded via the system_priority_evaluation "Urgent: constipation with no stools or flatus for
+// 24 hours" (page 60) and the strangulated groin hernia rules (page 42)
+const OBSTIPATION_ONSET_S_EXPRESSION =
+  `(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hours))`
 
 const BITE_WOUND_S_EXPRESSION = normalForm('(clinical_finding (snomed_concept "Bite - wound" "disorder"))')
 
@@ -78,11 +78,11 @@ describeParallel('due_to tagging and tables', () => {
     itParallel('tags a finding whose onset event satisfies an event_time_comparison due_to', async () => {
       const satisfying = await insertFindingAndReadSatisfiedDueTos(
         db,
-        `(clinical_finding (snomed_concept "Constipation" "finding") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(48)}"))`,
+        `(clinical_finding (snomed_concept "Obstipation" "disorder") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(48)}"))`,
       )
       assert(
-        satisfying.some((row) => row.s_expression === CONSTIPATION_ONSET_S_EXPRESSION),
-        `Constipation with onset 48 hours ago should satisfy ${CONSTIPATION_ONSET_S_EXPRESSION}, but only satisfied:\n${
+        satisfying.some((row) => row.s_expression === OBSTIPATION_ONSET_S_EXPRESSION),
+        `Obstipation with onset 48 hours ago should satisfy ${OBSTIPATION_ONSET_S_EXPRESSION}, but only satisfied:\n${
           satisfying.map((row) => row.s_expression).join('\n')
         }`,
       )
@@ -91,11 +91,11 @@ describeParallel('due_to tagging and tables', () => {
     itParallel('does not tag a finding whose onset event falls outside the compared range', async () => {
       const satisfying = await insertFindingAndReadSatisfiedDueTos(
         db,
-        `(clinical_finding (snomed_concept "Constipation" "finding") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(1)}"))`,
+        `(clinical_finding (snomed_concept "Obstipation" "disorder") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(1)}"))`,
       )
       assert(
-        satisfying.every((row) => row.s_expression !== CONSTIPATION_ONSET_S_EXPRESSION),
-        `Constipation with onset 1 hour ago should not satisfy ${CONSTIPATION_ONSET_S_EXPRESSION}`,
+        satisfying.every((row) => row.s_expression !== OBSTIPATION_ONSET_S_EXPRESSION),
+        `Obstipation with onset 1 hour ago should not satisfy ${OBSTIPATION_ONSET_S_EXPRESSION}`,
       )
     })
 
@@ -105,8 +105,8 @@ describeParallel('due_to tagging and tables', () => {
         `(clinical_finding (snomed_concept "Common cold" "disorder") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(48)}"))`,
       )
       assert(
-        satisfying.every((row) => row.s_expression !== CONSTIPATION_ONSET_S_EXPRESSION),
-        `Common cold should not satisfy ${CONSTIPATION_ONSET_S_EXPRESSION}`,
+        satisfying.every((row) => row.s_expression !== OBSTIPATION_ONSET_S_EXPRESSION),
+        `Common cold should not satisfy ${OBSTIPATION_ONSET_S_EXPRESSION}`,
       )
     })
   })

@@ -34,6 +34,21 @@ flowchart TD
     P --> A5["Both eyes watery and itchy → allergic conjunctivitis likely 48"]
 ```
 
+How the "Other allergy" row is asked (2026-12-13): one key finding per bullet first, then the
+rest of a bullet only when its key finding is present.
+
+```mermaid
+flowchart TD
+    P["History of anaphylaxis"] --> G["Ask: recurrent cough / wheeze / tight chest / difficulty breathing,<br/>itchy skin, recurrent sneezing, itchy nose, blocked nose, itchy eyes"]
+    G -- "any recurrent chest symptom" --> AS["Asthma possible"]
+    G -- "itchy skin" --> SK["Ask: scaly skin at wrists / ankles / inside elbows / behind knees,<br/>dry skin, sudden wheals"]
+    SK -- "scaly patch + dry skin" --> EC["Eczema likely"]
+    SK -- "sudden wheals" --> UR["Urticaria likely"]
+    G -- "nose symptom (or runny nose, a common symptom) > 4 weeks" --> AR["Allergic rhinitis likely"]
+    G -- "itchy eyes" --> EY["Ask: watery eyes"]
+    EY -- Yes --> AC["Allergic conjunctivitis likely"]
+```
+
 ## Decision nodes → rules
 
 | Node | Modelled as | Rule |
@@ -48,9 +63,11 @@ flowchart TD
 | A1 exclude asthma | Previous anaphylaxis **and** any recurrent cough / wheeze / tight chest / difficulty breathing | `Diagnose possible asthma in previous anaphylaxis` |
 | A2 eczema likely | Previous anaphylaxis **and** scaly skin at wrist/ankle/cubital fossa/popliteal fossa **and** dry skin **and** itchy skin | `Diagnose probable eczema in previous anaphylaxis` |
 | A3 urticaria likely | Previous anaphylaxis **and** sudden-onset wheal **and** itchy skin | `Diagnose probable urticaria in previous anaphylaxis` |
-| A4 allergic rhinitis likely | Previous anaphylaxis **and** any of recurrent sneezing / itchy nose / nasal discharge / nasal congestion with onset > 4 weeks ago | `Diagnose probable allergic rhinitis in previous anaphylaxis` |
+| A4 allergic rhinitis likely | Previous anaphylaxis **and** any of recurrent sneezing / itchy nose / nasal discharge / nasal congestion, **and** one of them with onset > 4 weeks ago | `Diagnose probable allergic rhinitis in previous anaphylaxis` |
 | A5 allergic conjunctivitis likely | Previous anaphylaxis **and** watery eye **and** itching of both eyes | `Diagnose probable allergic conjunctivitis in previous anaphylaxis` |
-| Findings for A1–A5 | Checked for when history of anaphylaxis is recorded | `Assess the patient with previous anaphylaxis for other allergy` |
+| Key finding of each bullet | When history of anaphylaxis is recorded: recurrent cough / wheeze / tight chest / difficulty breathing, itchy skin, recurrent sneezing, itchy nose, blocked nose, itchy eyes (9). Runny nose is a common symptom, already recorded | `Assess the patient with previous anaphylaxis for other allergy` |
+| A2/A3 follow-up | Opened by previous anaphylaxis **and** itchy skin: scaly skin at the four sites, dry skin, sudden wheals | `Check itchy skin for eczema or urticaria in previous anaphylaxis` |
+| A5 follow-up | Opened by previous anaphylaxis **and** itchy eyes: watery eye | `Check itchy eyes for allergic conjunctivitis in previous anaphylaxis` |
 
 ## Notes
 

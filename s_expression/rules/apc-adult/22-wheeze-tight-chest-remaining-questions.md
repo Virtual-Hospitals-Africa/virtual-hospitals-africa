@@ -2,6 +2,18 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The open task went from 21 items to 8: the five red-box
+  severity signs, plus one key finding for each bullet above the red box.
+  - **Anaphylaxis:** sudden wheeze/tight chest → possible anaphylaxis → page 28's `Check for
+    anaphylaxis` (features and allergen exposure, `rules_out_diagnosis`), probable rule and Urgent
+    rule. The 14 feature/allergen items and the page's own feature list are gone from this page.
+    **Fires more often** as `possible` (sudden wheeze/tight chest alone, before any feature is
+    known), and is cleared when page 28's questions are all answered No. Page 28 asks the food
+    allergens one by one (fish, milk, egg, peanut, tree nut) rather than `Food`.
+  - **Heart failure:** `Orthopnea` → possible heart failure → page 23's `Check for heart failure`
+    (leg swelling) and probable rule. This page's probable heart failure rule was removed (page 23's
+    is the same orthopnoea + leg swelling, without the complaint, which page 23's rule does not
+    need).
 - **Complaint.** "Wheeze/tight chest" is `(or Wheezing Tight chest)`. Neither concept is a recorded
   common symptom or warning sign, so the rules fire only once one of them is recorded (for example
   from another page's `check_for`).
@@ -28,11 +40,9 @@
   strict comparisons.
 - **"Check for anaphylaxis 28"** is read as "suspect anaphylaxis" → `possible` anaphylaxis
   (`Diagnose possible anaphylaxis from sudden wheeze/tight chest`). "Sudden" is the `Sudden onset`
-  qualifier on the complaint. The listed features, and the footnote-1 allergens (medication, food,
-  insect bite/sting), are added to the `check_for` so the rule can fire. BP < 90/60 is systolic < 90
-  or diastolic < 60.
-- **Heart failure likely** → `probable` Heart failure from complaint **and** `Orthopnea`
-  ("difficulty breathing worse on lying flat") **and** `Leg swelling symptom`.
+  qualifier on the complaint. The listed features are asked by page 28 (see above).
+- **Heart failure likely** → `probable` Heart failure from `Orthopnea` ("difficulty breathing worse
+  on lying flat") **and** `Leg swelling symptom`, on page 23.
 - No shock definition is involved on this page.
 
 ## Could not model
@@ -71,13 +81,11 @@
 - Is **Emergency** right for the life-threatening tier, or is "Very urgent" intended?
 - Should "patient ≥ 50 years with first episode of wheeze/tight chest" be added once the language can
   compare age? Until then, should a `possible` heart failure on first episode alone be added instead?
-- Is reading "check for anaphylaxis" as a `possible` anaphylaxis diagnosis acceptable, given that
-  any single feature (e.g. vomiting) with sudden wheeze makes it fire?
+- Is reading "check for anaphylaxis" as a `possible` anaphylaxis diagnosis on sudden wheeze/tight
+  chest alone acceptable? Page 28's questions then decide, and clear it if all are No.
 - Silent chest relies on a recorded "no wheeze". Is a health worker expected to mark wheeze absent
   when a patient presents with tight chest?
 - Silent chest: should it be recorded as absent breath sounds (the usual clinical meaning) rather
   than "tight chest but no wheeze"? (The page's own parenthesis was encoded.)
-- Is `Food` (substance) as the exposure agent acceptable, or should the page-20 food list (peanut,
-  tree nut, egg, milk, fish) be repeated here?
 - Should the anaphylaxis and heart-failure rules also be anchored to `Dyspnea`, since many wheezy
   patients will be recorded only as short of breath?

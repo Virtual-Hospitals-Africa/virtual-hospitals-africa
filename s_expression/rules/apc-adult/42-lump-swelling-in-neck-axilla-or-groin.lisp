@@ -1,4 +1,7 @@
 ;; Page 42 - Lump/swelling in neck, axilla or groin
+;; See 42-lump-swelling-in-neck-axilla-or-groin-flowchart.md. The first task asks where the lump is
+;; (and the two "above" discriminators that apply to every site); each site then opens its own
+;; questions, and a likely hernia opens the red box's incarceration questions.
 (task
   "Check for causes of lump/swelling in neck, axilla or groin"
   adult
@@ -7,59 +10,69 @@
     (clinical_finding (snomed_concept "Mass of neck" "finding"))
     (clinical_finding (snomed_concept "Mass of axilla" "finding"))
     (clinical_finding (snomed_concept "Groin mass" "finding"))
+
+    ;; If lump on the skin -> 89
     (clinical_finding (snomed_concept "Mass of skin" "finding"))
 
-    (clinical_finding (snomed_concept "Thyroid gland moves with swallowing" "finding"))
-    (clinical_finding (snomed_concept "Cough impulse of mass present" "finding"))
-
+    ;; Hidradenitis suppurativa: recurrent abscesses (the sites and pain are asked on a Yes)
     (clinical_finding (snomed_concept "Recurrent abscess" "disorder"))
-    (clinical_finding (snomed_concept "Abscess of axilla" "disorder"))
-    (clinical_finding (snomed_concept "Abscess of groin" "disorder"))
-    (clinical_finding (snomed_concept "Abscess of perineum" "disorder"))
-    (clinical_finding (snomed_concept "Pain in axilla" "finding"))
-    (clinical_finding (snomed_concept "Inguinal pain" "finding"))
-    (clinical_finding (snomed_concept "Perineal pain" "finding"))
   )
 )
-;; Page 42 - Red box: lump/swelling in groin
+;; Thyroid mass likely if lump in neck that moves up when patient swallows
 (task
-  "Check for urgent lump/swelling in groin conditions"
+  "Check for thyroid mass in lump in neck"
+  adult
+  (clinical_finding (snomed_concept "Mass of neck" "finding"))
+  (check_for
+    (clinical_finding (snomed_concept "Thyroid gland moves with swallowing" "finding"))
+  )
+)
+;; Lump in groin: inguinal hernia (gets bigger when coughing) and red-box pulsating lump
+(task
+  "Check for hernia or aneurysm in lump in groin"
   adult
   (clinical_finding (snomed_concept "Groin mass" "finding"))
   (check_for
     (clinical_finding (snomed_concept "Cough impulse of mass present" "finding"))
-    (clinical_finding (snomed_concept "Severe pain" "finding"))
-    (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-    (clinical_finding (snomed_concept "Constipation" "finding"))
-    (clinical_finding (snomed_concept "Unable to break wind" "finding"))
-    (clinical_finding (snomed_concept "Groin mass" "finding") (qualifier (snomed_concept "Irreducible" "qualifier value")))
-
+    ;; Pulsating lump: aneurysm likely
     (clinical_finding (snomed_concept "Groin mass" "finding") (qualifier (snomed_concept "Pulsatile" "qualifier value")))
   )
 )
-;; Page 42 - Lymphadenopathy work-up: consider mpox
+;; Red box: a groin lump that gets bigger (inguinal hernia likely) and any of severe pain, vomiting
+;; (a common symptom), no stools or flatus for 24 hours, or cannot be reduced
 (task
-  "Check for mpox features in lymphadenopathy (lump in neck, axilla or groin)"
+  "Check for incarcerated or strangulated inguinal hernia"
+  adult
+  (active (condition (snomed_concept "Inguinal hernia" "disorder")))
+  (check_for
+    (clinical_finding (snomed_concept "Severe pain" "finding"))
+    (clinical_finding (snomed_concept "Obstipation" "disorder"))
+    (clinical_finding (snomed_concept "Groin mass" "finding") (qualifier (snomed_concept "Irreducible" "qualifier value")))
+  )
+)
+;; Recurrent abscess = Yes: is it a painful abscess in axilla, groin or perineum?
+(task
+  "Check for painful abscesses in axilla, groin or perineum"
+  adult
+  (and (clinical_finding (snomed_concept "Mass of body region" "finding"))
+       (clinical_finding (snomed_concept "Recurrent abscess" "disorder")))
+  (check_for
+    (clinical_finding (snomed_concept "Abscess of axilla" "disorder"))
+    (clinical_finding (snomed_concept "Pain in axilla" "finding"))
+    (clinical_finding (snomed_concept "Abscess of groin" "disorder"))
+    (clinical_finding (snomed_concept "Inguinal pain" "finding"))
+    (clinical_finding (snomed_concept "Abscess of perineum" "disorder"))
+    (clinical_finding (snomed_concept "Perineal pain" "finding"))
+  )
+)
+;; Lymphadenopathy work-up: "If contact with a probable/confirmed mpox case ... consider mpox 40".
+;; Only the contact is asked: page 40 suspects mpox on contact alone and asks the rest.
+(task
+  "Check for mpox contact in lymphadenopathy (lump in neck, axilla or groin)"
   adult
   (active (condition (snomed_concept "Lymphadenopathy" "disorder")))
   (check_for
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Monkeypox virus" "organism"))
-
-    (clinical_finding (snomed_concept "Eruption" "morphologic abnormality"))
-    (clinical_finding (snomed_concept "Skin lesion" "disorder"))
-    (clinical_finding (snomed_concept "Lesion of genitalia" "disorder"))
-    (clinical_finding (snomed_concept "Skin lesion" "disorder") (finding_site (snomed_concept "Anal structure" "body structure")))
-    (clinical_finding (snomed_concept "Lesion of rectum" "disorder"))
-    (clinical_finding (snomed_concept "Oral lesion" "disorder"))
-    (clinical_finding (snomed_concept "Lesion of eye" "disorder"))
-
-    (clinical_finding (snomed_concept "Headache" "finding"))
-    (clinical_finding (snomed_concept "Backache" "finding"))
-    (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
-    (clinical_finding (snomed_concept "Fatigue" "finding"))
-    (clinical_finding (snomed_concept "Sore throat" "finding"))
-    (clinical_finding (snomed_concept "Nasal congestion" "finding"))
-    (clinical_finding (snomed_concept "Cough" "finding"))
   )
 )
 ;; Page 42 - Red box: incarcerated/strangulated inguinal hernia likely
@@ -78,8 +91,8 @@
       (clinical_finding (snomed_concept "Severe pain" "finding"))
       (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
       ;; "no stools or flatus/wind for past 24 hours"
-      (and (>= (onset (clinical_finding (snomed_concept "Constipation" "finding"))) (time_ago 24 hours))
-           (>= (onset (clinical_finding (snomed_concept "Unable to break wind" "finding"))) (time_ago 24 hours)))
+      (and (clinical_finding (snomed_concept "Obstipation" "disorder"))
+           (>= (onset (clinical_finding (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hours)))
       (clinical_finding (snomed_concept "Groin mass" "finding") (qualifier (snomed_concept "Irreducible" "qualifier value")))
     )
   )
@@ -97,8 +110,8 @@
     (or
       (clinical_finding (snomed_concept "Severe pain" "finding"))
       (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-      (and (>= (onset (clinical_finding (snomed_concept "Constipation" "finding"))) (time_ago 24 hours))
-           (>= (onset (clinical_finding (snomed_concept "Unable to break wind" "finding"))) (time_ago 24 hours)))
+      (and (clinical_finding (snomed_concept "Obstipation" "disorder"))
+           (>= (onset (clinical_finding (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hours)))
       (clinical_finding (snomed_concept "Groin mass" "finding") (qualifier (snomed_concept "Irreducible" "qualifier value")))
     )
   )
@@ -164,20 +177,22 @@
     probable
   )
   adult
+  ;; "If none of above": not on the skin, not hidradenitis, and for each site not the site's own
+  ;; cause (thyroid for the neck, hernia for the groin)
   (and
-    (or
-      (clinical_finding (snomed_concept "Mass of neck" "finding"))
-      (clinical_finding (snomed_concept "Mass of axilla" "finding"))
-      (clinical_finding (snomed_concept "Groin mass" "finding"))
-    )
-    ;; "If none of above": not on the skin, not thyroid, not hernia, not hidradenitis
     (no (clinical_finding (snomed_concept "Mass of skin" "finding")))
-    (no (clinical_finding (snomed_concept "Thyroid gland moves with swallowing" "finding")))
-    (no (clinical_finding (snomed_concept "Cough impulse of mass present" "finding")))
     (no (clinical_finding (snomed_concept "Recurrent abscess" "disorder")))
+    (or
+      (and (clinical_finding (snomed_concept "Mass of neck" "finding"))
+           (no (clinical_finding (snomed_concept "Thyroid gland moves with swallowing" "finding"))))
+      (clinical_finding (snomed_concept "Mass of axilla" "finding"))
+      (and (clinical_finding (snomed_concept "Groin mass" "finding"))
+           (no (clinical_finding (snomed_concept "Cough impulse of mass present" "finding"))))
+    )
   )
 )
-;; Page 42 - Lymphadenopathy work-up: consider mpox
+;; Page 42 - Lymphadenopathy work-up: consider mpox. Lymphadenopathy is itself one of the listed
+;; features; page 40 suspects mpox on the contact alone, so the rash/lesion is not required here.
 (system_diagnosis_rule
   "Diagnose possible mpox in lymphadenopathy (lump in neck, axilla or groin)"
   (diagnosis
@@ -188,25 +203,8 @@
   (and
     (active (condition (snomed_concept "Lymphadenopathy" "disorder")))
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Monkeypox virus" "organism"))
-    (or
-      (clinical_finding (snomed_concept "Eruption" "morphologic abnormality"))
-      (clinical_finding (snomed_concept "Skin lesion" "disorder"))
-      (clinical_finding (snomed_concept "Lesion of genitalia" "disorder"))
-      (clinical_finding (snomed_concept "Skin lesion" "disorder") (finding_site (snomed_concept "Anal structure" "body structure")))
-      (clinical_finding (snomed_concept "Lesion of rectum" "disorder"))
-      (clinical_finding (snomed_concept "Oral lesion" "disorder"))
-      (clinical_finding (snomed_concept "Lesion of eye" "disorder"))
-    )
-    (or
-      (clinical_finding (snomed_concept "Headache" "finding"))
-      (clinical_finding (snomed_concept "Backache" "finding"))
-      (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
-      (> (measurement (snomed_concept "Body temperature" "observable entity") °C) 38.5)
-      (clinical_finding (snomed_concept "Fatigue" "finding"))
-      (clinical_finding (snomed_concept "Sore throat" "finding"))
-      (clinical_finding (snomed_concept "Nasal congestion" "finding"))
-      (clinical_finding (snomed_concept "Cough" "finding"))
-    )
+    ;; contact in the 21 days before symptom onset (approximated as within the last 21 days)
+    (<= (onset (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Monkeypox virus" "organism"))) (time_ago 21 days))
   )
 )
 

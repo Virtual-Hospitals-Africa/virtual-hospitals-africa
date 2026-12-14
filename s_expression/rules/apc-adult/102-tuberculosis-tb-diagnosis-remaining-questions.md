@@ -4,6 +4,22 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** Page 102 is the hand-off target for TB: a page that
+  makes `(diagnosis (snomed_concept "Tuberculosis" "disorder") possible)` gets this page's red-box
+  follow-ups and Urgent rules without duplicating them (pages 130 and 196 do so today). Two tasks:
+  - `Check for urgent suspected TB conditions`, triggered by possible TB: drowsy, neck stiffness,
+    new limb weakness, severe malnutrition, wasted (5 items, down from 12).
+  - `Check for urgent breathing signs in suspected TB`, triggered by possible TB **and** `Dyspnea`
+    (common symptom): breathless at rest, unable to complete a sentence, breathing muscles (3).
+    `Dyspnea at rest` and `Unable to complete a sentence in one breath` are kinds of `Dyspnea`,
+    so a patient with either has Dyspnea; one who denies breathlessness is not asked.
+  - No longer asked, because they are already recorded: `Hemoptysis` and `Persistent vomiting`
+    (adult warning signs), `Unable to walk` (mobility assessment), and confusion. Confusion is now
+    `Clouded consciousness`, the consciousness assessment's "Confused"; `Acute confusion` is a kind
+    of it, so a recorded acute confusion still matches. The `Acute confusion` priority rule is
+    replaced by a `Clouded consciousness` one.
+  - Nothing fires less often, except that the breathing items are asked only when Dyspnea is
+    recorded (see Could not model).
 - **"Suspected TB" is a `possible` TB diagnosis.** The page's opening line ("Check for TB if the
   patient has any TB symptoms: current cough, weight loss, drenching night sweats or fever. Also
   test for TB … if … TB contact, abnormal findings on digital CXR + CAD screening") is encoded as
@@ -12,13 +28,14 @@
 - **Red box → Urgent**, as `(and (diagnosis Tuberculosis possible) (or …all 12 items…))`. The page
   does not escalate beyond "urgent attention", so `Urgent` throughout, even where an item's own
   warning sign carries a higher level (Acute confusion, Hemoptysis).
-- The task's `check_for` holds only the red-box items. The TB symptoms and TB contact feed the
+- The tasks' `check_for` hold only red-box items. The TB symptoms and TB contact feed the
   possible-TB rule that triggers the task, so checking for them inside that task could not change
   any rule's result (both builds' reasoning was weighed; see `reconcile.json`).
 - Vitals (RR ≥ 30, pulse > 120, temperature > 39 °C) are routine and get no measure task; the page's
   comparison directions are kept exactly (≥ 30, > 120, > 39).
 - "Breathlessness at rest or while talking" = `Dyspnea at rest` or `Unable to complete a sentence in
-  one breath`. "Drowsy/confused" = `Drowsy` or `Acute confusion`. "Severe malnutrition or wasted" =
+  one breath`. "Drowsy/confused" = `Drowsy` or `Clouded consciousness` (which covers `Acute
+  confusion`). "Severe malnutrition or wasted" =
   `Deficiency of macronutrients` (protein-energy malnutrition) + Severe, or `Nutritional wasting`.
   "Unable to walk unaided" = `Unable to walk` (the app's mobility-assessment form).
 - **TB contact** is encoded with Will's exposure pattern (page 20): `(finding Exposure to
@@ -44,6 +61,9 @@
 - "Drenching" night sweats: plain `Night sweats`, fires **more often**.
 - "Unable to walk unaided": `Unable to walk`; a patient who walks only with help may be missed
   (fires **less often**).
+- Breathless at rest/while talking and use of breathing muscles are asked only when `Dyspnea` is
+  recorded. A breathless patient whose dyspnoea was never recorded is not asked (fires **less
+  often**); RR ≥ 30 from the vitals still makes them Urgent.
 - TB contact definition (footnote 1: enclosed space, ≥ 1 night or frequent/extended daytime
   periods, 3-month window) is not expressible; any recorded exposure counts.
 - "Digital CXR + CAD": only an abnormal screening chest X-ray finding
@@ -56,7 +76,8 @@
 
 - `Weight loss` (finding): not an active FSN; used `Weight decreased` (finding).
 - `Drenching sweats`: none; used `Night sweats`.
-- `Confusion` (finding): none general enough; used `Acute confusion` (the warning-sign form).
+- `Confusion` (finding): none; used `Clouded consciousness`, the consciousness assessment's
+  "Confused", which has `Acute confusion` as a descendant.
 - `Severe malnutrition` / `Malnutrition` (disorder): none; used `Deficiency of macronutrients` +
   `Severe (severity modifier)` (broader than `Malnutrition (calorie)`, which is its descendant).
 - Dyspnoea while talking: none; used `Unable to complete a sentence in one breath` (narrower).

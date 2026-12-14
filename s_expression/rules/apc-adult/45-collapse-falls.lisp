@@ -1,90 +1,73 @@
 ;; Page 45 - Collapse/Falls
+;; See 45-collapse-falls-flowchart.md. Red-box items that are already recorded are not asked again:
+;; recent injury (trauma assessment) and decreased consciousness (ACVPU) are vitals, seizure, chest
+;; pain and abdominal pain are warning signs, difficulty breathing (Dyspnea) and backache are common
+;; symptoms, pulse, glucose and SBP are vitals, known diabetes is patient history.
+;; "Sudden collapse and any of ... check for anaphylaxis 28": only the sudden collapse is asked here;
+;; page 28's follow-up asks the allergy signs and exposures and decides urgency.
 (task
   "Check for urgent collapse/falls conditions"
   adult
   (or (clinical_finding (snomed_concept "Collapse" "finding"))
       (clinical_finding (snomed_concept "Falls" "finding")))
   (check_for
-    ;; New sudden asymmetric weakness or numbness of face, arm or leg; difficulty speaking or visual disturbance
-    (clinical_finding (snomed_concept "Weakness of face muscles" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Muscle weakness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Numbness of face" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Numbness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Numbness of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+    ;; New sudden asymmetric weakness or numbness of face, arm or leg (the general concepts cover all
+    ;; three sites); difficulty speaking or visual disturbance: consider stroke or TIA 152
+    (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
+    (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
     (clinical_finding (snomed_concept "Difficulty talking" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Visual disturbance" "disorder") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
 
-    ;; Sudden collapse and any of the allergy signs or exposure to a possible allergen (footnote 1)
+    ;; Sudden collapse: anaphylaxis possible (check for anaphylaxis 28)
     (clinical_finding (snomed_concept "Collapse" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Generalized pruritus" "finding"))
-    (clinical_finding (snomed_concept "Generalized rash" "disorder"))
-    (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Face structure" "body structure")))
-    (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Tongue structure" "body structure")))
-    (clinical_finding (snomed_concept "Wheezing" "finding"))
-    (clinical_finding (snomed_concept "Abdominal pain" "finding"))
-    (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-    (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Drug or medicament" "substance"))
-    (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Food" "substance"))
-    (clinical_finding (snomed_concept "Insect bite - wound" "disorder"))
-    (clinical_finding (snomed_concept "Insect sting" "disorder"))
 
-    ;; Recent injury, shock, circulation and heart
-    (clinical_finding (snomed_concept "Traumatic injury" "disorder") (qualifier (snomed_concept "Recent" "qualifier value")))
     (clinical_finding (snomed_concept "Shock" "disorder"))
+
+    ;; Heart: palpitations, irregular pulse, family history, abnormal ECG or known heart problem,
+    ;; collapse with exercise
     (clinical_finding (snomed_concept "Palpitations" "finding"))
     (clinical_finding (snomed_concept "Pulse irregular" "finding"))
     (clinical_finding (snomed_concept "Family history of syncope" "situation"))
     (clinical_finding (snomed_concept "Family history of sudden death" "situation"))
     (clinical_finding (snomed_concept "Electrocardiogram abnormal" "finding"))
     (clinical_finding (snomed_concept "Heart disease" "disorder"))
-    (clinical_finding (snomed_concept "Chest pain" "finding"))
-
-    ;; Circumstances of the collapse
     (clinical_finding (snomed_concept "Collapse" "finding") (qualifier (snomed_concept "During exercise" "qualifier value")))
+
     (clinical_finding (snomed_concept "Vaccination given" "situation"))
 
-    ;; Neurological
-    (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
-    (clinical_finding (snomed_concept "Seizure" "finding"))
-
-    ;; Bleeding, breathing and pain
+    ;; Vomited blood or blood in stool
     (clinical_finding (snomed_concept "Hematemesis" "disorder"))
     (clinical_finding (snomed_concept "Hematochezia" "finding"))
-    (clinical_finding (snomed_concept "Melena" "disorder"))
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
-    (clinical_finding (snomed_concept "Backache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
+  )
+)
+;; Red box, asked once abdominal pain (an adult warning sign) is recorded: severe abdominal pain;
+;; pregnant or missed/overdue period with abdominal pain and vaginal bleeding 177
+(task
+  "Check for severe abdominal pain or pregnancy with bleeding in collapse/falls"
+  adult
+  (and (or (clinical_finding (snomed_concept "Collapse" "finding"))
+           (clinical_finding (snomed_concept "Falls" "finding")))
+       (clinical_finding (snomed_concept "Abdominal pain" "finding")))
+  (check_for
     (clinical_finding (snomed_concept "Abdominal pain" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
-
-    ;; Glucose threshold depends on diabetes
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
-
-    ;; Pregnant or missed/overdue period with abdominal pain and vaginal bleeding
     (clinical_finding (snomed_concept "Pregnancy" "finding"))
     (clinical_finding (snomed_concept "Missed period" "finding"))
     (clinical_finding (snomed_concept "Menstrual period late" "finding"))
     (clinical_finding (snomed_concept "Abnormal vaginal bleeding" "finding"))
   )
 )
+;; Red box: severe back pain, asked once backache (a common symptom) is recorded
 (task
-  "Check for causes of collapse/falls"
+  "Check for severe back pain in collapse/falls"
   adult
-  (or (clinical_finding (snomed_concept "Collapse" "finding"))
-      (clinical_finding (snomed_concept "Falls" "finding")))
+  (and (or (clinical_finding (snomed_concept "Collapse" "finding"))
+           (clinical_finding (snomed_concept "Falls" "finding")))
+       (clinical_finding (snomed_concept "Backache" "finding")))
   (check_for
-    ;; Q2: breathing very quickly or deeply immediately before or during the collapse
-    (clinical_finding (snomed_concept "Tachypnea" "finding"))
-    (clinical_finding (snomed_concept "Excessively deep breathing" "finding"))
-
-    ;; Q3: dizziness, light-headedness, nausea, sweating, weakness or vision changes before the collapse
-    (clinical_finding (snomed_concept "Dizziness" "finding"))
-    (clinical_finding (snomed_concept "Lightheadedness" "finding"))
-    (clinical_finding (snomed_concept "Nausea" "finding"))
-    (clinical_finding (snomed_concept "Sweating" "finding"))
-    (clinical_finding (snomed_concept "Asthenia" "finding"))
-    (clinical_finding (snomed_concept "Visual disturbance" "disorder"))
+    (clinical_finding (snomed_concept "Backache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
   )
 )
+;; Q1: "Measure BP after lying for 5 minutes and again after standing for 3 minutes"
 (task
   "Measure lying and standing blood pressure after collapse/falls"
   adult
@@ -98,6 +81,35 @@
     (measurement (snomed_concept "Level of reduction in systolic blood pressure on standing" "observable entity") mmHg)
   )
 )
+;; Q1 = No: Was patient breathing very quickly or deeply immediately before or during the collapse?
+(task
+  "Check for fast or deep breathing before collapse"
+  adult
+  (and (or (clinical_finding (snomed_concept "Collapse" "finding"))
+           (clinical_finding (snomed_concept "Falls" "finding")))
+       (< (measurement (snomed_concept "Level of reduction in systolic blood pressure on standing" "observable entity") mmHg) 20))
+  (check_for
+    (clinical_finding (snomed_concept "Tachypnea" "finding"))
+    (clinical_finding (snomed_concept "Excessively deep breathing" "finding"))
+  )
+)
+;; Q2 = No: Did patient have dizziness, light-headedness, nausea, sweating, weakness or vision
+;; changes before the collapse? (dizziness and nausea are common symptoms, already recorded)
+(task
+  "Check for faint warning symptoms before collapse"
+  adult
+  (and (or (clinical_finding (snomed_concept "Collapse" "finding"))
+           (clinical_finding (snomed_concept "Falls" "finding")))
+       (< (measurement (snomed_concept "Level of reduction in systolic blood pressure on standing" "observable entity") mmHg) 20)
+       (no (clinical_finding (snomed_concept "Tachypnea" "finding")))
+       (no (clinical_finding (snomed_concept "Excessively deep breathing" "finding"))))
+  (check_for
+    (clinical_finding (snomed_concept "Lightheadedness" "finding"))
+    (clinical_finding (snomed_concept "Sweating" "finding"))
+    (clinical_finding (snomed_concept "Asthenia" "finding"))
+    (clinical_finding (snomed_concept "Visual disturbance" "disorder"))
+  )
+)
 (system_diagnosis_rule
   "Diagnose possible stroke after collapse/falls"
   (diagnosis
@@ -107,12 +119,8 @@
   adult
   (and (or (clinical_finding (snomed_concept "Collapse" "finding"))
            (clinical_finding (snomed_concept "Falls" "finding")))
-       (or (clinical_finding (snomed_concept "Weakness of face muscles" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-           (clinical_finding (snomed_concept "Muscle weakness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-           (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-           (clinical_finding (snomed_concept "Numbness of face" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-           (clinical_finding (snomed_concept "Numbness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-           (clinical_finding (snomed_concept "Numbness of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+       (or (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
+           (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
            (clinical_finding (snomed_concept "Difficulty talking" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
            (clinical_finding (snomed_concept "Visual disturbance" "disorder") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
        )
@@ -127,17 +135,15 @@
   adult
   (and (or (clinical_finding (snomed_concept "Collapse" "finding"))
            (clinical_finding (snomed_concept "Falls" "finding")))
-       (or (clinical_finding (snomed_concept "Weakness of face muscles" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-           (clinical_finding (snomed_concept "Muscle weakness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-           (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-           (clinical_finding (snomed_concept "Numbness of face" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-           (clinical_finding (snomed_concept "Numbness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-           (clinical_finding (snomed_concept "Numbness of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+       (or (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
+           (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
            (clinical_finding (snomed_concept "Difficulty talking" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
            (clinical_finding (snomed_concept "Visual disturbance" "disorder") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
        )
   )
 )
+;; Gate: sudden collapse makes anaphylaxis possible; page 28's check task (with rules_out_diagnosis),
+;; probable rule and Urgent rule take it from here
 (system_diagnosis_rule
   "Diagnose possible anaphylaxis after sudden collapse"
   (diagnosis
@@ -145,22 +151,7 @@
     possible
   )
   adult
-  ;; Sudden collapse and any of the listed signs or exposure to a footnote-1 allergen
-  (and (clinical_finding (snomed_concept "Collapse" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-       (or (clinical_finding (snomed_concept "Generalized pruritus" "finding"))
-           (clinical_finding (snomed_concept "Generalized rash" "disorder"))
-           (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Face structure" "body structure")))
-           (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Tongue structure" "body structure")))
-           (clinical_finding (snomed_concept "Wheezing" "finding"))
-           (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
-           (clinical_finding (snomed_concept "Abdominal pain" "finding"))
-           (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-           (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Drug or medicament" "substance"))
-           (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Food" "substance"))
-           (clinical_finding (snomed_concept "Insect bite - wound" "disorder"))
-           (clinical_finding (snomed_concept "Insect sting" "disorder"))
-       )
-  )
+  (clinical_finding (snomed_concept "Collapse" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
 )
 (system_diagnosis_rule
   "Diagnose probable orthostatic hypotension after collapse/falls"
@@ -215,68 +206,24 @@
 )
 ;; New sudden asymmetric weakness or numbness of face, arm or leg; difficulty speaking or visual disturbance: consider stroke or TIA
 (system_priority_evaluation
-  "Urgent: collapse/falls with weakness of face muscles (sudden onset)"
+  "Urgent: collapse/falls with muscle weakness (sudden onset, asymmetry)"
   adult
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Collapse" "finding"))
         (clinical_finding (snomed_concept "Falls" "finding")))
-    (clinical_finding (snomed_concept "Weakness of face muscles" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+    (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
   )
 )
 
 (system_priority_evaluation
-  "Urgent: collapse/falls with muscle weakness of upper limb (sudden onset)"
+  "Urgent: collapse/falls with numbness (sudden onset, asymmetry)"
   adult
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Collapse" "finding"))
         (clinical_finding (snomed_concept "Falls" "finding")))
-    (clinical_finding (snomed_concept "Muscle weakness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: collapse/falls with weakness of muscle of lower limb (sudden onset)"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Collapse" "finding"))
-        (clinical_finding (snomed_concept "Falls" "finding")))
-    (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: collapse/falls with numbness of face (sudden onset)"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Collapse" "finding"))
-        (clinical_finding (snomed_concept "Falls" "finding")))
-    (clinical_finding (snomed_concept "Numbness of face" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: collapse/falls with numbness of upper limb (sudden onset)"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Collapse" "finding"))
-        (clinical_finding (snomed_concept "Falls" "finding")))
-    (clinical_finding (snomed_concept "Numbness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: collapse/falls with numbness of lower limb (sudden onset)"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Collapse" "finding"))
-        (clinical_finding (snomed_concept "Falls" "finding")))
-    (clinical_finding (snomed_concept "Numbness of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+    (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
   )
 )
 
@@ -301,15 +248,15 @@
     (clinical_finding (snomed_concept "Visual disturbance" "disorder") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
   )
 )
-;; Recent injury
+;; Recent injury = the trauma assessment taken with the vitals
 (system_priority_evaluation
-  "Urgent: collapse/falls with traumatic injury (recent)"
+  "Urgent: collapse/falls with traumatic injury"
   adult
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Collapse" "finding"))
         (clinical_finding (snomed_concept "Falls" "finding")))
-    (clinical_finding (snomed_concept "Traumatic injury" "disorder") (qualifier (snomed_concept "Recent" "qualifier value")))
+    (clinical_finding (snomed_concept "Traumatic injury" "disorder"))
   )
 )
 ;; Shock/SBP < 80
@@ -332,30 +279,6 @@
     (or (clinical_finding (snomed_concept "Collapse" "finding"))
         (clinical_finding (snomed_concept "Falls" "finding")))
     (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 80)
-  )
-)
-;; Sudden collapse and any of the allergy signs or exposures: check for anaphylaxis
-(system_priority_evaluation
-  "Urgent: collapse/falls with collapse (sudden onset) and generalized pruritus or generalized rash …"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Collapse" "finding"))
-        (clinical_finding (snomed_concept "Falls" "finding")))
-    (clinical_finding (snomed_concept "Collapse" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (or (clinical_finding (snomed_concept "Generalized pruritus" "finding"))
-        (clinical_finding (snomed_concept "Generalized rash" "disorder"))
-        (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Face structure" "body structure")))
-        (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Tongue structure" "body structure")))
-        (clinical_finding (snomed_concept "Wheezing" "finding"))
-        (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
-        (clinical_finding (snomed_concept "Abdominal pain" "finding"))
-        (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-        (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Drug or medicament" "substance"))
-        (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Food" "substance"))
-        (clinical_finding (snomed_concept "Insect bite - wound" "disorder"))
-        (clinical_finding (snomed_concept "Insect sting" "disorder"))
-    )
   )
 )
 ;; Palpitations, pulse < 50 or irregular
@@ -435,7 +358,7 @@
     (active (condition (snomed_concept "Heart disease" "disorder")))
   )
 )
-;; Decreased consciousness
+;; Decreased consciousness 18 = an ACVPU level below Alert other than Confused (as page 18)
 (system_priority_evaluation
   "Urgent: collapse/falls with decreased level of consciousness"
   adult
@@ -443,7 +366,9 @@
   (and
     (or (clinical_finding (snomed_concept "Collapse" "finding"))
         (clinical_finding (snomed_concept "Falls" "finding")))
-    (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
+    (or (clinical_finding (snomed_concept "Impairment of mental alertness" "finding"))
+        (clinical_finding (snomed_concept "Responds to pain" "finding"))
+        (clinical_finding (snomed_concept "Unresponsive" "finding")))
   )
 )
 ;; Collapse with exercise
@@ -469,7 +394,6 @@
   )
 )
 ;; Collapse following vaccination (the complaint is already required above)
-
 (system_priority_evaluation
   "Urgent: collapse/falls with vaccination given"
   adult
@@ -513,18 +437,7 @@
     (clinical_finding (snomed_concept "Hematochezia" "finding"))
   )
 )
-
-(system_priority_evaluation
-  "Urgent: collapse/falls with melena"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Collapse" "finding"))
-        (clinical_finding (snomed_concept "Falls" "finding")))
-    (clinical_finding (snomed_concept "Melena" "disorder"))
-  )
-)
-;; Difficulty breathing
+;; Difficulty breathing = the recorded common symptom Dyspnea
 (system_priority_evaluation
   "Urgent: collapse/falls with difficulty breathing"
   adult
@@ -532,7 +445,7 @@
   (and
     (or (clinical_finding (snomed_concept "Collapse" "finding"))
         (clinical_finding (snomed_concept "Falls" "finding")))
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
+    (clinical_finding (snomed_concept "Dyspnea" "finding"))
   )
 )
 ;; Severe back or abdominal pain
@@ -558,7 +471,6 @@
   )
 )
 ;; Glucose < 3 (or < 4 if diabetes)
-
 (system_priority_evaluation
   "Urgent: collapse/falls with blood glucose status < 3 mmol/L"
   adult

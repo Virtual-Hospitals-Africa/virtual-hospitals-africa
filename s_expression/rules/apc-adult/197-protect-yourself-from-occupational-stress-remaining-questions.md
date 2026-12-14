@@ -4,18 +4,42 @@ Final build, reconciled from two independent builds (base: builder A).
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** One 25-item task became two, both opened by
+  `Stress at work`:
+  - `Check for urgent features of occupational stress in the health worker` (4): intoxication,
+    inappropriate behaviour, aggressive behaviour, suicidal thoughts. `Physical aggression`
+    ("violent") is a descendant of `Aggressive behavior` and `Planning suicide` ("plans") of
+    `Suicidal thoughts`, so the parents cover them; their two separate items and priority rules
+    are gone.
+  - `Check for signs of occupational stress in the health worker` (17): the "Identify occupational
+    stress" panel. `Fatigue` (common symptom) is no longer asked, and "little interest/pleasure" is
+    asked once, as `Anhedonia`; both `Fatigue` and `Loss of interest` stay in the possible rules,
+    so a record from elsewhere still counts.
+  - **Over 8, kept at 17:** the panel is one screening checklist whose every bullet is the page's
+    own, and several of its bullets are single compound questions that SNOMED splits ("drunk ≥ 4
+    drinks, used illegal drugs or misused medications"; "indifferent, tense, irritable or angry";
+    "felt down/depressed/hopeless"). The page names no key finding that would make one diagnosis
+    possible before the others: any one item makes all four possible. Splitting the panel by its
+    headings would not shorten what the nurse sees, because the follow-up list groups items by the
+    finding that opened them, and every task here opens on `Stress at work`. Page 98 (batch 3)
+    also opens on `Stress`, of which `Stress at work` is a kind, so its questions join the same
+    group; items both pages ask (`Suicidal thoughts`, `Feeling irritable`, `Poor concentration`)
+    are answered once.
+  - Fires less often: none. A `Loss of interest` recorded elsewhere still makes the four
+    diagnoses possible; it is just no longer asked here.
 - **The patient is the health worker.** The trigger is `Stress at work` (finding), the page's
   "occupational stress". It is not a recorded common symptom or warning sign, so the task fires
   only when someone records it.
-- **One `check_for` task** asks for the four red-box items and every sign in the "Identify
-  occupational stress" panel.
+- **Two `check_for` tasks**: the four red-box items, and the signs in the "Identify occupational
+  stress" panel.
 - **Red box → `Urgent`** priority: `(and Stress at work (or …4 red-box items…))`, following
   "Arrange urgent assessment". `Aggressive behavior` is also VHA's Very urgent warning sign. That
   warning sign still applies on its own. This page's rule stays Urgent.
 - "Alcohol or drug intoxication" is encoded as `Intoxication caused by psychoactive substance` (its
   children include Alcohol intoxication). "Aggressive or violent behaviour" is encoded as
-  `Aggressive behavior` or `Physical aggression`, because SNOMED has no "Violent behavior" finding.
-  "Suicidal thoughts or plans" is encoded as `Suicidal thoughts` or `Planning suicide`.
+  `Aggressive behavior`, which also matches its descendant `Physical aggression` (SNOMED has no
+  "Violent behavior" finding). "Suicidal thoughts or plans" is encoded as `Suicidal thoughts`,
+  which also matches its descendant `Planning suicide`.
 - **"The health worker with any of the above may have substance misuse, stress,
   depression/anxiety or burnout"** is encoded as four `possible` rules: substance misuse,
   depression, anxiety and burnout. Each fires on any item in the Identify panel and is gated on
@@ -27,7 +51,8 @@ Final build, reconciled from two independent builds (base: builder A).
   by it; neither was kept.
 - "Any of the above" is read as the Identify panel only. Red-box items lead to urgent assessment
   instead.
-- "Little interest/pleasure" is encoded as both `Loss of interest` and `Anhedonia`.
+- "Little interest/pleasure" is encoded as both `Loss of interest` and `Anhedonia` in the possible
+  rules; only `Anhedonia` is asked.
 - "Misused prescription or over-the-counter medications" is encoded as `Misuse of medication`.
 - "Drunk ≥ 4 drinks/session" is encoded as `Heavy drinking session`, without the count.
 - "Traumatic event" is encoded as the exactly named `Traumatic event` (event).
@@ -54,7 +79,8 @@ Final build, reconciled from two independent builds (base: builder A).
 
 - **"Frequent lateness"**: no concept found (only `Late for appointment`, which means something
   else). Not encoded.
-- **"Violent behaviour"**: no FSN found. `Physical aggression` is used instead.
+- **"Violent behaviour"**: no FSN found. `Physical aggression` is the nearest, and is covered by
+  its parent `Aggressive behavior`.
 - **"Burnout"**: `Physical AND emotional exhaustion state` (burnout is a synonym).
 - **"Substance misuse"** as a diagnosis: `Substance misuse behavior` (finding).
   `Harmful pattern of substance use` (disorder) is the alternative.

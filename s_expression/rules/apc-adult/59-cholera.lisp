@@ -1,52 +1,80 @@
 ;; Page 59 - Cholera
 ;; Flowchart and decision nodes: 59-cholera-flowchart.md
+;; "If patient has watery diarrhoea ... and has been in cholera outbreak area in past 5 days, cholera
+;; likely": page 58 asks both for every diarrhoea complaint and diagnoses probable cholera (the same
+;; bullet is in its red box). This page takes the level of dehydration from there, one question at
+;; a time, following the arrows.
+;; Drowsy/decreased consciousness/confused come from the consciousness assessment in the vitals.
 (task
-  "Check for cholera (cholera page)"
-  adult
-  (clinical_finding (snomed_concept "Diarrhea" "finding"))
-  (check_for
-    (clinical_finding (snomed_concept "Diarrhea" "finding") (qualifier (snomed_concept "Watery" "qualifier value")))
-    (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Vibrio cholerae" "organism"))
-  )
-)
-(task
-  "Check for level of dehydration in cholera"
+  "Check for severe dehydration in cholera"
   adult
   (active (condition (snomed_concept "Cholera" "disorder")))
   (check_for
-    ;; Severe dehydration: any of
-    (clinical_finding (snomed_concept "Drowsy" "finding"))
-    (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
-    (clinical_finding (snomed_concept "Acute confusion" "finding"))
+    ;; Any of
     (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
     (clinical_finding (snomed_concept "Weak arterial pulse" "finding"))
 
-    ;; Severe dehydration: or >= 2 of
+    ;; Or >= 2 of
     (clinical_finding (snomed_concept "Unable to drink" "finding"))
     (clinical_finding (snomed_concept "Difficulty drinking" "finding"))
     (clinical_finding (snomed_concept "Decreased skin turgor" "finding"))
     (clinical_finding (snomed_concept "Sunken eyes" "finding"))
-
-    ;; Some dehydration: >= 2 of (with pulse >= 100, a routine vital)
+  )
+)
+;; Q1 = No: "Does patient have >= 2 of: restless, thirsty, dry mouth, pulse >= 100?" (pulse from vitals)
+(task
+  "Check for some dehydration in cholera"
+  adult
+  (and
+    (active (condition (snomed_concept "Cholera" "disorder")))
+    ;; Q1 = No: alert on the consciousness assessment, none of the other "any of" signs,
+    ;; and at most one of the ">= 2 of" signs (so at least two of the three are "No")
+    (clinical_finding (snomed_concept "Mentally alert" "finding"))
+    (no (clinical_finding (snomed_concept "Difficulty breathing" "finding")))
+    (no (clinical_finding (snomed_concept "Weak arterial pulse" "finding")))
+    (any2
+      (and (no (clinical_finding (snomed_concept "Unable to drink" "finding")))
+           (no (clinical_finding (snomed_concept "Difficulty drinking" "finding")))
+      )
+      (no (clinical_finding (snomed_concept "Decreased skin turgor" "finding")))
+      (no (clinical_finding (snomed_concept "Sunken eyes" "finding")))
+    )
+  )
+  (check_for
     (clinical_finding (snomed_concept "Restlessness" "finding"))
     (clinical_finding (snomed_concept "Increased thirst" "finding"))
     (clinical_finding (snomed_concept "Xerostomia" "finding"))
   )
 )
+;; Q1 = Yes: "Manage as severe dehydration and refer urgently"
 (system_diagnosis_rule
-  "Diagnose probable cholera"
+  "Diagnose probable severe dehydration in cholera"
   (diagnosis
-    (snomed_concept "Cholera" "disorder")
+    (snomed_concept "Severe dehydration" "disorder")
     probable
   )
   adult
-  ;; Watery diarrhoea (with or without vomiting) and in a cholera outbreak area in the past 5 days
   (and
-    (clinical_finding (snomed_concept "Diarrhea" "finding") (qualifier (snomed_concept "Watery" "qualifier value")))
-    (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Vibrio cholerae" "organism"))
-    (<= (onset (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Vibrio cholerae" "organism"))) (time_ago 5 days))
+    (active (condition (snomed_concept "Cholera" "disorder")))
+    (or
+      ;; Drowsy/decreased consciousness/confused: the consciousness assessment
+      (clinical_finding (snomed_concept "Impairment of mental alertness" "finding"))
+      (clinical_finding (snomed_concept "Clouded consciousness" "finding"))
+      (clinical_finding (snomed_concept "Responds to pain" "finding"))
+      (clinical_finding (snomed_concept "Unresponsive" "finding"))
+      (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
+      (clinical_finding (snomed_concept "Weak arterial pulse" "finding"))
+      (any2
+        (or (clinical_finding (snomed_concept "Unable to drink" "finding"))
+            (clinical_finding (snomed_concept "Difficulty drinking" "finding"))
+        )
+        (clinical_finding (snomed_concept "Decreased skin turgor" "finding"))
+        (clinical_finding (snomed_concept "Sunken eyes" "finding"))
+      )
+    )
   )
 )
+;; Q1 = No, then Q2 = Yes: some dehydration likely
 (system_diagnosis_rule
   "Diagnose probable some dehydration in cholera"
   (diagnosis
@@ -54,14 +82,9 @@
     probable
   )
   adult
-  ;; Q1 = No, then Q2 = Yes: >= 2 of restless, thirsty, dry mouth, pulse >= 100
   (and
     (active (condition (snomed_concept "Cholera" "disorder")))
-    ;; Q1 = No, written as recorded "No" answers: none of the "any of" signs,
-    ;; and at most one of the ">= 2 of" signs (so at least two of the three are "No")
-    (no (clinical_finding (snomed_concept "Drowsy" "finding")))
-    (no (clinical_finding (snomed_concept "Decreased level of consciousness" "finding")))
-    (no (clinical_finding (snomed_concept "Acute confusion" "finding")))
+    (clinical_finding (snomed_concept "Mentally alert" "finding"))
     (no (clinical_finding (snomed_concept "Difficulty breathing" "finding")))
     (no (clinical_finding (snomed_concept "Weak arterial pulse" "finding")))
     (any2
@@ -80,79 +103,14 @@
   )
 )
 
+;; Red box: "Manage as severe dehydration and refer urgently"
 (system_priority_evaluation
-  "Urgent: cholera with severe dehydration: drowsy"
+  "Urgent: cholera with severe dehydration"
   adult
   Urgent
   (and
     (active (condition (snomed_concept "Cholera" "disorder")))
-    (clinical_finding (snomed_concept "Drowsy" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: cholera with severe dehydration: decreased level of consciousness"
-  adult
-  Urgent
-  (and
-    (active (condition (snomed_concept "Cholera" "disorder")))
-    (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: cholera with severe dehydration: acute confusion"
-  adult
-  Urgent
-  (and
-    (active (condition (snomed_concept "Cholera" "disorder")))
-    (clinical_finding (snomed_concept "Acute confusion" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: cholera with severe dehydration: clouded consciousness"
-  adult
-  Urgent
-  (and
-    (active (condition (snomed_concept "Cholera" "disorder")))
-    (clinical_finding (snomed_concept "Clouded consciousness" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: cholera with severe dehydration: difficulty breathing"
-  adult
-  Urgent
-  (and
-    (active (condition (snomed_concept "Cholera" "disorder")))
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: cholera with severe dehydration: weak arterial pulse"
-  adult
-  Urgent
-  (and
-    (active (condition (snomed_concept "Cholera" "disorder")))
-    (clinical_finding (snomed_concept "Weak arterial pulse" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: cholera with severe dehydration: at least two of unable to drink or difficulty drinking, decreased skin turgor, sunken eyes"
-  adult
-  Urgent
-  (and
-    (active (condition (snomed_concept "Cholera" "disorder")))
-    (any2
-      (or (clinical_finding (snomed_concept "Unable to drink" "finding"))
-          (clinical_finding (snomed_concept "Difficulty drinking" "finding"))
-      )
-      (clinical_finding (snomed_concept "Decreased skin turgor" "finding"))
-      (clinical_finding (snomed_concept "Sunken eyes" "finding"))
-    )
+    (active (condition (snomed_concept "Severe dehydration" "disorder")))
   )
 )
 

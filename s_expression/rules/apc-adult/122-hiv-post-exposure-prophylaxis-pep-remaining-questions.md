@@ -2,7 +2,21 @@
 
 ## Decisions made
 
-- **One check task and one Urgent priority rule.** The page has no "X likely" or "consider X"
+- **Gate, then follow up (2026-12-13).** The page names no diagnosis to gate on, so the red box
+  stays open, but each of its two bullets is now asked only of the patient it concerns (11 items in
+  one task before):
+  - `Check for HIV PEP: exposure to infectious fluid` (exposure to `Body fluid`): the 10 infectious
+    fluids. **Over 8, kept whole:** the list is one red-box question ("exposure to which fluid?"),
+    every fluid is the page's own, and SNOMED has no grouping concept between `Body fluid` (which
+    also covers the non-infectious tears, saliva, sweat, urine and stool) and the individual
+    fluids. Dropping any would drop a red-box item. A specific fluid recorded at intake satisfies
+    the trigger and shows as answered here.
+  - `Check for HIV PEP: human bite severe enough to cause bleeding` (`Human bite - wound`):
+    bleeding (1 item). A bite patient is no longer asked the fluid list.
+  - Page 196 asks the same fluid concepts (same s-expressions) after a sharps injury or splash; a
+    fluid answered in one task shows as answered in the other.
+  - Nothing fires less often than before.
+- **Two check tasks and two Urgent priority rules.** The page has no "X likely" or "consider X"
   wording, so there are no diagnosis rules. Everything after the "either of" question (first aid,
   HIV status, PEP, bloods, hepatitis B PEP, follow-up) is management and is accounted for as
   `management_step` or `flowchart_routing`.
@@ -11,8 +25,8 @@
   human bite with bleeding, is recorded. The follow-on question (sexual contact, sharps injury,
   splash) is not required for urgency; it only chooses between management branches, so it is not
   checked for (it would otherwise be a checked-for finding that no rule uses).
-- **Trigger.** Exposure to `Body fluid` (substance) is the presenting complaint; `Human bite - wound`
-  is a second trigger so the bite bullet can open the check. Exposure findings use the gold page 20
+- **Triggers.** Exposure to `Body fluid` (substance) opens the fluid list; `Human bite - wound`
+  opens the bleeding question. Exposure findings use the gold page 20
   pattern `(finding (snomed_concept "Exposure to (contextual qualifier)" …) <substance>)`.
 - **"Human bite severe enough to cause bleeding"** = `(and Human bite - wound, Bleeding)`.
 - **Semen** encoded as `Seminal fluid` (substance); there is no "Semen" substance concept.

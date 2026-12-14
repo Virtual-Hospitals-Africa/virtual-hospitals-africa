@@ -2,24 +2,34 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).**
+  - **Entry.** Page 82 asks every skin complaint about a generalised rash. A Yes opens one question
+    here: is it itchy (`Itching`, asked exactly, so "None of the above" records the No)? An itchy one
+    belongs to page 84. A No opens the page's questions, all triggered by `(and Generalized rash (no
+    Itching))`, and every rule here now requires that No too. If itching was the complaint, the
+    question shows as already answered and this page stops there.
+  - **First task** (6 items, down from 21): tick bite / tick present (3) and the syphilis and HIV
+    results (3).
+  - **Body pain** for tick bite fever is asked only on a tick Yes (1); headache (common symptom) and
+    temperature (vital) are already recorded.
+  - **HIV risk in the past 6 weeks** is asked only when both tests are negative (1), following the
+    arrows.
+  - **Mpox → page 40, via page 82.** This page's own possible-mpox rule and its 11 lesion and symptom
+    questions were removed: page 82's possible-mpox rule fires on any rash (`Generalized rash` is a
+    descendant of `Eruption of skin`) plus a systemic feature already recorded, and page 40 takes
+    it from there.
+  - **Drug rash → page 88.** This page's possible-drug-rash rule and its `Exposure to … Drug or
+    medicament` question were removed: page 88 asks "new medication commenced?" on every
+    generalised rash and makes drug rash possible when it was within 3 months.
 - **Red box is pointer-only** ("Check if the patient needs urgent attention ⮌ 82"). No priority
-  evaluation on this page; the element is accounted for as `cross_reference_only`. The page's own
-  diagnostic logic (bullets and the syphilis/HIV flowchart) is encoded.
-- **Trigger** is `Generalized rash` (disorder). "Non-itchy" is not required: `(no Itching)` would only
-  fire when itch was explicitly answered No. So the check_for also fires for itchy generalised rash.
-  The rash is not a recorded common symptom or warning sign.
+  evaluation on this page. The page's own diagnostic logic (bullets and the syphilis/HIV flowchart)
+  is encoded.
 - **Tick bite fever likely → probable `Spotted fever group rickettsial disease`**, the common parent of
   `African tick bite fever` and `South African tick-bite fever` (both are "tick bite fever" in SA).
   "Tick present" = `Infestation caused by Ixodidae` or `… Argasidae` (no generic tick-infestation concept).
   "Body pain" = `Generalized aches and pains`.
-- **The tick-bite-fever rule also requires the generalised rash** (page context, as in every other
-  diagnosis rule here; reconciler merge from build A).
-- **Consider mpox → possible `Monkeypox`.** Rash/lesion part: `Skin lesion` (the generalised rash is a
-  descendant, so it matches) or lesions of genitalia, anus (`Lesion` morphology + finding_site
-  `Anal structure`), rectum, mouth (`Oral lesion`), eye. Temperature is strictly `> 38.5` °C as written.
-- **Consider drug rash → possible `Eruption caused by drug`**: rash and exposure to `Drug or medicament`
-  with onset within 3 months, written `(<= (onset …) (time_ago 3 months))`. The named examples (antiseizure
-  medication, ART, TB medication, co-trimoxazole, TPT) are "such as" examples, covered by descendants.
+- **The tick-bite-fever rule also requires the non-itchy generalised rash** (page context, as in
+  every other diagnosis rule here).
 - **Syphilis reactive → probable `Secondary syphilis`** (rash and `Syphilis titer detected`). Applies
   whatever the HIV result is, as the page's branches are side by side.
 - **HIV positive → "Give routine HIV care"** is management only; not encoded.
@@ -29,15 +39,20 @@
     seroconversion illness").
   - Not at risk → probable `Viral exanthem` ("Non-specific viral rash likely"): exposure answered No,
     or exposure onset `>=` 6 weeks ago.
-- **Drug rash evidence** is exposure to `Drug or medicament` with an onset, not a
-  "New medication commenced" finding: the exposure pattern is the gold standard's, and its onset is
-  what the 3-month comparison needs (reconciler chose B over A).
 - Time comparisons use only `<=` / `>=`, per the all-pages decision.
 - No `measure` task: temperature is a routine vital.
 
 ## Could not model
 
-- "Unexplained" rash (mpox): not expressible; the mpox rule fires more often than the page intends.
+- **Fires less often (2026-12-13):** every rule here now needs itching answered No, so an
+  unanswered itch question stops the page. Tick bite fever's body pain is asked only on a tick Yes,
+  which the rule needs anyway. Mpox now relies on page 82's rule, whose features that are not common
+  symptoms (lymph nodes, nasal congestion, body pain) count only if recorded elsewhere, and which
+  no longer counts lesions at other sites asked here (they cannot change the outcome on a
+  generalised rash, which already satisfies "rash or lesion"). Drug rash now needs page 88's
+  `New medication commenced` rather than an exposure to a drug with an onset date.
+- "Unexplained" rash (mpox): not expressible; page 82's mpox rule fires more often than the page
+  intends.
 - "Patient may have temperature ≥ 38°C, headache, lymphadenopathy, muscle pain/body aches" under the
   viral rash box is descriptive, not a criterion; not encoded.
 - "Rash often on palms and soles. May have wart-like lesions on genitals and patchy hair loss" is
@@ -52,8 +67,6 @@
 ## SNOMED gaps
 
 - No generic "tick present / tick infestation" concept; used Ixodidae and Argasidae infestations.
-- No precoordinated "lesion of anus" disorder; used `Lesion` (morphologic abnormality) with finding_site
-  `Anal structure` (body structure; checked with `snomed exists`).
 - "Syphilis reactive" / "negative": no reactive-test finding; used `Syphilis titer detected` / `not detected`.
 - "Body pain": used `Generalized aches and pains`. "Non-specific viral rash": used `Viral exanthem`.
 - "Tick bite fever" has no exact concept; used the spotted-fever-group parent.
@@ -68,7 +81,6 @@
 - Is `Spotted fever group rickettsial disease` acceptable for "tick bite fever", or should it be the
   specific `African tick bite fever` (build A's choice) or `Boutonneuse fever` (R. conorii, "South
   African tick-bite fever")? The parent covers both but also non-African rickettsioses.
-- Should the check_for require the rash to be non-itchy (i.e. only fire when itch is answered No)?
 - Does the intake record syphilis/HIV results as `Syphilis titer detected/not detected` and
   `Human immunodeficiency virus not detected`, or as test procedures with values? If the latter, the
   syphilis and viral-rash rules need a different evidence form.
@@ -76,8 +88,5 @@
 - Should "HIV positive" produce a diagnosis (e.g. probable HIV infection) here, or is routine HIV
   care on page 126 enough?
 - Is the "No" branch (no HIV risk) correctly read as "no exposure, or exposure more than 6 weeks ago"?
-- Should the mpox check ask about lesions of genitals/anus/rectum/mouth/eyes when the patient already
-  has a generalised rash (which already satisfies the "rash or lesion" part)? They are asked because the
-  page lists them, but they cannot change the outcome on this page.
 - Will an HIV-exposure finding record an onset date for the 6-week comparison? Without it, the
   seroconversion rule cannot fire and the viral-rash rule fires only on an explicit No.

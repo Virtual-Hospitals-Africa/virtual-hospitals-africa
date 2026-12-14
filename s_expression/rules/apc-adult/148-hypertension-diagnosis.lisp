@@ -1,28 +1,69 @@
 ;; Page 148 - Hypertension: diagnosis
 ;; Red box: give urgent attention to the patient with systolic BP >= 180 and/or diastolic BP >= 110 and symptoms
+;; Already recorded, so not asked: seizure, chest pain (warning signs; unstable angina,
+;; Preinfarction syndrome, is a kind of Chest pain), shortness of breath (Dyspnea, common symptom).
+;; Questions that refine a symptom the patient has (headache, dizziness, breathlessness, known
+;; kidney impairment) are asked only when that symptom is recorded, in the small tasks below.
 (task
   "Check for urgent symptoms with BP ≥ 180/110"
   adult
   (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 110))
   (check_for
-    (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")) (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+    ;; Sudden onset of: weakness on 1 or both sides, visual disturbances, difficulty speaking or swallowing (stroke likely)
     (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Seizure" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Visual disturbance" "disorder") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Dizziness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Difficulty talking" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Difficulty swallowing" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
 
-    (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
-    (clinical_finding (snomed_concept "Chronic kidney disease stage 5" "disorder"))
-    (clinical_finding (snomed_concept "Chest pain" "finding"))
-    (clinical_finding (snomed_concept "Preinfarction syndrome" "disorder"))
-    (clinical_finding (snomed_concept "Dyspnea" "finding"))
+    ;; Hypertensive emergency: severe heart failure
     (clinical_finding (snomed_concept "Heart failure" "disorder") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
 
+    ;; Hypertensive urgency: known kidney impairment, leg swelling (heart failure likely)
     (clinical_finding (snomed_concept "Renal impairment" "disorder"))
-    (clinical_finding (snomed_concept "Orthopnea" "finding"))
     (clinical_finding (snomed_concept "Leg swelling symptom" "finding"))
+  )
+)
+;; Severe headache (emergency, urgency) and sudden severe headache (stroke), asked of a patient with headache
+(task
+  "Check for severe headache with BP ≥ 180/110"
+  adult
+  (and (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 110))
+       (clinical_finding (snomed_concept "Headache" "finding")))
+  (check_for
+    (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
+    (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")) (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+  )
+)
+;; Sudden dizziness (stroke), asked of a patient with dizziness
+(task
+  "Check for sudden dizziness with BP ≥ 180/110"
+  adult
+  (and (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 110))
+       (clinical_finding (snomed_concept "Dizziness" "finding")))
+  (check_for
+    (clinical_finding (snomed_concept "Dizziness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+  )
+)
+;; Difficulty breathing worse on lying flat (urgency, heart failure likely), asked of a breathless
+;; patient (Orthopnea is a kind of Dyspnea)
+(task
+  "Check for orthopnoea with BP ≥ 180/110"
+  adult
+  (and (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 110))
+       (clinical_finding (snomed_concept "Dyspnea" "finding")))
+  (check_for
+    (clinical_finding (snomed_concept "Orthopnea" "finding"))
+  )
+)
+;; Known kidney failure, eGFR < 15 (emergency), asked of a patient with known kidney impairment
+;; (Chronic kidney disease stage 5 is a kind of Renal impairment)
+(task
+  "Check for known kidney failure with BP ≥ 180/110"
+  adult
+  (and (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 110))
+       (active (condition (snomed_concept "Renal impairment" "disorder"))))
+  (check_for
+    (clinical_finding (snomed_concept "Chronic kidney disease stage 5" "disorder"))
   )
 )
 ;; "Sudden onset of: ... stroke likely 152"
@@ -37,7 +78,8 @@
     (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 110))
     (or (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")) (qualifier (snomed_concept "Sudden onset" "qualifier value")))
         (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-        (clinical_finding (snomed_concept "Seizure" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+        ;; a seizure is sudden by nature; Seizure is the recorded warning sign
+        (clinical_finding (snomed_concept "Seizure" "finding"))
         (clinical_finding (snomed_concept "Visual disturbance" "disorder") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
         (clinical_finding (snomed_concept "Dizziness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
         (clinical_finding (snomed_concept "Difficulty talking" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
@@ -57,8 +99,8 @@
     (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 130))
     (or (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
         (active (condition (snomed_concept "Chronic kidney disease stage 5" "disorder")))
+        ;; chest pain/unstable angina: Preinfarction syndrome (unstable angina) is a kind of Chest pain
         (clinical_finding (snomed_concept "Chest pain" "finding"))
-        (clinical_finding (snomed_concept "Preinfarction syndrome" "disorder"))
         (clinical_finding (snomed_concept "Dyspnea" "finding"))
         (clinical_finding (snomed_concept "Heart failure" "disorder") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
     )
@@ -118,12 +160,12 @@
 )
 
 (system_priority_evaluation
-  "Urgent: symptomatic BP ≥ 180/110 (hypertension diagnosis): seizure (sudden onset)"
+  "Urgent: symptomatic BP ≥ 180/110 (hypertension diagnosis): seizure"
   adult
   Urgent
   (and
     (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 110))
-    (clinical_finding (snomed_concept "Seizure" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+    (clinical_finding (snomed_concept "Seizure" "finding"))
   )
 )
 
@@ -194,16 +236,6 @@
   (and
     (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 110))
     (clinical_finding (snomed_concept "Chest pain" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: symptomatic BP ≥ 180/110 (hypertension diagnosis): preinfarction syndrome"
-  adult
-  Urgent
-  (and
-    (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180) (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 110))
-    (clinical_finding (snomed_concept "Preinfarction syndrome" "disorder"))
   )
 )
 

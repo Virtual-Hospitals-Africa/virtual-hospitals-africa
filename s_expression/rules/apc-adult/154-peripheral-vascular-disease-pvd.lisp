@@ -1,43 +1,46 @@
 ;; Page 154 - Peripheral vascular disease (PVD)
+;; Red box: "Give urgent attention to the patient with peripheral vascular disease and any of: ..."
+;; Gate: the PVD task asks only the key finding of each bullet. Leg pain at rest opens "sudden and
+;; severe?"; a sudden severe leg pain at rest makes acute limb ischaemia possible, which opens its
+;; features. Abdominal pain (warning sign), back pain (common symptom) and BP (vitals) are already
+;; recorded, so the ruptured-AAA rule needs only the pulsatile mass to be asked.
 (task
   "Check for urgent peripheral vascular disease conditions"
   adult
   (clinical_finding (snomed_concept "Peripheral vascular disease" "disorder"))
   (check_for
-    ;; Acute limb ischaemia: sudden severe leg pain at rest with numbness, weakness, pallor or no pulse in the leg
-    (clinical_finding (snomed_concept "Pain in lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")) (qualifier (snomed_concept "At rest" "qualifier value")))
-    (clinical_finding (snomed_concept "Numbness of lower limb" "finding"))
-    (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding"))
-    (clinical_finding (snomed_concept "White discoloration of skin" "finding") (finding_site (snomed_concept "Skin structure of lower limb" "body structure")))
-    (clinical_finding (snomed_concept "Peripheral pulse absent" "finding") (finding_site (snomed_concept "Lower limb structure" "body structure")))
-
     ;; Critical limb ischaemia: leg pain at rest, ulcer or gangrene on leg
     (clinical_finding (snomed_concept "Pain in lower limb" "finding") (qualifier (snomed_concept "At rest" "qualifier value")))
     (clinical_finding (snomed_concept "Ulcer of lower extremity" "disorder"))
     (clinical_finding (snomed_concept "Gangrenous disorder" "disorder") (finding_site (snomed_concept "Lower limb structure" "body structure")))
 
-    ;; Ruptured abdominal aortic aneurysm: pulsatile abdominal mass with abdominal/back pain or BP < 90/60
+    ;; Ruptured abdominal aortic aneurysm: pulsatile abdominal mass
     (clinical_finding (snomed_concept "Pulsatile mass of abdomen" "finding"))
-    (clinical_finding (snomed_concept "Abdominal pain" "finding"))
-    (clinical_finding (snomed_concept "Backache" "finding"))
   )
 )
+;; Acute limb ischaemia, key finding: was the leg pain at rest sudden and severe?
+(task
+  "Check for sudden severe leg pain at rest in peripheral vascular disease"
+  adult
+  (and (clinical_finding (snomed_concept "Peripheral vascular disease" "disorder"))
+       (clinical_finding (snomed_concept "Pain in lower limb" "finding") (qualifier (snomed_concept "At rest" "qualifier value"))))
+  (check_for
+    (clinical_finding (snomed_concept "Pain in lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")) (qualifier (snomed_concept "At rest" "qualifier value")))
+  )
+)
+;; Acute limb ischaemia's features ("numbness, weakness, pallor, no pulse") are asked by page 80's
+;; "Check for acute limb ischaemia", opened by the possible diagnosis below; page 80's probable rule
+;; and the Urgent rule on the active condition follow.
 (system_diagnosis_rule
-  "Diagnose probable acute limb ischaemia in peripheral vascular disease"
+  "Diagnose possible acute limb ischaemia in peripheral vascular disease"
   (diagnosis
     (snomed_concept "Acute lower limb ischemia" "disorder")
-    probable
+    possible
   )
   adult
   (and
     (clinical_finding (snomed_concept "Peripheral vascular disease" "disorder"))
     (clinical_finding (snomed_concept "Pain in lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")) (qualifier (snomed_concept "At rest" "qualifier value")))
-    (or
-      (clinical_finding (snomed_concept "Numbness of lower limb" "finding"))
-      (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding"))
-      (clinical_finding (snomed_concept "White discoloration of skin" "finding") (finding_site (snomed_concept "Skin structure of lower limb" "body structure")))
-      (clinical_finding (snomed_concept "Peripheral pulse absent" "finding") (finding_site (snomed_concept "Lower limb structure" "body structure")))
-    )
   )
 )
 (system_diagnosis_rule

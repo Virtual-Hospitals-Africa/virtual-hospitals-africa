@@ -1,6 +1,6 @@
 # Page 176 – Manage the patient requesting a termination of pregnancy (TOP): flowchart
 
-Source: `inputs/2026/p176.png` (APC 2026). The red box is the "Yes" branch of the post-TOP review question.
+Source: APC 2026 page 176 (`static/medical-resources/pack-2026/adult/pages/176.png`). The red box is the "Yes" branch of the post-TOP review question.
 
 ```mermaid
 flowchart TD
@@ -31,14 +31,18 @@ flowchart TD
 
 | Node | Modelled as | Rule |
 |---|---|---|
-| R (TOP within the past 14 days) | `(<= (onset (clinical_finding Induced termination of pregnancy)) (time_ago 14 days))` | trigger of `Check for complications after a termination of pregnancy`, and the first conjunct of every rule below |
+| R (TOP within the past 14 days) | `(<= (onset (clinical_finding Induced termination of pregnancy)) (time_ago 14 days))` | trigger of every task, and the first conjunct of every rule below |
+| Q1 | Adnexal mass, guarding, rebound tenderness, offensive vaginal discharge (4 items; vitals already recorded) | `Check for complications after a termination of pregnancy` |
+| Q1: adnexal mass → closed cervix and small uterus? | Opened by TOP within 14 days **and** `Mass of uterine adnexa` | `Check for ectopic pregnancy after a termination of pregnancy` |
 | Q1 = Yes → red box | TOP within 14 days **and** any of: adnexal mass with closed cervix and small uterus, abdominal guarding, rebound tenderness, offensive vaginal discharge, temperature ≥ 38 °C, SBP < 80, pulse ≥ 100, RR ≥ 30 (Hb < 6 not representable) | `Urgent: complications within 14 days of a termination of pregnancy: <bullet>` |
-| Red box: "If adnexal mass, ectopic pregnancy likely" | TOP within 14 days **and** adnexal mass **and** closed cervix **and** small uterus | `Diagnose probable ectopic pregnancy after a termination of pregnancy` |
+| Red box: "If adnexal mass, ectopic pregnancy likely" | Possible on TOP within 14 days **and** adnexal mass; probable when closed cervix **and** small uterus too | `Diagnose possible ectopic pregnancy from adnexal mass after a termination of pregnancy`; `Diagnose probable ectopic pregnancy after a termination of pregnancy` |
+| Q1 = No → Q2 | Opened by TOP within 14 days **and** a No to each of the four Q1 findings | `Check for incomplete termination of pregnancy` |
 | Q1 = No → Q2 = Yes | TOP within 14 days **and** (enlarged uterus **or** (cervical os open **and** (vaginal bleeding **or** products of conception at os/in vagina))) | `Diagnose probable incomplete termination of pregnancy` |
 | Q2 = No to both | Reassurance / contraception / mental health | not modelled (management) |
 | C1, gestation and TOP-method branches | Referral, booking, regimens | not modelled (management / routing; no diagnosis on the page) |
 
 ## Notes
 
-- The "No" on Q1 before Q2 is not modelled; see remaining questions.
+- The "No" on Q1 before Q2 is modelled for the four findings, not for the vitals; see remaining
+  questions.
 - Hb < 6 has no unit/observable in the language.

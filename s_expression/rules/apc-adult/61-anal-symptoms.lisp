@@ -15,8 +15,17 @@
     (clinical_finding (snomed_concept "Mucus in stool" "finding"))
     (clinical_finding (snomed_concept "Tenesmus of anus and/or rectum" "finding"))
 
-    ;; Suspected worms -> thin white worm with anal itch worse at night -> pinworm likely
+    ;; Examine anal area: suspected worms (a Yes asks the pinworm question)
     (clinical_finding (snomed_concept "Worms in stool" "finding"))
+  )
+)
+;; Suspected worms: "Is worm flat and white with worm segments?" No -> "If worm is thin and white,
+;; with anal itch worse at night, pinworm likely". Asked only once worms are recorded.
+(task
+  "Check for pinworm in suspected worms"
+  adult
+  (clinical_finding (snomed_concept "Worms in stool" "finding"))
+  (check_for
     (clinical_finding (snomed_concept "Pruritus ani" "disorder") (qualifier (snomed_concept "Night time" "qualifier value")))
   )
 )

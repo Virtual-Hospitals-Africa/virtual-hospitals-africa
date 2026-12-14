@@ -4,21 +4,34 @@ Final build reconciled from builders A and B (base: B; task split from A; see `r
 
 ## Decisions made
 
-- **Trigger.** Both `check_for` tasks and the priority rule are anchored on
+- **Gate, then follow up (2026-12-13).** Two open lists of 18 and 11 became two open lists of 7
+  (symptoms, sex, unable to pass urine, flank pain) and 5 (the urine dipstick, a separate activity),
+  plus six small tasks, each opened by the finding the page draws its questions from:
+  - Unable to pass urine → lower abdominal discomfort/distension (2).
+  - Blood or protein in urine → new face/feet swelling, passing little urine (3); BP is a vital.
+  - Blood in urine → sudden, severe, one-sided flank or groin pain (2).
+  - Pyelonephritis probable (flank pain + leucocytes/nitrites) → diabetes, pregnancy, post
+    menopause (3); vomiting is a common symptom, BP and pulse are vitals, male is in the first list.
+  - Woman with leucocytes/nitrites → catheter, diabetes, pregnancy, urinary tract problem (4).
+  - Man with burning/frequency/urgency or leucocytes/nitrites → urethral discharge, perineal/body
+    pain, prostate tenderness (4). A Yes to urethral discharge also opens page 63.
+  - Kidney disease and kidney stone are **not** made `possible` on blood/protein alone: blood and
+    protein on a dipstick are common with a UTI, and a possible diagnosis is shown to the health
+    worker. Their follow-ups are opened by the dipstick finding instead, with no diagnosis shown.
+  - Nothing fires less often than before: each follow-up opens on the same finding every rule that
+    uses its answers already requires.
+- **Complicated vs uncomplicated pyelonephritis (known limit).** Diagnoses can't carry qualifiers
+  yet, so both are `Acute pyelonephritis`, made probable by one rule (flank pain + leucocytes or
+  nitrites). The old "complicated" probable rule diagnosed the same concept on a superset of that
+  evidence, so it added nothing and is removed. "Complicated" lives only in the Urgent rule:
+  `(and Urinary symptoms (active (condition Acute pyelonephritis)) (or …seven factors…))`. The
+  intent is `Acute pyelonephritis` + a "complicated" qualifier; see the Notion task "Rules engine:
+  support qualifiers on diagnoses".
+- **Trigger.** Every task and priority rule is anchored on
   `(clinical_finding (snomed_concept "Urinary symptoms" "finding"))`. It isn't a recorded common
   symptom or warning sign and has no SNOMED children, so the rules fire only once intake records it.
-- **Two tasks.** `Check for urgent urinary symptom conditions` holds the red-box findings;
-  `Check for urinary infection features` holds the findings of the "not needing urgent attention"
-  algorithm (burning/frequency/urgency, woman/man, glucose, the woman's and man's questions), as the
-  page separates the two.
 - **Priority rule.** Following Will's briefing, kidney disease and kidney stone are referenced as
-  `(active_condition Kidney disease)` / `(active_condition Kidney stone)`. Complicated pyelonephritis
-  is written out (flank pain, leucocytes or nitrites, and any of the seven factors), because the
-  non-urgent "uncomplicated pyelonephritis likely" rule diagnoses the same `Acute pyelonephritis`
-  concept, and `(active_condition Acute pyelonephritis)` would make every pyelonephritis Urgent.
-- **Complicated and uncomplicated pyelonephritis** are two `probable Acute pyelonephritis` rules, one
-  per "likely" statement on the page. The uncomplicated rule does not negate the complicating factors,
-  so in complicated cases both fire; they diagnose the same concept.
+  `(active_condition Kidney disease)` / `(active_condition Kidney stone)`.
 - **BP pairs.** BP < 90/60 = systolic < 90 **or** diastolic < 60; BP ≥ 140/90 = systolic ≥ 140 **or**
   diastolic ≥ 90.
 - **One-sided flank/groin pain** = `Flank pain` / `Inguinal pain` with qualifiers `Sudden onset`,
@@ -77,6 +90,9 @@ Final build reconciled from builders A and B (base: B; task split from A; see `r
 - None.
 
 ## Questions for a clinician
+
+- Is it right that the complicating-factor questions (diabetes, pregnancy, post menopause) are
+  asked only once pyelonephritis is likely? They are also asked in the woman's UTI task.
 
 - Does "perineal/body pain" in the Man column mean generalised body aches (encoded as `Generalized
   aches and pains`), perineal pain only, or something else (e.g. pubic, back or bony pain)?

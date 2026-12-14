@@ -33,14 +33,18 @@ crop of the image and followed A.)
 | Node | Modelled as | Rule |
 |---|---|---|
 | Presenting complaint | `Chest pain` (warning sign) | trigger of every task |
-| Red box criteria | `(and Chest pain (or …))` over every red-box item | `Check for urgent chest pain signs`, `Record known cardiovascular disease risk for chest pain`, `Urgent: chest pain with <bullet>` |
+| Red box criteria | `(and Chest pain <bullet>)` for every red-box item. Asked: pulse irregular, severe, new central/left pain or discomfort, radiating, pallor, sweating. Already recorded: dyspnoea, nausea, vomiting (common symptoms), known diabetes, vitals | `Check for urgent chest pain signs`, `Record known cardiovascular disease risk for chest pain`, `Urgent: chest pain with <bullet>` |
+| Pain radiates to neck, jaw, shoulder/s or arm/s | `Radiating chest pain` opens the six sites | `Check where chest pain radiates` |
+| Known IHD; at risk of heart attack | IHD, smoker, hypertension, high cholesterol, family history asked; diabetes from the record; CVD risk measured | `Check for heart attack risk in chest pain` |
 | Do an ECG | `check_for` ST segment elevation, ST segment depression, Electrocardiographic left bundle branch block | `Do an ECG for chest pain (doctor to review)` |
 | ECG abnormal → FEAT | any of the three ECG findings | first `or` of the ACS and stable angina rules |
 | ECG normal/unavailable → POS | not gated (cannot express "unavailable or uncertain") | — |
-| Positional question (POS) | `Pain aggravated by position` (lying down), `Tenderness of chest wall` (palpation), `Chest pain on breathing` (breathing deeply). "No" = all three recorded as No | `Check chest pain character for acute coronary syndrome` (check_for) |
-| POS = No → FEAT | `(and (no …) (no …) (no …))` | first `or` of the ACS and stable angina rules |
-| POS = Yes → Manage and refer urgently | Chest pain **and** any of the three positional findings | `Urgent: chest pain worse on lying down, palpation or breathing deeply: <bullet>`; `Check for tension pneumothorax or pneumonia in chest pain` |
-| Tension pneumothorax likely | POS = Yes **and** sudden dyspnoea **and** one-sided sign (unilateral hyperresonance / unilateral decreased breath sounds / left or right sided pain) **and** trachea displaced | `Diagnose probable tension pneumothorax in chest pain` |
+| Positional question (POS) | `Pain aggravated by position` (lying down), `Tenderness of chest wall` (palpation), `Chest pain on breathing` (breathing deeply). "No" = all three recorded as No | `Check if chest pain is worse on lying down, palpation or breathing deeply` |
+| POS = No (or ECG abnormal) → FEAT | `(and (no …) (no …) (no …))`, or any abnormal ECG finding, opens the FEAT questions | `Check chest pain features for acute coronary syndrome`; first `or` of the ACS and stable angina rules |
+| FEAT = No → SA | No to at rest, worsening and prolonged opens "known with stable angina?" | `Check for known stable angina in chest pain` |
+| POS = Yes → Manage and refer urgently | Chest pain **and** any of the three positional findings; opens sudden breathlessness and productive cough | `Urgent: chest pain worse on lying down, palpation or breathing deeply: <bullet>`; `Check for tension pneumothorax or pneumonia in chest pain` |
+| Tension pneumothorax gate | Sudden dyspnoea → possible tension pneumothorax | page 23: `Diagnose possible tension pneumothorax from sudden breathlessness` |
+| Tension pneumothorax likely | Page 23's `Check for tension pneumothorax` asks one-sided hyperresonance / decreased breath sounds / chest pain and deviated trachea; with chest pain no BP criterion is needed | page 23: `Diagnose probable tension pneumothorax`, `Urgent: tension pneumothorax` |
 | Pneumonia likely | Chest pain on breathing **and** productive cough **and** temperature ≥ 38 °C | `Diagnose probable pneumonia in chest pain` |
 | FEAT = Yes → ACS likely | chest pain at rest, chest pain worsening, chest pain prolonged, onset ≥ 10 minutes ago | second `or` of `Diagnose probable acute coronary syndrome in chest pain` |
 | FEAT = No → SA = No → ACS likely | known stable angina recorded as No | second `or` of the same rule (see note) |

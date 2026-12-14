@@ -2,6 +2,10 @@
 
 Source: `inputs/2026/p89.png`. The page is a decision tree based on what the lesions look like. It has no Yes/No questions, but every branch ends in an "X likely" box.
 
+Gate, then follow up: the first task asks each column's headline (mole, painful lump, papules,
+purple/brown lump, pustules/nodules/blackheads); each headline opens that column's remaining
+features. A lump beneath the skin (the complaint itself) opens the cyst/lipoma features.
+
 ```mermaid
 flowchart TD
     RB["Red box: refer same week the patient with a mole that:<br/>is irregular in shape or colour · changed in size, shape or colour ·<br/>differs from surrounding moles · is &gt; 6mm wide · bleeds easily · itches"]
@@ -29,5 +33,10 @@ flowchart TD
 | Epidermoid cyst | Smooth, well-defined subcutaneous mass AND round, firm subcutaneous mass | `Diagnose probable epidermoid cyst (skin lump/s)` |
 | Lipoma | Smooth, well-defined subcutaneous mass AND soft, painless subcutaneous mass | `Diagnose probable lipoma (skin lump/s)` |
 | Acne | OR of red papule, pustule, skin nodule, comedone | `Diagnose probable acne (skin lump/s)` |
-| What triggers the questions | Mass of skin or Mass of subcutaneous tissue | `Check for skin lump/s features` |
+| What triggers the questions | Mass of skin or Mass of subcutaneous tissue; asks mole, pain of skin, papule, purple/brown mass, pustule, nodule, comedone | `Check for skin lump/s features` |
+| Painful lump → boil/abscess features | Lump **and** pain of skin opens firm, red, warm, fluctuant, discharge | `Check for boil or abscess in a painful skin lump` |
+| Papules → wart, molluscum, acne features | `Papule of skin` opens round raised papule, rough skin, small papule, skin dimple, red papule | `Check papule features (skin lump/s)` |
+| Molluscum → palms/soles | Small papule **and** skin dimple opens papule on palm, papule on sole | `Check palms and soles for molluscum contagiosum (skin lump/s)` |
+| Purple/brown lump → painless? | Purple or brown skin mass opens painless skin mass | `Check for Kaposi's sarcoma in purple or brown skin lumps` |
+| Lump beneath skin | `Mass of subcutaneous tissue` opens smooth/well-defined, round/firm, soft/painless | `Check for epidermoid cyst or lipoma in a lump beneath the skin` |
 | Diagnosis uncertain → discuss/refer | Management | not encoded |

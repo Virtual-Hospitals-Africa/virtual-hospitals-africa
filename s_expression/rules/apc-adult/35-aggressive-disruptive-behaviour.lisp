@@ -1,6 +1,8 @@
 ;; Page 35 - Aggressive/disruptive behaviour
+;; Red box: every bullet is a stand-alone urgent sign and the page names no diagnosis, so nothing is
+;; gated; the six bullets are asked as two short lists, what the patient says and how they act.
 (task
-  "Check for urgent aggressive/disruptive behaviour signs"
+  "Check for verbal signs of escalating aggression"
   adult
   (or (clinical_finding (snomed_concept "Aggressive behavior" "finding"))
       (clinical_finding (snomed_concept "Disruptive behavior" "finding")))
@@ -13,15 +15,21 @@
     (clinical_finding (snomed_concept "Verbally abusive behavior" "finding"))
     (clinical_finding (snomed_concept "Provocative behavior" "finding"))
 
+    ;; Loud, aggressive speech
+    (clinical_finding (snomed_concept "Verbal aggression" "finding"))
+  )
+)
+(task
+  "Check for physical signs of escalating aggression"
+  adult
+  (or (clinical_finding (snomed_concept "Aggressive behavior" "finding"))
+      (clinical_finding (snomed_concept "Disruptive behavior" "finding")))
+  (check_for
     ;; Tense posturing like gripping arm rails tightly, clenching fists
     (clinical_finding (snomed_concept "Feeling physically tense" "finding"))
 
-    ;; Loud, aggressive speech
-    (clinical_finding (snomed_concept "Verbal aggression" "finding"))
-
-    ;; Frequently changing body position, pacing
+    ;; Frequently changing body position, pacing (Pacing up and down is a descendant of Restlessness)
     (clinical_finding (snomed_concept "Restlessness" "finding"))
-    (clinical_finding (snomed_concept "Pacing up and down" "finding"))
 
     ;; Aggressive acts like pounding walls, throwing objects, hitting
     (clinical_finding (snomed_concept "Physical aggression" "finding"))
@@ -103,17 +111,6 @@
     (or (clinical_finding (snomed_concept "Aggressive behavior" "finding"))
         (clinical_finding (snomed_concept "Disruptive behavior" "finding")))
     (clinical_finding (snomed_concept "Restlessness" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: aggressive/disruptive patient with signs of escalating aggression: pacing up and down"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Aggressive behavior" "finding"))
-        (clinical_finding (snomed_concept "Disruptive behavior" "finding")))
-    (clinical_finding (snomed_concept "Pacing up and down" "finding"))
   )
 )
 

@@ -2,6 +2,16 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The one list of 16 became:
+  - Red-box signs (6): forced sexual activity, traumatic injury, suicidal thoughts, planning
+    suicide, overdose, self-injurious behaviour. All stand-alone urgent signs, so none is gated.
+  - Patient sex (2: `Female`, `Male`), now asked only after a Yes to `Victim of forced sexual
+    activity`, since only the 5-day/3-day sexual assault window uses it.
+  - Type of abuse (8): the physical and emotional/verbal/psychological abuse findings from the
+    "Assess" table. Same trigger as the red-box list; each finding alone makes its abuse "likely",
+    so there is no key finding to gate on.
+  - Possible abuse (from `Abnormal behavior` here, or page 31's cigarette burn) opens both lists,
+    as before. No rule changed; nothing fires more or less often.
 - **Presenting complaint.** Recorded as `Victim of abuse` (finding) or `Victim of psychological
   trauma` (finding). Descendants of `Victim of abuse` include victims of sexual abuse (so
   `Victim of forced sexual activity`), physical assault, and physical, emotional, psychological and

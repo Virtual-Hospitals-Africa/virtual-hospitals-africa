@@ -3,25 +3,46 @@
 ;; The red box is a pointer only ("Check if the patient needs urgent attention 82"), so this page has
 ;; no priority evaluation of its own. The rules below encode the page's four "likely" panels and the
 ;; "hidradenitis suppurativa likely" line. "Refer same day" lists are management and are not encoded.
+;; The first task asks only for each panel's opening description; the questions inside a panel
+;; (border shape, recurrent abscess sites) are asked only once that panel's finding is a Yes.
 (task
   "Check for painful skin conditions"
   adult
   (clinical_finding (snomed_concept "Pain of skin" "finding"))
   (check_for
-    ;; Red, warm, painful lump (boil/abscess)
-    (clinical_finding (snomed_concept "Mass of skin" "finding"))
+    ;; "Red, warm" opens both the lump and the swollen-skin panels
     (clinical_finding (snomed_concept "Erythema" "finding"))
     (clinical_finding (snomed_concept "Warm skin" "finding"))
 
-    ;; Red, warm, swollen skin: are borders poorly or clearly defined?
+    ;; Red, warm, painful lump (boil/abscess)
+    (clinical_finding (snomed_concept "Mass of skin" "finding"))
+
+    ;; Red, warm, swollen skin: a Yes opens the border question below
     (clinical_finding (snomed_concept "Swelling of skin" "finding"))
-    (clinical_finding (snomed_concept "Erythema" "finding") (qualifier (snomed_concept "Poorly defined" "qualifier value")))
-    (clinical_finding (snomed_concept "Erythema" "finding") (qualifier (snomed_concept "Well defined" "qualifier value")) (qualifier (snomed_concept "Raised" "qualifier value")))
 
     ;; Painful blisters in a band along one side (shingles)
     (clinical_finding (snomed_concept "Blister of skin" "disorder") (qualifier (snomed_concept "Zosteriform" "qualifier value")) (qualifier (snomed_concept "Unilateral" "qualifier value")))
-
-    ;; Recurrent boils or abscesses in axilla, groin or perineum (hidradenitis suppurativa)
+  )
+)
+;; "Red, warm, swollen skin. Are borders poorly or clearly defined?"
+(task
+  "Check borders of red, warm, swollen painful skin"
+  adult
+  (and (clinical_finding (snomed_concept "Pain of skin" "finding"))
+       (clinical_finding (snomed_concept "Swelling of skin" "finding")))
+  (check_for
+    (clinical_finding (snomed_concept "Erythema" "finding") (qualifier (snomed_concept "Poorly defined" "qualifier value")))
+    (clinical_finding (snomed_concept "Erythema" "finding") (qualifier (snomed_concept "Well defined" "qualifier value")) (qualifier (snomed_concept "Raised" "qualifier value")))
+  )
+)
+;; Boil/abscess panel: "If recurrent boils or abscesses: if painful abscesses in axilla, groin or
+;; perineum, hidradenitis suppurativa likely". Asked only when there is a painful lump.
+(task
+  "Check for recurrent abscesses in painful skin lump"
+  adult
+  (and (clinical_finding (snomed_concept "Pain of skin" "finding"))
+       (clinical_finding (snomed_concept "Mass of skin" "finding")))
+  (check_for
     (clinical_finding (snomed_concept "Recurrent abscess of skin" "disorder") (finding_site (snomed_concept "Axillary region structure" "body structure")))
     (clinical_finding (snomed_concept "Recurrent abscess of skin" "disorder") (finding_site (snomed_concept "Inguinal region structure" "body structure")))
     (clinical_finding (snomed_concept "Recurrent abscess of skin" "disorder") (finding_site (snomed_concept "Perineal structure" "body structure")))

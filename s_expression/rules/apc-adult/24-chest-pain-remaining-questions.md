@@ -4,6 +4,26 @@ Final build, reconciled from builders A and B (base B; see `reconcile.json`).
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** Chest pain is a Very urgent warning sign, so none of this
+  page's Urgent rules changes a patient's priority; the questions matter for the diagnoses and for
+  the record. The first list went from 22 items to 8, and the flowchart is asked one step at a
+  time (open items 39 → 31 across eight small tasks, most opened only by an earlier answer):
+  - **Already recorded, no longer asked:** difficulty breathing (the Urgent rule now uses the
+    common symptom `Dyspnea`), nausea and vomiting (common symptoms), known diabetes (`(active
+    (condition Diabetes mellitus))`, probable on page 19).
+  - **Radiation:** one `Radiating chest pain` question opens the six sites (neck, jaw, left/right
+    shoulder, left/right arm). Their Urgent rules are unchanged.
+  - **Known IHD and heart-attack risk** are their own 5-item task.
+  - **Flowchart, one question per task:** positional question → (No, or ECG abnormal) → ACS
+    features → (all No) → known stable angina. Positional Yes → sudden breathlessness and productive
+    cough.
+  - **Tension pneumothorax** hands off to page 23: sudden breathlessness makes it possible, page 23
+    asks the one-sided signs and deviated trachea (`rules_out_diagnosis`) and owns the probable and
+    Urgent rules. This page's probable rule was removed. Page 23's rule accepts chest pain in place
+    of its BP < 90/60. **Fires more often:** the shared rule no longer requires the positional Yes
+    box, so sudden breathlessness with one-sided signs and deviated trachea makes it probable in any
+    chest pain. Page 23 uses one-sided chest pain (`Chest pain` + `Unilateral`) where this page used
+    `Left sided chest pain` / `Right sided chest pain`.
 - **Trigger.** Every task and rule hangs off `Chest pain` (finding), the VHA warning sign. The
   red box header says "chest pain", so `Chest discomfort` is not a trigger.
 - **Red box → `Urgent: chest pain with <bullet>`**, `(and Chest pain (or …))` over every item.
@@ -31,8 +51,7 @@ Final build, reconciled from builders A and B (base B; see `reconcile.json`).
   reached without passing through a "likely" diagnosis. No separate priority on the tension
   pneumothorax or pneumonia diagnoses: both sit inside that box and need a positional finding.
 - **Tension pneumothorax** = all of: sudden dyspnoea; a one-sided sign (unilateral hyperresonance,
-  unilateral decreased breath sounds, or left/right sided chest pain); trachea displaced; within
-  the positional Yes box.
+  unilateral decreased breath sounds, or one-sided chest pain); trachea displaced (page 23's rule).
 - **Pneumonia** = chest pain on breathing **and** productive cough **and** temperature ≥ 38 °C.
 - **Shock / SBP < 80** appears only as a management step (fluids) in the right-hand box. It is not
   a criterion for anything, so it is not encoded (no shock definition built).

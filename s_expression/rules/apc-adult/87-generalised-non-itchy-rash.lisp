@@ -1,38 +1,59 @@
 ;; Page 87 - Generalised non-itchy rash
 ;; Red box: "Check if the patient needs urgent attention 82" is a pointer only (page 82 owns that logic).
 ;; See 87-generalised-non-itchy-rash-flowchart.md for the page's branches.
+;; Entry: page 82 asks every skin complaint about a generalised rash. This page first asks whether it
+;; itches (an itchy one goes to page 84); a No opens the page's questions.
+;; Hand-offs: "consider mpox 40" is page 82's possible-mpox rule, from findings already recorded;
+;; "consider drug rash 88" is page 88's new-medication question and possible-drug-rash rule, which
+;; open on every generalised rash.
 (task
-  "Check for causes of generalised non-itchy rash"
+  "Check for itch in generalised rash"
   adult
   (clinical_finding (snomed_concept "Generalized rash" "disorder"))
   (check_for
-    ;; Tick bite fever
+    (clinical_finding (snomed_concept "Itching" "finding"))
+  )
+)
+(task
+  "Check for causes of generalised non-itchy rash"
+  adult
+  (and (clinical_finding (snomed_concept "Generalized rash" "disorder"))
+       (no (clinical_finding (snomed_concept "Itching" "finding"))))
+  (check_for
+    ;; "Check for tick bite (small dark brown/black scab)": tick bite or tick present
     (clinical_finding (snomed_concept "Tick bite" "disorder"))
     (clinical_finding (snomed_concept "Infestation caused by Ixodidae" "disorder"))
     (clinical_finding (snomed_concept "Infestation caused by Argasidae" "disorder"))
-    (clinical_finding (snomed_concept "Headache" "finding"))
-    (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
 
-    ;; Mpox: lesions at other sites and associated symptoms
-    (clinical_finding (snomed_concept "Lesion of genitalia" "disorder"))
-    (clinical_finding (snomed_concept "Lesion" "morphologic abnormality") (finding_site (snomed_concept "Anal structure" "body structure")))
-    (clinical_finding (snomed_concept "Lesion of rectum" "disorder"))
-    (clinical_finding (snomed_concept "Oral lesion" "disorder"))
-    (clinical_finding (snomed_concept "Lesion of eye" "disorder"))
-    (clinical_finding (snomed_concept "Backache" "finding"))
-    (clinical_finding (snomed_concept "Lymphadenopathy" "disorder"))
-    (clinical_finding (snomed_concept "Fatigue" "finding"))
-    (clinical_finding (snomed_concept "Sore throat" "finding"))
-    (clinical_finding (snomed_concept "Nasal congestion" "finding"))
-    (clinical_finding (snomed_concept "Cough" "finding"))
-
-    ;; Drug rash: medication started (onset of the exposure is compared in the rule)
-    (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Drug or medicament" "substance"))
-
-    ;; Syphilis and HIV tests, and HIV risk
+    ;; "Test for syphilis 66 and HIV 124": the results open the branches below
     (clinical_finding (snomed_concept "Syphilis titer detected" "finding"))
     (clinical_finding (snomed_concept "Syphilis titer not detected" "finding"))
     (clinical_finding (snomed_concept "Human immunodeficiency virus not detected" "finding"))
+  )
+)
+;; "If tick bite or tick present and headache, temperature >= 38 C or body pain": headache is a common
+;; symptom and temperature a vital, so only body pain is asked, and only once a tick is a Yes.
+(task
+  "Check for body pain in generalised non-itchy rash with tick bite"
+  adult
+  (and (clinical_finding (snomed_concept "Generalized rash" "disorder"))
+       (no (clinical_finding (snomed_concept "Itching" "finding")))
+       (or (clinical_finding (snomed_concept "Tick bite" "disorder"))
+           (clinical_finding (snomed_concept "Infestation caused by Ixodidae" "disorder"))
+           (clinical_finding (snomed_concept "Infestation caused by Argasidae" "disorder"))))
+  (check_for
+    (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
+  )
+)
+;; Syphilis and HIV negative: "Was patient at risk of HIV in the past 6 weeks?"
+(task
+  "Check for HIV risk in generalised non-itchy rash with negative tests"
+  adult
+  (and (clinical_finding (snomed_concept "Generalized rash" "disorder"))
+       (no (clinical_finding (snomed_concept "Itching" "finding")))
+       (clinical_finding (snomed_concept "Syphilis titer not detected" "finding"))
+       (clinical_finding (snomed_concept "Human immunodeficiency virus not detected" "finding")))
+  (check_for
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Human immunodeficiency virus" "organism"))
   )
 )
@@ -45,6 +66,7 @@
   adult
   (and
     (clinical_finding (snomed_concept "Generalized rash" "disorder"))
+    (no (clinical_finding (snomed_concept "Itching" "finding")))
     ;; tick bite or tick present
     (or (clinical_finding (snomed_concept "Tick bite" "disorder"))
         (clinical_finding (snomed_concept "Infestation caused by Ixodidae" "disorder"))
@@ -57,48 +79,6 @@
   )
 )
 (system_diagnosis_rule
-  "Diagnose possible mpox (generalised rash page)"
-  (diagnosis
-    (snomed_concept "Monkeypox" "disorder")
-    possible
-  )
-  adult
-  (and
-    ;; rash or lesion/s of skin/genitals/anus/rectum/mouth/eyes ("unexplained" is not modelled)
-    (or (clinical_finding (snomed_concept "Skin lesion" "disorder"))
-        (clinical_finding (snomed_concept "Lesion of genitalia" "disorder"))
-        (clinical_finding (snomed_concept "Lesion" "morphologic abnormality") (finding_site (snomed_concept "Anal structure" "body structure")))
-        (clinical_finding (snomed_concept "Lesion of rectum" "disorder"))
-        (clinical_finding (snomed_concept "Oral lesion" "disorder"))
-        (clinical_finding (snomed_concept "Lesion of eye" "disorder"))
-    )
-    ;; >= 1 of the associated features
-    (or (clinical_finding (snomed_concept "Headache" "finding"))
-        (clinical_finding (snomed_concept "Backache" "finding"))
-        (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
-        (clinical_finding (snomed_concept "Lymphadenopathy" "disorder"))
-        (> (measurement (snomed_concept "Body temperature" "observable entity") °C) 38.5)
-        (clinical_finding (snomed_concept "Fatigue" "finding"))
-        (clinical_finding (snomed_concept "Sore throat" "finding"))
-        (clinical_finding (snomed_concept "Nasal congestion" "finding"))
-        (clinical_finding (snomed_concept "Cough" "finding"))
-    )
-  )
-)
-(system_diagnosis_rule
-  "Diagnose possible drug rash (generalised rash page)"
-  (diagnosis
-    (snomed_concept "Eruption caused by drug" "disorder")
-    possible
-  )
-  adult
-  (and
-    (clinical_finding (snomed_concept "Generalized rash" "disorder"))
-    ;; started any medication in the past 3 months
-    (<= (onset (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Drug or medicament" "substance"))) (time_ago 3 months))
-  )
-)
-(system_diagnosis_rule
   "Diagnose probable secondary syphilis (generalised rash page)"
   (diagnosis
     (snomed_concept "Secondary syphilis" "disorder")
@@ -107,6 +87,7 @@
   adult
   (and
     (clinical_finding (snomed_concept "Generalized rash" "disorder"))
+    (no (clinical_finding (snomed_concept "Itching" "finding")))
     (clinical_finding (snomed_concept "Syphilis titer detected" "finding"))
   )
 )
@@ -119,6 +100,7 @@
   adult
   (and
     (clinical_finding (snomed_concept "Generalized rash" "disorder"))
+    (no (clinical_finding (snomed_concept "Itching" "finding")))
     (clinical_finding (snomed_concept "Syphilis titer not detected" "finding"))
     (clinical_finding (snomed_concept "Human immunodeficiency virus not detected" "finding"))
     ;; at risk of HIV in the past 6 weeks
@@ -134,6 +116,7 @@
   adult
   (and
     (clinical_finding (snomed_concept "Generalized rash" "disorder"))
+    (no (clinical_finding (snomed_concept "Itching" "finding")))
     (clinical_finding (snomed_concept "Syphilis titer not detected" "finding"))
     (clinical_finding (snomed_concept "Human immunodeficiency virus not detected" "finding"))
     ;; not at risk of HIV in the past 6 weeks: exposure answered No, or the exposure was at least 6 weeks ago

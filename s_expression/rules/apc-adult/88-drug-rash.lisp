@@ -1,4 +1,12 @@
 ;; Page 88 - Drug rash
+;; "Suspect a drug rash in a patient with a generalised rash which appeared within 3 months of
+;; starting a new medication": page 82 asks every skin complaint about a generalised rash, and this
+;; page asks about a new medication whenever one is recorded.
+;; A drug rash (recorded, possible from the rule below, or probable from page 84's "drug rash likely
+;; -> 88") opens the red box's markers of severity, and the fixed drug eruption question.
+;; Markers already recorded are not asked: vomiting, diarrhoea and fatigue are common symptoms,
+;; abdominal pain a warning sign, temperature and BP vitals, and shock is the recorded finding or
+;; probable diagnosis (pages 16, 18, 30).
 (task
   "Check for new medication in generalised rash"
   adult
@@ -7,36 +15,45 @@
     (clinical_finding (snomed_concept "New medication commenced" "finding"))
   )
 )
+;; Red box: "Give urgent attention to the patient with a drug rash and any markers of severity"
 (task
   "Check for drug rash markers of severity"
   adult
   (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-      (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
+      (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+      (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
   (check_for
+    ;; Face or tongue swelling (page 82's sudden-onset swelling answers these); difficulty breathing
     (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Face structure" "body structure")))
     (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Tongue structure" "body structure")))
     (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
-    (clinical_finding (snomed_concept "Shock" "disorder"))
 
-    (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-    (clinical_finding (snomed_concept "Diarrhea" "finding"))
-    (clinical_finding (snomed_concept "Abdominal pain" "finding"))
-    (clinical_finding (snomed_concept "Jaundice" "finding"))
-
+    ;; Involves mouth, eyes or genitals
     (clinical_finding (snomed_concept "Eruption caused by drug" "disorder") (finding_site (snomed_concept "Mouth region structure" "body structure")))
     (clinical_finding (snomed_concept "Eruption caused by drug" "disorder") (finding_site (snomed_concept "Eye region structure" "body structure")))
     (clinical_finding (snomed_concept "Eruption caused by drug" "disorder") (finding_site (snomed_concept "Genital structure" "body structure")))
+
+    ;; Blisters, peeling or raw areas
     (clinical_finding (snomed_concept "Blister of skin" "disorder"))
     (clinical_finding (snomed_concept "Peeling of skin" "finding"))
     (clinical_finding (snomed_concept "Denuded skin" "disorder"))
 
-    (clinical_finding (snomed_concept "Generally unwell" "finding"))
+    ;; Jaundice; unwell/malaise (Malaise: "feels unwell"), body pain (fatigue is a common symptom)
+    (clinical_finding (snomed_concept "Jaundice" "finding"))
     (clinical_finding (snomed_concept "Malaise" "finding"))
-    (clinical_finding (snomed_concept "Fatigue" "finding"))
     (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
-
-    (clinical_finding (snomed_concept "Hyperpigmentation of skin" "disorder"))
-    (clinical_finding (snomed_concept "Macule of skin" "disorder"))
+  )
+)
+;; Approach, "No" branch: "If dark coloured round flat spots ... following ingestion of a medication
+;; ..., fixed drug eruption likely". Same question as page 85's.
+(task
+  "Check for fixed drug eruption in drug rash"
+  adult
+  (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
+      (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+      (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
+  (check_for
+    (clinical_finding (snomed_concept "Macule of skin" "disorder") (qualifier (snomed_concept "Dark color" "qualifier value")) (qualifier (snomed_concept "Round shape" "qualifier value")))
   )
 )
 (system_diagnosis_rule
@@ -62,8 +79,9 @@
   adult
   (and (clinical_finding (snomed_concept "Generalized rash" "disorder"))
        (<= (onset (clinical_finding (snomed_concept "New medication commenced" "finding"))) (time_ago 3 months))
-       (or (clinical_finding (snomed_concept "Shock" "disorder"))
-           (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 80)
+       ;; Shock is not asked here, so only SBP < 80 stands for it in this rule; the Urgent rule
+       ;; below also takes a recorded or probable shock.
+       (or (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 80)
            (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38)
            (clinical_finding (snomed_concept "Abdominal pain" "finding"))
            (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
@@ -75,11 +93,11 @@
            (clinical_finding (snomed_concept "Peeling of skin" "finding"))
            (clinical_finding (snomed_concept "Denuded skin" "disorder"))
            (clinical_finding (snomed_concept "Jaundice" "finding"))
-           (clinical_finding (snomed_concept "Generally unwell" "finding"))
            (clinical_finding (snomed_concept "Malaise" "finding"))
            (clinical_finding (snomed_concept "Fatigue" "finding"))
            (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
            (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
+           (clinical_finding (snomed_concept "Dyspnea" "finding"))
        ))
 )
 (system_diagnosis_rule
@@ -91,9 +109,9 @@
   adult
   ;; "dark coloured round flat spots ... following ingestion of a medication ... fixed drug eruption likely"
   (and (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-           (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-       (clinical_finding (snomed_concept "Hyperpigmentation of skin" "disorder"))
-       (clinical_finding (snomed_concept "Macule of skin" "disorder")))
+           (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+           (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
+       (clinical_finding (snomed_concept "Macule of skin" "disorder") (qualifier (snomed_concept "Dark color" "qualifier value")) (qualifier (snomed_concept "Round shape" "qualifier value"))))
 )
 
 (system_priority_evaluation
@@ -102,7 +120,8 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
     (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Face structure" "body structure")))
   )
 )
@@ -113,7 +132,8 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
     (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Tongue structure" "body structure")))
   )
 )
@@ -124,19 +144,23 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
+    (or (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
+        (clinical_finding (snomed_concept "Dyspnea" "finding")))
   )
 )
-;; Shock¹/SBP < 80, as the page writes it
+;; Shock¹/SBP < 80, as the page writes it. Shock is the recorded finding or the probable diagnosis
+;; from footnote 1's signs (pages 16, 18, 30).
 (system_priority_evaluation
   "Urgent: drug rash with shock"
   adult
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Shock" "disorder"))
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
+    (active (condition (snomed_concept "Shock" "disorder")))
   )
 )
 
@@ -146,7 +170,8 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
     (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 80)
   )
 )
@@ -157,7 +182,8 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
     (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38)
   )
 )
@@ -168,96 +194,50 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
     (clinical_finding (snomed_concept "Abdominal pain" "finding"))
   )
 )
 
 (system_priority_evaluation
-  "Urgent: drug rash with finding of vomiting"
+  "Urgent: drug rash with vomiting or diarrhoea"
   adult
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
+    (or (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
+        (clinical_finding (snomed_concept "Diarrhea" "finding")))
   )
 )
 
 (system_priority_evaluation
-  "Urgent: drug rash with diarrhea"
+  "Urgent: drug rash involving mouth, eyes or genitals"
   adult
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Diarrhea" "finding"))
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
+    (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder") (finding_site (snomed_concept "Mouth region structure" "body structure")))
+        (clinical_finding (snomed_concept "Eruption caused by drug" "disorder") (finding_site (snomed_concept "Eye region structure" "body structure")))
+        (clinical_finding (snomed_concept "Eruption caused by drug" "disorder") (finding_site (snomed_concept "Genital structure" "body structure"))))
   )
 )
 
 (system_priority_evaluation
-  "Urgent: drug rash with eruption caused by drug (site: mouth region structure)"
+  "Urgent: drug rash with blisters, peeling or raw areas"
   adult
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Eruption caused by drug" "disorder") (finding_site (snomed_concept "Mouth region structure" "body structure")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: drug rash with eruption caused by drug (site: eye region structure)"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Eruption caused by drug" "disorder") (finding_site (snomed_concept "Eye region structure" "body structure")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: drug rash with eruption caused by drug (site: genital structure)"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Eruption caused by drug" "disorder") (finding_site (snomed_concept "Genital structure" "body structure")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: drug rash with blister of skin"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Blister of skin" "disorder"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: drug rash with peeling of skin"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Peeling of skin" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: drug rash with denuded skin"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Denuded skin" "disorder"))
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
+    (or (clinical_finding (snomed_concept "Blister of skin" "disorder"))
+        (clinical_finding (snomed_concept "Peeling of skin" "finding"))
+        (clinical_finding (snomed_concept "Denuded skin" "disorder")))
   )
 )
 
@@ -267,73 +247,35 @@
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
     (clinical_finding (snomed_concept "Jaundice" "finding"))
   )
 )
 
 (system_priority_evaluation
-  "Urgent: drug rash with generally unwell"
+  "Urgent: drug rash with unwell, malaise, fatigue or body pain"
   adult
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Generally unwell" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: drug rash with malaise"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Malaise" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: drug rash with fatigue"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Fatigue" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: drug rash with generalized aches and pains"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
+    (or (clinical_finding (snomed_concept "Malaise" "finding"))
+        (clinical_finding (snomed_concept "Fatigue" "finding"))
+        (clinical_finding (snomed_concept "Generalized aches and pains" "finding")))
   )
 )
 ;; Footnote 2 markers of severity (review step → "Give urgent attention as above"): BP < 90/60
 (system_priority_evaluation
-  "Urgent: drug rash with systolic blood pressure < 90 mmHg"
+  "Urgent: drug rash with BP < 90/60"
   adult
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 90)
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: drug rash with diastolic blood pressure < 60 mmHg"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Eruption caused by drug" "disorder"))
-        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible))
-    (< (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 60)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") possible)
+        (diagnosis (snomed_concept "Eruption caused by drug" "disorder") probable))
+    (or (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 90)
+        (< (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 60))
   )
 )

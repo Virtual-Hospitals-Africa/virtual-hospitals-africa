@@ -4,6 +4,9 @@
 ;; SNOMED has no concept for a splash to eye/mouth/nose/broken skin; the broader event
 ;; "Exposure to blood and/or body fluid" stands in for it (see remaining-questions).
 ;; Reconciled final build: base A, plus B's blood-stained fluid substance and possible-TB rule.
+;; The fluid list is one red-box question ("exposure to which fluid?") with no grouping concept in
+;; SNOMED, so it stays whole (12 items). The 10 fluids it shares with page 122 use the same
+;; s-expressions, so a fluid answered in one task shows as answered in the other.
 (task
   "Check for occupational sharps/splash exposure to body fluids"
   adult
@@ -46,6 +49,7 @@
         (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Cerebrospinal fluid" "substance")))
   )
 )
+;; "Identify patients with possible TB promptly": possible TB hands off to page 102's gated tasks
 (system_diagnosis_rule
   "Diagnose possible TB from TB symptoms (occupational infection control)"
   (diagnosis

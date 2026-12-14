@@ -1,32 +1,35 @@
 # Page 60 – Constipation: flowchart
 
-Source: APC 2026 e-book page 60 (`inputs/2026/p60.png`). The page has no drawn flowchart; this
-traces its red box and its multi-step "if … check … if present, X likely" bullets.
+Source: APC 2026 page 60 (`static/medical-resources/pack-2026/adult/pages/60.png`). The page has no
+drawn flowchart; this traces its red box and its "if … check … if present, X likely" bullets.
+
+Page 60 also serves pages 56 (abdominal pain) and 57 (nausea/vomiting) for "no stools or flatus":
+constipation is a recorded common symptom, so its questions open for them too. It owns the probable
+faecal impaction rule for page 58 (diarrhoea) as well.
 
 ```mermaid
 flowchart TD
-    C["Patient with constipation"]
-    C --> U{"No stools or flatus/wind in the past 24 hours<br/>with abdominal pain/distension?"}
+    C["Constipation (common symptom)"]
+    C --> G["Urgent questions: no stools, no flatus, distension,<br/>bed-bound, palliative care, overflow diarrhoea"]
+    G --> U{"No stools or flatus/wind for ≥ 24 hours<br/>with abdominal pain (warning sign) or distension?"}
     U -- Yes --> URG["Give urgent attention. Refer same day."]
-    U -- No --> A["Approach to the patient not needing urgent attention"]
-    A --> HB["Check Hb. If &lt; 12 (woman) or &lt; 13 (man): anaemia likely ↻ 44"]
-    A --> TSH["Weakness/tiredness, weight gain, low mood, dry skin, cold intolerance → check TSH"]
-    A --> G{"&gt; 65 years, bed-bound/receiving palliative care,<br/>or overflow diarrhoea?"}
-    G -- Yes --> R{"Solid immobile bulk of stool in rectum?"}
+    G --> GATE{"Bed-bound (or stretcher/immobile in vitals), palliative care,<br/>or overflow diarrhoea (asked here or likely on p58)?<br/>(&gt; 65 years not modelled)"}
+    GATE -- Yes --> R{"Solid immobile bulk of stool in rectum?"}
+    P58["p58: diarrhoea + bed-bound/palliative → same rectal question"] --> R
     R -- Yes --> IMP["Impaction likely: refer"]
-    C --> CRC{"Any common colorectal cancer symptom?<br/>change in bowel habits, rectal bleeding/blood in stool,<br/>persistent abdominal discomfort (cramps, gas, pain),<br/>tenesmus, unexplained weight loss/weakness/fatigue"}
-    CRC -- Yes --> REF["Discuss/refer (colorectal cancer)"]
+    C --> CRC{"Colorectal cancer symptoms: rectal bleeding/blood in stool,<br/>abdominal discomfort or gas, tenesmus, weight loss, weakness<br/>(diarrhoea, abdominal pain, fatigue already recorded)"}
+    CRC -- "any" --> REF["Colorectal cancer possible: discuss/refer"]
+    C --> A["Hb, TSH, advice, laxatives (not modelled)"]
 ```
 
 ## Decision nodes → rules
 
-| Node | Modelled as | Rule |
-|---|---|---|
-| Patient with constipation | `(clinical_finding Constipation)`, a recorded common symptom | trigger of `Check for urgent constipation conditions` and `Check for colorectal cancer symptoms in constipation` |
-| Urgent box | Constipation **and** Obstipation with onset ≥ 24 hours ago **and** Unable to break wind with onset ≥ 24 hours ago **and** (abdominal pain **or** distension of abdomen) | `Urgent: constipation with no stools or flatus for 24 hours` |
-| Anaemia (Hb) | Not modelled: Hb has no observable/unit in the language | none |
-| TSH bullet | Not modelled: TSH is a lab value with no unit; no diagnosis is named | none |
-| Impaction gate | Constipation **and** (bed-ridden **or** seen by palliative care service **or** chronic constipation with overflow). "> 65 years" cannot be expressed | `Check for faecal impaction in constipation` (task), and the gate inside `Diagnose probable faecal impaction` |
-| Bulk of stool in rectum → impaction likely | Hard stool with finding site rectum, plus the gate | `Diagnose probable faecal impaction` |
-| Colorectal cancer symptoms | Any of the listed symptoms in a constipated patient → `possible` colorectal cancer | `Diagnose possible colorectal cancer in constipation` |
-| Treat / advise sections | Management | none |
+| Node                                       | Modelled as                                                                                                                                                   | Rule                                                                            |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Patient with constipation                  | `(clinical_finding Constipation)`, a recorded common symptom                                                                                                  | `Check for urgent constipation conditions` (6 items)                            |
+| Urgent box                                 | Constipation, `Obstipation` and `Unable to break wind` each with onset ≥ 24 hours ago, and (abdominal pain or distension)                                      | `Urgent: constipation with no stools or flatus for 24 hours`                    |
+| Impaction gate                             | (Constipation and (`Unable to walk`, `Bed-ridden` or `Seen by palliative care service`)) or `(active Chronic constipation with overflow)`                      | `Check for faecal impaction in constipation`                                    |
+| Bulk of stool in rectum → impaction likely | `Fullness of rectum due to feces` (also asked by page 58)                                                                                                     | `Diagnose probable faecal impaction`                                            |
+| Colorectal cancer symptoms                 | Constipation and any of the symptoms → `possible` colorectal cancer                                                                                           | `Check for colorectal cancer symptoms in constipation` (7 items); `Diagnose possible colorectal cancer in constipation` |
+| Anaemia (Hb), TSH                          | Not modelled: lab values with no unit                                                                                                                         | none                                                                            |
+| Treat / advise sections                    | Management                                                                                                                                                    | none                                                                            |

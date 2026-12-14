@@ -16,18 +16,12 @@
   adult
   (>= (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 11.1)
   (check_for
-    ;; Red box 2. Temperature >= 38 is a routine vital and is not listed here.
+    ;; Red box 2. Only the items not already recorded are asked: temperature >= 38 is a vital,
+    ;; confusion is the AVPU assessment ("Confused"), seizures, chest pain and abdominal pain are
+    ;; warning signs, nausea and vomiting are common symptoms. The priority rules below still use them.
     (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
     (clinical_finding (snomed_concept "Drowsy" "finding"))
-    (clinical_finding (snomed_concept "Clouded consciousness" "finding"))
-    (clinical_finding (snomed_concept "Seizure" "finding"))
-
-    (clinical_finding (snomed_concept "Chest pain" "finding"))
     (clinical_finding (snomed_concept "Kussmaul's respiration" "finding"))
-
-    (clinical_finding (snomed_concept "Nausea" "finding"))
-    (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-    (clinical_finding (snomed_concept "Abdominal pain" "finding"))
     (clinical_finding (snomed_concept "Dehydration" "disorder"))
   )
 )
@@ -47,8 +41,8 @@
        (no (clinical_finding (snomed_concept "Ketonuria" "finding")))
        (no (active (condition (snomed_concept "Diabetes mellitus" "disorder")))))
   (check_for
+    ;; Footnote 8. Tiredness (Fatigue) is a common symptom: already recorded, still used below.
     (clinical_finding (snomed_concept "Unexplained weight loss" "finding"))
-    (clinical_finding (snomed_concept "Fatigue" "finding"))
     (clinical_finding (snomed_concept "Excessive thirst" "finding"))
     (clinical_finding (snomed_concept "Polyuria" "finding"))
     (clinical_finding (snomed_concept "Visual disturbance" "disorder"))

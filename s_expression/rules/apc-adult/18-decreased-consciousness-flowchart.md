@@ -50,14 +50,17 @@ flowchart TD
 
 | Node | Modelled as | Rule |
 |---|---|---|
-| Decreased consciousness (box header) | Trigger: `or` of Decreased level of consciousness and the three recorded AVPU levels below Alert (reacts to voice, reacts to pain, unresponsive) | `Check for causes of decreased consciousness`; `Urgent: decreased consciousness` |
-| Sudden decreased consciousness + any anaphylaxis feature → check for anaphylaxis ↻ 28 | `possible` Anaphylaxis: sudden-onset decreased consciousness **and** any of generalised itch, generalised rash, face swelling, tongue swelling, wheeze, difficulty breathing, abdominal pain, vomiting, exposure to drug/food, insect bite/sting | `Diagnose possible anaphylaxis with sudden decreased consciousness` (feeds page 28's anaphylaxis check) |
+| Decreased consciousness (box header) | Trigger: `or` of Decreased level of consciousness and the three recorded AVPU levels below Alert (reacts to voice, reacts to pain, unresponsive). Opens a 3-item task: sudden onset, pinpoint pupils, both pupils dilated | `Check for causes of decreased consciousness`; `Urgent: decreased consciousness` |
+| Sudden decreased consciousness? | `Decreased level of consciousness` + `Sudden onset` opens the 8 anaphylaxis features not already recorded (generalised itch, generalised rash, face swelling, tongue swelling, wheeze, exposure to drug, exposure to food, insect sting) | `Check for anaphylaxis features in sudden decreased consciousness` |
+| Sudden decreased consciousness + any anaphylaxis feature → check for anaphylaxis ↻ 28 | `possible` Anaphylaxis: sudden-onset decreased consciousness **and** any of generalised itch, generalised rash, face swelling, tongue swelling, wheeze, difficulty breathing, abdominal pain, vomiting, exposure to drug/food, insect bite/sting | `Diagnose possible anaphylaxis with sudden decreased consciousness` (page 28's `Check for anaphylaxis`, probable and Urgent rules take over) |
 | Check glucose | Blood glucose measured whenever consciousness is decreased | `Measure blood glucose in decreased consciousness` |
 | Glucose < 3 (< 4 if diabetes) or unable to measure | Not modelled: the branch names no diagnosis, only dextrose/thiamine management | none |
+| Glucose ≥ 11.1 → weakness? | Decreased consciousness **and** glucose ≥ 11.1 open `Asthenia` (the vitals are already recorded) | `Check for weakness in decreased consciousness with glucose 11.1 or more` |
 | Glucose ≥ 11.1 → SBP < 80, pulse ≥ 100, RR > 30, weakness → shock likely | `probable` Shock: trigger **and** glucose ≥ 11.1 **and** any of SBP < 80, pulse ≥ 100, RR > 30, weakness (Asthenia) | `Diagnose probable shock with decreased consciousness and glucose ≥ 11.1` |
 | Temperature ≤ 35°C | Not modelled: management only (warming) | none |
 | Temperature ≥ 38°C → "for possible meningitis" | `possible` Meningitis: trigger **and** temperature ≥ 38 | `Diagnose possible meningitis with decreased consciousness and temperature ≥ 38` |
 | Temperature ≥ 38°C, malaria area → manage ↻ 39 | Not modelled: cross-reference to page 39 | none |
+| Pinpoint → drug use, secretions, twitching? | `Pin point pupils` opens illicit drug use, excessive salivation, excessive bronchial secretion, muscle twitch (RR is a vital) | `Check for poisoning features with pinpoint pupils` |
 | Pinpoint + (illegal drug use and/or RR < 12) → poisoning likely | `probable` Poisoning, first branch | `Diagnose probable poisoning with decreased consciousness` |
 | Pinpoint + (excessive secretions or muscle twitching) → poisoning likely | `probable` Poisoning, same branch (`or` of the two boxes) | `Diagnose probable poisoning with decreased consciousness` |
 | Both equally dilated → stimulant or other drug overdose likely | `probable` Overdose: trigger **and** dilated pupils of both eyes | `Diagnose probable drug overdose with decreased consciousness and dilated pupils` |

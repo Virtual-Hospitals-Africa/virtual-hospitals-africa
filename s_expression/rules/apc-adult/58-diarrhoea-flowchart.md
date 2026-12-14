@@ -1,65 +1,56 @@
 # Page 58 – Diarrhoea: flowchart
 
-Source: `inputs/2026/p58.png` (APC 2026, page 58). Red box first, then the approach for the patient
-not needing urgent attention.
+Source: APC 2026 page 58 (`static/medical-resources/pack-2026/adult/pages/58.png`). Red box first,
+then the approach for the patient not needing urgent attention.
+
+Page 58 asks the diarrhoea complaint's questions, including the cholera ones that page 59 repeats in
+its first bullet, and owns the probable cholera rule. Page 59 takes the level of dehydration from
+there. Overflow diarrhoea and faecal impaction go to page 60.
 
 ```mermaid
 flowchart TD
-    START["Patient with diarrhoea"]
-    START --> RB{"Red box: any of<br/>Shock¹ or SBP &lt; 80<br/>Watery diarrhoea + cholera outbreak area in past 5 days (cholera likely → 59)"}
+    START["Diarrhoea (common symptom)"]
+    START --> G["Questions: shock, watery diarrhoea, cholera outbreak area,<br/>thirst, dry mouth, poor skin turgor, blood in stool, palliative care"]
+    G --> RB{"Red box: shock¹ or SBP &lt; 80 (vitals),<br/>or watery diarrhoea + cholera outbreak area (cholera likely → 59)"}
     RB -- Yes --> URGENT["Give urgent attention<br/>Manage and refer urgently"]
-    RB -- No --> CONF["Confirm diarrhoea: ≥ 3 loose stools/day"]
-    CONF --> DEH{"Thirst, dry mouth or poor skin turgor?"}
-    DEH -- Yes --> DEHL["Dehydration likely<br/>(ORS; IV and refer if unable to drink / no better after 2 h)"]
-    CONF --> OVF{"Prolonged constipation followed by watery stool?"}
-    OVF -- Yes --> OVFL["Overflow diarrhoea likely ↻ 60"]
-    CONF --> DUR{"Duration of diarrhoea"}
+    G --> DEH{"Thirst, dry mouth or poor skin turgor?"}
+    DEH -- Yes --> DEHL["Dehydration likely"]
+    G -- "Watery diarrhoea" --> OVF{"Prolonged constipation before?"}
+    OVF -- Yes --> OVFL["Overflow diarrhoea likely ↻ 60<br/>(p60 checks the rectum)"]
+    G --> DUR{"Duration of diarrhoea (onset)"}
     DUR -- "≤ 2 weeks" --> BLOOD{"Is there blood in the stool?"}
     BLOOD -- Yes --> DYS["Dysentery likely"]
-    BLOOD -- No --> CHOL{"Has patient been in cholera outbreak area in past 5 days?"}
+    BLOOD -- No --> CHOL{"Cholera outbreak area in past 5 days?"}
     CHOL -- Yes --> CHOLL["Cholera likely → 59"]
     CHOL -- No --> GE["Gastroenteritis likely"]
-    DUR -- "> 2 weeks" --> LONG["If blood/mucous in stool, refer<br/>Send stool for ova, cysts, parasites<br/>Test for HIV ↻ 124"]
-    LONG --> HIV{"HIV result"}
-    HIV -- "HIV positive" --> HIVP["Routine HIV care; LPVr can cause loose stools<br/>Review symptoms and stool result in 1 week"]
-    HIVP --> ISO["Isospora belli → co-trimoxazole"]
-    HIVP --> CRY["Cryptosporidium → loperamide"]
-    HIV -- "HIV negative or unknown" --> GIA["Treat for giardiasis"]
-    GIA --> REV{"Review stool result"}
-    REV -- "Stool negative" --> LOP["Loperamide"]
-    REV -- "Stool positive" --> TAR["Treat according to result"]
-    LONG --> PERS["If diarrhoea persists despite treatment, refer"]
-    START --> IMP{"> 65 years, bed-bound or receiving palliative care?"}
+    DUR -- "> 2 weeks" --> LONG["Stool tests, HIV test, giardiasis treatment (not modelled)"]
+    G --> IMP{"Bed-bound (stretcher/immobile in vitals)<br/>or receiving palliative care? (> 65 not modelled)"}
     IMP -- Yes --> RECT{"Solid immobile bulk of stool in rectum?"}
-    RECT -- Yes --> IMPL["Impaction likely: refer"]
+    RECT -- Yes --> IMPL["Impaction likely: refer (p60's rule)"]
 ```
 
 ¹ Footnote: "If SBP < 80, pulse ≥ 100, respiratory rate > 30, confusion/restlessness, weakness,
-shock likely." Not built as a shared shock definition (decision for all pages); the red box is
-encoded as written, shock finding or SBP < 80.
+shock likely." Not built as a shared shock definition; the red box is encoded as written.
 
 ## Decision nodes → rules
 
-| Node | Modelled as | Rule |
-|---|---|---|
-| Presenting complaint | `Diarrhea` (common symptom) | `Check for diarrhoea urgent signs and causes` (trigger) |
-| Red box: Shock or SBP < 80 | `(or Shock (< SBP 80))` | `Urgent: diarrhoea with shock or cholera: <bullet>` |
-| Red box: watery diarrhoea + cholera outbreak area → cholera likely | Watery-qualified diarrhoea **and** exposure to *Vibrio cholerae* | `Diagnose probable cholera in diarrhoea` (first branch); priority uses `(active_condition Cholera)` |
-| Thirst, dry mouth or poor skin turgor | Diarrhoea **and** any of increased thirst, xerostomia, decreased skin turgor | `Diagnose probable dehydration in diarrhoea` |
-| Prolonged constipation followed by watery stool | Chronic constipation **and** watery-qualified diarrhoea | `Diagnose probable overflow diarrhoea` |
-| Duration ≤ 2 weeks | `(<= (onset Diarrhea) (time_ago 2 weeks))` | used in dysentery, cholera (second branch), gastroenteritis rules |
-| Blood in stool = Yes | Hematochezia | `Diagnose probable dysentery in diarrhoea` |
-| Blood = No, cholera area = Yes | `(no Hematochezia)` **and** exposure to *Vibrio cholerae* | `Diagnose probable cholera in diarrhoea` (second branch) |
-| Blood = No, cholera area = No | `(no Hematochezia)` **and** `(no exposure)` | `Diagnose probable gastroenteritis in diarrhoea` |
-| Duration > 2 weeks, HIV negative or unknown → treat for giardiasis | Treatment instruction, no "likely"/"consider" diagnosis: not modelled | — (see remaining questions) |
-| HIV positive → Isospora belli / Cryptosporidium | Stool laboratory result: not modelled | — (see remaining questions) |
-| > 65 years, bed-bound or palliative care → check rectum | Bed-ridden or seen by palliative care service (age not representable) | `Check rectum for faecal impaction in diarrhoea` (task) |
-| Solid immobile bulk of stool in rectum → impaction likely | Fullness of rectum due to feces **and** the gate above | `Diagnose probable faecal impaction in diarrhoea` |
+| Node                                                      | Modelled as                                                                                                   | Rule                                                                                          |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Presenting complaint                                      | `Diarrhea` (common symptom) → 8 items                                                                         | `Check for diarrhoea urgent signs and causes`                                                 |
+| Red box: shock or SBP < 80                                | `Shock` or SBP < 80                                                                                           | `Urgent: diarrhoea with shock or cholera: shock`, `…: systolic blood pressure < 80 mmHg`      |
+| Red box: watery diarrhoea + cholera area → cholera likely | Exposure to *Vibrio cholerae* and watery-qualified diarrhoea                                                  | `Diagnose probable cholera in diarrhoea` (first branch); `Urgent: diarrhoea with … cholera`   |
+| Thirst, dry mouth or poor skin turgor                     | Diarrhoea and any of `Increased thirst`, `Xerostomia`, `Decreased skin turgor`                                | `Diagnose probable dehydration in diarrhoea`                                                  |
+| Prolonged constipation followed by watery stool           | `Diarrhea` + Watery opens `Chronic constipation`; both needed                                                 | `Check for prolonged constipation in watery diarrhoea`; `Diagnose probable overflow diarrhoea` |
+| Duration ≤ 2 weeks                                        | `(<= (onset Diarrhea) (time_ago 2 weeks))`                                                                    | dysentery, cholera (second branch), gastroenteritis rules                                     |
+| Blood in stool = Yes                                      | `Hematochezia`                                                                                                | `Diagnose probable dysentery in diarrhoea`                                                    |
+| Blood = No, cholera area = Yes                            | `(no Hematochezia)` and exposure                                                                              | `Diagnose probable cholera in diarrhoea` (second branch)                                      |
+| Blood = No, cholera area = No                             | `(no Hematochezia)` and `(no exposure)`                                                                       | `Diagnose probable gastroenteritis in diarrhoea`                                              |
+| > 2 weeks branch                                          | Tests and treatment only                                                                                      | — (not modelled)                                                                              |
+| Bed-bound or palliative care → check rectum               | `Unable to walk` (vitals mobility), `Bed-ridden` (page 60) or `Seen by palliative care service`               | `Check rectum for faecal impaction in diarrhoea`                                              |
+| Solid immobile bulk of stool → impaction likely           | `Fullness of rectum due to feces`                                                                             | page 60: `Diagnose probable faecal impaction`                                                 |
 
 ## Notes
 
-- Cholera outbreak "in past 5 days" is not modelled as a time comparison (as on page 20, exposure
-  findings are taken to be recent; they do not record an onset).
-- "≤ 2 weeks" is `(<= (onset Diarrhea) (time_ago 2 weeks))`. The "> 2 weeks" branch has no "likely" or
-  "consider" diagnosis, so its duration is not encoded.
+- "≤ 2 weeks" is `(<= (onset Diarrhea) (time_ago 2 weeks))`. "In past 5 days" for the outbreak area
+  is not checked: an exposure recorded in the encounter is taken as recent.
 - Management (ORS, IV fluids, medicines, referral, advice, stool tests, HIV test) is not modelled.

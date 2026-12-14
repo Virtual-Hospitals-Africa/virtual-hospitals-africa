@@ -1,9 +1,12 @@
 ;; Page 122 - HIV: Post-exposure prophylaxis (PEP)
+;; Red box: "Does patient have either of: exposure to <infectious fluid>; human bite severe enough
+;; to cause bleeding". Each bullet is asked only of the patient it applies to: the fluid list after
+;; a body-fluid exposure, bleeding after a human bite.
+;; The fluid list is one red-box question ("which fluid?"), so it stays whole (10 items).
 (task
-  "Check for HIV PEP: exposure to infectious fluid or human bite"
+  "Check for HIV PEP: exposure to infectious fluid"
   adult
-  (or (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Body fluid" "substance"))
-      (clinical_finding (snomed_concept "Human bite - wound" "disorder")))
+  (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Body fluid" "substance"))
   (check_for
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Blood" "substance"))
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Pleural fluid" "substance"))
@@ -15,7 +18,13 @@
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Vaginal secretion" "substance"))
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Seminal fluid" "substance"))
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Breast milk" "substance"))
-
+  )
+)
+(task
+  "Check for HIV PEP: human bite severe enough to cause bleeding"
+  adult
+  (clinical_finding (snomed_concept "Human bite - wound" "disorder"))
+  (check_for
     (clinical_finding (snomed_concept "Bleeding" "finding"))
   )
 )

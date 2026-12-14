@@ -6,6 +6,12 @@
   outside it: a sudden-collapse column ending in "**Fainting episode** likely" and a
   delayed-collapse column ending in the red box. Both are encoded; the red-box element is cited by
   the anaphylaxis diagnosis rather than listed as `cross_reference_only`.
+- **Gate, then follow up (2026-12-13).** Every collapse used to be asked all six questions
+  (vaccination plus the five delayed-collapse features). Now `Collapse` opens a 1-item task asking
+  only whether a vaccine was given; a Yes opens the 5-item task with wheeze, stridor, cough,
+  swelling and rash. Nothing fires less often: both diagnosis rules already required
+  `Vaccination given`. Anaphylaxis is made probable here, so page 28's Urgent rule takes over; no
+  hand-off to a possible diagnosis is needed.
 - **Trigger:** `(clinical_finding Collapse)`, quoted from the page title (there is no box header).
   Vaccination is recorded by checking for `Vaccination given` (situation).
 - **"Fainting episode likely" → probable `Syncope` (finding)**; "Fainting" is a synonym of that

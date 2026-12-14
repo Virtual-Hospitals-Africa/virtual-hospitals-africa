@@ -5,6 +5,28 @@ choosing it is listed in `reconcile.json`.
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** Open items went from 14 + 7 + 13 to 8 + 1 + 3 + 8 + 2 +
+  1 + 5 (the last three only for wrist/hand or elbow pain), plus two gated follow-ups:
+  - Neck stiffness → `Meningitis` possible → `Check for meningitis in neck pain` (drowsy,
+    confused, purpuric rash, erythematous rash; `rules_out_diagnosis`). Headache is a common
+    symptom and temperature a vital, so neither is asked. The possible rule needs neck pain as
+    well, so a stiff neck recorded on another page (e.g. page 82's meningococcal follow-up) does
+    not open this follow-up.
+  - Recent neck injury → `Check cervical spine x-ray after recent neck injury` (1 item).
+  - Recent arm injury → `Fracture of upper limb` possible → `Check for fracture after recent arm
+    injury` (severe pain, severe swelling, deformity; `rules_out_diagnosis`).
+  - Chest pain (arm pain with chest pain) is a warning sign, already recorded; no longer asked.
+  - Arm approach: the causes task now asks the joint signs and the site (shoulder, wrist, hand,
+    elbow pain). Wrist or hand pain opens the carpal tunnel question and the tenosynovitis
+    questions (the thumb is part of the hand); elbow pain opens the elbow question.
+  - The two arm task names and triggers are unchanged: `test/models/additional_tasks.test.ts`
+    expects exactly those two (plus page 77's) for an upper-limb finding.
+  - **Fires less often:** tenosynovitis (thumb pain / finger locking) and carpal tunnel are asked
+    only once wrist or hand pain is recorded (`Pain in thumb` is a descendant of `Hand pain`, checked
+    in the local database, so a thumb-pain complaint opens them); finger catching/locking with no hand or wrist pain is no longer asked.
+- Meningitis is diagnosed on several pages (18, 21, 38, 47, 57); none had a gated follow-up when
+  this page was reworked, so the follow-up lives here.
+
 - **Two complaints, one page.** The page has a NECK PAIN section and an ARM OR HAND SYMPTOMS
   section, each with its own red box. Each section gets its own `check_for` task and `Urgent`
   priority rule. The arm section also gets a second task, `Check for causes of arm or hand

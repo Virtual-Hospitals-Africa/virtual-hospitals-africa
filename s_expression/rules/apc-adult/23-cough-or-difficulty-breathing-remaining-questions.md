@@ -2,18 +2,46 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** Open items went from 37 (two tasks of 19 and 18) to at
+  most 8 per task, and a cough-only patient now sees 8 + 2 (recurrence) + one branch (4 or 8):
+  - **Heart failure:** `Orthopnea` → possible `Heart failure` → `Check for heart failure` (leg
+    swelling) on this page. Pages 22 and 26 ask `Orthopnea` and hand off here. The probable rule
+    now uses `Leg swelling symptom` (as pages 22, 26, 43 and 148 do) instead of `Swelling of
+    lower limb`. No `rules_out_diagnosis`: orthopnoea without leg swelling still warrants
+    considering heart failure. Other pages that ask `Orthopnea` (43, 80, 148) will now also see
+    possible heart failure and the leg-swelling question.
+  - **Tension pneumothorax:** sudden breathlessness → possible `Tension pneumothorax` → `Check for
+    tension pneumothorax` (four signs, `rules_out_diagnosis`). Page 24 asks the same key finding and
+    hands off here, so its probable rule and priority moved here. The probable rule accepts chest
+    pain in place of BP < 90/60, because page 24's version has no BP criterion.
+    **Fires more often:** sudden breathlessness alone now shows possible tension pneumothorax until
+    the four signs are answered.
+  - **Breathlessness signs** (orthopnoea, sudden breathlessness, breathless at rest or while
+    talking) are asked only when difficulty breathing (or Dyspnea) is recorded, not for cough alone.
+  - **Calf:** pain in one calf is asked only once one swollen calf is recorded; the Urgent rule
+    needs both, as before.
+  - **Coughing blood** is no longer asked: it is the `Hemoptysis` "Coughing blood" warning sign
+    (Very urgent), already recorded. The Urgent rule stays.
+  - **Wheeze/tight chest:** still asked (they route to page 22), but the two Urgent rules were
+    removed: page 22's `Urgent: wheeze/tight chest` gives the same priority.
+  - **Not-urgent approach** follows the page's two branches: recurrence is asked first; the
+    "< 2 weeks and not recurrent" questions open on a short cough and a No to recurrent cough; the
+    "≥ 2 weeks or recurrent" questions open on a long or recurrent complaint. Dry cough is asked
+    only with known HIV, weight loss only for a smoker or ex-smoker. Chest pain is no longer asked
+    (a warning sign); tight chest comes from the first task. **HIV is no longer asked here:** the
+    PJP question opens on `(active (condition HIV))` from the record, since "HIV with CD4 < 200"
+    presumes a known result. PJP fires **less often** if HIV status was never recorded.
 - **Trigger.** `Cough` or `Difficulty breathing`. `Dyspnea` (the recorded "Shortness of breath"
   common symptom) is a descendant of `Difficulty breathing`, so both recorded complaints fire the tasks.
 - **Shock/SBP < 80** is encoded as this page's own `or` of `(clinical_finding Shock)` and systolic
   BP < 80. Footnote 1 (pulse ≥ 100, RR > 30, …, "shock likely") is not built into a shock rule.
 - **BP < 90/60** (tension pneumothorax) is systolic < 90 **or** diastolic < 60.
-- **Heart failure likely** = orthopnoea **and** swelling of lower limb (the general concept, so the
-  `Leg swelling symptom` descendant also matches). The priority rule references
-  `(active_condition Heart failure)`.
+- **Heart failure likely** = orthopnoea **and** `Leg swelling symptom`. The priority rule
+  references `(active_condition Heart failure)`.
 - **Tension pneumothorax likely** is read as one clinical picture: sudden-onset dyspnoea **and** a
   one-sided sign (hyperresonance, decreased breath sounds or chest pain, each with `Unilateral`)
-  **and** displaced trachea **and** BP < 90/60. The priority rule references
-  `(active_condition Tension pneumothorax)`.
+  **and** displaced trachea **and** BP < 90/60 (or chest pain, page 24's version). The priority
+  rule `Urgent: tension pneumothorax` references `(active_condition Tension pneumothorax)`.
 - **Confused** = `Clouded consciousness` (VHA's ACVPU "Confused" finding); agitated = `Feeling agitated`;
   reduced consciousness = `Decreased level of consciousness`.
 - **Breathless while talking** = `Unable to complete a sentence in one breath`.
@@ -91,3 +119,7 @@
   `Viral respiratory infection` (more specific to a cough page)?
 - "Swelling and pain in one calf": both findings carry `Unilateral`, but nothing ties them to the
   same calf. Is that acceptable?
+- Is possible tension pneumothorax on sudden breathlessness alone acceptable as the gate (it is
+  cleared by a No to all four signs)?
+- Post-infectious cough needs a recorded No to `Difficulty breathing`, which no task asks for on a
+  cough complaint, so it rarely fires (unchanged by this rework).

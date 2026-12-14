@@ -9,13 +9,10 @@
   (or (clinical_finding (snomed_concept "Bite - wound" "disorder"))
       (clinical_finding (snomed_concept "Venomous sting" "disorder")))
   (check_for
-    ;; Red box: type of bite/sting
+    ;; Red box: type of bite/sting (a spider bite opens the drooling/restlessness/cramps question)
     (clinical_finding (snomed_concept "Snake bite - wound" "disorder"))
     (clinical_finding (snomed_concept "Poisoning due to bite of Scorpiones" "disorder"))
     (clinical_finding (snomed_concept "Spider bite wound" "disorder"))
-    (clinical_finding (snomed_concept "Dribbling from mouth" "finding"))
-    (clinical_finding (snomed_concept "Restlessness" "finding"))
-    (clinical_finding (snomed_concept "Cramp" "finding"))
 
     ;; Red box: wound
     (clinical_finding (snomed_concept "Deep bite wound" "morphologic abnormality"))
@@ -33,7 +30,36 @@
     ;; Red box: shock (systolic BP is a routine vital)
     (clinical_finding (snomed_concept "Shock" "disorder"))
 
-    ;; Red box: anaphylaxis likely (sudden onset of any of)
+    ;; Red box: "sudden onset of ... anaphylaxis likely". A sudden allergic reaction opens the
+    ;; anaphylaxis questions below
+    (clinical_finding (snomed_concept "Acute allergic reaction" "disorder"))
+  )
+)
+(task
+  "Check spider bite for drooling, restlessness or muscle cramps"
+  adult
+  (and (or (clinical_finding (snomed_concept "Bite - wound" "disorder"))
+           (clinical_finding (snomed_concept "Venomous sting" "disorder")))
+       (clinical_finding (snomed_concept "Spider bite wound" "disorder")))
+  (check_for
+    (clinical_finding (snomed_concept "Dribbling from mouth" "finding"))
+    (clinical_finding (snomed_concept "Restlessness" "finding"))
+    (clinical_finding (snomed_concept "Cramp" "finding"))
+  )
+)
+;; Red box: "Sudden onset of generalised itch/rash, face/tongue itch/swelling, tight throat,
+;; hoarseness, cough, difficulty breathing, wheeze, chest pain, dizziness/collapse, abdominal
+;; pain/nausea/vomiting/diarrhoea ..., anaphylaxis likely 28". Cough, difficulty breathing,
+;; dizziness, nausea, vomiting and diarrhoea are common symptoms and chest pain a warning sign, so
+;; they are already recorded and not asked again; the itch/rash/swelling forms are page 82's, so an
+;; answer there carries over.
+(task
+  "Check for anaphylaxis after bite/sting"
+  adult
+  (and (or (clinical_finding (snomed_concept "Bite - wound" "disorder"))
+           (clinical_finding (snomed_concept "Venomous sting" "disorder")))
+       (clinical_finding (snomed_concept "Acute allergic reaction" "disorder")))
+  (check_for
     (clinical_finding (snomed_concept "Generalized pruritus" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Generalized rash" "disorder") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Itching" "finding") (finding_site (snomed_concept "Face structure" "body structure")) (qualifier (snomed_concept "Sudden onset" "qualifier value")))
@@ -42,21 +68,20 @@
     (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Tongue structure" "body structure")) (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Tightness in throat" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Hoarse" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Wheezing" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Dizziness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Collapse" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Abdominal pain" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Nausea" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Finding of vomiting" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Diarrhea" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-
-    ;; Spider bite or insect bite/sting: extensive local response -> papular urticaria likely
+  )
+)
+;; Approach, spider bite or insect bite/sting: "If extensive local response to bite, papular urticaria
+;; likely"; "If skin red, warm painful, cellulitis likely"
+(task
+  "Check for local reaction or cellulitis after bite/sting"
+  adult
+  (or (clinical_finding (snomed_concept "Bite - wound" "disorder"))
+      (clinical_finding (snomed_concept "Venomous sting" "disorder")))
+  (check_for
     (clinical_finding (snomed_concept "Insect bite reaction" "disorder") (qualifier (snomed_concept "Extensive" "qualifier value")))
-
-    ;; Skin red, warm, painful -> cellulitis likely
     (clinical_finding (snomed_concept "Erythema" "finding"))
     (clinical_finding (snomed_concept "Warm skin" "finding"))
     (clinical_finding (snomed_concept "Pain of skin" "finding"))
@@ -83,16 +108,19 @@
       (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Tongue structure" "body structure")) (qualifier (snomed_concept "Sudden onset" "qualifier value")))
       (clinical_finding (snomed_concept "Tightness in throat" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
       (clinical_finding (snomed_concept "Hoarse" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-      (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-      (clinical_finding (snomed_concept "Difficulty breathing" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
       (clinical_finding (snomed_concept "Wheezing" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-      (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-      (clinical_finding (snomed_concept "Dizziness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
       (clinical_finding (snomed_concept "Collapse" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
       (clinical_finding (snomed_concept "Abdominal pain" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-      (clinical_finding (snomed_concept "Nausea" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-      (clinical_finding (snomed_concept "Finding of vomiting" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-      (clinical_finding (snomed_concept "Diarrhea" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+      ;; The recorded common symptoms and chest pain count when the health worker has confirmed a
+      ;; sudden allergic reaction: that answer stands in for "sudden onset"
+      (and (clinical_finding (snomed_concept "Acute allergic reaction" "disorder"))
+           (or (clinical_finding (snomed_concept "Cough" "finding"))
+               (clinical_finding (snomed_concept "Dyspnea" "finding"))
+               (clinical_finding (snomed_concept "Chest pain" "finding"))
+               (clinical_finding (snomed_concept "Dizziness" "finding"))
+               (clinical_finding (snomed_concept "Nausea" "finding"))
+               (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
+               (clinical_finding (snomed_concept "Diarrhea" "finding"))))
     )
   )
 )
@@ -281,13 +309,4 @@
   )
 )
 
-(system_priority_evaluation
-  "Urgent: bite/sting with anaphylaxis"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Bite - wound" "disorder"))
-      (clinical_finding (snomed_concept "Venomous sting" "disorder")))
-    (active (condition (snomed_concept "Anaphylaxis" "disorder")))
-  )
-)
+;; Anaphylaxis likely: page 28's "Urgent: anaphylaxis" gives the priority

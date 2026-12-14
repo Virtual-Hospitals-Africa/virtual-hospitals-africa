@@ -2,10 +2,16 @@
 
 APC 2026 page 90. Red box first (urgent attention), then the "Identify cause" algorithm.
 
+Gate, then follow up: the first task asks infection, exercise muscle pain (claudication) and
+bedridden / wheelchair (5 items). Infection opens its severe signs. Claudication makes critical limb
+ischaemia **possible**, and page 80's gated follow-up (pain at rest, ulcer, gangrene) and probable
+rule take it from there. Each flowchart question is its own task, opened by the answer that leads to
+it.
+
 ```mermaid
 flowchart TD
     START["Skin ulcer or non-healing wound"] --> RB{"Red box: infection (surrounding skin red/warm/swollen)<br/>with any of SBP < 80, pulse > 100, temp ≥ 38°C,<br/>confused, blisters, crepitus, severe pain?<br/>OR muscle pain in legs/buttocks on exercise<br/>with pain at rest or gangrene?"}
-    RB -- Yes --> URG["Urgent: manage and refer urgently<br/>(critical limb ischaemia likely for the 2nd bullet)"]
+    RB -- Yes --> URG["Urgent: manage and refer urgently<br/>(critical limb ischaemia likely for the 2nd bullet: page 80's follow-up)"]
     RB -- No --> ID["Identify cause<br/>If genital ulcer → 62"]
     ID --> Q1{"Q1: bedridden / in wheelchair AND ulcer in<br/>common pressure ulcer site (figure)?"}
     Q1 -- Yes --> PU["Pressure ulcer likely"]
@@ -29,11 +35,12 @@ flowchart TD
 
 | Node | Page wording | Rule(s) in the `.lisp` |
 |---|---|---|
-| RB (bullet 1) | "Infection (surrounding skin red/warm/swollen) with any of: systolic BP < 80, pulse > 100, temperature ≥ 38°C, confused, blisters, crepitus or severe pain" | `Urgent: skin ulcer or non-healing wound with infection and systemic or severe signs: <bullet>`; findings in `Check for urgent skin ulcer or non-healing wound conditions` |
-| RB (bullet 2) | "Muscle pain in legs or buttocks on exercise associated with pain at rest or gangrene: critical limb ischaemia likely" | `Diagnose probable critical limb ischaemia in a patient with a skin ulcer or non-healing wound` → `Urgent: skin ulcer or non-healing wound with critical limb ischaemia` |
-| Q1 | "Is patient bedridden/in wheelchair and is ulcer in common pressure ulcer site (see below)?" | Yes → `Diagnose probable pressure ulcer (APC 2026 page 90)`; No is the first `or` block in each of the three rules below |
-| Q2 | "Is ulcer on the lower leg or foot?" | Yes is required by the arterial, venous and diabetic rules; No → no rule (investigation box, not encoded) |
-| Q3 | "Does patient have muscle pain in legs/buttocks on exercise or reduced/absent foot pulses?" | Yes → `Diagnose probable arterial (ischaemic) ulcer (APC 2026 page 90)`; No is the `(no …)` triple in the venous and diabetic rules |
-| Q4 | "Is there darkening of skin around ulcer, varicose veins or chronic swelling of the leg?" | Yes → `Diagnose probable venous ulcer (APC 2026 page 90)`; No is the `(no …)` triple in the diabetic rule |
-| Q5 | "Is patient known with diabetes?" | Yes → `Diagnose probable diabetic ulcer (APC 2026 page 90)`; No → investigation box (not encoded) |
+| RB (bullet 1) gate | "Infection (surrounding skin red/warm/swollen)" | asked in `Check for urgent skin ulcer or non-healing wound conditions`; opens `Check for severe infection of a skin ulcer or non-healing wound` (confused, blisters, crepitus, severe pain) |
+| RB (bullet 1) | "… with any of: systolic BP < 80, pulse > 100, temperature ≥ 38°C, confused, blisters, crepitus or severe pain" | `Urgent: skin ulcer or non-healing wound with infection and systemic or severe signs: <bullet>` |
+| RB (bullet 2) | "Muscle pain in legs or buttocks on exercise associated with pain at rest or gangrene: critical limb ischaemia likely" | claudication asked here → page 80's `Diagnose possible critical limb ischaemia from muscle pain on exercise`, `Check for critical limb ischaemia` and probable rule → `Urgent: skin ulcer or non-healing wound with critical limb ischaemia` |
+| Q1 | "Is patient bedridden/in wheelchair and is ulcer in common pressure ulcer site (see below)?" | Bedridden/wheelchair in the first task opens `Check for an ulcer at a pressure ulcer site`. Yes → `Diagnose probable pressure ulcer (APC 2026 page 90)`; No is the first `or` block in each later trigger and rule |
+| Q2 | "Is ulcer on the lower leg or foot?" | `Check whether the ulcer is on the lower leg or foot`, opened by Q1 = No. Yes is required by the arterial, venous and diabetic rules; No → no rule (investigation box, not encoded) |
+| Q3 | "Does patient have muscle pain in legs/buttocks on exercise or reduced/absent foot pulses?" | `Check foot pulses in a lower leg or foot ulcer`, opened by Q1 = No and a lower leg / foot ulcer (claudication is in the first task). Yes → `Diagnose probable arterial (ischaemic) ulcer (APC 2026 page 90)` |
+| Q4 | "Is there darkening of skin around ulcer, varicose veins or chronic swelling of the leg?" | `Check for venous ulcer features in a lower leg or foot ulcer`, opened by Q3 = No. Yes → `Diagnose probable venous ulcer (APC 2026 page 90)` |
+| Q5 | "Is patient known with diabetes?" | `Check for known diabetes in a lower leg or foot ulcer`, opened by Q4 = No. Yes → `Diagnose probable diabetic ulcer (APC 2026 page 90)`; No → investigation box (not encoded) |
 | OTHER / CARE | Investigations, routine care, referral | Not encoded (management / cross-references) |

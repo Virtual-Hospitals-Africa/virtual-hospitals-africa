@@ -2,6 +2,23 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The open task went from 20 items to 3: "was it sudden?",
+  pinpoint pupils, both pupils dilated. Each answer opens its own follow-up:
+  - Sudden-onset decreased consciousness → 8 anaphylaxis features (generalised itch, generalised
+    rash, face swelling, tongue swelling, wheeze, exposure to drug, exposure to food, insect sting).
+    Any one makes anaphylaxis **possible**, which hands off to page 28 (`Check for anaphylaxis`,
+    `Diagnose probable anaphylaxis`, Urgent on `(active Anaphylaxis)`). Difficulty breathing
+    (`Dyspnea` is a SNOMED descendant and a common symptom), vomiting and insect bite (common
+    symptoms) and abdominal pain (warning sign) are no longer asked here; the possible rule still
+    uses them.
+  - Pinpoint pupils → illicit drug use, excessive salivation, excessive bronchial secretion, muscle
+    twitch (4). RR < 12 is a vital.
+  - Decreased consciousness **and** glucose ≥ 11.1 → weakness (`Asthenia`, 1). The other shock
+    signs are vitals.
+- **Fires less or more often than before:** nothing fires less often for a patient whose
+  decreased consciousness is recorded as sudden. Anaphylaxis features recorded without the
+  "sudden" answer never made anaphylaxis possible, so they are no longer asked in that case. A
+  poisoning feature recorded on another page with pinpoint pupils still counts.
 - **Trigger.** "Decreased consciousness" is not an adult common symptom or warning sign. The
   trigger is an `or` of `Decreased level of consciousness` and the three AVPU levels below Alert
   that triage records (`Impairment of mental alertness` = reacts to voice, `Responds to pain`,

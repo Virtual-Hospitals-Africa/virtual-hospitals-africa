@@ -108,6 +108,7 @@
     (or (clinical_finding (snomed_concept "Headache" "finding"))
         (clinical_finding (snomed_concept "Backache" "finding"))
         (clinical_finding (snomed_concept "Generalized aches and pains" "finding"))
+        (clinical_finding (snomed_concept "Muscle pain" "finding"))
         (clinical_finding (snomed_concept "Lymphadenopathy" "disorder"))
         (> (measurement (snomed_concept "Body temperature" "observable entity") °C) 38.5)
         (clinical_finding (snomed_concept "Fatigue" "finding"))

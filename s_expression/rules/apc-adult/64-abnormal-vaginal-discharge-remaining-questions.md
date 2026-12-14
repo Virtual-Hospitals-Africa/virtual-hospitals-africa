@@ -2,6 +2,32 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The first list went from 23 items to 9, and the rest
+  moved into small tasks that open only on the answer the page draws them from:
+  - **Yes/No tree, one question per task.** The first list asks only "sexually active?". A Yes
+    opens "lower abdominal pain or pain on moving the cervix?"; No to both opens the itchy/vulval
+    candidiasis question. A No opens the vulval question; No to all three vulval signs opens "pain
+    on moving the cervix?"; a No to that opens the cervical signs. So a sexually active patient is
+    never asked about the cervix twice, and nobody is asked the cervical signs unless the page
+    reaches them.
+  - **Peritonitis signs** (guarding, rigidity, rebound tenderness) are asked only when
+    `Abdominal pain` is recorded. That is an adult warning sign (Urgent), already asked at triage,
+    and peritonitis without abdominal pain is not something a nurse would be examining for. A
+    patient with peritonitis signs but no recorded abdominal pain is therefore no longer asked
+    (**less often**). It is safe for priority: abdominal pain alone is already Urgent through the
+    warning sign, and every page 64 priority is Urgent.
+  - **The `Peritonitis` item** is dropped from the list; its Urgent rule is now
+    `(active (condition Peritonitis))`, which pages 56 and 57 diagnose as probable from guarding or
+    rigidity.
+  - **Missed/overdue period** is one item, `Missed period`; `Menstrual period late` is dropped
+    (neither concept is under the other, and "missed/overdue" is one question on the page).
+  - **Recent delivery** is now `Postpartum state` (was `Delivery finding` + `Recent`), the same
+    concept page 73 asks and page 182's trigger, so a Yes opens the postnatal red box and is
+    answered once across pages 64 and 73.
+  - **9 items, one over the limit.** Every item is a red-box sign except "sexually active?", the
+    root of the approach tree. `Pregnancy` is also a required brief-history question, so in
+    practice it is already answered and 8 new questions remain. No red-box sign was dropped to
+    reach 8.
 - **Trigger.** The check_for task and the urgent rule are triggered by `Vaginal discharge` (finding).
   It is not a recorded common symptom or warning sign, so the rules only fire once a health worker
   records it.
@@ -9,14 +35,12 @@
   decision. Footnote 1 ("If SBP < 80, pulse ≥ 100, respiratory rate > 30, confusion/restlessness,
   weakness, shock likely") is not expanded into a shock definition.
 - **Pulse > 100** is strict, as the red box writes it.
-- **Recent delivery/TOP/miscarriage**: `Delivery finding`, `Induced termination of pregnancy` and
-  `Miscarriage`, each with the `Recent` qualifier. (Builder B used `Postpartum state` for recent
-  delivery; the reconciler kept `Delivery finding` + `Recent`, which follows the page's words and
-  VHA's existing vocabulary.)
-- **Pregnant or missed/overdue period**: `Pregnancy`, `Missed period` or `Menstrual period late`
-  (for "overdue").
-- **Peritonitis (guarding, rigidity, rebound tenderness)** is encoded as an `or` of the
-  `Peritonitis` disorder and the three listed signs.
+- **Recent delivery/TOP/miscarriage**: `Postpartum state` (see above), and
+  `Induced termination of pregnancy` and `Miscarriage`, each with the `Recent` qualifier. A recent
+  TOP also opens page 176's post-TOP review.
+- **Pregnant or missed/overdue period**: `Pregnancy` or `Missed period`.
+- **Peritonitis (guarding, rigidity, rebound tenderness)** is encoded as an `or` of an active
+  `Peritonitis` and the three listed signs, each its own Urgent rule.
 - **"Treat for X" read as probable X**, as the gold standard does for "Treat for anaphylaxis":
   cervicitis (`Inflammation of cervix`), bacterial vaginosis, vaginal candidiasis
   (`Candidiasis of vagina`) and LAP syndrome (`Female pelvic inflammatory disease`).
@@ -54,16 +78,13 @@
 - Lower abdominal pain (LAP) syndrome: no concept; `Female pelvic inflammatory disease` used.
 - Sexually active in the last 3 months: only "last month", "last six months" and "last year"
   exist; `Sexually active` used.
-- Overdue period: `Menstrual period late` used.
+- Overdue period: no concept covering both missed and late periods; `Missed period` used for both.
 - Cervicitis: no FSN "Cervicitis"; `Inflammation of cervix` used.
 
 ## Checker issues left in place
 
-- `PROBABLE DIAGNOSIS EVIDENCE NOT CHECKED FOR`:
-  `(no (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Scratch marks" "finding") (snomed_concept "No" "qualifier value") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Vulval structure" "body structure"))))`.
-  This is a checker artefact: the gate's `(no X)` regex expects the `No` qualifier last, but here
-  the `finding_site` attribute comes after it. The positive form is in the check_for, so in
-  substance the finding is checked for.
+- None. (The earlier `Scratch marks` artefact no longer appears with the current checker.)
+- The first list has 9 items, one over the limit: see "Gate, then follow up" above.
 
 ## Questions for a clinician
 
@@ -74,7 +95,9 @@
 - In the not-sexually-active branch, should a patient with an itchy (not curd-like, no vulval
   signs) discharge go to candidiasis? The page lists itch only on the sexually-active branch; the
   encoding follows that.
-- "Recent" for delivery/TOP/miscarriage has no time window on the page; how recent is meant
-  (e.g. 6 weeks)? Is `Delivery finding` + `Recent` or `Postpartum state` the better record?
+- "Recent" for TOP/miscarriage has no time window on the page; how recent is meant (e.g. 6
+  weeks)? Recent delivery is now `Postpartum state` (6 weeks): is that right?
+- Is it acceptable to examine for guarding, rigidity and rebound tenderness only when abdominal
+  pain is recorded?
 - Should a recorded sexual-activity finding carry a time window, so that "in the last 3 months"
   can be checked?

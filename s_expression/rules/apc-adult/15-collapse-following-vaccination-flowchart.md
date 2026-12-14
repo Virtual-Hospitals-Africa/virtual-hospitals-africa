@@ -19,7 +19,8 @@ flowchart TD
 
 | Node | Modelled as | Rule |
 |---|---|---|
-| Presenting complaint (collapse) | `(clinical_finding Collapse)` triggers the check; vaccination recorded as `Vaccination given` (situation) | `Check for collapse following vaccination features` |
+| Presenting complaint (collapse) | `(clinical_finding Collapse)` opens a 1-item task asking for `Vaccination given` (situation) | `Check for vaccination in the collapsed patient` |
+| Collapse following vaccination | `(and Collapse, Vaccination given)` opens the delayed-collapse features: wheeze, stridor, cough, swelling, rash | `Check for collapse following vaccination features` |
 | No pulse / not breathing → CPR ↻16 | Not modelled here: cross-reference to page 16; cardiac arrest / obstructed airway are existing Emergency warning signs | — |
 | Sudden collapse → Fainting episode likely | Collapse **and** vaccination given **and** no wheeze/stridor/cough/swelling/rash **and** SBP ≥ 90 **and** DBP ≥ 60 **and** pulse ≤ 120 (the complement of the delayed column's BP < 90/60 and pulse > 120) | `Diagnose probable fainting episode following vaccination` |
 | Delayed collapse → Treat as anaphylaxis 28 | Collapse **and** vaccination given **and** any of: SBP < 90, DBP < 60, pulse > 120, wheeze, stridor, cough, swelling, rash | `Diagnose probable anaphylaxis after collapse following vaccination` (page 28's rules then give the urgency) |

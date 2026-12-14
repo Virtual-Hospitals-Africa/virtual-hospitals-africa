@@ -27,8 +27,8 @@ const BITE_WOUND_S_EXPRESSION = normalForm('(clinical_finding (snomed_concept "B
 const COUGH_S_EXPRESSION = normalForm('(clinical_finding (snomed_concept "Cough" "finding"))')
 const CONSTIPATION_FINDING = normalForm('(clinical_finding (snomed_concept "Constipation" "finding"))')
 const FEVER_S_EXPRESSION = normalForm('(clinical_finding (snomed_concept "Fever" "finding"))')
-const CONSTIPATION_ONSET_S_EXPRESSION =
-  `(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Constipation" "finding"))) (time_ago 24 hours))`
+const OBSTIPATION_ONSET_S_EXPRESSION =
+  `(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hours))`
 const LOW_RESPIRATORY_RATE_S_EXPRESSION = `(< (measurement (snomed_concept "Respiratory rate" "observable entity") bpm) 9)`
 
 const RESPIRATORY_RATE_8 = `(= (measurement (snomed_concept "Respiratory rate" "observable entity") bpm) 8)`
@@ -282,10 +282,10 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
       const s = await setup()
       const { records } = await patient_findings.insertOnePositive(db, {
         ...common(s),
-        finding: `(clinical_finding (snomed_concept "Constipation" "finding") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(48)}"))`,
+        finding: `(clinical_finding (snomed_concept "Obstipation" "disorder") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(48)}"))`,
       })
       const satisfying = await satisfiedDueTos(onlyRecord(records).id)
-      assert(satisfying.some((row) => row.s_expression === CONSTIPATION_ONSET_S_EXPRESSION))
+      assert(satisfying.some((row) => row.s_expression === OBSTIPATION_ONSET_S_EXPRESSION))
     })
 
     itParallel('rejects a negative finding', async () => {

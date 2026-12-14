@@ -2,6 +2,28 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The gate is the BP reading itself (a vital), and the
+  three "likely" diagnoses are probable, not possible, so there is no possible diagnosis to hand
+  off from. Instead the open list (16 items before) keeps only what is not already recorded, and
+  questions that refine a symptom are asked only of a patient who has it:
+  - `Check for urgent symptoms with BP ≥ 180/110` (7): sudden weakness, sudden visual
+    disturbance, sudden difficulty speaking, sudden difficulty swallowing, severe heart failure,
+    known kidney impairment, leg swelling.
+  - `Check for severe headache with BP ≥ 180/110` (BP **and** `Headache`): severe; severe and
+    sudden (2).
+  - `Check for sudden dizziness with BP ≥ 180/110` (BP **and** `Dizziness`): sudden (1).
+  - `Check for orthopnoea with BP ≥ 180/110` (BP **and** `Dyspnea`): `Orthopnea` (1). Orthopnoea
+    is a kind of `Dyspnea`.
+  - `Check for known kidney failure with BP ≥ 180/110` (BP **and** active `Renal impairment`):
+    `Chronic kidney disease stage 5` (1), which is a kind of `Renal impairment`.
+  - No longer asked: `Chest pain` and `Seizure` (adult warning signs), `Dyspnea` (common
+    symptom). `Preinfarction syndrome` (unstable angina) is gone from the rules and the list: it is
+    a descendant of `Chest pain`, so the chest-pain evidence already matches it. The seizure in the
+    stroke list is now the plain warning-sign `Seizure` (a seizure is sudden by nature), so the
+    stroke and Urgent rules fire on any recorded seizure with BP ≥ 180/110.
+  - Fires less often: severe headache, sudden dizziness and orthopnoea are asked only when
+    headache, dizziness or dyspnoea is recorded; kidney failure only when a kidney impairment is
+    known. Fires more often: seizure without the "sudden onset" qualifier.
 - **Trigger.** The red box applies to "systolic BP ≥ 180 and/or diastolic BP ≥ 110". The check task is
   triggered by `(or (>= SBP 180) (>= DBP 110))` on the routine vitals; "and/or" is encoded as `or`.
 - **Four probable diagnoses from the red box**, each gated by its own BP threshold:
@@ -19,8 +41,9 @@
   severe dyspnoea already carry their own warning-sign priority. (Reconciler: build A instead made
   priority depend on the three likely diagnoses; this was replaced by the page's own wording, "and symptoms",
   so every red-box symptom with BP ≥ 180/110 is Urgent, including chest pain with DBP 110–129.)
-- **Sudden onset** is applied to every item after "Sudden onset of:", including seizure/s and
-  dizziness, and "severe headache" there carries both Severe and Sudden onset qualifiers.
+- **Sudden onset** is applied to every item after "Sudden onset of:" except seizure/s (plain
+  `Seizure`, see above), and "severe headache" there carries both Severe and Sudden onset
+  qualifiers.
 - **"Shortness of breath/severe heart failure"** is plain `Dyspnea` (reconciler: "severe" read as qualifying heart failure only, the literal wording) or
   `Heart failure` + Severe.
 - **Lower chart not encoded** (mild/moderate/severe hypertension, follow-up interval): see below.
@@ -48,8 +71,8 @@
 
 ## SNOMED gaps
 
-- "Unstable angina" (disorder): not an FSN; used `Preinfarction syndrome` (its FSN; "unstable angina"
-  is a synonym).
+- "Unstable angina" (disorder): not an FSN; its FSN is `Preinfarction syndrome`, a descendant of
+  `Chest pain`, so the `Chest pain` evidence covers it and it is not written separately.
 - "Kidney failure" (disorder): not an FSN; used `Chronic kidney disease stage 5` (eGFR < 15).
 - "Leg swelling": used `Leg swelling symptom` (finding), the vocabulary term.
 - "Difficulty speaking" (finding): not an FSN; used `Difficulty talking` (vocabulary term).
@@ -69,8 +92,8 @@
 
 - Should hypertensive emergency (SBP ≥ 180 or DBP ≥ 130 with the listed features) be "Very urgent"
   rather than "Urgent", given "Manage and refer urgently"?
-- Should "Sudden onset" be required for seizure and dizziness in the stroke list, or should any
-  recorded seizure/dizziness with BP ≥ 180/110 count?
+- Any recorded seizure with BP ≥ 180/110 now counts towards "stroke likely" (seizures are sudden).
+  Is that right? Should any dizziness count too, or only sudden dizziness (as encoded)?
 - Is "known kidney failure" meant as chronic (CKD stage 5) only, or should acute kidney failure count?
 - Should a single reading of BP ≥ 140/90 at least raise a `possible` hypertension diagnosis to prompt
   repeat readings? The page does not say "consider", so it was not encoded.

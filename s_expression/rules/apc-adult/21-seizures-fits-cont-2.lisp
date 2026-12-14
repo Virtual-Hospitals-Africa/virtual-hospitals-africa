@@ -1,48 +1,84 @@
 ;; Page 21 - SEIZURES/FITS (cont. 2)
 ;; Approach to the patient who is not fitting now. Red box: "Refer patient same day if any of:"
 ;; See 21-seizures-fits-cont-2-flowchart.md. Final build: reconciled from builders A and B (see reconcile.json).
+;; Gate, then follow up: the open task asks only the red-box items that are not already recorded.
+;; Already recorded: temperature, glucose and BP (vitals), headache (common symptom), decreased
+;; consciousness (AVPU assessment), overdose (the Poisoning warning sign), focal neurology (the
+;; Focal neurology warning sign, recorded as Cerebrovascular accident). Questions that only matter
+;; after an earlier answer have their own task: headache -> how it changed; HIV -> known epilepsy;
+;; focal neurology -> which focal signs (stroke or TIA likely); collapse -> faint features.
 (task
   "Check for same-day referral after a seizure/fit"
   adult
   (clinical_finding (snomed_concept "Seizure" "finding"))
   (check_for
-    ;; meningitis likely
-    (clinical_finding (snomed_concept "Headache" "finding"))
+    ;; meningitis likely (with temperature >= 38 or headache, already recorded)
     (clinical_finding (snomed_concept "Stiff neck" "finding"))
     (clinical_finding (snomed_concept "Purpuric rash" "disorder"))
 
-    ;; headache change
+    ;; patient with HIV (and no known epilepsy: asked next)
+    (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder"))
+
+    ;; alcohol/drug use: withdrawal (overdose is the Poisoning warning sign)
+    (clinical_finding (snomed_concept "Substance withdrawal syndrome" "disorder"))
+
+    ;; recent head injury
+    (clinical_finding (snomed_concept "Injury of head" "disorder") (qualifier (snomed_concept "Recent" "qualifier value")))
+
+    ;; pregnant or up to 1 week postpartum
+    (clinical_finding (snomed_concept "Pregnancy" "finding"))
+    (clinical_finding (snomed_concept "Postpartum state" "finding"))
+
+    ;; not a seizure? Collapse opens the common faint features
+    (clinical_finding (snomed_concept "Collapse" "finding"))
+  )
+)
+;; "New/different headache or headache getting worse/more frequent"
+(task
+  "Check how the headache has changed after a seizure/fit"
+  adult
+  (and (clinical_finding (snomed_concept "Seizure" "finding"))
+       (clinical_finding (snomed_concept "Headache" "finding")))
+  (check_for
     (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "New" "qualifier value")))
     (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Worsening" "qualifier value")))
     (clinical_finding (snomed_concept "Frequent headache" "finding"))
-
-    ;; known conditions
-    (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder"))
+  )
+)
+;; "Patient with HIV and no known epilepsy"
+(task
+  "Check for known epilepsy in the patient with HIV after a seizure/fit"
+  adult
+  (and (clinical_finding (snomed_concept "Seizure" "finding"))
+       (active (condition (snomed_concept "Human immunodeficiency virus infection" "disorder"))))
+  (check_for
     (clinical_finding (snomed_concept "Epilepsy" "disorder"))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
-
-    ;; consciousness after the fit
-    (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
-
-    ;; focal neurology (stroke or TIA likely)
+  )
+)
+;; "New sudden asymmetric weakness or numbness, difficulty speaking or visual disturbance": the
+;; Focal neurology warning sign. Which signs are present decides "Stroke or TIA likely".
+(task
+  "Check for focal signs after a seizure/fit"
+  adult
+  (and (clinical_finding (snomed_concept "Seizure" "finding"))
+       (clinical_finding (snomed_concept "Cerebrovascular accident" "disorder")))
+  (check_for
     (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
     (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
     (clinical_finding (snomed_concept "Difficulty talking" "finding"))
     (clinical_finding (snomed_concept "Visual disturbance" "disorder"))
-
-    ;; alcohol/drug use, head injury, pregnancy
-    (clinical_finding (snomed_concept "Overdose" "disorder"))
-    (clinical_finding (snomed_concept "Substance withdrawal syndrome" "disorder"))
-    (clinical_finding (snomed_concept "Injury of head" "disorder") (qualifier (snomed_concept "Recent" "qualifier value")))
-    (clinical_finding (snomed_concept "Pregnancy" "finding"))
-    (clinical_finding (snomed_concept "Postpartum state" "finding"))
-
-    ;; not a seizure: common faint likely
-    (clinical_finding (snomed_concept "Collapse" "finding"))
+  )
+)
+;; "Collapse with twitching lasting < 15 seconds following flushing, dizziness, nausea, sweating
+;; and with rapid recovery". Dizziness and nausea are common symptoms.
+(task
+  "Check for common faint features in collapse"
+  adult
+  (and (clinical_finding (snomed_concept "Seizure" "finding"))
+       (clinical_finding (snomed_concept "Collapse" "finding")))
+  (check_for
     (clinical_finding (snomed_concept "Muscle twitch" "finding"))
     (clinical_finding (snomed_concept "Flushing" "disorder"))
-    (clinical_finding (snomed_concept "Dizziness" "finding"))
-    (clinical_finding (snomed_concept "Nausea" "finding"))
     (clinical_finding (snomed_concept "Sweating" "finding"))
   )
 )
@@ -163,7 +199,11 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Seizure" "finding"))
-    (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
+    ;; decreased consciousness: AVPU below Alert (Confused is left out, as on page 18)
+    (or (clinical_finding (snomed_concept "Impairment of mental alertness" "finding"))
+        (clinical_finding (snomed_concept "Responds to pain" "finding"))
+        (clinical_finding (snomed_concept "Unresponsive" "finding"))
+    )
     (>= (onset (clinical_finding (snomed_concept "Seizure" "finding"))) (time_ago 1 hours))
   )
 )
@@ -257,7 +297,10 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Seizure" "finding"))
-    (clinical_finding (snomed_concept "Overdose" "disorder"))
+    ;; the Poisoning warning sign ("Overdose"; Overdose is a SNOMED descendant of Poisoning),
+    ;; or page 18's probable overdose
+    (or (clinical_finding (snomed_concept "Poisoning" "disorder"))
+        (active (condition (snomed_concept "Overdose" "disorder"))))
   )
 )
 

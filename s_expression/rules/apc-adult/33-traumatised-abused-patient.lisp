@@ -3,24 +3,46 @@
 ;; sexual abuse, physical assault, physical/emotional/psychological/verbal abuse) or
 ;; "Victim of psychological trauma". Neither is yet a recorded common symptom or warning sign.
 ;; "Suspect abuse if ... patient's behaviour seems strange" is a possible-diagnosis pre-screen
-;; that also triggers the check_for task.
+;; that also triggers the check_for tasks (as does page 31's cigarette burn).
+;; The red-box signs and the abuse-type questions are two short lists; the patient's sex is asked
+;; only once forced sexual activity is recorded, since only the sexual assault window uses it.
 (task
-  "Check for traumatised/abused patient urgent signs and abuse type"
+  "Check for urgent signs in the traumatised/abused patient"
   adult
   (or (clinical_finding (snomed_concept "Victim of abuse" "finding"))
       (clinical_finding (snomed_concept "Victim of psychological trauma" "finding"))
       (diagnosis (snomed_concept "Victim of abuse" "finding") possible))
   (check_for
-    ;; Red box
+    ;; Red box: sexual assault/rape (a Yes asks the patient's sex for the 5/3-day window)
     (clinical_finding (snomed_concept "Victim of forced sexual activity" "finding"))
-    (clinical_finding (snomed_concept "Female" "finding"))
-    (clinical_finding (snomed_concept "Male" "finding"))
+
+    ;; Red box: injuries needing attention
     (clinical_finding (snomed_concept "Traumatic injury" "disorder"))
+
+    ;; Red box: suicidal thoughts/plans, overdose or self harm
     (clinical_finding (snomed_concept "Suicidal thoughts" "finding"))
     (clinical_finding (snomed_concept "Planning suicide" "finding"))
     (clinical_finding (snomed_concept "Overdose" "disorder"))
     (clinical_finding (snomed_concept "Self-injurious behavior" "finding"))
-
+  )
+)
+(task
+  "Check patient sex for the sexual assault time window"
+  adult
+  (clinical_finding (snomed_concept "Victim of forced sexual activity" "finding"))
+  (check_for
+    ;; "within last 5 days if woman or last 3 days if man"
+    (clinical_finding (snomed_concept "Female" "finding"))
+    (clinical_finding (snomed_concept "Male" "finding"))
+  )
+)
+(task
+  "Check for type of abuse"
+  adult
+  (or (clinical_finding (snomed_concept "Victim of abuse" "finding"))
+      (clinical_finding (snomed_concept "Victim of psychological trauma" "finding"))
+      (diagnosis (snomed_concept "Victim of abuse" "finding") possible))
+  (check_for
     ;; Physical abuse
     (clinical_finding (snomed_concept "Victim of physical assault" "finding"))
     (clinical_finding (snomed_concept "Scar" "disorder"))

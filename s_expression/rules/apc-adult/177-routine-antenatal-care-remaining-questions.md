@@ -4,8 +4,27 @@ Final build, reconciled from two independent builds (base: B).
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The first list went from 17 items to 8:
+  - **Already recorded, not asked:** `Seizure` (an adult warning sign) and difficulty breathing.
+    The difficulty-breathing priority rule now uses `Dyspnea`, the common symptom, which SNOMED
+    files under `Difficulty breathing`. A "Difficulty breathing" recorded some other way (not as
+    `Dyspnea` or a narrower concept) no longer makes the patient Urgent through this page (**less
+    often**, in principle; in practice it is recorded as the common symptom).
+  - **Severe pre-eclampsia gate:** both criteria need BP ≥ 140/90, a vital. A new possible rule
+    (`Diagnose possible severe pre-eclampsia from raised BP in antenatal patient`) fires on
+    pregnancy + BP ≥ 140/90 and opens `Check for severe pre-eclampsia`: headache, blurred vision,
+    abdominal pain, proteinuria, with `rules_out_diagnosis`. A pregnant patient with raised BP is
+    therefore shown "severe pre-eclampsia possible" until it is answered. Headache (common symptom)
+    and abdominal pain (warning sign) are usually answered already.
+  - **Fever:** severe back/abdominal pain is asked only when temperature ≥ 38 (a vital), in its own
+    task.
+  - **PROM:** "with no contractions" (`Uterine contractions present`) is asked only after a sudden
+    gush of fluid, in a one-question task.
+  - **Proteinuria** is asked only when BP ≥ 140/90, which covers the severe-hypertension rule's
+    BP ≥ 160/110 and its `(no Proteinuria)`.
+  - No other page owns severe pre-eclampsia, so the follow-up lives here.
 - **Trigger** is `(clinical_finding (snomed_concept "Pregnancy" "finding"))`, used in both tasks, the diagnosis rules and the priority rule. No rule diagnoses pregnancy at probable, so the `clinical_finding` form is used, per Will's briefing. Pregnancy is not a common symptom or warning sign; VHA's warning signs use `(active_condition Pregnancy)` only as a prompt condition.
-- **One Urgent priority rule** covers all twelve red-box items: `(and Pregnancy (or …))`. The page escalates none of them past "urgent attention". VHA's warning signs already rate Seizure as Emergency and "Pregnancy and abdominal pain" as Very urgent, so those patients will rank higher anyway.
+- **Urgent priority rules**, one per red-box item, each `(and Pregnancy …)`. The page escalates none of them past "urgent attention". VHA's warning signs already rate Seizure as Emergency and "Pregnancy and abdominal pain" as Very urgent, so those patients will rank higher anyway.
 - **Shock/SBP < 80** is encoded as this page's own `or` of `Shock` (disorder) and systolic BP < 80 (decision for all pages). Footnote 1 is not used to build a shock definition.
 - **BP pairs** (≥ 140/90, ≥ 160/110): systolic or diastolic at or above the threshold, following Will's convention for BP pairs.
 - **"Treat as severe pre-eclampsia"** (two red-box lines) is a probable `Severe pre-eclampsia` rule, referenced from the priority rule with `active_condition`.
@@ -47,6 +66,8 @@ Final build, reconciled from two independent builds (base: B).
 
 ## Questions for a clinician
 
+- Is "severe pre-eclampsia possible" the right thing to show for any pregnant patient with
+  BP ≥ 140/90 until the follow-up is answered, or should the gate be plain `Pre-eclampsia`?
 - **Eclampsia (reconciler, unsettled):** should seizures in a pregnant patient give probable `Eclampsia`, even though the page sends seizures < 20 weeks to page 20 and the language can't check gestation? Builder B encoded it; the final build leaves it out.
 - **Preterm labour (reconciler, unsettled):** probable (the page's "likely") or possible, given it will also fire for painful contractions at term? Should "painful contractions" be Urgent at term at all, or should the item wait until gestational age can be recorded?
 - Should the bleeding rules (miscarriage, ectopic) wait until gestational age can be recorded, given they currently fire in late pregnancy too?

@@ -5,6 +5,30 @@ taken from B.
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** One 38-item task became four (14 + 3 + 11 + 4), and a
+  patient with no allergic reaction and no spider bite sees 18:
+  - **Anaphylaxis:** the red-box task asks one question, `Acute allergic reaction` ("sudden onset
+    of ..."). A Yes opens `Check for anaphylaxis after bite/sting`: the 11 sudden-onset features
+    that are not already recorded. Cough, difficulty breathing, dizziness, nausea, vomiting and
+    diarrhoea are common symptoms and chest pain a warning sign, so they are not asked again;
+    they count towards "anaphylaxis likely" once the health worker has confirmed an acute
+    allergic reaction, which stands in for their "sudden onset" (they carry no qualifier). The
+    generalised itch/rash and face/tongue swelling forms are page 82's, so answers carry over.
+    This page keeps its own probable rule, because page 29 says "anaphylaxis likely" on **any
+    one** feature after a bite, while page 28's probable rule needs two symptom groups for an
+    exposed patient: handing off to page 28 would miss, for example, sudden throat tightness or
+    hoarseness after a sting. The duplicate `Urgent: bite/sting with anaphylaxis` was removed:
+    page 28's `Urgent: anaphylaxis` gives the same priority.
+    **Fires less often** if the health worker does not record an acute allergic reaction for a
+    patient who has one of the features; that question is the only way in.
+  - **Spider bite:** drooling, restlessness and muscle cramps are asked only for a spider bite (the
+    Urgent rule already needed the spider bite).
+  - **Papular urticaria and cellulitis** (the not-urgent approach) are their own 4-item task.
+  - **Why the red-box task has 14 items:** they are 14 stand-alone red-box signs (type of
+    bite/sting, wound, neurotoxicity, shock) plus the allergic-reaction gate. The neurological signs
+    cannot be gated on a snake bite because the page says "snake bite even if bite not seen": they
+    are how an unseen snake bite shows. The anaphylaxis follow-up has 11 items for the same reason
+    (each is a separate sudden-onset feature the page lists); it opens only after a Yes.
 - **Presenting complaint.** "Bite/sting" is `(or Bite - wound, Venomous sting)`. Descendants match
   in `due_to`: `Insect bite - wound` (a recorded common symptom), `Snake bite - wound`,
   `Spider bite wound`, `Human bite - wound`, `Animal bite wound` and
@@ -27,13 +51,14 @@ taken from B.
 - **Anaphylaxis likely** → `Diagnose probable anaphylaxis after bite/sting`: bite/sting **and**
   any one item of the list, each with the `Sudden onset` qualifier ("Sudden onset of …" governs the
   whole list). "Generalised itch/rash" is `Generalized pruritus` / `Generalized rash`. Page 20
-  (2023 gold) puts `Sudden onset` only on the skin group; here it is on every item, so a cough or
-  nausea recorded without the qualifier does not make anaphylaxis probable. "Or exposure to
+  (2023 gold) puts `Sudden onset` only on the skin group; here it is on every asked item. A cough or
+  nausea recorded without the qualifier makes anaphylaxis probable only together with a confirmed
+  `Acute allergic reaction` (see the gate above). "Or exposure to
   possible allergen³" is not a separate disjunct: footnote 3 counts an insect bite/sting as the
   exposure, and the patient on this page already has a bite/sting. Taking the exposure alone as
   sufficient would make every insect bite probable anaphylaxis.
-- The urgent rule consumes anaphylaxis through `(active_condition Anaphylaxis)`, so a probable
-  diagnosis from page 28 also counts.
+- Priority for anaphylaxis comes from page 28's `Urgent: anaphylaxis` on `(active_condition
+  Anaphylaxis)`.
 - **Papular urticaria likely** → `Diagnose probable papular urticaria after bite/sting`, evidence
   `Insect bite reaction` + `Extensive` (`Prurigo simplex`, whose synonym is papular urticaria).
   That concept is itself a kind of `Insect bite - wound`, so no separate bite conjunct.

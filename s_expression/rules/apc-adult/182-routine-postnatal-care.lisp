@@ -1,4 +1,7 @@
 ;; Page 182 - Routine postnatal care
+;; Red box: stand-alone signs, asked in the first list. Seizure (warning sign), dizziness (common
+;; symptom), chest pain (warning sign) and the vitals are already recorded. Companions of a sign are
+;; asked only once that sign is present: pallor -> faint; temperature >= 38 -> unwell.
 (task
   "Check for urgent routine postnatal care conditions"
   adult
@@ -11,19 +14,30 @@
     (clinical_finding (snomed_concept "Third degree perineal laceration" "disorder"))
     (clinical_finding (snomed_concept "Fourth degree perineal laceration" "disorder"))
 
-    ;; Recent seizure, up to 1 week postpartum
-    (clinical_finding (snomed_concept "Seizure" "finding"))
-
     ;; Shock/systolic BP < 80
     (clinical_finding (snomed_concept "Shock" "disorder"))
 
     ;; Pallor with respiratory rate >= 30, dizzy, faint or chest pain
     (clinical_finding (snomed_concept "Pallor of skin of face" "finding"))
-    (clinical_finding (snomed_concept "Dizziness" "finding"))
+  )
+)
+;; "Pallor with respiratory rate >= 30, dizzy, faint or chest pain": only "faint" is not already recorded
+(task
+  "Check for faintness with pallor in postnatal patient"
+  adult
+  (and (clinical_finding (snomed_concept "Postpartum state" "finding"))
+       (clinical_finding (snomed_concept "Pallor of skin of face" "finding")))
+  (check_for
     (clinical_finding (snomed_concept "Feeling faint" "finding"))
-    (clinical_finding (snomed_concept "Chest pain" "finding"))
-
-    ;; Unwell and temperature >= 38°C
+  )
+)
+;; "Unwell and temperature >= 38°C"
+(task
+  "Check for unwell postnatal patient with fever"
+  adult
+  (and (clinical_finding (snomed_concept "Postpartum state" "finding"))
+       (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38))
+  (check_for
     (clinical_finding (snomed_concept "Generally unwell" "finding"))
   )
 )

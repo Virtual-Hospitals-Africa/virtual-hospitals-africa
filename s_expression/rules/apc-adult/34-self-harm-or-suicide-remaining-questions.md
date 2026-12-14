@@ -2,10 +2,28 @@
 
 ## Decisions made
 
+- **One task per flowchart question (2026-12-13).** The one list of 9 became a chain of four
+  tasks (2, 2, 2, 4 items), each opened by "considered" (`Suicidal thoughts` or `Thoughts of self
+  harm`) plus the earlier answers: Q1 attempted? → on No, Q2 current thoughts/plans? → on No, Q3
+  act in the past year? → on Yes (or thoughts within the past month), Q4 agitated/violent/
+  distressed/uncommunicative? A Yes to Q1 or Q2 ends the chain, so a patient who attempted
+  self-harm is no longer asked the risk questions, which the page does not ask either. No gate is
+  a possible diagnosis: the page names none before its high/low risk outcomes.
+- **Unused items fixed.** `History of attempted suicide` and `History of deliberate self harm`
+  were only used inside `(onset …)`, which does not count as evidence. They now also open the Q4
+  task, so a past act opens Q4 whenever it happened; the high-risk rule still applies the 1-year
+  window. So Q4 is **asked more often** than the page draws (for acts > 1 year ago), but high risk
+  is diagnosed exactly as before. The plain `Planning suicide` item was dropped: it was used only
+  inside `(onset …)`, and "plans in the past month" is the onset of the recorded thoughts/plans
+  that opened the chain.
+- **Q1 is opened by thoughts only.** An attempt (`Suicide attempt`, `Intentionally harming self`)
+  is Q1 = Yes and Urgent on its own, so it no longer opens any task here.
 - **Trigger.** The box header ("attempted/considered self-harm or suicide") is the trigger:
   `Suicide attempt` (event), `Intentionally harming self` (event), `Suicidal thoughts` or `Thoughts of self harm`
   (finding; its descendants include `Suicidal thoughts`, `Planning suicide` and
   `Thoughts of deliberate self harm`). None of these is a recorded common symptom or warning sign.
+  Pages 32 and 33 ask about suicidal thoughts and planning suicide, so a Yes there opens this
+  page's chain.
 - **Urgent for everyone in the box.** The header says to give urgent attention to every patient who
   has attempted or considered self-harm or suicide, so `Urgent: attempted/considered self-harm or
   suicide` fires on the trigger itself, and also on `(active_condition High suicide risk)`. The page
@@ -55,13 +73,8 @@
 
 ## Checker issues left in place
 
-- `PROBABLE DIAGNOSIS EVIDENCE NOT CHECKED FOR`:
-  `(no (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Suicidal thoughts" "finding") (snomed_concept "No" "qualifier value") (qualifier (snomed_concept "Current" "qualifier value"))))`.
-  The positive Current-qualified form is in the `check_for`, but the gate does not match the `(no …)`
-  form of a qualified finding to it. Dropping the qualifier would change the meaning of "current".
-- `PROBABLE DIAGNOSIS EVIDENCE NOT CHECKED FOR`:
-  `(no (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Planning suicide" "finding") (snomed_concept "No" "qualifier value") (qualifier (snomed_concept "Current" "qualifier value"))))`.
-  Same reason.
+- None (2026-12-13). The two earlier `(no … Current)` issues are no longer reported, and the two
+  unused history items are fixed (see Decisions made).
 
 ## Questions for a clinician
 

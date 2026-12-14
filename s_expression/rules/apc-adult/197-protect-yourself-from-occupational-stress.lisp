@@ -1,18 +1,27 @@
 ;; Page 197 - Protect yourself from occupational stress
 ;; The patient here is the health worker. Trigger: occupational stress (Stress at work).
+;; Red box: "Arrange urgent assessment for the health worker with occupational stress and any of".
+;; Violent behaviour (Physical aggression) is a kind of Aggressive behavior and suicidal plans
+;; (Planning suicide) a kind of Suicidal thoughts, so asking the parents covers both.
 (task
-  "Check for urgent features and signs of occupational stress in the health worker"
+  "Check for urgent features of occupational stress in the health worker"
   adult
   (clinical_finding (snomed_concept "Stress at work" "finding"))
   (check_for
-    ;; Red box: arrange urgent assessment
     (clinical_finding (snomed_concept "Intoxication caused by psychoactive substance" "disorder"))
     (clinical_finding (snomed_concept "Inappropriate behavior" "finding"))
     (clinical_finding (snomed_concept "Aggressive behavior" "finding"))
-    (clinical_finding (snomed_concept "Physical aggression" "finding"))
     (clinical_finding (snomed_concept "Suicidal thoughts" "finding"))
-    (clinical_finding (snomed_concept "Planning suicide" "finding"))
-
+  )
+)
+;; "Identify occupational stress in yourself and your colleagues". The panel is one screening
+;; checklist with no key finding to gate on (see remaining-questions); fatigue is a common symptom
+;; and "little interest/pleasure" is asked as Anhedonia.
+(task
+  "Check for signs of occupational stress in the health worker"
+  adult
+  (clinical_finding (snomed_concept "Stress at work" "finding"))
+  (check_for
     ;; Identify occupational stress: Possible alcohol or drug problem
     (clinical_finding (snomed_concept "Heavy drinking session" "finding"))
     (clinical_finding (snomed_concept "Illicit drug use" "finding"))
@@ -26,7 +35,6 @@
     (clinical_finding (snomed_concept "Feeling angry" "finding"))
     (clinical_finding (snomed_concept "Depressed mood" "finding"))
     (clinical_finding (snomed_concept "Feeling hopeless" "finding"))
-    (clinical_finding (snomed_concept "Loss of interest" "finding"))
     (clinical_finding (snomed_concept "Anhedonia" "finding"))
 
     ;; Identify occupational stress: Recent distressing event
@@ -38,9 +46,8 @@
     (clinical_finding (snomed_concept "Absenteeism at work" "finding"))
     (clinical_finding (snomed_concept "Excess sick leave" "finding"))
 
-    ;; Identify occupational stress: Marked decline in work performance
+    ;; Identify occupational stress: Marked decline in work performance (fatigue is a common symptom)
     (clinical_finding (snomed_concept "Poor concentration" "finding"))
-    (clinical_finding (snomed_concept "Fatigue" "finding"))
   )
 )
 (system_diagnosis_rule
@@ -203,31 +210,11 @@
 )
 
 (system_priority_evaluation
-  "Urgent: health worker with occupational stress and intoxication, inappropriate or aggressive behaviour, or suicidal thoughts: physical aggression"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Stress at work" "finding"))
-    (clinical_finding (snomed_concept "Physical aggression" "finding"))
-  )
-)
-
-(system_priority_evaluation
   "Urgent: health worker with occupational stress and intoxication, inappropriate or aggressive behaviour, or suicidal thoughts: suicidal thoughts"
   adult
   Urgent
   (and
     (clinical_finding (snomed_concept "Stress at work" "finding"))
     (clinical_finding (snomed_concept "Suicidal thoughts" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: health worker with occupational stress and intoxication, inappropriate or aggressive behaviour, or suicidal thoughts: planning suicide"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Stress at work" "finding"))
-    (clinical_finding (snomed_concept "Planning suicide" "finding"))
   )
 )

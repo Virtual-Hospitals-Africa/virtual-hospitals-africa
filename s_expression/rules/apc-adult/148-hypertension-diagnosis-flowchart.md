@@ -35,8 +35,13 @@ flowchart TD
 
 | Node | Modelled as | Rule |
 |---|---|---|
-| SBP ≥ 180 and/or DBP ≥ 110 | `(or (>= SBP 180) (>= DBP 110))`, triggers the check | `Check for urgent symptoms with BP ≥ 180/110` |
-| Stroke likely | BP ≥ 180/110 **and** any sudden-onset item | `Diagnose probable stroke with BP ≥ 180/110 (hypertension diagnosis)` |
+| SBP ≥ 180 and/or DBP ≥ 110 | `(or (>= SBP 180) (>= DBP 110))`, triggers the check: sudden weakness, visual disturbance, difficulty speaking, difficulty swallowing, severe heart failure, known kidney impairment, leg swelling | `Check for urgent symptoms with BP ≥ 180/110` |
+| … and headache | BP ≥ 180/110 **and** `Headache` (common symptom): severe? severe and sudden? | `Check for severe headache with BP ≥ 180/110` |
+| … and dizziness | BP ≥ 180/110 **and** `Dizziness` (common symptom): sudden? | `Check for sudden dizziness with BP ≥ 180/110` |
+| … and breathlessness | BP ≥ 180/110 **and** `Dyspnea` (common symptom): worse lying flat (`Orthopnea`)? | `Check for orthopnoea with BP ≥ 180/110` |
+| … and known kidney impairment | BP ≥ 180/110 **and** active `Renal impairment`: kidney failure (`Chronic kidney disease stage 5`)? | `Check for known kidney failure with BP ≥ 180/110` |
+| Seizure, chest pain/unstable angina, shortness of breath | Already recorded (warning signs `Seizure`, `Chest pain`; common symptom `Dyspnea`). `Preinfarction syndrome` is a kind of `Chest pain` | — |
+| Stroke likely | BP ≥ 180/110 **and** any sudden-onset item (seizure without the qualifier) | `Diagnose probable stroke with BP ≥ 180/110 (hypertension diagnosis)` |
 | Hypertensive emergency likely | `(or (>= SBP 180) (>= DBP 130))` **and** any of the four items | `Diagnose probable hypertensive emergency` |
 | Hypertensive urgency likely | BP ≥ 180/110 **and** any of the three items | `Diagnose probable hypertensive urgency` |
 | Heart failure likely | BP ≥ 180/110 **and** (orthopnoea or leg swelling) | `Diagnose probable heart failure with BP ≥ 180/110 (hypertension diagnosis)` |

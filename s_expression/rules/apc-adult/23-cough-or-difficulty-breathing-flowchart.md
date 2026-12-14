@@ -32,17 +32,27 @@ flowchart TD
 
 | Node | Modelled as | Rule |
 |---|---|---|
-| Presenting complaint | `Cough` or `Difficulty breathing` (descendants include the recorded common symptom `Dyspnea`) | `due_to` of both `check_for` tasks and of the priority rule |
-| Red box, any item | `(and complaint (or …red-box items…))` | `Urgent: cough or difficulty breathing with <bullet>` |
-| Heart failure likely | Orthopnea **and** swelling of lower limb | `Diagnose probable heart failure (cough/difficulty breathing page)` → `(active_condition Heart failure)` in the priority rule |
-| Tension pneumothorax likely | Sudden-onset dyspnoea **and** a one-sided sign (hyperresonance / decreased breath sounds / chest pain, each `Unilateral`) **and** displaced trachea **and** BP < 90/60 | `Diagnose probable tension pneumothorax (cough/difficulty breathing page)` → `(active_condition Tension pneumothorax)` in the priority rule |
+| Presenting complaint | `Cough` or `Difficulty breathing` (descendants include the recorded common symptom `Dyspnea`) | `due_to` of the open tasks |
+| Red box, stand-alone signs | Cough or difficulty breathing: cyanosis, wheeze, tight chest, confused, agitated, reduced consciousness, shock, one swollen calf (8). Difficulty breathing only: breathless at rest, breathless while talking | `Check for urgent cough or difficulty breathing conditions`, `Check for urgent breathlessness signs`; `Urgent: cough or difficulty breathing with <bullet>` |
+| Swelling and pain in one calf | One swollen calf opens the calf-pain question | `Check for calf pain with one swollen calf`; Urgent rule needs both |
+| Coughing blood | `Hemoptysis` is the "Coughing blood" warning sign, already recorded | `Urgent: cough or difficulty breathing with hemoptysis` |
+| Wheeze/tight chest → 22 | Asked here; page 22's `Urgent: wheeze/tight chest` gives the priority | page 22 |
+| Heart failure gate | `Orthopnea` (breathless lying flat) → possible heart failure | `Diagnose possible heart failure from breathlessness lying flat` |
+| Heart failure follow-up | `(diagnosis Heart failure possible)` → leg swelling; shared with pages 22 and 26 | `Check for heart failure` |
+| Heart failure likely | Orthopnea **and** `Leg swelling symptom` | `Diagnose probable heart failure from breathlessness lying flat and leg swelling` → `Urgent: cough or difficulty breathing with heart failure` |
+| Tension pneumothorax gate | Sudden-onset dyspnoea → possible tension pneumothorax (page 24 asks the same) | `Diagnose possible tension pneumothorax from sudden breathlessness` |
+| Tension pneumothorax follow-up | `(diagnosis Tension pneumothorax possible)` → one-sided hyperresonance / decreased breath sounds / chest pain, deviated trachea; `rules_out_diagnosis` | `Check for tension pneumothorax` |
+| Tension pneumothorax likely | Sudden-onset dyspnoea **and** a one-sided sign **and** displaced trachea **and** (BP < 90/60, or chest pain for page 24) | `Diagnose probable tension pneumothorax` → `Urgent: tension pneumothorax` |
 | Rapid deep breathing → glucose | not modelled: glucose is a routine vital (no `measure` task); "If > 11.1 → 19" is a cross-reference | — |
-| Cough < 2 weeks and not recurrent | `(<= (onset Cough) (time_ago 2 weeks))` **and** `(no Cough + Recurrent)` | used inside the three short-cough rules |
+| Ask about duration and recurrence | Duration from the complaint's onset; recurrent cough / difficulty breathing asked | `Ask about recurrence of cough or difficulty breathing` |
+| Cough < 2 weeks and not recurrent | `(<= (onset Cough) (time_ago 2 weeks))` **and** `(no Cough + Recurrent)` opens crackles, bronchial breathing, recent cold, sputum | `Check for causes of cough under 2 weeks`; used inside the three short-cough rules |
 | Crackles/bronchial breathing = No | `(no Respiratory crackles)` and `(no Bronchial breathing)` | `Diagnose probable acute viral infection (short cough, no crackles)` |
 | Acute bronchitis likely | short-cough No-branch **and** common cold **and** (tight chest or chest pain or productive cough) | `Diagnose probable acute bronchitis (short cough, recent cold)` |
 | Crackles/bronchial breathing = Yes | short-cough gate **and** (crackles or bronchial breathing) | `Diagnose probable pneumonia (short cough with crackles/bronchial breathing)` |
 | Pneumonia risk question (antibiotic choice) | not modelled (management) | — |
-| Cough/DB ≥ 2 weeks or recurrent | `or` of `(>= (onset Cough) (time_ago 2 weeks))`, `(>= (onset Difficulty breathing) (time_ago 2 weeks))`, recurrent cough, recurrent difficulty breathing | used inside every long-branch rule |
+| Cough/DB ≥ 2 weeks or recurrent | `or` of `(>= (onset Cough) (time_ago 2 weeks))`, `(>= (onset Difficulty breathing) (time_ago 2 weeks))`, recurrent cough, recurrent difficulty breathing; opens nose, sleep, recent URTI and smoking questions | `Check for causes of long or recurrent cough or difficulty breathing`; used inside every long-branch rule |
+| PJP question | long gate **and** known HIV opens dry cough | `Check for PJP in HIV with long or recurrent cough` |
+| Weight loss question | long gate **and** smoker/ex-smoker opens weight loss | `Check for weight loss in smoker with long or recurrent cough` |
 | Consider nose problems | long gate **and** (itching of nose, nasal congestion, throat clearing) | `Diagnose possible nose disorder (chronic or recurrent cough)` |
 | Consider asthma and COPD | long gate | `Diagnose possible asthma (chronic or recurrent cough/difficulty breathing)`, `Diagnose possible COPD (chronic or recurrent cough/difficulty breathing)` |
 | PJP likely | long gate **and** known HIV **and** dry cough **and** dyspnoea (CD4 < 200 not representable) | `Diagnose probable PJP (chronic cough with HIV)` |

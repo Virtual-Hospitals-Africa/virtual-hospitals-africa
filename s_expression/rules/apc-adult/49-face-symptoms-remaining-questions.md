@@ -2,6 +2,30 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The red-box task asks only key findings: 8 items, down
+  from 25.
+  - **Anaphylaxis → page 28.** Sudden face or tongue swelling alone makes anaphylaxis `possible`;
+    page 28's `Check for anaphylaxis` asks the features (difficulty breathing, dizziness/collapse,
+    abdominal pain, vomiting) and exposures, and its probable and Urgent rules decide. Page 49
+    drops its 9 anaphylaxis feature items and its anaphylaxis priority rule, as page 82 did.
+  - **Facial cellulitis:** redness is asked only for painful facial swelling with T ≥ 38.
+  - **Orbital cellulitis:** the eyelid questions are asked only once facial cellulitis is probable
+    (the page: "If likely facial cellulitis with whole eyelid swollen, red and painful").
+  - **Kidney disease:** blood/protein in urine is asked only for new facial swelling.
+  - **Stroke:** `Upper facial weakness` (forehead) moved out of the red-box task: the facial
+    weakness task, which opens on any face weakness, already asks it, and the stroke face arm
+    needs its No. Face and limb numbness are one question, `Numbness` + Sudden onset + Unilateral
+    (`Numbness of face` and `Numbness of limbs` are descendants).
+  - **Face pain:** the stabbing-pain and shingles questions are asked only for pain on one side.
+  - Headache is a common symptom and is no longer asked (sinusitis, mumps).
+- **Less often since 2026-12-13:**
+  - Page 49's own Urgent rule for "sudden face/tongue swelling and any of …" is gone. Urgency now
+    needs page 28's probable anaphylaxis (an exposure plus two symptom groups, or an exposure to a
+    known allergen). Sudden swelling with only, say, dizziness and no exposure is no longer Urgent
+    from this page. Same trade-off page 82 made; a question for the coordinator and page 28.
+  - A face-weakness stroke needs the forehead question answered (as before; it is now asked only in
+    the facial weakness task).
+
 - **Presenting complaint.** "Face symptoms" is not a recorded common symptom or warning sign, and
   SNOMED has no "face symptom" concept. The tasks and the urgent priority are anchored to an `or`
   of the face findings the page's tree branches on: Swelling (finding site Face structure), Pain in
@@ -18,10 +42,8 @@
   forehead involvement" is modelled as `(no Upper facial weakness)` on the face-weakness arm.
   Difficulty speaking and visual disturbance carry no qualifier (the page puts them after a
   semicolon without "sudden").
-- **Anaphylaxis bullet.** "check for anaphylaxis 28" is encoded as a `possible` Anaphylaxis rule (so
-  that page 28's check task can fire) and inline in the urgent priority. "Exposure to possible
-  allergen" uses footnote 1: exposure to Drug or medicament, exposure to Food, Insect bite - wound,
-  Insect sting. BP < 90/60 is systolic < 90 or diastolic < 60.
+- **Anaphylaxis bullet.** "check for anaphylaxis 28" is encoded as a `possible` Anaphylaxis rule on
+  the sudden swelling alone, so that page 28's check task fires (see "Gate, then follow up").
 - **Facial cellulitis / kidney disease.** `probable` rules; the urgent priority references them as
   `active_condition`, following Will's briefing. "Painful red facial swelling" = facial swelling
   **and** Pain in face **and** Redness of skin of face.

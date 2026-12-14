@@ -28,9 +28,11 @@ flowchart TD
 | Node | Modelled as | Rule |
 |---|---|---|
 | Presenting complaint | `(clinical_finding Palpitations)` as the trigger | `Check for urgent palpitations conditions`, `Check for causes of palpitations` |
-| Red box (any of) | `(and Palpitations (or …red box items…))` | `Urgent: palpitations with <bullet>` |
-| Orthopnoea + leg swelling → heart failure likely | `probable` Heart failure: Palpitations **and** Orthopnea **and** Leg swelling symptom | `Diagnose probable heart failure from palpitations` (referenced from the priority rule via `active_condition`) |
-| New sudden asymmetric weakness/numbness, difficulty speaking, visual disturbance → consider stroke/TIA | `possible` Cerebrovascular accident and `possible` Transient ischemic attack, each Palpitations **and** any of the four sudden-onset findings | `Diagnose possible stroke from palpitations`, `Diagnose possible TIA from palpitations` |
+| Red box (any of) | `(and Palpitations <bullet>)`. Asked: loss of consciousness, confusion, pulse irregular, leg pain, leg swelling, orthopnoea. Already recorded: dizziness, dyspnoea (common symptoms), chest pain (warning sign), known diabetes, vitals | `Check for urgent palpitations conditions`; `Urgent: palpitations with <bullet>` |
+| Calf or thigh pain and/or swelling | Leg pain or swelling opens calf pain, thigh pain, swollen calf, thigh swelling | `Check calf and thigh in palpitations with leg pain or swelling`; one Urgent rule per site |
+| Orthopnoea → heart failure possible | `Orthopnea`, asked here | page 23: `Diagnose possible heart failure from breathlessness lying flat` |
+| Orthopnoea + leg swelling → heart failure likely | Page 23's `Check for heart failure` asks leg swelling; Orthopnea **and** Leg swelling symptom | page 23: `Diagnose probable heart failure from breathlessness lying flat and leg swelling`; here `Urgent: palpitations with heart failure` |
+| New sudden asymmetric weakness/numbness, difficulty speaking, visual disturbance → consider stroke/TIA | The Focal neurology warning sign (`Cerebrovascular accident`), recorded at triage and already Very urgent | — (warning sign) |
 | Hb < 8 | Not representable (no Hb unit/observable) | — |
 | ECG branches (PVCs, sinus tachycardia, sinus rhythm, AF, other arrhythmia) | Not representable (no ECG result in the language) | — |
 | Temperature ≥ 38 °C → fever 38 | Cross-reference to the fever page; temperature is a routine vital | — (used as an exclusion in the thyroid/electrolyte rules) |

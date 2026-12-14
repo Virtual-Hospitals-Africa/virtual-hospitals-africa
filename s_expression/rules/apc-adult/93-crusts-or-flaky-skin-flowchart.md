@@ -23,7 +23,8 @@ flowchart TD
 | Node | Modelled as | Rule |
 |---|---|---|
 | Red box (pointer to 82) | Not modelled here; cross-reference only | — |
-| Are there crusts or flaky skin? | `Crust on skin` or `Scaly skin` recorded | `Check for causes of crusts or flaky skin` (trigger) |
+| Are there crusts or flaky skin? | `Crust on skin` opens the crusts task; `Scaly skin` opens the flaky skin task | `Check for impetigo in crusts on skin`, `Check for causes of flaky skin` (triggers) |
+| Flaky → dry, itchy | Scaly skin **and** xeroderma **and** itching of skin opens the four eczema sites | `Check eczema sites in dry, itchy flaky skin` |
 | Crusts → blisters drying to yellow crusts | Blister of skin **and** crust on skin (yellow colour) | `Diagnose probable impetigo (crusts or flaky skin)` |
 | Flaky → red/pink scaly patches with greasy scales | Scaly skin **and** erythema **and** greasy skin | `Diagnose probable seborrhoeic dermatitis (crusts or flaky skin)` |
 | Flaky → well-defined raised plaques with silvery scale | Skin plaque (well defined, raised) **and** scaly skin (silver colour) | `Diagnose probable psoriasis (crusts or flaky skin)` |

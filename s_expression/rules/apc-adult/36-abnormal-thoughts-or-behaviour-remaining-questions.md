@@ -2,6 +2,36 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** One list of 42 became eight short ones, following the
+  page's arrows:
+  - The complaint asks only the red box: sudden or recent onset (4).
+  - A Yes to any of them (Urgent) opens the "Manage urgently" questions as four lists: stroke/TIA
+    signs, delirium and poisoning (7); mania and lack of insight (5); stimulant and alcohol
+    intoxication (8); stopped/reduced alcohol or drug use (3).
+  - Lack of insight → **possible psychosis** → `Check for psychosis` (hallucinations, delusions,
+    disorganised speech: 3, `rules_out_diagnosis`).
+  - Stopped/reduced intake → **possible alcohol/drug withdrawal** → `Check for alcohol/drug
+    withdrawal` (tremor, sweating, severe restlessness, severe agitation, hallucinations: 5,
+    `rules_out_diagnosis`; nausea is a common symptom and also counts).
+  - A No to all four onset forms (the "not needing urgent attention" approach) opens the dementia
+    list (4).
+  - So a patient whose behaviour is not sudden/recent sees 4 + 4 items, not 42; an urgent patient
+    sees 4 + 23 open items, plus a gated follow-up only with lack of insight or stopped intake.
+- **Fires less often:** the delirium, mania, psychosis, intoxication, withdrawal, poisoning and
+  stroke questions are now asked only for sudden/recent onset, as the page places them inside the
+  red box under "Manage urgently". The rules themselves are unchanged (they need only the
+  complaint), so a finding recorded elsewhere still diagnoses; but a patient with gradual-onset
+  symptoms is not asked about them here. The page's answer for that patient is "if unsure of
+  diagnosis, refer for further assessment".
+- **Stroke/TIA signs** are now four items, reusing page 21's wording for the same bullet: `Muscle
+  weakness` and `Numbness` with `Sudden onset` **and** `Asymmetry`, and sudden `Difficulty
+  talking` / `Visual disturbance` (before: six site-specific weakness/numbness items without
+  asymmetry). The face/arm/leg sites are descendants of `Muscle weakness` / `Numbness`. This
+  models "asymmetric", so the possible rules no longer fire on symmetric weakness (**less often**,
+  as the page intends).
+- **Dementia items fixed (unused before).** They were used only inside `(onset …)`, which does not
+  count as evidence. The possible rule now reads `(and X (>= (onset X) (time_ago 6 months)))` for
+  each, which means the same thing.
 - **Presenting complaint** is `Abnormal behavior` (finding) **or** `Disturbance in thinking` (finding), used as the
   trigger of the check task and as the first conjunct of every rule. It is not a recorded common symptom or
   warning sign, so the task fires only if one of these is recorded.
@@ -22,17 +52,14 @@
 - **"Consider stroke or TIA"** and **"consider dementia"** are encoded as `possible` rules. "New sudden" is the
   `Sudden onset` qualifier. "For at least 6 months" is `(>= (onset …) (time_ago 6 months))`.
 - No `measure` task: pulse, BP, temperature and glucose are routine vitals.
-- **Arm/leg** weakness and numbness (stroke/TIA bullet) are written as separate upper-limb and lower-limb
-  concepts (`Muscle weakness of upper limb`, `Weakness of muscle of lower limb`, `Numbness of upper limb`,
-  `Numbness of lower limb`), matching the page's "arm/leg", rather than one generic limb concept.
 - **Reconciled build:** this is builder B's build, with B's encodings kept for every difference from builder A
   (see `reconcile.json`). Builder A's stand-ins for "reckless" (`Disinhibited behavior`), "disorganised
   speech" (`Disorganized thinking`) and "disorganised behaviour" (`Bizarre behavior`) were not used.
 
 ## Could not model
 
-- **"asymmetric"** weakness/numbness (stroke/TIA bullet): the language has no laterality comparison, so any
-  sudden-onset weakness or numbness counts. The possible rules may fire **more often** than the page intends.
+- **"asymmetric"** weakness/numbness is the `Asymmetry` qualifier the health worker records; the
+  sites (face/arm/leg) are not checked, since any site is a descendant of the general concept.
 - **Route of exposure** (ingestion/inhalation/absorption) is not modelled: any exposure counts.
 - **"Unknown substance"** as the generic `Substance`: descendant matching makes it match exposure to *any*
   substance (e.g. a food recorded for page 20), so the poisoning rule may fire **more often** than intended.
@@ -62,6 +89,11 @@
 
 ## Questions for a clinician
 
+- Should the "look for delirium, mania, psychosis, intoxication, withdrawal or poisoning" questions
+  also be asked when the onset is neither sudden nor recent? They now follow the page, which puts
+  them only under "Manage urgently".
+- Is lack of insight the right key finding to make psychosis "possible", or should hallucinations
+  or delusions on their own make it possible too?
 - Should the stimulant box need more than one feature? With "any of", nausea or sweating alone in a patient
   with abnormal behaviour gives probable stimulant intoxication.
 - Should delirium really need fever? The box joins fluctuating consciousness and temperature ≥ 38 °C with "and".

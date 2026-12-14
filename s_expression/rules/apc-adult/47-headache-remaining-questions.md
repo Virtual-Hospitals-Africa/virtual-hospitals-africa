@@ -5,12 +5,39 @@ Final build, reconciled from builders A and B (base: A). Every difference and it
 
 ## Decisions made
 
-- **Two `check_for` tasks**, both triggered by the common symptom Headache: one for the red box
-  (`Check for urgent headache conditions`), one for the flowchart "Approach to the patient with
-  headache not needing urgent attention" (`Check for causes of headache not needing urgent attention`).
-- **One Urgent priority rule** `(and Headache (or …red-box items…))`. The meningitis item uses
-  `(active_condition Meningitis)`, diagnosed at `probable`. Stroke/TIA ("consider") are `possible`
-  rules, so the priority rule lists their findings directly.
+- **Gate, then follow up (2026-12-13).** Before, two tasks opened on every headache: 29 red-box
+  items and 16 flowchart items. Now:
+  - **Red box (14 items, from 29).** Every remaining item is a stand-alone red-box sign that makes
+    the patient Urgent on its own, so none is gated (see "When not to gate" in the gating brief);
+    the list stays over 8 for that reason. What came out:
+    - Pregnant / postpartum (2) → asked only when BP ≥ 140/90, the only case where they matter.
+    - Sudden severe dizziness → asked only when Dizziness (common symptom) is recorded.
+    - Frequent headache → asked only when the headache is getting worse ("worse **and** more
+      frequent").
+    - Persistent headache + ART (2) → asked only for a patient with known HIV
+      (`(active (condition Human immunodeficiency virus infection))`).
+    - Persistent vomiting → a warning sign, already recorded; the Urgent rule still uses it.
+    - Decreased consciousness, drowsy, clouded consciousness, acute confusion (4) → the
+      consciousness vital (ACVPU) records them: Reacts to voice = `Impairment of mental
+      alertness`, Confused = `Clouded consciousness`, Reacts to pain = `Responds to pain`,
+      `Unresponsive`. Meningitis uses V and C for "drowsy/confused"; decreased consciousness uses
+      V, C, P or U.
+    - Stroke/TIA (7 → 3): face/arm/leg weakness and numbness are asked as `Muscle weakness` +
+      Sudden onset and `Numbness` + Sudden onset. The six face/arm/leg concepts are descendants,
+      so page 36's and 152's records match and show as answered.
+  - **Flowchart (16 items in one task → six tasks of 1 to 5, following the arrows).** Q1 (body
+    pain, recent cold) opens on headache. A recent cold opens Q2 (sinusitis features). Q2 No opens
+    the tick-bite question. Q1 No opens Q3 (migraine). Q3 No opens type and site of pain.
+  - **Malaria** → page 39, whose "Check for exposure to a malaria area" already opens on Headache.
+  - **Gates**: none of page 47's diagnoses is gated as a possible diagnosis. Meningitis "likely"
+    fires on any one feature, and stroke/TIA "consider" fires on the key finding itself, so there
+    is no key finding that opens several features.
+- **Q1 No** is `(no Recent common cold)` and (`(no Generalized aches and pains)` or temperature
+  < 38). A patient with a reported fever but T < 38 and body pain gets the migraine question too
+  (**more often**, harmless).
+- **Q3 No** is `(no recurrent throbbing headache)` or No to both photophobia and phonophobia.
+  Nausea is a common symptom and is not part of the No: a patient with throbbing headache and
+  nausea but no light/noise sensitivity is migraine likely **and** gets the type/site question.
 - **BP pairs** follow Will's convention: BP ≥ 140/90 is systolic ≥ 140 **or** diastolic ≥ 90; BP ≥
   180/110 is systolic ≥ 180 **or** diastolic ≥ 110.
 - **"BP ≥ 180/110 and not pregnant"** is encoded without the "not pregnant" clause. VHA's evidence
@@ -20,10 +47,10 @@ Final build, reconciled from builders A and B (base: A). Every difference and it
   same. The clause only chooses page 148 over 177.
 - **"1 week postpartum"** is `(<= (onset (clinical_finding Postpartum state)) (time_ago 1 weeks))`,
   using `<=` as the team requires.
-- **Meningitis likely** is `probable`: headache and any of stiff neck, drowsy, clouded consciousness
-  or acute confusion (both for "confused"), purpuric rash ("purple/red rash").
-- **Consider stroke or TIA** is two `possible` rules. "New sudden" is the Sudden onset qualifier on the
-  six weakness/numbness findings. Difficulty speaking, after the semicolon, has no qualifier.
+- **Meningitis likely** is `probable`: headache and any of stiff neck, ACVPU Reacts to voice or
+  Confused ("drowsy/confused"), purpuric rash ("purple/red rash").
+- **Consider stroke or TIA** is two `possible` rules. "New sudden" is the Sudden onset qualifier on
+  `Muscle weakness` and `Numbness`. Difficulty speaking, after the semicolon, has no qualifier.
 - **Sudden severe dizziness**: "sudden severe" is read as covering dizziness too.
 - **"Getting worse and more frequent"** is a Worsening headache **and** a Frequent headache.
 - **"Headache that wakes patient"** is approximated by Wakes up during night (inside the headache
@@ -34,10 +61,10 @@ Final build, reconciled from builders A and B (base: A). Every difference and it
   Thick.
 - **Tick bite fever** is encoded as African tick bite fever (the page's words; see questions).
 - **Muscular neck pain** uses "Myofascial neck pain" (finding). There is no "muscular neck pain" concept.
-- **"If none of above, treat as acute viral infection"** is a `possible` Acute viral disease: Q0 = Yes,
+- **"If none of above, treat as acute viral infection"** is a `possible` Acute viral disease: Q1 = Yes,
   the sinusitis branch recorded as absent (no recent cold, or none of its features), and no tick bite.
-- Except for acute viral infection, the flowchart's "No" answers are not required as negative
-  evidence (as in the gold standard). See the flowchart notes.
+- Except for acute viral infection, the flowchart's "No" answers are in the task triggers, not in
+  the "likely" rules: each rule's findings are only asked on its branch.
 - No `measure` task: BP is a routine vital; CRP has no unit in the language. No `manage` tasks.
 
 ## Could not model
@@ -52,11 +79,23 @@ Final build, reconciled from builders A and B (base: A). Every difference and it
 - **"More frequent"** (increasing frequency) has no concept; Frequent headache is used.
 - **"Headache that wakes patient"**: Wakes up during night isn't headache-specific (it sits inside the
   headache `and`), so it may fire **more often**.
-- **"Asymmetric"** weakness/numbness isn't encoded (slightly **more often**).
+- **"Asymmetric"** weakness/numbness isn't encoded, and since 2026-12-13 neither is "of face, arm
+  or leg": any sudden `Muscle weakness` or `Numbness` counts (**more often**, e.g. sudden
+  generalised weakness in a febrile illness).
+- **Less often since 2026-12-13:**
+  - Pregnant/postpartum is asked only once BP ≥ 140/90 is recorded; the Urgent rule needs that BP
+    anyway, so nothing is lost if BP is taken.
+  - Sudden severe dizziness is asked only if Dizziness was recorded as a common symptom.
+  - Persistent headache since ART is asked only if HIV is recorded (history, self-report or a
+    probable/definite diagnosis). A patient on ART whose HIV status isn't recorded is not asked.
+  - "Drowsy/confused" and "decreased consciousness" rely on the ACVPU vital; a mildly drowsy
+    patient scored Alert is missed. `Drowsy`, `Acute confusion` and `Decreased level of
+    consciousness` recorded on other pages no longer count here: they are not descendants of the
+    ACVPU concepts.
 - **"Following a first seizure"** is not timed.
-- **Malaria likely** (red box and flowchart): needs "in a malaria area in past 3 months"; not
-  encoded (page 39). The acute-viral-infection "none of above" therefore can't exclude malaria
-  (fires slightly **more often**).
+- **Malaria likely** (red box and flowchart): handed to page 39, whose malaria-area question opens
+  on headache. The acute-viral-infection "none of above" doesn't exclude malaria (fires slightly
+  **more often**; it is only `possible`).
 - **Tension headache**: the "pressure-like" quality has no concept; any generalized headache counts
   (**more often**).
 - **Sinusitis**: "headache worse on bending forward" has no concept; fires slightly **less often**.
@@ -82,6 +121,10 @@ Final build, reconciled from builders A and B (base: A). Every difference and it
 - None.
 
 ## Questions for a clinician
+
+- Is it acceptable that any sudden muscle weakness or numbness (not only face/arm/leg, not only
+  one-sided) with headache makes stroke/TIA possible and the patient Urgent?
+- Is ACVPU "Reacts to voice" a fair stand-in for "drowsy"?
 
 - Is probable giant cell arteritis on temporal headache alone acceptable until age can be expressed,
   or should it be `possible` / held back?

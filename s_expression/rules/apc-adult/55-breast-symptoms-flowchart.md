@@ -31,7 +31,9 @@ flowchart TD
 | Node | Modelled as | Rule |
 |---|---|---|
 | Red box | Breast finding **and** (temperature ≥ 38 °C **or** generalized aches and pains) **and** breast lump **and** pain of breast | `Diagnose probable breast abscess` → `Urgent: breast symptoms with likely breast abscess` |
-| What is asked | Breast finding (presenting complaint) triggers the check-for task | `Check for breast symptom conditions` |
+| What is asked | Breast finding (presenting complaint) → breast lump, breast pain, breastfeeding | `Check for breast symptom conditions` |
+| Temperature ≥ 38 °C or body pain? | Pain of breast → Generalized aches and pains (temperature is a vital) | `Check for body pain in painful breast` |
+| Breast exam normal? | `(no Maternal breastfeeding)` and Pain of breast → Breast normal | `Check breast exam in painful breast not related to breastfeeding` |
 | Warning signs → refer same week | Referral criteria, no diagnosis named | Not encoded (`management_step`) |
 | Breastfeeding, painful breast/s ± lump/s, fever/body pain = Yes | Maternal breastfeeding **and** pain of breast **and** (temperature ≥ 38 °C **or** generalized aches and pains) | `Diagnose probable mastitis associated with lactation` |
 | Breastfeeding, painful breast/s ± lump/s, fever/body pain = No | Maternal breastfeeding **and** pain of breast **and** temperature < 38 °C **and** (no generalized aches and pains) | `Diagnose probable breast engorgement` (Milk engorgement of breast) and `Diagnose probable blocked milk duct` |

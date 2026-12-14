@@ -10,7 +10,7 @@
   adult
   (clinical_finding (snomed_concept "Uses combined oral contraception" "finding"))
   (check_for
-    (clinical_finding (snomed_concept "Nausea" "finding"))
+    ;; Nausea is a common symptom, already recorded, so it is not asked here
     (clinical_finding (snomed_concept "Tenderness of breast" "finding"))
     (clinical_finding (snomed_concept "Missed period" "finding"))
   )

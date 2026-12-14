@@ -358,6 +358,8 @@ Wraps a `clinical_finding` or `finding` to search the patient's full history (al
 
 Wraps a `clinical_finding`, `finding`, `allergy`, or `history` to indicate that there is a negative record corresponding to that concept. The lack of a positive record is not sufficient to trigger a rule looking for `(no)`, the health worker has to have marked "No".
 
+The No must be recorded on exactly the concept named: unlike positive findings, a No to a narrower concept (`Generalized rash`) does not satisfy `(no Eruption of skin)`. So some task must `check_for` exactly that concept. A `(no X)` can sit in a task's trigger: recording the No sets off task creation like a positive finding does (page 86 chains its flowchart questions this way).
+
 ```lisp
 (no (clinical_finding (snomed_concept "Asthma" "disorder")))
 ```

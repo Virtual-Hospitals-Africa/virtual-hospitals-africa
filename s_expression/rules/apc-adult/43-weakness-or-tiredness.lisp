@@ -1,36 +1,40 @@
 ;; Page 43 - Weakness or tiredness
+;; See 43-weakness-or-tiredness-flowchart.md. Red-box items that are already recorded are not asked
+;; again: chest pain (warning sign), difficulty breathing (Dyspnea, a common symptom, is a
+;; descendant of Difficulty breathing), glucose, RR, BP and temperature (vitals), fever (common
+;; symptom), known diabetes (patient history).
 (task
   "Check for urgent weakness or tiredness conditions"
   adult
   (or (clinical_finding (snomed_concept "Fatigue" "finding"))
       (clinical_finding (snomed_concept "Asthenia" "finding")))
   (check_for
-    ;; New sudden asymmetric weakness or numbness of face, arm or leg; difficulty speaking or visual disturbance
-    (clinical_finding (snomed_concept "Weakness of face muscles" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-    (clinical_finding (snomed_concept "Muscle weakness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-    (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-    (clinical_finding (snomed_concept "Numbness of face" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-    (clinical_finding (snomed_concept "Numbness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-    (clinical_finding (snomed_concept "Numbness of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
+    ;; New sudden asymmetric weakness or numbness of face, arm or leg (the general concepts cover all
+    ;; three sites); difficulty speaking or visual disturbance: consider stroke or TIA 152
+    (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
+    (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
     (clinical_finding (snomed_concept "Difficulty talking" "finding"))
     (clinical_finding (snomed_concept "Visual disturbance" "disorder"))
 
-    ;; Glucose < 4 if diabetes
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
-
-    (clinical_finding (snomed_concept "Chest pain" "finding"))
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
-
-    ;; Heart failure likely
-    (clinical_finding (snomed_concept "Orthopnea" "finding"))
-    (clinical_finding (snomed_concept "Leg swelling symptom" "finding"))
-
     (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding") (qualifier (snomed_concept "Worsening" "qualifier value")))
 
-    ;; Dehydration likely
+    ;; Thirst, dry mouth, poor skin turgor, BP < 90/60: dehydration likely
     (clinical_finding (snomed_concept "Increased thirst" "finding"))
     (clinical_finding (snomed_concept "Xerostomia" "finding"))
     (clinical_finding (snomed_concept "Decreased skin turgor" "finding"))
+  )
+)
+;; Red box: "Difficulty breathing worse on lying flat and leg swelling, heart failure likely 151",
+;; asked only once difficulty breathing is recorded
+(task
+  "Check for heart failure in weakness or tiredness with difficulty breathing"
+  adult
+  (and (or (clinical_finding (snomed_concept "Fatigue" "finding"))
+           (clinical_finding (snomed_concept "Asthenia" "finding")))
+       (clinical_finding (snomed_concept "Difficulty breathing" "finding")))
+  (check_for
+    (clinical_finding (snomed_concept "Orthopnea" "finding"))
+    (clinical_finding (snomed_concept "Leg swelling symptom" "finding"))
   )
 )
 (system_diagnosis_rule
@@ -43,12 +47,8 @@
   (and
     (or (clinical_finding (snomed_concept "Fatigue" "finding"))
         (clinical_finding (snomed_concept "Asthenia" "finding")))
-    (or (clinical_finding (snomed_concept "Weakness of face muscles" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-        (clinical_finding (snomed_concept "Muscle weakness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-        (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-        (clinical_finding (snomed_concept "Numbness of face" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-        (clinical_finding (snomed_concept "Numbness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-        (clinical_finding (snomed_concept "Numbness of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
+    (or (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
+        (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
         (clinical_finding (snomed_concept "Difficulty talking" "finding"))
         (clinical_finding (snomed_concept "Visual disturbance" "disorder"))
     )
@@ -64,12 +64,8 @@
   (and
     (or (clinical_finding (snomed_concept "Fatigue" "finding"))
         (clinical_finding (snomed_concept "Asthenia" "finding")))
-    (or (clinical_finding (snomed_concept "Weakness of face muscles" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-        (clinical_finding (snomed_concept "Muscle weakness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-        (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-        (clinical_finding (snomed_concept "Numbness of face" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-        (clinical_finding (snomed_concept "Numbness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-        (clinical_finding (snomed_concept "Numbness of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
+    (or (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
+        (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
         (clinical_finding (snomed_concept "Difficulty talking" "finding"))
         (clinical_finding (snomed_concept "Visual disturbance" "disorder"))
     )
@@ -111,68 +107,24 @@
 )
 ;; Consider stroke or TIA
 (system_priority_evaluation
-  "Urgent: weakness or tiredness with weakness of face muscles (sudden onset, asymmetry)"
+  "Urgent: weakness or tiredness with muscle weakness (sudden onset, asymmetry)"
   adult
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Fatigue" "finding"))
         (clinical_finding (snomed_concept "Asthenia" "finding")))
-    (clinical_finding (snomed_concept "Weakness of face muscles" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
+    (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
   )
 )
 
 (system_priority_evaluation
-  "Urgent: weakness or tiredness with muscle weakness of upper limb (sudden onset, asymmetry)"
+  "Urgent: weakness or tiredness with numbness (sudden onset, asymmetry)"
   adult
   Urgent
   (and
     (or (clinical_finding (snomed_concept "Fatigue" "finding"))
         (clinical_finding (snomed_concept "Asthenia" "finding")))
-    (clinical_finding (snomed_concept "Muscle weakness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: weakness or tiredness with weakness of muscle of lower limb (sudden onset, asymmetry)"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Fatigue" "finding"))
-        (clinical_finding (snomed_concept "Asthenia" "finding")))
-    (clinical_finding (snomed_concept "Weakness of muscle of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: weakness or tiredness with numbness of face (sudden onset, asymmetry)"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Fatigue" "finding"))
-        (clinical_finding (snomed_concept "Asthenia" "finding")))
-    (clinical_finding (snomed_concept "Numbness of face" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: weakness or tiredness with numbness of upper limb (sudden onset, asymmetry)"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Fatigue" "finding"))
-        (clinical_finding (snomed_concept "Asthenia" "finding")))
-    (clinical_finding (snomed_concept "Numbness of upper limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: weakness or tiredness with numbness of lower limb (sudden onset, asymmetry)"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Fatigue" "finding"))
-        (clinical_finding (snomed_concept "Asthenia" "finding")))
-    (clinical_finding (snomed_concept "Numbness of lower limb" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
+    (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
   )
 )
 
@@ -243,6 +195,7 @@
   )
 )
 
+;; Matches the recorded common symptom Dyspnea (a descendant) as well as Difficulty breathing
 (system_priority_evaluation
   "Urgent: weakness or tiredness with difficulty breathing"
   adult

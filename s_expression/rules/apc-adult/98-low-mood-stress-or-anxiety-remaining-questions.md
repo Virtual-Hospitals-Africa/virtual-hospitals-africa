@@ -2,6 +2,23 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The GAD/PTSD list of 16 now asks only the key finding of
+  each "likely" box (2): excessive worry, and a bad experience (`Victim of psychological trauma`).
+  - Excessive worry with onset ≥ 6 months ago → **possible GAD** → `Check for generalised anxiety
+    disorder` (distress and five symptoms: 6, `rules_out_diagnosis`). Tiredness is the common
+    symptom `Fatigue`, so it is no longer asked.
+  - A bad experience with anxiety onset ≥ 1 month ago → **possible PTSD** → `Check for
+    post-traumatic stress disorder` (7, `rules_out_diagnosis`).
+  - The probable rules are unchanged, apart from a plain `Worried` + `Excessive` conjunct in GAD.
+  - **Unused item fixed:** `Worried` + `Excessive` was used only inside `(onset …)`, which does not
+    count as evidence; the GAD possible and probable rules now also require it plainly (same
+    meaning).
+  - **Fires less often:** none of the diagnoses. The follow-up questions are asked only once the
+    worry has lasted 6 months / the anxiety 1 month, which the probable rules required anyway. If
+    the app records onset as the time of recording, neither gate ever opens; that was already true
+    of the probable rules.
+  - The red-box list (suicidal thoughts/behaviour) is unchanged. A Yes to `Suicidal thoughts` also
+    opens page 34's chain, which is the page's "↻ 34".
 - **Red box as a priority rule.** "Give urgent attention to the patient with suicidal thoughts or
   behaviour ↻ 34" states its own urgency criterion, so it is encoded as `Urgent` on
   (low mood/stress/anxiety **and** (Suicidal thoughts **or** Suicidal behavior)), with a `check_for`
@@ -50,7 +67,7 @@
 
 ## Checker issues left in place
 
-- None.
+- None (the unused `Worried` + `Excessive` item is fixed; see Decisions made).
 
 ## Reconciliation (final build = builder B)
 

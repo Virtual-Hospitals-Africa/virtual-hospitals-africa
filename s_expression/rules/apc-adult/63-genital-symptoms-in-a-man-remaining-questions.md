@@ -2,14 +2,34 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The first list asks 7 findings, down from 16. Each
+  red-box diagnosis is gated on its key finding:
+  - Scrotal swelling or pain → possible `Torsion of testis` → `Check for torsion of testicle` asks
+    the 7 "any of" features (sudden severe pain, testicle higher/rotated, trauma/strenuous
+    activity), with `rules_out_diagnosis`. Probable on key finding + any feature, Urgent on
+    `(active (condition Torsion of testis))`.
+  - Foreskin retracted and not reducible (`Fixed, retracted foreskin`) → possible `Paraphimosis` →
+    `Check for paraphimosis` asks swollen glans and very painful glans, with `rules_out_diagnosis`.
+    Probable needs all three, Urgent on `(active (condition Paraphimosis))`.
+  - Priapism is a stand-alone sign (prolonged erection) and stays in the first list.
+  - No other page owns these three diagnoses (page 40 has its own mpox-related paraphimosis rule),
+    so the follow-ups live here.
+  - **Possible diagnoses are shown.** Any scrotal swelling or pain now shows "torsion of testicle
+    possible" until the follow-up is answered; "None of the above" clears it.
+- **Priority rules** are `(active (condition X))` alone, as on page 82; the old rules also required
+  the genital-symptom complaint, which is redundant once X is probable.
+- **Priapism rule fixed (2026-12-13).** The onset comparison is not counted as evidence by the
+  checks, so `Prolonged erection of penis` was "checked for but never used". The probable rule is
+  now `(and (clinical_finding Prolonged erection of penis) (>= (onset …) (time_ago 4 hours)))`,
+  which means the same thing.
 - **Complaint anchor.** "Man with genital symptoms" is not a recorded common symptom or warning sign.
   The check_for task and the urgent rule use `(or Male genitalia finding, Urethral discharge)`.
   `Male genitalia finding` matches scrotal, testicular, penile, foreskin and erection findings by
   descendant; `Urethral discharge` is not under it in SNOMED, so it is added explicitly.
-- **Red box → probable diagnoses + one Urgent rule.** Each "X likely" in the red box is a `probable`
-  rule (torsion of testis, paraphimosis, priapism). The urgent rule is `(and complaint (or
-  active_condition …))`. Level is `Urgent`: the page says "Give urgent attention" and "refer urgently",
-  not "Emergency".
+- **Red box → probable diagnoses + Urgent rules.** Each "X likely" in the red box is a `probable`
+  rule (torsion of testis, paraphimosis, priapism), each with an Urgent rule on
+  `(active (condition X))`. Level is `Urgent`: the page says "Give urgent attention" and "refer
+  urgently", not "Emergency".
 - **Torsion.** `(and (or scrotal swelling, scrotal pain) (or sudden-onset severe scrotal pain, testicle
   out of place, transverse lie, traumatic injury, injury of scrotum, injury of testis,
   overexertion/strenuous movements))`. Injury of scrotum and Injury of testis are not descendants of
@@ -33,6 +53,9 @@
   with no unit in the language.
 
 ## Could not model
+
+- **Paraphimosis `rules_out_diagnosis`** fires only when both glans questions are No. If one is Yes
+  and the other No, paraphimosis stays possible (not improbable), though the page needs both.
 
 - "Not needing urgent attention": the gate before the three approach columns. The MUS, BAL and
   cancer rules don't require that the urgent rule did not fire, so they fire more often than the

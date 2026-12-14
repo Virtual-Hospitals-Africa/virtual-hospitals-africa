@@ -2,6 +2,23 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The first task (21 items before) now asks 8: the Q1 signs
+  (warm, tender, swollen, limited movement), extremely painful joint, recent injury, unable to
+  weight-bear and known gout. Septic arthritis and unable to weight-bear are decided from these
+  alone. Gates:
+  - Injury in past 48 hours → `Fracture of bone` possible → `Check for fracture after joint injury`
+    (severe pain, severe swelling, deformity; `rules_out_diagnosis`) on this page. Page 30 has no
+    gated fracture follow-up (it asks `Fracture of bone` as a finding), so the follow-up stays here.
+  - Known gout → `Acute gout` possible → `Check for acute gout in known gout` (big toe, midfoot,
+    ankle, wound) on this page. No `rules_out_diagnosis`: a No to all four (no wound included)
+    does not make acute gout improbable, because the flowchart's Q5 can still reach it.
+  - Flowchart Q4 (genital discharge / painless rash) is its own task, opened by Q1 = Yes, no
+    injury and joint pain < 6 weeks; Q5 (sudden red, extremely painful joint) is its own task,
+    opened by Q4 = No. Before, all of these were in the first task.
+  - "No fever" in the known-gout bullet is now temperature < 38 °C from vitals, so `Fever` is no
+    longer asked.
+  - **Fires less often:** a fracture is possible only once the injury's onset is within 48 hours;
+    known gout from a previous encounter counts through `(active (condition Gout))`.
 - **Presenting complaint.** "Joint symptom/s" is anchored on `Pain of joint` (finding). It is not a
   recorded common symptom (it is commented out in `common_symptoms.ts`), so the check task and the
   priority rule fire only once a health worker records joint pain. `Joint finding` was rejected as
@@ -35,7 +52,8 @@
 - **Sprain/strain** = `Sprain of ligament of joint` (one concept for both).
 - **Red joint** = `Erythema` with `finding_site Joint structure` (SNOMED has only site-specific
   "X joint red" concepts).
-- **Fever** is in the `check_for` so that "no fever" can be recorded as a negative.
+- **No fever** (known-gout bullet) is temperature < 38 °C, a routine vital, rather than a recorded
+  No to `Fever`.
 
 ## Could not model
 
@@ -69,10 +87,7 @@
 
 ## Checker issues left in place
 
-- `PROBABLE DIAGNOSIS EVIDENCE NOT CHECKED FOR: (no (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Eruption" "morphologic abnormality") (snomed_concept "No" "qualifier value") (qualifier (snomed_concept "Painless" "qualifier value"))))`
-  (rule: Diagnose probable acute gout (joint symptoms)). The painless rash *is* checked for in
-  `Check for urgent joint symptom conditions`; the checker does not match a `(no …)` of a
-  **qualified** finding to its `check_for`, because the No value is inserted before the qualifier.
+- None.
 
 ## Questions for a clinician
 
@@ -88,7 +103,7 @@
   fracture or septic arthritis in the patient's history. Should the priority use the current
   probable diagnosis only?
 - Sprain/strain: is a single sprain diagnosis enough, or should muscle strain also be recorded?
-- Is "no fever" in the known-gout item the patient's report (as encoded), or temperature < 38°C?
+- Is "no fever" in the known-gout item temperature < 38°C (as encoded), or the patient's report?
 - Should a painless *itchy* rash count as a No to the gonococcal question (leading on to the acute
   gout question)?
 - Does "wound" in the gout exclusion mean a wound over the affected joint only? It is encoded as any

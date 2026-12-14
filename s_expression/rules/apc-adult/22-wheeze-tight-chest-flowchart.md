@@ -48,8 +48,10 @@ flowchart TD
 | S1 = No → S2 = Yes (severe) | complaint **and** any of: SpO₂ < 90%, RR > 30, pulse > 120, unable to complete a sentence in one breath, PEFR < 60% predicted, agitated → Urgent | `Urgent: severe wheeze/tight chest: <bullet>` |
 | S2 = No (mild/moderate) | No separate rule; covered by the base Urgent rule | `Urgent: wheeze/tight chest` |
 | R1, R2, R3 (reassessment after 1 h / 3 h of treatment) | Not modelled: they route management after treatment and depend on time since treatment started | — (see remaining questions) |
-| Anaphylaxis bullet | Sudden-onset wheeze/tight chest **and** any listed feature → `possible` anaphylaxis | `Diagnose possible anaphylaxis from sudden wheeze/tight chest` |
-| Heart failure bullet | complaint **and** orthopnoea **and** leg swelling → `probable` heart failure; the age ≥ 50 + first-episode branch is not modelled (no age in the language) | `Diagnose probable heart failure from wheeze/tight chest` |
+| Anaphylaxis bullet, gate | Sudden-onset wheeze/tight chest → `possible` anaphylaxis | `Diagnose possible anaphylaxis from sudden wheeze/tight chest` |
+| Anaphylaxis bullet, features | Page 28's `Check for anaphylaxis` asks itch/rash, face/tongue swelling, dizziness/collapse, abdominal pain, vomiting and allergen exposure (`rules_out_diagnosis`); BP is a vital | page 28: `Diagnose probable anaphylaxis`, `Urgent: anaphylaxis` |
+| Heart failure bullet, gate | `Orthopnea` (asked here) → `possible` heart failure | page 23: `Diagnose possible heart failure from breathlessness lying flat` |
+| Heart failure bullet, likely | Page 23's `Check for heart failure` asks leg swelling; orthopnoea **and** leg swelling → `probable` heart failure. The age ≥ 50 + first-episode branch is not modelled (no age in the language) | page 23: `Diagnose probable heart failure from breathlessness lying flat and leg swelling` |
 
 ## Notes
 

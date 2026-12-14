@@ -24,10 +24,12 @@ flowchart TD
 
 | Node | Modelled as | Rule |
 |---|---|---|
-| Trigger | Depressed mood, Stress or Anxiety (finding) | `Check for urgent low mood, stress or anxiety conditions`, `Check for generalised anxiety disorder and PTSD features` |
-| Red box | Complaint **and** (suicidal thoughts or suicidal behaviour) | `Urgent: low mood, stress or anxiety with suicidal thoughts or behaviour: <bullet>` |
-| GAD | Excessive worry with onset ≥ 6 months ago **and** distress **and** ≥ 3 of the six symptoms | `Diagnose probable generalised anxiety disorder (low mood, stress or anxiety page)` |
-| PTSD | Anxiety onset ≥ 1 month ago **and** victim of psychological trauma **and** ≥ 3 of the four groups | `Diagnose probable post-traumatic stress disorder (low mood, stress or anxiety page)` |
+| Trigger | Depressed mood, Stress or Anxiety (finding) | `Check for urgent low mood, stress or anxiety conditions` (suicidal thoughts/behaviour), `Check for excessive worry or a bad experience` (the GAD and PTSD gates) |
+| Red box | Complaint **and** (suicidal thoughts or suicidal behaviour) | `Urgent: low mood, stress or anxiety with suicidal thoughts or behaviour: <bullet>`; a Yes to suicidal thoughts also opens page 34's chain |
+| GAD gate | Excessive worry with onset ≥ 6 months ago | `Diagnose possible generalised anxiety disorder from excessive worry` → `Check for generalised anxiety disorder` (gated, `rules_out_diagnosis`) |
+| GAD | Excessive worry with onset ≥ 6 months ago **and** distress **and** ≥ 3 of the six symptoms (fatigue is a common symptom) | `Diagnose probable generalised anxiety disorder (low mood, stress or anxiety page)` |
+| PTSD gate | Anxiety onset ≥ 1 month ago **and** victim of psychological trauma | `Diagnose possible post-traumatic stress disorder from anxiety after a bad experience` → `Check for post-traumatic stress disorder` (gated, `rules_out_diagnosis`) |
+| PTSD | the gate **and** ≥ 3 of the four groups | `Diagnose probable post-traumatic stress disorder (low mood, stress or anxiety page)` |
 | Phobia / panic | Not modelled: the page says "discuss/refer", not "likely" or "consider" | none |
 | Depression, substance use, abuse, stressors, women's health, medication | Routing to other pages or management | none |
 

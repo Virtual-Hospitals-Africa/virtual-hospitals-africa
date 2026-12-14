@@ -1,13 +1,23 @@
 ;; Page 15 - Collapse following vaccination
 ;; Red box ("Treat as anaphylaxis 28") is a pointer; the page's own triage logic is the
 ;; sudden-collapse vs delayed-collapse comparison above it (see 15-collapse-following-vaccination-flowchart.md).
+;; Gate, then follow up: every collapse is asked only whether a vaccine was just given. The
+;; delayed-collapse features are asked only when it was.
 (task
-  "Check for collapse following vaccination features"
+  "Check for vaccination in the collapsed patient"
   adult
   (clinical_finding (snomed_concept "Collapse" "finding"))
   (check_for
     (clinical_finding (snomed_concept "Vaccination given" "situation"))
-
+  )
+)
+(task
+  "Check for collapse following vaccination features"
+  adult
+  (and (clinical_finding (snomed_concept "Collapse" "finding"))
+       (clinical_finding (snomed_concept "Vaccination given" "situation")))
+  (check_for
+    ;; Delayed collapse: breathing may have wheeze, stridor, cough; other signs (swelling or rash)
     (clinical_finding (snomed_concept "Wheezing" "finding"))
     (clinical_finding (snomed_concept "Stridor" "finding"))
     (clinical_finding (snomed_concept "Cough" "finding"))

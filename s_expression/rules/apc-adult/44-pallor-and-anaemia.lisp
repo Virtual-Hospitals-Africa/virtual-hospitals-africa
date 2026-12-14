@@ -1,4 +1,7 @@
 ;; Page 44 - Pallor and anaemia
+;; See 44-pallor-and-anaemia-flowchart.md. Red-box items that are already recorded are not asked
+;; again: pulse, RR and SBP (vitals), dizzy/faint (Dizziness, a common symptom), chest pain (warning
+;; sign).
 (task
   "Check for urgent pallor/anaemia conditions"
   adult
@@ -9,24 +12,25 @@
       (clinical_finding (snomed_concept "Pale discoloration of entire skin of body" "finding"))
       (clinical_finding (snomed_concept "Anemia" "disorder")))
   (check_for
-    ;; Circulation (pulse, respiratory rate and SBP are routine vitals)
     (clinical_finding (snomed_concept "Shock" "disorder"))
-    (clinical_finding (snomed_concept "Dizziness" "finding"))
-    (clinical_finding (snomed_concept "Feeling faint" "finding"))
-    (clinical_finding (snomed_concept "Chest pain" "finding"))
     (clinical_finding (snomed_concept "Palpitations" "finding"))
 
     (clinical_finding (snomed_concept "Leg swelling symptom" "finding"))
     (clinical_finding (snomed_concept "Jaundice" "finding"))
 
-    ;; Bleeding
+    ;; Black or bloody stools
     (clinical_finding (snomed_concept "Melena" "disorder"))
     (clinical_finding (snomed_concept "Hematochezia" "finding"))
+
+    ;; Widespread/easy bruising
     (clinical_finding (snomed_concept "Easy bruising" "finding"))
-    (clinical_finding (snomed_concept "Multiple bruising" "finding"))
+
+    ;; Purple/red rash that does not disappear with pressure
     (clinical_finding (snomed_concept "Purpuric rash" "disorder"))
   )
 )
+;; "If fever now or in past 3 days, and in a malaria area in past 3 months, malaria likely 39".
+;; Same question and concept as page 39, so an answer there shows as answered here.
 (task
   "Check for malaria area exposure in pallor/anaemia with fever"
   adult
@@ -37,7 +41,7 @@
         (clinical_finding (snomed_concept "Anemia" "disorder")))
     (active (condition (snomed_concept "Fever" "finding"))))
   (check_for
-    (finding (snomed_concept "Disease that is endemic in recent area visited" "observable entity") (snomed_concept "Malaria" "disorder"))
+    (clinical_finding (snomed_concept "History of travel with high risk of exposure to communicable disease" "situation"))
   )
 )
 (system_diagnosis_rule
@@ -54,7 +58,8 @@
         (clinical_finding (snomed_concept "Pale discoloration of entire skin of body" "finding"))
         (clinical_finding (snomed_concept "Anemia" "disorder")))
     (active (condition (snomed_concept "Fever" "finding")))
-    (finding (snomed_concept "Disease that is endemic in recent area visited" "observable entity") (snomed_concept "Malaria" "disorder"))
+    (clinical_finding (snomed_concept "History of travel with high risk of exposure to communicable disease" "situation"))
+    (<= (onset (clinical_finding (snomed_concept "History of travel with high risk of exposure to communicable disease" "situation"))) (time_ago 3 months))
   )
 )
 ;; Hb < 6: not representable (no haemoglobin observable/unit)
@@ -121,19 +126,6 @@
         (clinical_finding (snomed_concept "Pale discoloration of entire skin of body" "finding"))
         (clinical_finding (snomed_concept "Anemia" "disorder")))
     (clinical_finding (snomed_concept "Dizziness" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: pallor/anaemia with feeling faint"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Pale complexion" "finding"))
-        (clinical_finding (snomed_concept "Pale conjunctiva" "finding"))
-        (clinical_finding (snomed_concept "Pale discoloration of entire skin of body" "finding"))
-        (clinical_finding (snomed_concept "Anemia" "disorder")))
-    (clinical_finding (snomed_concept "Feeling faint" "finding"))
   )
 )
 
@@ -225,19 +217,6 @@
         (clinical_finding (snomed_concept "Pale discoloration of entire skin of body" "finding"))
         (clinical_finding (snomed_concept "Anemia" "disorder")))
     (clinical_finding (snomed_concept "Easy bruising" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: pallor/anaemia with multiple bruising"
-  adult
-  Urgent
-  (and
-    (or (clinical_finding (snomed_concept "Pale complexion" "finding"))
-        (clinical_finding (snomed_concept "Pale conjunctiva" "finding"))
-        (clinical_finding (snomed_concept "Pale discoloration of entire skin of body" "finding"))
-        (clinical_finding (snomed_concept "Anemia" "disorder")))
-    (clinical_finding (snomed_concept "Multiple bruising" "finding"))
   )
 )
 

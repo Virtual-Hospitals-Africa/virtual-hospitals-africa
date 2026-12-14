@@ -33,20 +33,23 @@ jaundice, unwell/malaise/fatigue/body pain.
 | Node | Modelled as | Rule |
 |---|---|---|
 | Suspect drug rash | Generalised rash **and** a new medication commenced within the last 3 months | `Suspect drug rash: generalised rash after new medication` (possible) |
-| (what makes us look for markers of severity) | Drug rash recorded, or suspected by the rule above | `Check for drug rash markers of severity` |
-| New medication question | Asked whenever a generalised rash is recorded, so the suspect rule can fire | `Check for new medication in generalised rash` |
-| Any marker of severity (red box) | Drug rash **and** any red-box item; shock written as Shock **or** SBP < 80 | `Urgent: drug rash with <bullet>` |
+| (what makes us look for markers of severity) | Drug rash recorded, possible (rule above), or probable (page 84's "drug rash likely → 88") | `Check for drug rash markers of severity` (12 items: the markers not already recorded) |
+| New medication question | Asked whenever a generalised rash is recorded (page 82 asks it of every skin complaint), so the suspect rule can fire | `Check for new medication in generalised rash` |
+| Any marker of severity (red box) | Drug rash **and** any red-box item, one rule per bullet; shock written as `(active (condition Shock))` **or** SBP < 80; difficulty breathing also accepts the recorded `Dyspnea` | `Urgent: drug rash with <bullet>` |
 | Review: "Patient unwell or markers of severity²" → Box 2 "Give urgent attention as above" | Same urgent rule; footnote 2 adds BP < 90/60 (systolic < 90 or diastolic < 60), which the red box does not list | `Urgent: drug rash with <bullet>` |
 | On ART/TB medication/co-trimoxazole/TPT? | Not modelled: the branch only routes management (refer, MIC hotline, switch ART) | — |
 | AHR likely (131) | Cross-reference to page 131, not modelled here | — |
 | ALT or eosinophil count raised | Not representable (no lab-value unit or observable in the language); routing to MIC hotline is management | — |
 | Serious drug reaction likely (page 82 red box) | Generalised rash **and** new medication ≤ 3 months **and** any of page 82's features | `Diagnose probable serious drug reaction` |
-| Fixed drug eruption likely | Drug rash **and** hyperpigmentation of skin **and** macule of skin (dark, flat spots). "Round", "anywhere on body" and the "often" itchy/red-edged start are not encoded; the "No" branch condition is not encoded | `Diagnose probable fixed drug eruption` |
+| Fixed drug eruption likely | Drug rash opens the question; drug rash **and** `Macule of skin` with `Dark color` and `Round shape` (page 85's question). "Anywhere on body" and the "often" itchy/red-edged start are not encoded; the "No" branch condition is not encoded | `Check for fixed drug eruption in drug rash`; `Diagnose probable fixed drug eruption` |
 | Advise/return/refer/discuss | Management | — |
 
 ## Notes
 
 - The "Yes" box text says "markers of severity¹", but footnote 1 is the shock definition; the review
   boxes use footnote 2 (markers of severity). Read as markers of severity (footnote 2).
-- Footnote 1 ("shock likely") is not built as a probable shock rule: it would be a shared
-  definition of shock, and the page does not say whether all or any of the signs are needed.
+- Footnote 1 ("shock likely") is not built here: pages 16, 18 and 30 already diagnose probable
+  shock, and the Urgent rule uses `(active (condition Shock))`, which takes those or a recorded
+  Shock.
+- Markers already recorded are not asked: vomiting, diarrhoea and fatigue (common symptoms),
+  abdominal pain (warning sign), temperature and BP (vitals).

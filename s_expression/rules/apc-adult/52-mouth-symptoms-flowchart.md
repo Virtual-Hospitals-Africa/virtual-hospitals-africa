@@ -6,9 +6,10 @@ column per examination finding, each ending in an "X likely" heading.
 
 ```mermaid
 flowchart TD
-    MS["Mouth symptoms"] --> RB{"Red box: any of<br/>• Unable to open mouth<br/>• Sudden face/tongue swelling AND any of: wheeze, difficulty breathing,<br/>BP &lt; 90/60, dizziness/collapse, abdominal pain, vomiting, exposure to possible allergen¹"}
-    RB -- Yes --> URG["Urgent. Refer urgently.<br/>(swelling branch: check for anaphylaxis ↻ 28)"]
-    RB -- No --> APP["Approach: abacavir → AHR ↻131; lip swelling → 49; gum/tooth → 54.<br/>Ask about dry mouth; examine for redness, white patches, blisters, ulcers, cracks"]
+    MS["Mouth symptoms"] --> RB{"p52 asks: unable to open mouth?<br/>sudden face/tongue swelling?"}
+    RB -- "unable to open mouth" --> URG["Urgent. Refer urgently."]
+    RB -- "sudden swelling" --> ANA["Anaphylaxis possible → p28 check task<br/>(features, exposures), probable and Urgent rules"]
+    MS --> APP["Approach: abacavir → AHR ↻131; lip swelling → 49; gum/tooth → 54.<br/>Ask about dry mouth; examine for redness, white patches, blisters, ulcers, cracks"]
     APP --> WP["White patches on cheeks, gums, tongue, palate"]
     APP --> BL["Painful blisters on lips/mouth"]
     APP --> UL["Painful ulcer/s with central white patch"]
@@ -38,10 +39,13 @@ flowchart TD
 | Node | Modelled as | Rule |
 |---|---|---|
 | Mouth symptoms (presenting complaint) | `(clinical_finding Mouth symptoms)` as task trigger | `Check for urgent mouth symptom conditions`, `Check mouth for white patches, blisters, ulcers, cracks and dry mouth` |
-| Red box, bullet 1 | Unable to open mouth | `Urgent: mouth symptoms with inability to open mouth or anaphylaxis signs: <bullet>` |
-| Red box, bullet 2 | Sudden-onset face or tongue swelling AND any of wheeze, difficulty breathing, SBP < 90, DBP < 60, dizziness, collapse, abdominal pain, vomiting, exposure to drug/food, insect bite/sting | `Urgent: mouth symptoms with inability to open mouth or anaphylaxis signs: <bullet>`; also `Diagnose possible anaphylaxis from mouth symptoms` (the "check for anaphylaxis" pointer) |
+| Red box, bullet 1 | Unable to open mouth | `Urgent: mouth symptoms with inability to open mouth or anaphylaxis signs: unable to open mouth` |
+| Red box, bullet 2 | Sudden-onset face or tongue swelling alone → possible anaphylaxis; page 28 asks the features and exposures | `Diagnose possible anaphylaxis from mouth symptoms`; page 28's `Check for anaphylaxis`, probable and Urgent rules |
+| Examination findings | One item per column (white patches, lip/oral blisters, mouth ulcer, cracked corners, dry mouth) | `Check mouth for white patches, blisters, ulcers, cracks and dry mouth` |
 | White patches → oral thrush/candida likely | White patches on oral mucosa | `Diagnose probable oral thrush (mouth symptoms page)` |
-| White patches + difficulty/pain on swallowing → oesophageal candida likely | White patches AND (difficulty swallowing OR swallowing painful) | `Diagnose probable oesophageal candida (mouth symptoms page)` |
+| White patches + difficulty/pain on swallowing → oesophageal candida likely | White patches → difficulty / painful swallowing | `Check for swallowing problems in oral white patches`; `Diagnose probable oesophageal candida (mouth symptoms page)` |
+| Cracked corners → crusts/blisters, very itchy | Fissure at angle of mouth → perioral crust, perioral blister, severe itching | `Check for impetigo or contact dermatitis in cracked corners of mouth` |
+| Dry mouth → thirst, frequency, weight loss | Xerostomia → increased thirst, urinary frequency, weight decreased | `Check for diabetes features in dry mouth` |
 | Painful blisters on lips/mouth → herpes simplex likely | Blister on lip or in oral cavity | `Diagnose probable herpes simplex (mouth symptoms page)` |
 | Painful ulcer/s with central white patch → aphthous ulcer/s likely | Ulcer of mouth | `Diagnose probable aphthous ulcer (mouth symptoms page)` |
 | Red, cracked corners → angular cheilitis likely | Fissure at angle of mouth | `Diagnose probable angular cheilitis (mouth symptoms page)` |

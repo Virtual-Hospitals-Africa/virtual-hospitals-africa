@@ -1,8 +1,12 @@
 # Page 69 – Urinary symptoms: flowchart
 
-Source: `inputs/2026/p69.png` (APC 2026, page 69). The red box is a list of urgent criteria; the
-lower half ("Approach to the patient with urinary symptoms not needing urgent attention") is a
-branching algorithm.
+Source: APC 2026 page 69 (`static/medical-resources/pack-2026/adult/pages/69.png`). The red box is
+a list of urgent criteria; the lower half ("Approach to the patient with urinary symptoms not
+needing urgent attention") is a branching algorithm.
+
+The first two lists ask only the key findings: the symptoms and sex (7) and the urine dipstick (5).
+Every other question is in a small task opened by the finding the page draws it from (see the
+table).
 
 ```mermaid
 flowchart TD
@@ -40,13 +44,18 @@ flowchart TD
 
 | Node | Modelled as | Rule |
 |---|---|---|
-| Presenting complaint | `Urinary symptoms` (finding) | `Check for urgent urinary symptom conditions` (red box) and `Check for urinary infection features` (approach below it), both triggers |
-| Red box: unable to pass urine with lower abdominal discomfort/distension | `Unable to void urine` **and** (abdominal discomfort or distension, site lower abdomen) | `Urgent: urinary symptoms with <bullet>`, first branch |
-| Red box: complicated pyelonephritis likely | Flank pain **and** (leucocytes or nitrites) **and** any of the seven factors | `Diagnose probable complicated pyelonephritis (urinary symptoms)`; priority uses the criteria directly (see remaining questions) |
+| Presenting complaint | `Urinary symptoms` (finding): unable to pass urine, flank pain, burning/frequency/urgency, woman/man | `Check for urgent urinary symptom conditions` (7 items) |
+| Urine dipstick | Leucocytes, nitrites, blood, protein, glucose | `Check urine dipstick in urinary symptoms` (5 items) |
+| Red box: unable to pass urine → lower abdominal discomfort/distension? | Opened by `Unable to void urine`; Urgent on `Unable to void urine` **and** (abdominal discomfort or distension, site lower abdomen) | `Check for urinary retention`; `Urgent: urinary symptoms with unable to pass urine and lower abdominal discomfort or distension` |
+| Pyelonephritis likely (uncomplicated wording, approach box) | Flank pain **and** (leucocytes or nitrites) | `Diagnose probable pyelonephritis (urinary symptoms)` |
+| Red box: complicated pyelonephritis → complicating factors? | Opened by `(active (condition Acute pyelonephritis))`: diabetes, pregnancy, postmenopausal (vomiting, BP, pulse and male are recorded already) | `Check for complicated pyelonephritis` |
+| Red box: complicated pyelonephritis likely | Active pyelonephritis **and** any of the seven factors | `Urgent: urinary symptoms with complicated pyelonephritis likely` |
+| Red box: blood/protein in urine → kidney disease features? | Opened by blood in urine or proteinuria: new face/foot swelling, passing little urine (BP from vitals) | `Check for kidney disease in urinary symptoms` |
 | Red box: kidney disease likely | (Blood in urine or proteinuria) **and** (new face/foot swelling, SBP ≥ 140 or DBP ≥ 90, oliguria) | `Diagnose probable kidney disease (urinary symptoms)` → `(active_condition Kidney disease)` in the priority rule |
+| Red box: blood in urine → sudden severe one-sided flank/groin pain? | Opened by blood in urine | `Check for kidney stone in urinary symptoms` |
 | Red box: kidney stone likely | Blood in urine **and** sudden, severe, unilateral flank pain or inguinal pain | `Diagnose probable kidney stone (urinary symptoms)` → `(active_condition Kidney stone)` in the priority rule |
-| Uncomplicated pyelonephritis likely | Flank pain **and** (leucocytes or nitrites) | `Diagnose probable uncomplicated pyelonephritis (urinary symptoms)` |
-| Burning/frequency/urgency, woman/man, glucose, catheter/diabetes/pregnancy/urinary tract problem, urethral discharge, perineal/body pain, prostate tenderness | Findings checked for | `Check for urinary infection features` |
+| Woman with leucocytes/nitrites → catheter, diabetes, pregnancy or urinary tract problem? | Opened by `Female` **and** (leucocytes or nitrites) | `Check for complicated UTI in a woman` |
+| Man → urethral discharge? perineal/body pain or prostate tender? | Opened by `Male` **and** (burning/frequency/urgency or leucocytes/nitrites) | `Check for urethritis or prostatitis in a man` |
 | Woman, leucocytes/nitrites, no complicating factor → Simple UTI likely | Female **and** (leucocytes or nitrites) **and** no catheter, diabetes, pregnancy or urinary system disorder | `Diagnose probable simple UTI in a woman (urinary symptoms)` |
 | Woman, leucocytes/nitrites, complicating factor → Complicated UTI likely | Female **and** (leucocytes or nitrites) **and** any of the four factors | `Diagnose probable complicated UTI (urinary symptoms)`, woman branch |
 | Man, no prostatitis signs, leucocytes/nitrites, frequency/urgency → Complicated UTI likely | Male, no perineal/body pain, prostate not tender, (leucocytes or nitrites), (frequency or urgency) | `Diagnose probable complicated UTI (urinary symptoms)`, man branch |

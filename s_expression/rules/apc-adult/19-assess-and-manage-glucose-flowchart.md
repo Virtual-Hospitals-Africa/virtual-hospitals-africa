@@ -53,11 +53,11 @@ on the page says "symptoms⁷", which points at the dehydration footnote; read h
 | Known diabetes (needed for the < 4 and ≥ 11.1 branches) | `check_for` Diabetes mellitus (Known present) when glucose < 4 or ≥ 11.1 | `Check for known diabetes when fingerprick glucose is low or high` |
 | Red box 1: Give urgent attention | `(active_condition Hypoglycemia)` → Urgent | `Urgent: hypoglycaemia on fingerprick glucose` |
 | Is patient alert? Yes/No and everything below it in box 1 | Management branching only (oral vs IV glucose, recheck, refer); not modelled | — |
-| Glucose ≥ 11.1 → red box 2 items | `check_for` of the box-2 findings (temperature is a routine vital) | `Check for urgent signs when fingerprick glucose is 11.1 or more` |
+| Glucose ≥ 11.1 → red box 2 items | `check_for` of the 4 box-2 findings not already recorded: decreased consciousness, drowsy, rapid deep breathing, dehydration (temperature is a vital, confusion the AVPU assessment, seizures/chest pain/abdominal pain warning signs, nausea/vomiting common symptoms) | `Check for urgent signs when fingerprick glucose is 11.1 or more` |
 | Red box 2 = Yes → red box 3 (refer urgently) | Glucose ≥ 11.1 **and** any box-2 item → Urgent | `Urgent: glucose 11.1 or more with <bullet>` |
 | No → check urine for ketones | `check_for` Ketonuria when glucose ≥ 11.1 | `Check urine for ketones when fingerprick glucose is 11.1 or more` |
 | Ketones present → red box 3 (refer urgently) | Glucose ≥ 11.1 **and** Ketonuria → Urgent | `Urgent: glucose 11.1 or more with urine ketones` |
-| No ketones, not known diabetes → symptoms⁸ of diabetes? | `check_for` the six footnote-8 symptoms, due to glucose ≥ 11.1 with no ketonuria and no known diabetes | `Check for symptoms of diabetes when glucose is 11.1 or more without ketones` |
+| No ketones, not known diabetes → symptoms⁸ of diabetes? | `check_for` five footnote-8 symptoms (tiredness is a common symptom, already recorded), due to glucose ≥ 11.1 with no ketonuria and no known diabetes | `Check for symptoms of diabetes when glucose is 11.1 or more without ketones` |
 | Symptoms = Yes → Diagnose diabetes | Glucose ≥ 11.1, no ketonuria, no known diabetes, any symptom⁸ → probable Diabetes mellitus | `Diagnose probable diabetes from random glucose 11.1 or more with symptoms` |
 | < 35 years: type 1 diabetes likely | Not modelled: the language has no age-in-years comparison | — |
 | Glucose 3-6 / 6.1-11, risk-factor screen, fasting glucose branches, impaired fasting glucose | Not modelled: SNOMED has no fasting-glucose observable entity, so a fasting result cannot be told apart from a random one; the screen only leads to that measurement | — (see remaining questions) |

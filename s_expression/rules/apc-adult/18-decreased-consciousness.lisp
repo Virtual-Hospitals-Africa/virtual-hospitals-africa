@@ -1,6 +1,9 @@
 ;; Page 18 - Decreased consciousness
 ;; See 18-decreased-consciousness-flowchart.md for the decision tree.
 ;; Decreased consciousness = the general finding, or an AVPU level below Alert (voice, pain, unresponsive).
+;; Gate, then follow up: the open task asks only whether the decrease was sudden and what the
+;; pupils show. Each answer opens its own follow-up: sudden -> anaphylaxis features (possible
+;; anaphylaxis -> page 28); pinpoint pupils -> poisoning features; glucose >= 11.1 -> weakness.
 (task
   "Check for causes of decreased consciousness"
   adult
@@ -10,31 +13,59 @@
       (clinical_finding (snomed_concept "Unresponsive" "finding"))
   )
   (check_for
-    ;; Anaphylaxis screen: sudden decreased consciousness and any of …
+    ;; "If sudden decreased consciousness and any of ...": a Yes opens the anaphylaxis features
     (clinical_finding (snomed_concept "Decreased level of consciousness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+
+    ;; Pupils: pinpoint opens the poisoning features; both equally dilated -> overdose/poisoning likely
+    (clinical_finding (snomed_concept "Pin point pupils" "finding"))
+    (clinical_finding (snomed_concept "Dilated pupil" "finding") (finding_site (snomed_concept "Structure of pupil of both eyes" "body structure")))
+  )
+)
+;; "If sudden decreased consciousness and any of: generalised itch/rash, face/tongue swelling,
+;; wheeze, difficulty breathing, abdominal pain, vomiting or exposure to possible allergen¹, check
+;; for anaphylaxis 28". Difficulty breathing, vomiting and insect bite are common symptoms and
+;; abdominal pain a warning sign: already recorded.
+(task
+  "Check for anaphylaxis features in sudden decreased consciousness"
+  adult
+  (clinical_finding (snomed_concept "Decreased level of consciousness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
+  (check_for
     (clinical_finding (snomed_concept "Generalized pruritus" "finding"))
     (clinical_finding (snomed_concept "Generalized rash" "disorder"))
     (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Face structure" "body structure")))
     (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Tongue structure" "body structure")))
     (clinical_finding (snomed_concept "Wheezing" "finding"))
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
-    (clinical_finding (snomed_concept "Abdominal pain" "finding"))
-    (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
+    ;; footnote 1: medication, food or insect bite/sting within the past few hours
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Drug or medicament" "substance"))
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Food" "substance"))
-    (clinical_finding (snomed_concept "Insect bite - wound" "disorder"))
     (clinical_finding (snomed_concept "Insect sting" "disorder"))
-
-    ;; Glucose ≥ 11.1 branch: shock
-    (clinical_finding (snomed_concept "Asthenia" "finding"))
-
-    ;; Pupils branch: poisoning / overdose
-    (clinical_finding (snomed_concept "Pin point pupils" "finding"))
+  )
+)
+;; Pinpoint pupils -> "Illegal drug use and/or respiratory rate < 12" or "Excessive secretions or
+;; muscle twitching" -> poisoning likely. Respiratory rate is a vital.
+(task
+  "Check for poisoning features with pinpoint pupils"
+  adult
+  (clinical_finding (snomed_concept "Pin point pupils" "finding"))
+  (check_for
     (clinical_finding (snomed_concept "Illicit drug use" "finding"))
     (clinical_finding (snomed_concept "Excessive salivation" "disorder"))
     (clinical_finding (snomed_concept "Excessive bronchial secretion" "finding"))
     (clinical_finding (snomed_concept "Muscle twitch" "finding"))
-    (clinical_finding (snomed_concept "Dilated pupil" "finding") (finding_site (snomed_concept "Structure of pupil of both eyes" "body structure")))
+  )
+)
+;; Glucose >= 11.1 column: "If SBP < 80, pulse >= 100, respiratory rate > 30, weakness, shock
+;; likely". The vitals are recorded; only weakness is asked, and only in that column.
+(task
+  "Check for weakness in decreased consciousness with glucose 11.1 or more"
+  adult
+  (and (or (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
+           (clinical_finding (snomed_concept "Impairment of mental alertness" "finding"))
+           (clinical_finding (snomed_concept "Responds to pain" "finding"))
+           (clinical_finding (snomed_concept "Unresponsive" "finding")))
+       (>= (measurement (snomed_concept "Blood glucose status" "observable entity") mmol/L) 11.1))
+  (check_for
+    (clinical_finding (snomed_concept "Asthenia" "finding"))
   )
 )
 ;; "Check glucose, temperature and pupils": temperature is a vital sign and pupils are checked for above

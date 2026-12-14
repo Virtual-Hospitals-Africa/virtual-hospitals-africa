@@ -1,33 +1,40 @@
 ;; Page 26 - Palpitations
 ;; Red box: "Give urgent attention to the patient with palpitations and any of:"
+;; Already recorded, so not asked here: dizziness, shortness of breath (common symptoms), chest pain
+;; and focal neurology (warning signs; "new sudden asymmetric weakness or numbness, difficulty
+;; speaking or visual disturbance" is the Focal neurology warning sign, recorded as Cerebrovascular
+;; accident and already Very urgent), known diabetes (from the record), BP, pulse, RR, SpO2 and
+;; glucose (vitals).
 (task
   "Check for urgent palpitations conditions"
   adult
   (clinical_finding (snomed_concept "Palpitations" "finding"))
   (check_for
-    (clinical_finding (snomed_concept "Syncope" "finding"))
+    ;; Faint or loss of consciousness (Syncope is a kind of loss of consciousness)
     (clinical_finding (snomed_concept "Loss of consciousness" "finding"))
-    (clinical_finding (snomed_concept "Dizziness" "finding"))
-    (clinical_finding (snomed_concept "Lightheadedness" "finding"))
+    ;; Confusion
     (clinical_finding (snomed_concept "Clouded consciousness" "finding"))
-    (clinical_finding (snomed_concept "Chest pain" "finding"))
-
+    ;; Pulse irregular
     (clinical_finding (snomed_concept "Pulse irregular" "finding"))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
-
+    ;; Calf or thigh pain and/or swelling: leg pain or swelling opens the calf/thigh questions
+    (clinical_finding (snomed_concept "Pain in lower limb" "finding"))
+    (clinical_finding (snomed_concept "Swelling of lower limb" "finding"))
+    ;; Difficulty breathing worse on lying flat: heart failure possible. Page 23's
+    ;; "Check for heart failure" asks about leg swelling and decides "heart failure likely"
+    (clinical_finding (snomed_concept "Orthopnea" "finding"))
+  )
+)
+(task
+  "Check calf and thigh in palpitations with leg pain or swelling"
+  adult
+  (and (clinical_finding (snomed_concept "Palpitations" "finding"))
+       (or (clinical_finding (snomed_concept "Pain in lower limb" "finding"))
+           (clinical_finding (snomed_concept "Swelling of lower limb" "finding"))))
+  (check_for
     (clinical_finding (snomed_concept "Pain in calf" "finding"))
     (clinical_finding (snomed_concept "Thigh pain" "finding"))
     (clinical_finding (snomed_concept "Swollen calf" "finding"))
     (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Thigh structure" "body structure")))
-
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
-    (clinical_finding (snomed_concept "Orthopnea" "finding"))
-    (clinical_finding (snomed_concept "Leg swelling symptom" "finding"))
-
-    (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-    (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-    (clinical_finding (snomed_concept "Difficulty talking" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Visual disturbance" "disorder") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
   )
 )
 ;; Approach to the patient not needing urgent attention: "Check for fever, dehydration, anaemia,
@@ -44,55 +51,11 @@
     (clinical_finding (snomed_concept "Decreased urine output" "finding"))
   )
 )
-;; Red box: "Difficulty breathing worse on lying flat and leg swelling, heart failure likely"
-(system_diagnosis_rule
-  "Diagnose probable heart failure from palpitations"
-  (diagnosis
-    (snomed_concept "Heart failure" "disorder")
-    probable
-  )
-  adult
-  (and
-    (clinical_finding (snomed_concept "Palpitations" "finding"))
-    (clinical_finding (snomed_concept "Orthopnea" "finding"))
-    (clinical_finding (snomed_concept "Leg swelling symptom" "finding"))
-  )
-)
-;; Red box: "New sudden asymmetric weakness or numbness, difficulty speaking or visual disturbance, consider stroke/TIA"
-(system_diagnosis_rule
-  "Diagnose possible stroke from palpitations"
-  (diagnosis
-    (snomed_concept "Cerebrovascular accident" "disorder")
-    possible
-  )
-  adult
-  (and
-    (clinical_finding (snomed_concept "Palpitations" "finding"))
-    (or
-      (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-      (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-      (clinical_finding (snomed_concept "Difficulty talking" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-      (clinical_finding (snomed_concept "Visual disturbance" "disorder") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    )
-  )
-)
-(system_diagnosis_rule
-  "Diagnose possible TIA from palpitations"
-  (diagnosis
-    (snomed_concept "Transient ischemic attack" "disorder")
-    possible
-  )
-  adult
-  (and
-    (clinical_finding (snomed_concept "Palpitations" "finding"))
-    (or
-      (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-      (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-      (clinical_finding (snomed_concept "Difficulty talking" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-      (clinical_finding (snomed_concept "Visual disturbance" "disorder") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    )
-  )
-)
+;; Red box: "Difficulty breathing worse on lying flat and leg swelling, heart failure likely":
+;; Orthopnea (asked above) makes heart failure possible through page 23's rule, and page 23's
+;; follow-up and probable rule decide. "Urgent: palpitations with heart failure" below gives priority.
+;; Red box: "New sudden asymmetric weakness or numbness, difficulty speaking or visual disturbance,
+;; consider stroke/TIA": the Focal neurology warning sign (Cerebrovascular accident, Very urgent).
 ;; "If thirst, dry mouth, poor skin turgor or decreased urine output, dehydration likely"
 (system_diagnosis_rule
   "Diagnose probable dehydration from palpitations"
@@ -147,17 +110,7 @@
   )
 )
 ;; Red box. Hb < 8 is not representable (no Hb observable or unit).
-;; Faint or loss of consciousness
-(system_priority_evaluation
-  "Urgent: palpitations with syncope"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Palpitations" "finding"))
-    (clinical_finding (snomed_concept "Syncope" "finding"))
-  )
-)
-
+;; Faint or loss of consciousness (a recorded Syncope is a kind of loss of consciousness, so it matches)
 (system_priority_evaluation
   "Urgent: palpitations with loss of consciousness"
   adult
@@ -167,7 +120,8 @@
     (clinical_finding (snomed_concept "Loss of consciousness" "finding"))
   )
 )
-;; Dizziness or light-headedness
+;; Dizziness or light-headedness (Dizziness is a common symptom, already recorded; light-headedness
+;; is taken to be reported as dizziness)
 (system_priority_evaluation
   "Urgent: palpitations with dizziness"
   adult
@@ -175,16 +129,6 @@
   (and
     (clinical_finding (snomed_concept "Palpitations" "finding"))
     (clinical_finding (snomed_concept "Dizziness" "finding"))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: palpitations with lightheadedness"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Palpitations" "finding"))
-    (clinical_finding (snomed_concept "Lightheadedness" "finding"))
   )
 )
 ;; Confusion
@@ -339,14 +283,15 @@
     (clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Thigh structure" "body structure")))
   )
 )
-;; Difficulty breathing, respiratory rate >= 30 or oxygen saturation < 94%
+;; Difficulty breathing, respiratory rate >= 30 or oxygen saturation < 94%. Difficulty breathing is
+;; the recorded common symptom Dyspnea
 (system_priority_evaluation
-  "Urgent: palpitations with difficulty breathing"
+  "Urgent: palpitations with dyspnea"
   adult
   Urgent
   (and
     (clinical_finding (snomed_concept "Palpitations" "finding"))
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
+    (clinical_finding (snomed_concept "Dyspnea" "finding"))
   )
 )
 
@@ -379,44 +324,5 @@
     (active (condition (snomed_concept "Heart failure" "disorder")))
   )
 )
-;; New sudden asymmetric weakness or numbness, difficulty speaking or visual disturbance (stroke/TIA)
-
-(system_priority_evaluation
-  "Urgent: palpitations with muscle weakness (sudden onset, asymmetry)"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Palpitations" "finding"))
-    (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: palpitations with numbness (sudden onset, asymmetry)"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Palpitations" "finding"))
-    (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")) (qualifier (snomed_concept "Asymmetry" "qualifier value")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: palpitations with difficulty talking (sudden onset)"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Palpitations" "finding"))
-    (clinical_finding (snomed_concept "Difficulty talking" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-  )
-)
-
-(system_priority_evaluation
-  "Urgent: palpitations with visual disturbance (sudden onset)"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Palpitations" "finding"))
-    (clinical_finding (snomed_concept "Visual disturbance" "disorder") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-  )
-)
+;; New sudden asymmetric weakness or numbness, difficulty speaking or visual disturbance (stroke/TIA):
+;; the Focal neurology warning sign (Cerebrovascular accident) already makes the patient Very urgent

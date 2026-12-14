@@ -21,7 +21,8 @@ flowchart TD
 
 | Node | Modelled as | Rule |
 |---|---|---|
-| Presenting complaint "exposed to infectious fluid" | Exposure to Body fluid, or Human bite - wound | `Check for HIV PEP: exposure to infectious fluid or human bite` (trigger) |
+| Presenting complaint "exposed to infectious fluid" | Exposure to `Body fluid` opens the fluid list (10 items) | `Check for HIV PEP: exposure to infectious fluid` |
+| Presenting complaint "human bite" | `Human bite - wound` opens the bleeding question (1 item) | `Check for HIV PEP: human bite severe enough to cause bleeding` |
 | H = Yes (either of) | `or` of exposure to each listed fluid, or (human bite **and** bleeding) | `Urgent: HIV PEP, exposure to infectious fluid` and `Urgent: HIV PEP, bleeding human bite` |
 | H = No | Not modelled (reassurance, management) | — |
 | R (sexual/sharps/splash) | Not modelled: routes only between management branches | — |

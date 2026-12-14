@@ -1,52 +1,73 @@
 ;; Page 130 - HIV: Routine care (cont. 5)
 ;; STEP 4. Check if there is a reason to delay ART (see 130-hiv-routine-care-cont-5-flowchart.md)
 
-;; Red box: danger signs that delay ART (respiratory rate and pulse rate are routine vitals)
+;; Red box: danger signs that delay ART. Already recorded, so not asked here: respiratory rate and
+;; pulse (vitals), confusion (the consciousness assessment's "Confused" = Clouded consciousness),
+;; unable to walk (the mobility assessment), seizures, coughing blood and aggression (warning signs).
 (task
   "Check for HIV: danger signs before starting ART"
   adult
   (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder"))
   (check_for
-    (clinical_finding (snomed_concept "Dyspnea at rest" "finding"))
-    (clinical_finding (snomed_concept "Unable to complete a sentence in one breath" "finding"))
-    (clinical_finding (snomed_concept "Unable to walk" "finding"))
     (clinical_finding (snomed_concept "Dependent for walking" "finding"))
-
     (clinical_finding (snomed_concept "Drowsy" "finding"))
-    (clinical_finding (snomed_concept "Acute confusion" "finding"))
-    (clinical_finding (snomed_concept "Clouded consciousness" "finding"))
-    (clinical_finding (snomed_concept "Seizure" "finding"))
-    (clinical_finding (snomed_concept "Aggressive behavior" "finding"))
     (clinical_finding (snomed_concept "Feeling agitated" "finding"))
-
-    (clinical_finding (snomed_concept "Hemoptysis" "finding"))
-
     (clinical_finding (snomed_concept "Stiff neck" "finding"))
     (clinical_finding (snomed_concept "Muscle weakness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Numbness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
     (clinical_finding (snomed_concept "Visual disturbance" "disorder") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
   )
 )
-
-;; Flowchart: TB screen (Q1, Q2) and signs of meningitis (Q6)
+;; Red box: "breathlessness at rest or while talking", asked only when the patient is breathless
+;; (both concepts are kinds of Dyspnea)
 (task
-  "Check for HIV: TB symptoms and signs of meningitis before starting ART"
+  "Check for HIV: breathlessness danger signs before starting ART"
+  adult
+  (and (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder"))
+       (clinical_finding (snomed_concept "Dyspnea" "finding")))
+  (check_for
+    (clinical_finding (snomed_concept "Dyspnea at rest" "finding"))
+    (clinical_finding (snomed_concept "Unable to complete a sentence in one breath" "finding"))
+  )
+)
+
+;; Flowchart Q1: "Is patient known with TB?"
+(task
+  "Check for HIV: known TB before starting ART"
   adult
   (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder"))
   (check_for
     (clinical_finding (snomed_concept "Tuberculosis" "disorder"))
-
-    (clinical_finding (snomed_concept "Cough" "finding"))
+  )
+)
+;; Q1 = No -> Q2: "Does patient have cough, weight loss, night sweats, fever, chest pain or
+;; blood-stained sputum?" Cough (common symptom), chest pain (warning sign) and fever (vitals,
+;; common symptom) are already recorded, so only the other three are asked.
+(task
+  "Check for HIV: TB symptoms before starting ART"
+  adult
+  (and (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder"))
+       (no (active (condition (snomed_concept "Tuberculosis" "disorder")))))
+  (check_for
     (clinical_finding (snomed_concept "Weight decreased" "finding"))
     (clinical_finding (snomed_concept "Night sweats" "finding"))
-    (clinical_finding (snomed_concept "Chest pain" "finding"))
     (clinical_finding (snomed_concept "Bloodstained sputum" "finding"))
-
+  )
+)
+;; Q6: "signs of meningitis (severe headache with neck stiffness/vomiting)", the severity asked only
+;; of a patient with headache (common symptom). Neck stiffness is asked in the red-box task;
+;; vomiting is a common symptom.
+(task
+  "Check for HIV: severe headache before starting ART"
+  adult
+  (and (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder"))
+       (clinical_finding (snomed_concept "Headache" "finding")))
+  (check_for
     (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
   )
 )
 
-;; Q1 = No, Q2 = Yes: "Exclude TB"
+;; Q1 = No, Q2 = Yes: "Exclude TB 102". Page 102's gated tasks and Urgent rules take it from here.
 (system_diagnosis_rule
   "Diagnose possible TB in HIV patient before starting ART"
   (diagnosis
@@ -139,16 +160,7 @@
   )
 )
 
-(system_priority_evaluation
-  "Urgent: HIV danger signs before starting ART: acute confusion"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Human immunodeficiency virus infection" "disorder"))
-    (clinical_finding (snomed_concept "Acute confusion" "finding"))
-  )
-)
-
+;; Confused: Clouded consciousness also matches a recorded Acute confusion (a descendant)
 (system_priority_evaluation
   "Urgent: HIV danger signs before starting ART: clouded consciousness"
   adult

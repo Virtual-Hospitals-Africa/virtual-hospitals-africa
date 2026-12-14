@@ -26,17 +26,24 @@ flowchart TD
 
 ## Decision nodes → rules
 
+The onset question comes first. A Yes (any of the four sudden/recent forms) opens the "Manage
+urgently" lists; a No to all four opens the dementia list. Psychosis and withdrawal are gated on
+their key finding, which makes them `possible` and opens their follow-up (`rules_out_diagnosis`).
+
 | Node | Modelled as | Rule |
 |---|---|---|
-| Complaint | Abnormal behavior **or** Disturbance in thinking | trigger of `Check for urgent abnormal thoughts or behaviour conditions`; first conjunct of every rule below |
-| RB = Yes | complaint with Sudden onset **or** Recent qualifier | `Urgent: abnormal thoughts or behaviour of sudden or recent onset` |
-| ST = Yes | any sudden-onset weakness/numbness of face, upper limb, lower limb, difficulty talking, visual disturbance | `Diagnose possible stroke in abnormal thoughts or behaviour`, `Diagnose possible TIA in abnormal thoughts or behaviour` |
-| B1 → D1 | Fluctuation of level of consciousness **and** temperature ≥ 38 °C | `Diagnose probable delirium in abnormal thoughts or behaviour` |
-| B2 → D2 | any of Elevated mood, Increased energy, Pressure of speech, Feeling irritable (reckless: no concept) | `Diagnose probable mania in abnormal thoughts or behaviour` |
+| Complaint | Abnormal behavior **or** Disturbance in thinking | trigger of `Check onset of abnormal thoughts or behaviour`; first conjunct of every rule below |
+| RB = Yes | complaint with Sudden onset **or** Recent qualifier | `Urgent: abnormal thoughts or behaviour of sudden or recent onset`; opens the four lists below |
+| ST = Yes | `Muscle weakness` / `Numbness` + Sudden onset + Asymmetry, or sudden difficulty talking / visual disturbance (asked in `Check for stroke, delirium or poisoning …`) | `Diagnose possible stroke in abnormal thoughts or behaviour`, `Diagnose possible TIA in abnormal thoughts or behaviour` |
+| B1 → D1 | Fluctuation of level of consciousness (same list) **and** temperature ≥ 38 °C | `Diagnose probable delirium in abnormal thoughts or behaviour` |
+| B2 → D2 | any of Elevated mood, Increased energy, Pressure of speech, Feeling irritable (reckless: no concept), asked in `Check for mania or psychosis …` | `Diagnose probable mania in abnormal thoughts or behaviour` |
+| B3 gate | Lack of insight (same list) | `Diagnose possible psychosis from lack of insight` → `Check for psychosis` (gated) |
 | B3 → D3 | Lack of insight **and** any of Hallucinations, Delusion, Incoherent speech | `Diagnose probable psychosis in abnormal thoughts or behaviour` |
-| B4 → D4 | any of dilated pupil, restlessness, paranoid ideation, nausea, sweating, pulse ≥ 100, systolic ≥ 140, diastolic ≥ 90 | `Diagnose probable stimulant drug intoxication in abnormal thoughts or behaviour` |
-| B5 → D5 | any of smell of alcohol on breath, slurred speech, incoordination, unsteady when walking | `Diagnose probable alcohol intoxication in abnormal thoughts or behaviour` |
-| B6 → D6 | (stopped drinking / decreased alcohol consumption / abstinent from drug misuse) **and** any of tremor, sweating, nausea, severe restlessness, severe agitation, hallucinations | `Diagnose probable alcohol/drug withdrawal in abnormal thoughts or behaviour` |
-| B7 → D7 | exposure to Drug or medicament **or** to Substance (unknown) | `Diagnose probable poisoning in abnormal thoughts or behaviour` |
-| DM = Yes | onset ≥ 6 months ago of any of memory impairment, disorientated, language difficulty, difficulty coping | `Diagnose possible dementia in abnormal thoughts or behaviour` |
+| B4 → D4 | any of dilated pupil, restlessness, paranoid ideation, sweating (asked in `Check for intoxication …`), nausea (common symptom), pulse ≥ 100, systolic ≥ 140, diastolic ≥ 90 | `Diagnose probable stimulant drug intoxication in abnormal thoughts or behaviour` |
+| B5 → D5 | any of smell of alcohol on breath, slurred speech, incoordination, unsteady when walking (same list) | `Diagnose probable alcohol intoxication in abnormal thoughts or behaviour` |
+| B6 gate | stopped drinking / decreased alcohol consumption / abstinent from drug misuse (asked in `Check for stopped or reduced alcohol/drug use …`) | `Diagnose possible alcohol/drug withdrawal from stopped or reduced intake` → `Check for alcohol/drug withdrawal` (gated) |
+| B6 → D6 | the gate **and** any of tremor, sweating, nausea, severe restlessness, severe agitation, hallucinations | `Diagnose probable alcohol/drug withdrawal in abnormal thoughts or behaviour` |
+| B7 → D7 | exposure to Drug or medicament **or** to Substance (unknown), asked with stroke and delirium | `Diagnose probable poisoning in abnormal thoughts or behaviour` |
+| RB = No → DM asked | complaint and a No to all four sudden/recent forms | `Check for dementia in abnormal thoughts or behaviour not needing urgent attention` |
+| DM = Yes | any of memory impairment, disorientated, language difficulty, difficulty coping, with onset ≥ 6 months ago | `Diagnose possible dementia in abnormal thoughts or behaviour` |
 | Manage urgently / Refer urgently unless | management and cross-references only | not encoded (`management_step` / `cross_reference_only`) |

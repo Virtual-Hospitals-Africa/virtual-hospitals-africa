@@ -1,5 +1,11 @@
 # APC Adult page review: briefing for rule authors
 
+> **Updated 2026-12-13:** the rule files now follow the APC **2026** page numbering. Use the 2026
+> page images and text in `static/medical-resources/pack-2026/adult/pages/<page>.png` and
+> `text/<page>.txt`, not the 2023 thumbnails named below (2023 page 82 is nail symptoms). The
+> anaphylaxis gold standard is now `28-anaphylaxis.lisp`. For how a page's follow-up questions are
+> organised, `docs/apc-adult-gating-briefing.md` takes precedence over this document.
+
 This is the working brief for bringing every file under `s_expression/rules/apc-adult/` up to the
 standard of `20-anaphylaxis.lisp`, page by page, against the Adult Primary Care (APC) 2023 clinical
 tool (`static/pack-sa.pdf`). Read `docs/rules-guide.md` first; this document only adds what that

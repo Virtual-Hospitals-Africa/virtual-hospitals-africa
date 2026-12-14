@@ -21,7 +21,13 @@ flowchart TD
 
 | Node | Modelled as | Rule |
 |---|---|---|
-| Q0 (seizure confirmed?) | The recorded warning sign `Seizure` is the trigger for the whole page | `Check for same-day referral after a seizure/fit` (due_to) |
+| Q0 (seizure confirmed?) | The recorded warning sign `Seizure` is the trigger for the whole page. It opens 8 red-box items not already recorded: stiff neck, purpuric rash, HIV, substance withdrawal, recent head injury, pregnancy, postpartum, and collapse (for the faint branch) | `Check for same-day referral after a seizure/fit` (due_to) |
+| RB, headache bullet | `Headache` (common symptom) opens new / worsening / more frequent headache | `Check how the headache has changed after a seizure/fit` |
+| RB, HIV bullet | HIV (asked, or on record) opens known epilepsy | `Check for known epilepsy in the patient with HIV after a seizure/fit` |
+| RB, decreased consciousness bullet | AVPU below Alert (already recorded) **and** seizure onset ≥ 1 hour ago | `Urgent: same-day referral after a seizure/fit: decreased level of consciousness and onset of seizure ≥ 1 hours ago` |
+| RB, overdose | The `Poisoning` warning sign (description "Overdose") or page 18's probable `Overdose` | `Urgent: same-day referral after a seizure/fit: overdose` |
+| RB focal bullet / N1 | The `Focal neurology` warning sign (`Cerebrovascular accident`) opens the four focal signs | `Check for focal signs after a seizure/fit` |
+| N2 | `Collapse` opens twitching, flushing, sweating (dizziness and nausea are common symptoms) | `Check for common faint features in collapse` |
 | RB, meningitis bullet | Seizure **and** any of temperature ≥ 38 °C, headache, stiff neck, purpuric rash | `Diagnose probable meningitis after a seizure/fit` |
 | RB (all bullets) | Seizure **and** any red-box criterion (meningitis via `active_condition`) | `Urgent: same-day referral after a seizure/fit: <bullet>` |
 | N1 → Stroke or TIA likely | Any focal sign (sudden asymmetric weakness/numbness, difficulty talking, visual disturbance) | `Diagnose probable stroke from focal signs (seizure/fit page)`, `Diagnose probable TIA from focal signs (seizure/fit page)` |

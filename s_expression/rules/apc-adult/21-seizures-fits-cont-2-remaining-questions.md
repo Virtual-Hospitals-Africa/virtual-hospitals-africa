@@ -2,6 +2,31 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The open task went from 25 items to 8: stiff neck,
+  purpuric rash, HIV, substance withdrawal, recent head injury, pregnancy, postpartum, collapse.
+  The page names no "consider D" for a red-box bullet, and every bullet is a stand-alone referral
+  criterion, so no possible diagnosis is added. Instead:
+  - **Already recorded, no longer asked:** headache (common symptom); decreased consciousness (the
+    AVPU assessment below Alert, as page 18 reads it); known diabetes (page 19 asks it when
+    glucose < 4, and page 19 makes diabetes probable, so `(active_condition Diabetes mellitus)`
+    holds); overdose (the adult `Poisoning` warning sign, described as "Overdose"; `Overdose` is a
+    SNOMED descendant of `Poisoning`, and page 18's probable `Overdose` also counts); focal
+    neurology (the adult `Focal neurology` warning sign, recorded as `Cerebrovascular accident`,
+    whose description is "acute; Stroke"). Dizziness and nausea are common symptoms.
+  - **Asked only after an earlier answer:** headache → new, worsening or more frequent headache (3);
+    HIV → known epilepsy (1); the `Focal neurology` warning sign → the four focal signs that decide
+    "stroke or TIA likely" (4); collapse → twitching, flushing, sweating (3).
+- **Fires less often than before:**
+  - The four focal signs are asked only when triage recorded the `Focal neurology` warning sign.
+    That sign is Very urgent at triage, above this page's Urgent, so the referral is not lost; but
+    "stroke or TIA likely" is no longer diagnosed from focal signs that triage missed and that no
+    other page records.
+  - Decreased consciousness > 1 hour after the fit now needs an AVPU level below Alert; a
+    `Decreased level of consciousness` finding recorded on another page no longer counts.
+  - Known epilepsy is asked only of a patient with HIV, which is the only place this page uses it.
+    A recorded HIV status from history also opens it (`active_condition`).
+  - Overdose now fires on any recorded poisoning (**more often**): a seizure after any poisoning
+    warrants same-day referral.
 - **Trigger.** Every rule on the "Yes" side hangs off the recorded warning sign
   `(clinical_finding (snomed_concept "Seizure" "finding"))`. The red box sits under "Confirm that
   patient indeed had a seizure/fit: Yes", so the priority rule is `(and Seizure (or …red box…))`.
@@ -14,9 +39,8 @@
   `Purpuric rash`.
 - **New/different or worsening/more frequent headache** → Headache + `New`, Headache + `Worsening`,
   `Frequent headache`.
-- **HIV and no known epilepsy** → `(and (HIV + Known present) (no (Epilepsy + Known present)))`,
-  following Will's briefing for known chronic conditions. The check_for asks about Epilepsy + Known
-  present. This trips two gate false positives (see **Checker issues left in place**).
+- **HIV and no known epilepsy** → `(and (active_condition HIV) (no (active_condition Epilepsy)))`.
+  The open task asks about HIV; a Yes (or HIV on record) opens a 1-item task asking about epilepsy.
 - **Time criteria.** "Decreased consciousness > 1 hour after fit" and "BP ≥ 180/130 more than 1 hour
   after fit has stopped" each use `(>= (onset Seizure) (time_ago 1 hours))`. "Up to 1 week
   postpartum" is `Postpartum state` plus `(<= (onset Postpartum state) (time_ago 1 weeks))`. Per the
@@ -36,8 +60,9 @@
 - **Common faint likely** → `probable` `Vasovagal syncope` (finding) when there is Collapse and
   Muscle twitch and any of Flushing, Dizziness, Nausea or Sweating.
 - **The No branch** (fit not confirmed) isn't expressed as `(no Seizure)`. The trigger is the
-  recorded seizure, so the stroke/TIA and faint rules rest on their own evidence. The seizure task
-  asks for their findings.
+  recorded seizure, so the stroke/TIA and faint rules rest on their own evidence. Their findings are
+  asked in the focal-signs task (opened by the `Focal neurology` warning sign) and the faint task
+  (opened by `Collapse`).
 - **"Fit has stopped"**: only the onset of the Seizure finding is available, so the 1-hour window
   runs from onset, not from the end of the fit (seizures usually last < 3 minutes).
 - **The malaria bullet** ("If patient was in malaria area … malaria test positive, also give
@@ -78,14 +103,7 @@
 
 ## Checker issues left in place
 
-These are gate false positives. The finding is used as `(no X)`, but the gate's `(no …)`
-normaliser only recognises the No value when it is last. With a qualifier it is not last, so the
-usage is missed.
-
-- `CHECKED FOR BUT NEVER USED AS EVIDENCE`:
-  `(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Epilepsy" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))`
-- `PRIORITY EVALUATION EVIDENCE NOT CHECKED FOR`:
-  `(no (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Epilepsy" "disorder") (snomed_concept "No" "qualifier value") (qualifier (snomed_concept "Known present" "qualifier value"))))`
+- None (`deno task script check_apc_pages 21`, 2026-12-13).
 
 ## Questions for a clinician
 
@@ -109,3 +127,7 @@ usage is missed.
 9. Is `Urgent` the right level for same-day referral after a fit, given that the Seizure warning
    sign already sets Emergency?
 10. Does "Recent head injury" need a time window (e.g. days)?
+11. Is it safe to rely on triage's `Focal neurology` warning sign for this page's focal-signs
+    bullet, asking the specific signs only when it was recorded?
+12. Should "Alcohol/drug use: overdose" accept any recorded poisoning (as now, through the
+    `Poisoning` warning sign), or only a drug overdose?

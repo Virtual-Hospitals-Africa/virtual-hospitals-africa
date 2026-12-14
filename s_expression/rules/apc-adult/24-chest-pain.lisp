@@ -1,30 +1,53 @@
 ;; Page 24 - Chest pain
+;; Chest pain is itself a Very urgent warning sign, so every rule below that gives Urgent records the
+;; red box without changing the patient's priority.
+;; Red box: already recorded, so not asked here: difficulty breathing and nausea/vomiting (common
+;; symptoms Dyspnea, Nausea, Finding of vomiting), known diabetes (from the record), RR, BP and
+;; pulse rate (vitals).
 (task
   "Check for urgent chest pain signs"
   adult
   (clinical_finding (snomed_concept "Chest pain" "finding"))
   (check_for
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
     (clinical_finding (snomed_concept "Pulse irregular" "finding"))
 
+    ;; Severe pain; new pain or discomfort in centre or left side of chest
     (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
     (clinical_finding (snomed_concept "Central chest pain" "finding") (qualifier (snomed_concept "New" "qualifier value")))
     (clinical_finding (snomed_concept "Left sided chest pain" "finding") (qualifier (snomed_concept "New" "qualifier value")))
     (clinical_finding (snomed_concept "Chest discomfort" "finding") (qualifier (snomed_concept "New" "qualifier value")))
+
+    ;; Pain radiates to neck, jaw, shoulder/s or arm/s: where, is asked once radiation is confirmed
+    (clinical_finding (snomed_concept "Radiating chest pain" "finding"))
+
+    ;; Pallor or sweating
+    (clinical_finding (snomed_concept "Pallor of skin of face" "finding"))
+    (clinical_finding (snomed_concept "Sweating" "finding"))
+  )
+)
+(task
+  "Check where chest pain radiates"
+  adult
+  (and (clinical_finding (snomed_concept "Chest pain" "finding"))
+       (clinical_finding (snomed_concept "Radiating chest pain" "finding")))
+  (check_for
     (clinical_finding (snomed_concept "Pain radiating to neck" "finding"))
     (clinical_finding (snomed_concept "Pain radiating to jaw" "finding"))
     (clinical_finding (snomed_concept "Pain radiating to left shoulder" "finding"))
     (clinical_finding (snomed_concept "Pain radiating to right shoulder" "finding"))
     (clinical_finding (snomed_concept "Pain radiating to left arm" "finding"))
     (clinical_finding (snomed_concept "Pain radiating to right arm" "finding"))
-
-    (clinical_finding (snomed_concept "Nausea" "finding"))
-    (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
-    (clinical_finding (snomed_concept "Pallor of skin of face" "finding"))
-    (clinical_finding (snomed_concept "Sweating" "finding"))
-
+  )
+)
+;; Red box: "Known with ischaemic heart disease" and "At risk of heart attack (diabetes, smoker,
+;; hypertension, high cholesterol, known CVD risk > 20%, family history)". Diabetes comes from the
+;; record; CVD risk has its own measure task.
+(task
+  "Check for heart attack risk in chest pain"
+  adult
+  (clinical_finding (snomed_concept "Chest pain" "finding"))
+  (check_for
     (clinical_finding (snomed_concept "Ischemic heart disease" "disorder"))
-    (clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))
     (clinical_finding (snomed_concept "Smoker" "finding"))
     (clinical_finding (snomed_concept "Hypertensive disorder, systemic arterial" "disorder"))
     (clinical_finding (snomed_concept "Hypercholesterolemia" "disorder"))
@@ -47,25 +70,59 @@
     (clinical_finding (snomed_concept "Electrocardiographic left bundle branch block" "finding"))
   )
 )
+;; The flowchart below the ECG, one question per task, each opened by the answer before it
 (task
-  "Check chest pain character for acute coronary syndrome"
+  "Check if chest pain is worse on lying down, palpation or breathing deeply"
   adult
   (clinical_finding (snomed_concept "Chest pain" "finding"))
   (check_for
-    ;; Is chest pain worse on lying down, palpation or breathing deeply?
     (clinical_finding (snomed_concept "Pain aggravated by position" "finding"))
     (clinical_finding (snomed_concept "Tenderness of chest wall" "finding"))
     (clinical_finding (snomed_concept "Chest pain on breathing" "finding"))
-
-    ;; Is chest pain/discomfort any of: ...
+  )
+)
+;; "Is chest pain/discomfort any of: ...": reached from "ECG abnormal" or from a No to "worse on
+;; lying down, palpation or breathing deeply" (the same entry as the ACS rule)
+(task
+  "Check chest pain features for acute coronary syndrome"
+  adult
+  (and
+    (clinical_finding (snomed_concept "Chest pain" "finding"))
+    (or
+      (clinical_finding (snomed_concept "ST segment elevation" "finding"))
+      (clinical_finding (snomed_concept "ST segment depression" "finding"))
+      (clinical_finding (snomed_concept "Electrocardiographic left bundle branch block" "finding"))
+      (and
+        (no (clinical_finding (snomed_concept "Pain aggravated by position" "finding")))
+        (no (clinical_finding (snomed_concept "Tenderness of chest wall" "finding")))
+        (no (clinical_finding (snomed_concept "Chest pain on breathing" "finding")))
+      )
+    )
+  )
+  (check_for
+    ;; "Lasts >= 10 minutes" comes from the onset recorded with the chest pain
     (clinical_finding (snomed_concept "Chest pain at rest" "finding"))
     (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Worsening" "qualifier value")))
     (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Prolonged" "qualifier value")))
-
-    ;; Is patient known with stable angina?
+  )
+)
+;; "No" to every feature: "Is patient known with stable angina?"
+(task
+  "Check for known stable angina in chest pain"
+  adult
+  (and
+    (clinical_finding (snomed_concept "Chest pain" "finding"))
+    (no (clinical_finding (snomed_concept "Chest pain at rest" "finding")))
+    (no (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Worsening" "qualifier value"))))
+    (no (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Prolonged" "qualifier value")))))
+  (check_for
     (clinical_finding (snomed_concept "Stable angina" "disorder"))
   )
 )
+;; "Yes" to "worse on lying down, palpation or breathing deeply": the manage-and-refer box.
+;; Sudden breathlessness makes tension pneumothorax possible (page 23's rule); page 23's
+;; "Check for tension pneumothorax" asks the one-sided signs and deviated trachea, and its probable
+;; and Urgent rules decide. Coughing sputum (with T >= 38) makes pneumonia likely here.
 (task
   "Check for tension pneumothorax or pneumonia in chest pain"
   adult
@@ -74,12 +131,6 @@
       (clinical_finding (snomed_concept "Chest pain on breathing" "finding")))
   (check_for
     (clinical_finding (snomed_concept "Dyspnea" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (clinical_finding (snomed_concept "Hyperresonance" "finding") (qualifier (snomed_concept "Unilateral" "qualifier value")))
-    (clinical_finding (snomed_concept "Decreased breath sounds" "finding") (qualifier (snomed_concept "Unilateral" "qualifier value")))
-    (clinical_finding (snomed_concept "Left sided chest pain" "finding"))
-    (clinical_finding (snomed_concept "Right sided chest pain" "finding"))
-    (clinical_finding (snomed_concept "Trachea displaced" "disorder"))
-
     (clinical_finding (snomed_concept "Productive cough" "finding"))
   )
 )
@@ -146,26 +197,9 @@
     (active (condition (snomed_concept "Stable angina" "disorder")))
   )
 )
-(system_diagnosis_rule
-  "Diagnose probable tension pneumothorax in chest pain"
-  (diagnosis
-    (snomed_concept "Tension pneumothorax" "disorder")
-    probable
-  )
-  adult
-  (and
-    ;; Inside the "worse on lying down, palpation or breathing deeply = Yes" box
-    (or (clinical_finding (snomed_concept "Pain aggravated by position" "finding"))
-        (clinical_finding (snomed_concept "Tenderness of chest wall" "finding"))
-        (clinical_finding (snomed_concept "Chest pain on breathing" "finding")))
-    (clinical_finding (snomed_concept "Dyspnea" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (or (clinical_finding (snomed_concept "Hyperresonance" "finding") (qualifier (snomed_concept "Unilateral" "qualifier value")))
-        (clinical_finding (snomed_concept "Decreased breath sounds" "finding") (qualifier (snomed_concept "Unilateral" "qualifier value")))
-        (clinical_finding (snomed_concept "Left sided chest pain" "finding"))
-        (clinical_finding (snomed_concept "Right sided chest pain" "finding")))
-    (clinical_finding (snomed_concept "Trachea displaced" "disorder"))
-  )
-)
+;; "If sudden breathlessness, more resonant/decreased breath sounds/pain on one side, deviated
+;; trachea, tension pneumothorax likely": page 23's "Diagnose probable tension pneumothorax" (which
+;; accepts chest pain in place of page 23's BP < 90/60) and "Urgent: tension pneumothorax".
 (system_diagnosis_rule
   "Diagnose probable pneumonia in chest pain"
   (diagnosis
@@ -190,13 +224,14 @@
   )
 )
 
+;; Difficulty breathing is the recorded common symptom Dyspnea
 (system_priority_evaluation
-  "Urgent: chest pain with difficulty breathing"
+  "Urgent: chest pain with dyspnea"
   adult
   Urgent
   (and
     (clinical_finding (snomed_concept "Chest pain" "finding"))
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
+    (clinical_finding (snomed_concept "Dyspnea" "finding"))
   )
 )
 

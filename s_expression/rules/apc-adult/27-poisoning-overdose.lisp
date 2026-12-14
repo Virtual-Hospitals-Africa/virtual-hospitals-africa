@@ -3,31 +3,35 @@
   "Check for urgent poisoning/overdose conditions"
   adult
   (clinical_finding (snomed_concept "Poisoning" "disorder"))
+  ;; Every red-box bullet is a stand-alone sign, and the page names no diagnosis that one finding
+  ;; opens, so there is nothing to gate (see remaining questions). Already recorded, so not asked
+  ;; here: having/just had a seizure (Seizure and Post-ictal warning signs), persistent vomiting
+  ;; (warning sign), difficulty breathing (common symptom Dyspnea), slow breathing (respiratory rate
+  ;; < 12, a vital), systolic BP and pulse (vitals). Acute confusion is a kind of Clouded
+  ;; consciousness, so one item covers "confused".
   (check_for
+    ;; Attempted self-harm/suicide
     (clinical_finding (snomed_concept "Suicide attempt" "event"))
     (clinical_finding (snomed_concept "Intentionally harming self" "event"))
+    ;; Decreased level of consciousness
     (clinical_finding (snomed_concept "Decreased level of consciousness" "finding"))
-    (clinical_finding (snomed_concept "Seizure" "finding"))
-    (clinical_finding (snomed_concept "Post-ictal state" "finding"))
-
+    ;; Pupils dilated or pinpoint
     (clinical_finding (snomed_concept "Dilated pupil" "finding"))
     (clinical_finding (snomed_concept "Pin point pupils" "finding"))
-
-    (clinical_finding (snomed_concept "Acute confusion" "finding"))
+    ;; Confused, agitated or hallucinating
     (clinical_finding (snomed_concept "Clouded consciousness" "finding"))
     (clinical_finding (snomed_concept "Feeling agitated" "finding"))
     (clinical_finding (snomed_concept "Hallucinations" "finding"))
-
+    ;; Weakness, muscle twitching
     (clinical_finding (snomed_concept "Muscle weakness" "finding"))
     (clinical_finding (snomed_concept "Muscle twitch" "finding"))
+    ;; Excessive drooling/sweating
     (clinical_finding (snomed_concept "Dribbling from mouth" "finding"))
     (clinical_finding (snomed_concept "Excessive sweating" "finding"))
-    (clinical_finding (snomed_concept "Persistent vomiting" "disorder"))
-
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
+    ;; Tight chest or shallow breathing
     (clinical_finding (snomed_concept "Tight chest" "finding"))
-    (clinical_finding (snomed_concept "Slow respiration" "finding"))
     (clinical_finding (snomed_concept "Shallow breathing" "finding"))
+    ;; Shock
     (clinical_finding (snomed_concept "Shock" "disorder"))
   )
 )
@@ -125,15 +129,6 @@
   )
 )
 
-(system_priority_evaluation
-  "Urgent: poisoning/overdose with acute confusion"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Poisoning" "disorder"))
-    (clinical_finding (snomed_concept "Acute confusion" "finding"))
-  )
-)
 
 (system_priority_evaluation
   "Urgent: poisoning/overdose with clouded consciousness"
@@ -215,13 +210,14 @@
   )
 )
 
+;; Difficulty breathing is the recorded common symptom Dyspnea
 (system_priority_evaluation
-  "Urgent: poisoning/overdose with difficulty breathing"
+  "Urgent: poisoning/overdose with dyspnea"
   adult
   Urgent
   (and
     (clinical_finding (snomed_concept "Poisoning" "disorder"))
-    (clinical_finding (snomed_concept "Difficulty breathing" "finding"))
+    (clinical_finding (snomed_concept "Dyspnea" "finding"))
   )
 )
 
@@ -235,15 +231,7 @@
   )
 )
 
-(system_priority_evaluation
-  "Urgent: poisoning/overdose with slow respiration"
-  adult
-  Urgent
-  (and
-    (clinical_finding (snomed_concept "Poisoning" "disorder"))
-    (clinical_finding (snomed_concept "Slow respiration" "finding"))
-  )
-)
+;; Slow breathing is the respiratory rate < 12 rule below
 
 (system_priority_evaluation
   "Urgent: poisoning/overdose with shallow breathing"

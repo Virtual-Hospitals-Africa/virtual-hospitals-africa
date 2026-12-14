@@ -1,25 +1,74 @@
 ;; Page 34 - Self-harm or suicide
 ;; See 34-self-harm-or-suicide-flowchart.md for the red-box algorithm.
+;; The red box is a Yes/No chain: each question is asked only on the previous one's No (Q3 on a Yes),
+;; so each question is its own task, opened by the presenting complaint plus the earlier answers
+;; (as on page 86). A Yes to Q1 or Q2 ends the chain.
+;; Presenting complaint "considered self-harm or suicide": Thoughts of self harm (descendants include
+;; Suicidal thoughts, Planning suicide, Thoughts of deliberate self harm). An attempt is Q1 = Yes.
+
+;; Q1: Has patient attempted self-harm or suicide?
 (task
-  "Check for self-harm or suicide risk"
+  "Check for a self-harm or suicide attempt"
   adult
-  ;; Presenting complaint: attempted/considered self-harm or suicide
-  (or (clinical_finding (snomed_concept "Suicide attempt" "event"))
-      (clinical_finding (snomed_concept "Intentionally harming self" "event"))
-      (clinical_finding (snomed_concept "Suicidal thoughts" "finding"))
-      (clinical_finding (snomed_concept "Thoughts of self harm" "finding"))
+  (or (clinical_finding (snomed_concept "Suicidal thoughts" "finding"))
+      (clinical_finding (snomed_concept "Thoughts of self harm" "finding")))
+  (check_for
+    (clinical_finding (snomed_concept "Suicide attempt" "event"))
+    (clinical_finding (snomed_concept "Intentionally harming self" "event"))
+  )
+)
+;; Q1 = No -> Q2: Does patient have current thoughts or plans to attempt suicide?
+(task
+  "Check for current suicidal thoughts or plans"
+  adult
+  (and
+    (or (clinical_finding (snomed_concept "Suicidal thoughts" "finding"))
+        (clinical_finding (snomed_concept "Thoughts of self harm" "finding")))
+    (no (clinical_finding (snomed_concept "Suicide attempt" "event")))
+    (no (clinical_finding (snomed_concept "Intentionally harming self" "event")))
   )
   (check_for
-    ;; Q2: current thoughts or plans to attempt suicide
     (clinical_finding (snomed_concept "Suicidal thoughts" "finding") (qualifier (snomed_concept "Current" "qualifier value")))
     (clinical_finding (snomed_concept "Planning suicide" "finding") (qualifier (snomed_concept "Current" "qualifier value")))
-
-    ;; Q3: thoughts/plans in the past month, act of self-harm or suicide in the past year
-    (clinical_finding (snomed_concept "Planning suicide" "finding"))
+  )
+)
+;; Q2 = No -> Q3: thoughts/plans of self-harm or suicide in past month (the onset of the recorded
+;; thoughts) or act of self-harm or suicide in past year (asked here)?
+(task
+  "Check for a self-harm or suicide act in the past year"
+  adult
+  (and
+    (or (clinical_finding (snomed_concept "Suicidal thoughts" "finding"))
+        (clinical_finding (snomed_concept "Thoughts of self harm" "finding")))
+    (no (clinical_finding (snomed_concept "Suicide attempt" "event")))
+    (no (clinical_finding (snomed_concept "Intentionally harming self" "event")))
+    (no (clinical_finding (snomed_concept "Suicidal thoughts" "finding") (qualifier (snomed_concept "Current" "qualifier value"))))
+    (no (clinical_finding (snomed_concept "Planning suicide" "finding") (qualifier (snomed_concept "Current" "qualifier value"))))
+  )
+  (check_for
     (clinical_finding (snomed_concept "History of attempted suicide" "situation"))
     (clinical_finding (snomed_concept "History of deliberate self harm" "situation"))
-
-    ;; Q4: agitated, violent, distressed or uncommunicative
+  )
+)
+;; Q3 = Yes -> Q4: Is patient agitated, violent, distressed or uncommunicative?
+;; A past act opens Q4 whenever it happened; the high-risk rule applies the 1-year window.
+(task
+  "Check for agitation, violence, distress or withdrawal"
+  adult
+  (and
+    (or (clinical_finding (snomed_concept "Suicidal thoughts" "finding"))
+        (clinical_finding (snomed_concept "Thoughts of self harm" "finding")))
+    (no (clinical_finding (snomed_concept "Suicide attempt" "event")))
+    (no (clinical_finding (snomed_concept "Intentionally harming self" "event")))
+    (no (clinical_finding (snomed_concept "Suicidal thoughts" "finding") (qualifier (snomed_concept "Current" "qualifier value"))))
+    (no (clinical_finding (snomed_concept "Planning suicide" "finding") (qualifier (snomed_concept "Current" "qualifier value"))))
+    (or (<= (onset (clinical_finding (snomed_concept "Thoughts of self harm" "finding"))) (time_ago 1 months))
+        (<= (onset (clinical_finding (snomed_concept "Suicidal thoughts" "finding"))) (time_ago 1 months))
+        (<= (onset (clinical_finding (snomed_concept "Planning suicide" "finding"))) (time_ago 1 months))
+        (clinical_finding (snomed_concept "History of attempted suicide" "situation"))
+        (clinical_finding (snomed_concept "History of deliberate self harm" "situation")))
+  )
+  (check_for
     (clinical_finding (snomed_concept "Feeling agitated" "finding"))
     (clinical_finding (snomed_concept "Aggressive behavior" "finding"))
     (clinical_finding (snomed_concept "Distress" "finding"))

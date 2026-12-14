@@ -37,7 +37,7 @@ describeParallel('triage/additional_tasks_and_investigations', () => {
   afterAll(() => db.destroy())
   afterAll(() => events.closeAllProcessedPubSub({ graceful: false }))
 
-  itParallel('prompts for Nausea Vomiting Pallor Sweating in case of chest pain', async () => {
+  itParallel('prompts for Pallor Sweating, but not the common symptoms Nausea Vomiting, in case of chest pain', async () => {
     const { $, clinic, encounter, nurse } = await setupTriageNewPatient({
       patient_demographics: { date_of_birth: '2001-01-01' },
       brief_history: {
@@ -109,10 +109,18 @@ describeParallel('triage/additional_tasks_and_investigations', () => {
     ).toSorted()
     assertEquals(checked_for, expected_check_fors)
 
-    for (const prompted of ['Nausea', 'Finding of vomiting', 'Pallor of skin of face', 'Sweating']) {
+    for (const prompted of ['Pallor of skin of face', 'Sweating']) {
       assert(
         checked_for.includes(`(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "${prompted}" "finding"))`),
         `Expected chest pain to prompt for ${prompted}`,
+      )
+    }
+    // Nausea and vomiting are common symptoms, recorded before the follow-ups: page 24's Urgent rules
+    // read them without asking again
+    for (const not_prompted of ['Nausea', 'Finding of vomiting']) {
+      assert(
+        !checked_for.includes(`(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "${not_prompted}" "finding"))`),
+        `Expected chest pain not to prompt for the common symptom ${not_prompted}`,
       )
     }
     assert(task_group.tasks.some((task) => task.atom === 'link'), 'Expected the chest pain guidance link')

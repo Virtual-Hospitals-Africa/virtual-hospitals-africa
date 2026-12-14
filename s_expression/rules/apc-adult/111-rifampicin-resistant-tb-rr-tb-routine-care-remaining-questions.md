@@ -2,16 +2,34 @@
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13).** The red box and the Symptoms row are stand-alone signs
+  and the page names no diagnosis, so there is nothing to gate on and no possible diagnosis is
+  invented. The open task drops to 6 items (from 14) by not asking what is already recorded and by
+  asking the breathing signs only of a breathless patient:
+  - `Check for RR-TB admission and urgent referral criteria` (RR-TB): drowsy, neck stiffness,
+    severe headache, new limb weakness, difficulty with adherence, patient requests admission.
+  - `Check for urgent breathing signs in RR-TB` (RR-TB **and** `Dyspnea`, a common symptom):
+    breathless at rest, unable to complete a sentence, breathing muscles (3). Both breathlessness
+    concepts are kinds of `Dyspnea`.
+  - No longer asked, because already recorded: `Persistent vomiting` and `Hemoptysis` (adult
+    warning signs), `Difficulty walking` and `Unable to walk` (mobility assessment), confusion. The
+    confusion rule now uses `Clouded consciousness` (the consciousness assessment's "Confused"), of
+    which `Acute confusion` is a descendant, so either record matches.
+  - The duplicate priority rules (RR ≥ 30, drowsy, confused, neck stiffness and persistent vomiting
+    were written once for the red box and again for the Symptoms row) are now one rule each: 16
+    rules, from 21. Nothing fires less often, except the breathing signs for a patient whose
+    dyspnoea is not recorded (see Could not model).
 - **Trigger.** The page is routine care for a patient already known to have RR-TB, and the red-box
   header ("If any of the following, discuss or refer to hospital for admission") names no complaint.
   Every rule is anchored on `(clinical_finding (snomed_concept "Rifampicin resistant tuberculosis" "disorder"))`,
   cited to the page title. No rule on this page diagnoses RR-TB at `probable`, so the
   `clinical_finding` form is used in the task trigger and in both priority rules. RR-TB is not a
   recorded common symptom or warning sign; the rules fire only once RR-TB is recorded as a finding.
-- **Two priority evaluations, both `Urgent`.**
+- **Two families of priority evaluations, all `Urgent`.**
   - `Urgent: RR-TB routine care with criteria for hospital admission: <bullet>` encodes the red box.
-  - `Urgent: RR-TB with urgent symptoms at routine visit: <bullet>` encodes the Symptoms row
-    ("If respiratory rate ≥ 30, breathless at rest or while talking, … give urgent attention and refer").
+  - `Urgent: RR-TB with urgent symptoms at routine visit: <bullet>` encodes the Symptoms-row items
+    that are not also in the red box ("If respiratory rate ≥ 30, breathless at rest or while
+    talking, … give urgent attention and refer").
   The page does not escalate beyond "urgent attention", so neither rule uses `"Very urgent"` or `Emergency`.
 - **"Unable to walk unaided"** = `Difficulty walking` OR `Unable to walk`: these are the two abnormal
   values of the adult mobility vital assessment ("Difficulty walking", "Stretcher/Immobile").
@@ -34,6 +52,9 @@
   fires **less often** than the page intends.
 - **"Any condition that would be better managed in an inpatient setting"**: open-ended clinical judgement.
   Not encoded, so the rule fires **less often**.
+- **Breathing signs need a recorded `Dyspnea`.** Breathless at rest/while talking and use of
+  breathing muscles are asked only when dyspnoea is recorded; RR ≥ 30 (a vital) still makes the
+  patient Urgent without it (fires **less often** only for unrecorded dyspnoea).
 - **"Coughs up ≥ 1 tablespoon fresh blood"**: the volume can't be expressed, so it is encoded as plain
   `Hemoptysis`. The rule fires **more often** than the page intends (any haemoptysis).
 - "Persistent episodes of coughing blood, consider referral for surgical review"; "if not improving …";

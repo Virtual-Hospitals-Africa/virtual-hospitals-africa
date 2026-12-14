@@ -4,6 +4,17 @@ Reconciled final build (base: builder A; builder B's blood-stained fluid substan
 
 ## Decisions made
 
+- **Gate, then follow up (2026-12-13): no change to the task, 12 items kept.** The red box names
+  no diagnosis to gate on. Its only list is the infectious fluids, which is one question
+  ("exposure to which fluid?"): every item is the page's own, and SNOMED has no concept that
+  groups them without also taking in the non-infectious fluids (`Body fluid` covers tears, saliva,
+  sweat, urine and stool too). Dropping a fluid would drop a red-box item. The trigger (a sharps
+  injury or a blood/body-fluid exposure event) is narrow, so the list only shows after an
+  exposure. The 10 fluids shared with page 122 are the same s-expressions, so when both pages'
+  tasks are open a fluid answered in one shows as answered in the other.
+- **Possible TB hands off to page 102.** `Diagnose possible TB from TB symptoms (occupational
+  infection control)` makes TB possible; page 102's `Check for urgent suspected TB conditions` and
+  its Urgent rules take it from there. This page asks nothing about TB.
 - **Red box → one `check_for` task and one `Urgent` priority evaluation.** The trigger is
   `(or Sharps injury, Exposure to blood and/or body fluid)`; the priority evaluation is
   `(and (or sharps injury, splash stand-in) (or …exposure to each listed fluid…))`. "Give urgent

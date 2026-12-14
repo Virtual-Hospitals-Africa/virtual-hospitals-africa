@@ -1,23 +1,33 @@
 ;; Page 102 - Tuberculosis (TB): Diagnosis
+;; Hand-off target: any page whose patient has TB symptoms makes TB possible, and the gated
+;; tasks below ask the red box. Keep the (diagnosis Tuberculosis possible) triggers stable.
+;; Red box: "Give urgent attention to the patient with suspected TB and any of: ..."
+;; Already recorded, so not asked here: respiratory rate, pulse and temperature (vitals),
+;; confusion (the consciousness assessment's "Confused" = Clouded consciousness), coughing blood and
+;; persistent vomiting (warning signs), unable to walk (the mobility assessment).
 (task
   "Check for urgent suspected TB conditions"
   adult
   (diagnosis (snomed_concept "Tuberculosis" "disorder") possible)
   (check_for
+    (clinical_finding (snomed_concept "Drowsy" "finding"))
+    (clinical_finding (snomed_concept "Stiff neck" "finding"))
+    (clinical_finding (snomed_concept "Muscle weakness of limb" "finding") (qualifier (snomed_concept "New" "qualifier value")))
+    (clinical_finding (snomed_concept "Deficiency of macronutrients" "disorder") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
+    (clinical_finding (snomed_concept "Nutritional wasting" "disorder"))
+  )
+)
+;; "Breathlessness at rest or while talking", "prominent use of breathing muscles": asked only when
+;; the patient is breathless. Both breathlessness concepts are kinds of Dyspnea.
+(task
+  "Check for urgent breathing signs in suspected TB"
+  adult
+  (and (diagnosis (snomed_concept "Tuberculosis" "disorder") possible)
+       (clinical_finding (snomed_concept "Dyspnea" "finding")))
+  (check_for
     (clinical_finding (snomed_concept "Dyspnea at rest" "finding"))
     (clinical_finding (snomed_concept "Unable to complete a sentence in one breath" "finding"))
     (clinical_finding (snomed_concept "Accessory respiratory muscles used" "finding"))
-    (clinical_finding (snomed_concept "Hemoptysis" "finding"))
-
-    (clinical_finding (snomed_concept "Drowsy" "finding"))
-    (clinical_finding (snomed_concept "Acute confusion" "finding"))
-    (clinical_finding (snomed_concept "Stiff neck" "finding"))
-    (clinical_finding (snomed_concept "Muscle weakness of limb" "finding") (qualifier (snomed_concept "New" "qualifier value")))
-
-    (clinical_finding (snomed_concept "Persistent vomiting" "disorder"))
-    (clinical_finding (snomed_concept "Unable to walk" "finding"))
-    (clinical_finding (snomed_concept "Deficiency of macronutrients" "disorder") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
-    (clinical_finding (snomed_concept "Nutritional wasting" "disorder"))
   )
 )
 (system_diagnosis_rule
@@ -119,13 +129,15 @@
   )
 )
 
+;; Confused: the consciousness assessment records "Confused" as Clouded consciousness, and a
+;; recorded Acute confusion is a kind of Clouded consciousness, so both match
 (system_priority_evaluation
-  "Urgent: suspected TB with acute confusion"
+  "Urgent: suspected TB with clouded consciousness"
   adult
   Urgent
   (and
     (diagnosis (snomed_concept "Tuberculosis" "disorder") possible)
-    (clinical_finding (snomed_concept "Acute confusion" "finding"))
+    (clinical_finding (snomed_concept "Clouded consciousness" "finding"))
   )
 )
 
