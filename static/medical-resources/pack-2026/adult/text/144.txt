@@ -1,0 +1,54 @@
+                                                                                                                                                                                                                                                                  144
+
+
+                                                         CARDIOVASCULAR DISEASE (CVD) RISK: ROUTINE CARE
+                                                                                                              Assess the patient with CVD risk
+       Assess                              When to assess                                                            Note
+       Symptoms                            Every visit                                                               Ask about chest pain  24, difficulty breathing  23, leg pain  80 and symptoms of stroke/TIA  152.
+       Modifiable CVD risk factors         Every visit                                                               Ask about smoking, diet, substance misuse, stress, exercise, and activities of daily living. Manage below.
+       BMI and waist circumference         At diagnosis, then yearly                                                 Aim for BMI of 18 to < 25 and a waist circumference < 80cm if woman and < 94cm if man. If BMI ≥ 25  156.
+       Waist-hip ratio                     At diagnosis, then yearly                                                 Aim for < 0.85 if woman and < 0.90 if man.
+       BP                                  Every visit                                                               If known hypertension  149. If not known hypertension, and BP ≥ 140/90  148.
+       CVD risk (if no known CVD1)         At diagnosis, then depending on risk                                      If CVD risk < 10% reassess after 5 years. If CVD risk 10-20%, reassess after 1 year. If CVD risk > 20%, reassess after 6 months.
+       Fingerprick glucose                 At diagnosis, then depending on result                                    If known diabetes  145. If not known diabetes 19.
+       Random total cholesterol            At diagnosis if patient/family has any of: early onset2 CVD, yellow       • If cholesterol > 7.5, check TSH and refer to doctor.
+                                           fatty lumps under skin/tendons, or familial hyperlipidaemia               • If yellow fatty lumps under skin (excluding around the eyes) and tendons, refer.
+                                                                                                                                                                                                                                                      92
+                                                                                                       Advise the patient with CVD risk
+            • Discuss CVD risk: explore patient’s understanding of CVD risk and need for a change in behaviour. Support the patient to change  199.
+            • Invite patient to address 1 modifiable CVD risk factor at a time: help plan how to fit the behavioural change into his/her day. Explore what might hinder or support this. Set reasonable target/s for next visit.
+            Physical activity                                                                    Diet                                                                                  Screen for substance misuse
+            • Aim for at least                                                                   • Eat a variety of foods in moderation. Reduce portion sizes.                         • Limit alcohol intake to ≤ 2 drinks3/day if man and
+              30 minutes brisk                                                                   • Increase fruit, vegetables, nuts and legumes.                                         1 drink3/day if woman.
+              exercise at least                                                                  • Choose whole wheat bread, brown rice, sorghum, samp or potatoes                     • In the past year, has patient drunk ≥ 4 drinks3/
+              5 days/week.                                                                         rather than white bread/rice.                                                         session, used illegal drugs or misused prescription/
+            • Increase activities                                                                • Replace brick margarine/butter with vegetable oil or soft tub margarine.              over-the-counter medications? If yes to any
+              of daily living like                                                               • Reduce salty processed foods like gravies, stock cubes,                                165.
+              gardening, housework,                                                    19         packet soup. Avoid adding salt to food.                                                                                        37 and 41
+              walking instead of                                                                 • Avoid/use less sugar.
+              taking transport, using                                                            • Refer to dietician (if available).
+              stairs instead of lifts.                                                                                                                                 23
+            • Exercise with arms if                                    Smoking                                              Weight                                                                                   Stress
+              unable to use legs.                                      If patient smokes, encourage to stop  164.          Aim for BMI 18 to < 25, and waist                                                        Assess and manage stress  98.
+                                                                                                                            circumference < 80cm if woman and < 94cm
+                                     27                                                        33                         if man. If BMI ≥ 25  156. Any weight                                                                                100
+                                                                                                                            reduction is beneficial, even if targets not met.
+
+            • Identify support to maintain behavioural change: health promoter, friend, partner or relative to attend clinic visits, a healthy lifestyle group, helpline  200.
+            • Be encouraging and congratulate any achievement. Avoid judging, criticising or blaming. It is the patient’s right to make decisions about his/her own health. For tips on communicating effectively  198.
+
+                                                                                                 Treat the patient with CVD risk
+            • If known CVD1: give rosuvastatin 10mg daily. If patient develops muscle pain/cramps, reduce dose to 5mg daily. If no improvement and not on LPVr/ATVr/DRVr switch to simvastatin 10mg at
+              night or discuss with specialist. Avoid if pregnant or breastfeeding.
+            • If no known CVD1: If CVD risk > 20%, diabetes >10 years, diabetes with eGFR < 60, type 2 diabetes and > 40 years old, give simvastatin4 10mg at night. Avoid if pregnant or breastfeeding.
+
+                                             Review the patient with CVD risk < 10% every 5 years and CVD risk 10-20% yearly. Review the patient with CVD risk > 20% every 6 months.
+   1
+    Cardiovascular disease (CVD) includes ischaemic heart disease, peripheral vascular disease and stroke/TIA. 2CVD that develops in man < 55 years or in woman < 65 years. 3One drink is 1 tot of spirits, or 1 small glass (125mL) of wine or 1 can/bottle
+   (330mL) of beer. 4If HIV positive and on LPVr/ATVr switch to dolutegravir. If unable to switch to dolutegravir, switch to/continue ATVr. If on ATVr/DRVr, avoid simvastatin, give atorvastatin 10mg daily instead.
+
+
+CONTENTS              CONTENTS                                                                                                 CHRONIC         CARDIOMETABOLIC                                                                      MUSCULOSKELETAL
+SYMPTOMS               CHRONIC             EMERGENCIES            TB                   HIV            HEPATITIS B (HBV)      RESPIRATORY         CONDITIONS           MENTAL HEALTH           EPILEPSY         WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                     CONDITIONS                                                                                                DISEASE
+

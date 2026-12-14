@@ -1,0 +1,51 @@
+                                                                                                                                                                                                                                                                          126
+
+
+                                                                                                           HIV: ROUTINE CARE
+                                                                                                                    Assess the patient with HIV
+       Assess                          When to assess         Note
+       Symptoms                        Every visit            Manage patient’s symptoms as on symptom pages. If genital discharge/ulcer or partner has been treated for an STI in the past 8 weeks, manage for STI  62. If unexplained
+                                                              weight loss  37; if anal symptoms  61; if abnormal vaginal discharge/bleeding  70; if purple/brown skin lumps  89; if generalised lymphadenopathy  42.
+       TB                              Every visit            • Ask about TB symptoms at every visit: if cough, weight loss, night sweats or fever, test for TB  102.
+                                                              • Also send 1 sputum sample for TB NAAT: at HIV diagnosis, yearly with VL tests and any time patient is a close TB contact1.
+       Adherence                       Every visit            Check record of adherence to treatment and facility visits. If difficulty with adherence, give adherence support  195.
+       Side effects                    Every visit            • Ask about side effects from ART  131, TB preventive treatment (TPT)  100, co-trimoxazole preventive therapy (CPT) and fluconazole  128.
+                                                              • If suspected adverse drug reaction, report via the MedSafety app or fill form and submit to pharmacist, or email to adr@sahpra.org.za.
+       Mental health                   Every visit            If stress, anxiety or low mood  98.
+       Substance use                   Every visit            In the past year, has patient drunk ≥ 4 drinks2/session, used illegal drugs or misused prescription/over-the-counter medications? If yes to any  165.
+       Family planning                 Every visit            • If woman of child bearing potential, if missed period and not on reliable contraception, do pregnancy test  174. If planning pregnancy  173.
+                                                              • Assess patient's contraceptive needs  170. Align contraception visit with HIV routine care visit, if possible.
+                                                              • If not on DTG-based regimen, assess eligibility to switch to DTG  132 or adjust contraception to avoid medicine interactions 133.
+       Vertical transmission           Pregnant/              • If not on ART, start ART same day. If pregnant, also give antenatal care  177.
+       prevention (VTP)                breastfeeding          • If breastfeeding/postpartum, check that HIV-exposed infant has received correct PEP and check PCR results  186.
+       Palliative care                 If deteriorating       If failing ART and deteriorating, also assess need for palliative care  191.
+       Weight                          Every visit            • Calculate BMI: BMI = weight (kg) ÷ height (m) ÷ height (m). If BMI < 18.5, refer for nutritional support. If BMI ≥ 25  156.
+                                                              • If unintentional weight loss ≥ 5% of body weight in 4 weeks  37.
+       Long-term health                At diagnosis           • Check BP: if ≥ 140/90  148. If known hypertension, check control  149.
+       conditions and CVD risk                                • Check glucose  19. If known diabetes, check glucose control and adjust doses of metformin if also taking dolutegravir  145.
+                                                              • If known with epilepsy, check seizure control and for possible medication interactions  167.
+                                                              • Assess CVD risk  142. If CVD risk > 20%, start DTG-based regimen and give simvastatin 10mg at night. If known CVD3 give rosuvastatin 10mg daily; if patient
+                                                                develops muscle pain/cramps on rosuvastatin, reduce dose to 5mg daily.
+       WHO Clinical Stage              Every visit            Before starting ART: check weight, mouth, skin, previous and current problems to determine WHO stage. After starting ART: use WHO stage to assess adherence and response
+                                                              to treatment. If WHO stage 3 or 4 disease develops, start co-trimoxazole  128 and assess for AHD  125.
+       WHO Clinical Stage 1 WHO Clinical Stage 2                                       WHO Clinical Stage 3                                                    WHO Clinical Stage 4
+       • No symptoms               • Recurrent sinusitis, tonsillitis, otitis media,   • Pulmonary TB within past year                                         • Extrapulmonary TB within past year                  • Kaposi’s sarcoma, lymphoma, invasive
+       • Persistent painless         pharyngitis                                       • Oral candida                                                          • Weight loss ≥ 10% and diarrhoea or fever              cervical cancer
+         swollen glands            • Papular pruritic eruption (PPE)                   • Oral hairy leukoplakia                                                  > 1 month                                           • Cytomegalovirus infection
+                                   • Fungal nail infections                            • Unexplained weight loss ≥ 10% body weight or BMI < 18.5               • Pneumocystis pneumonia (PJP)                        • Toxoplasmosis
+                                   • Chronic/seborrhoeic dermatitis                    • Unexplained diarrhoea > 1 month                                       • Recurrent severe bacterial pneumonia                • HIV-associated dementia, encephalopathy
+                                   • Herpes zoster (shingles)                          • Unexplained fever > 1 month                                           • Herpes simplex of mouth or genital area             • Cryptococcal disease (including meningitis)
+                                   • Recurrent mouth ulcers                            • Severe bacterial infections (pneumonia, meningitis)                     > 1 month                                           • Cryptosporidium or Isospora belli diarrhoea
+                                   • Angular cheilitis/stomatitis                      • Unexplained anaemia < 8, neutropaenia < 0.5 or chronic                • Oesophageal candida                                 • Symptomatic HIV-associated kidney disease
+                                   • Unexplained weight loss < 10% body weight           thrombocytopaenia < 50                                                • Widespread non-TB mycobacterial infection             or cardiomyopathy
+                                                                                                        Continue to assess the patient with HIV 127
+
+   1
+    A TB contact refers to a patient who shared an enclosed space (at work, socially, in a hostel, or in a household setting), for ≥ 1 night or for frequent/extended daytime periods, with an adult/adolescent with pulmonary TB ("index patient"), during the 3-month
+   period before the index patient started their TB treatment. 2One drink is 1 tot of spirits, or 1 small glass (125mL) of wine or 1 can/bottle (330mL) of beer. 3Cardiovascular disease includes ischaemic heart disease, peripheral vascular disease and stroke/TIA.
+
+
+CONTENTS               CONTENTS                                                                                                   CHRONIC          CARDIOMETABOLIC                                                                        MUSCULOSKELETAL
+SYMPTOMS                CHRONIC           EMERGENCIES               TB                   HIV            HEPATITIS B (HBV)       RESPIRATORY          CONDITIONS           MENTAL HEALTH            EPILEPSY         WOMEN'S HEALTH           DISORDERS          PALLIATIVE CARE
+                      CONDITIONS                                                                                                  DISEASE
+

@@ -1,0 +1,49 @@
+                                                                                                                                                                                                                                                                       12
+
+
+                                                                            ADDRESS THE PATIENT'S GENERAL HEALTH
+                                                                                                               Assess the patient’s general health
+       Assess                      When to assess                                               Note
+       Symptoms                    Every visit                                                  Manage symptoms as on symptom pages.
+       TB                          Every visit                                                  If current cough (any duration), weight loss, night sweats or fever, test for TB  102. Also assess need for TB preventive treatment (TPT)  100.
+       Family planning             Every visit                                                  • Assess patient’s contraceptive needs  170 and pregnancy plans. If pregnant, give antenatal care  175.
+                                                                                                • If HIV positive and planning pregnancy, advise patient to use contraception until viral load suppressed (VL < 50).
+       Sexual health               Every visit                                                  • Ask about genital symptoms  62 and sexual problems  74.
+                                                                                                • If risky sexual behaviour: new or multiple partner/s, uses condoms unreliably, has sex under influence of alcohol/drugs, give safe sex advice.
+       Mental health               Every visit                                                  If stress, anxiety or low mood  98.
+       Substance use               Every visit                                                  In the past year, has patient: drunk ≥ 4 drinks1/session, used illegal drugs or misused prescription/over-the-counter medications? If yes to any  165.
+       Smoking                     Every visit                                                  If patient smokes, encourage to stop  164. Support the patient to make a change  199.
+       Older person risk           Every visit                                                  • If patient has a change in function, look for cause: if fever  38, if urinary symptoms  69, if confusion  36.
+       (if > 65 years)                                                                          • Consider using lower medication doses (give full doses of antibiotics and ART). Avoid unnecessary medication. Discuss with doctor if patient on
+                                                                                                  diazepam, amitriptyline, codeine, ibuprofen, amlodipine or fluoxetine or is using ≥ 5 medications.
+                                                                                                • If memory problems and disorientation for at least 6 months, consider dementia  166.
+       Weight (BMI) and            Yearly                                                       • BMI = weight (kg) ÷ height (m) ÷ height (m).
+       waist circumference                                                                      • If BMI ≥ 25 or waist circumference ≥ 80cm (woman) or ≥ 94cm (man)  156. If BMI < 18.5, refer for nutritional support.
+       BP                          First visit, then depending on result                        If BP ≥ 140/90  148. If pregnant and BP ≥ 140/90  149.
+       CVD risk                    At first visit if: ≥ 40 years or any CVD risk factor         • Assess CVD risk  142.
+                                   then depending on result                                     • CVD risk factors: smoking, BMI ≥ 25, waist circumference ≥ 80cm (woman) or ≥ 94cm (man), hypertension, diabetes, cholesterol > 5.2, parent/
+                                                                                                  sibling with early onset CVD2 (man < 55 years or woman < 65 years).
+                                                                                                • If parent/sibling with familial hypercholesterolaemia, check random total cholesterol. If > 7.5, check TSH and refer to doctor.
+       Fingerprick glucose         • First visit if:                                            • If not known diabetes, check glucose  19.
+                                     - ≥ 45 years or                                            • Risk factors: physical inactivity, hypertension, parent or sibling with diabetes, polycystic ovarian syndrome3, Indian ethnicity, cardiovascular
+                                     - If BMI ≥ 25/waist circumference ≥ 94cm (man)               disease, diabetes during pregnancy or previous big baby > 4000g, previous impaired glucose tolerance or impaired fasting glucose.
+                                        or ≥ 80cm (woman) and other risk factor
+                                   • Then depending on result and risk status
+       HIV                         • If status unknown and annually                             • Test for HIV  124. Test more frequently depending on recent exposure.
+                                   • If high risk: 6 monthly                                    • High risk: men who have sex with men (MSM), sex workers, transgender people, people who inject drugs, and people in correctional facilities/
+                                   • If pregnant: every antenatal visit                           closed settings.
+                                   • If breastfeeding: 3 monthly
+       Cancer risk                 First visit and yearly if at risk                            Check for symptoms/signs suggestive of cancer or if eligible for cancer screening  194.
+       Breast check                • First visit                                                • Check for:
+                                   • If 40-70 years: 6 monthly                                    - new lumps in breasts  55 or axillae  55 or thickening in breast or armpit.
+                                                                                                  - nipple inversion/discharge (other than milk), dimpling, redness, or puckering of breast skin  55.
+                                                                                                    Continue to manage the patient's general health 13.
+   1
+    One drink is 1 tot of spirits, or 1 small glass (125mL) of wine or 1 can/bottle (330mL) of beer. 2Cardiovascular disease (CVD) includes ischaemic heart disease, peripheral vascular disease and stroke/TIA. 3Polycystic ovarian syndrome to change to
+   polyendocrine metabolic ovarian syndrome.
+
+
+CONTENTS               CONTENTS                                                                                                 CHRONIC         CARDIOMETABOLIC                                                                      MUSCULOSKELETAL
+SYMPTOMS                CHRONIC             EMERGENCIES                TB                 HIV            HEPATITIS B (HBV)    RESPIRATORY         CONDITIONS          MENTAL HEALTH            EPILEPSY         WOMEN'S HEALTH          DISORDERS            PALLIATIVE CARE
+                      CONDITIONS                                                                                                DISEASE
+

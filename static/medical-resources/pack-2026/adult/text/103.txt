@@ -1,0 +1,46 @@
+                                                                                                                                                                                                                                                103
+
+                                                                                        Check current DST result and previous TB treatment history:
+
+           Rifampicin sensitive                             Rifampicin unsuccessful                         Rifampicin sensitive and INH-resistant                          Rifampicin resistant or both rifampicin and INH-resistant
+
+      Send sputum for smear, culture                   Send sputum for culture and DST.                          Send sputum for culture and DST.                                      Send sputum for DR-TB reflex DST.
+                and DST.
+                                                        Previous DS-TB                 Previous            Previous INH-             Previous DS-TB/               Previous DS-TB or INH-resistant TB                  Previous RR-TB
+          TB                   No TB                                                    DR-TB               resistant TB                unknown
+     symptoms:             symptoms:
+                                                  • If TB symptoms: start DS-                                                                                               Diagnose RR-TB:                       Refer to DR-TB treatment
+     start DS-TB         defer starting TB
+                                                    TB treatment  106.               • If no TB symptoms: defer                   Start INH-resistant TB          Refer to DR-TB treatment initiation            initiation site or if DR-TB
+      treatment             treatment.
+                                                  • If no TB symptoms: defer            starting treatment.                              treatment.                site/start RR-TB treatment  111.              treatment initiation site,
+         106.
+                                                    starting treatment.               • If TB symptoms: discuss with TB                                                                                           discuss with PCAC/NCAC
+                                                                                        expert/PCAC/NCAC  200.                                                                                                              200.
+
+                                                                                                   Review culture and DST results 104.
+
+
+
+
+                                                                                              TB NAAT negative (MTB not detected)
+                                                                      Does the patient have symptoms and signs of TB and/or abnormal CXR suggestive of TB?
+
+                                  Yes                                                                                                                         No
+
+           • Send sputum for TB culture and DST.                                                                                Continue to assess and manage according to HIV status:
+           • Start DS-TB treatment same day  106.
+           • Review culture and DST results 104.
+                                                                                                                 HIV positive                                                                      HIV negative
+
+                                                                                         • Send sputum for TB culture and DST.                                                                     TB unlikely:
+                                                                                         • Continue to assess for TPT eligibility  100.                                            Continue to assess for TPT eligibility 100.
+                                                                                         • Review culture and DST results 104.
+
+
+
+
+CONTENTS            CONTENTS                                                                                           CHRONIC       CARDIOMETABOLIC                                                                MUSCULOSKELETAL
+SYMPTOMS             CHRONIC        EMERGENCIES              TB                 HIV          HEPATITIS B (HBV)       RESPIRATORY       CONDITIONS           MENTAL HEALTH          EPILEPSY      WOMEN'S HEALTH        DISORDERS        PALLIATIVE CARE
+                   CONDITIONS                                                                                          DISEASE
+

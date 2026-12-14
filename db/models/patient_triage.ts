@@ -17,17 +17,26 @@ function insertLevel(
     procedure_id,
     evaluates_record_ids,
     triage_level,
-    system_priority_evaluation_id,
-  }: {
-    patient_id: string
-    patient_encounter_id: string
-    employment_id?: string
-    by_system?: boolean
-    procedure_id?: Maybe<string>
-    evaluates_record_ids: string[]
-    triage_level: TriageLevel
-    system_priority_evaluation_id?: string
-  },
+    rule_id,
+  }:
+    & {
+      patient_id: string
+      patient_encounter_id: string
+      employment_id?: string
+      procedure_id?: Maybe<string>
+      evaluates_record_ids: string[]
+      triage_level: TriageLevel
+    }
+    & (
+      {
+        by_system?: false
+        rule_id?: never
+      } | {
+        by_system: true
+        // The rule that made the level
+        rule_id: string
+      }
+    ),
 ) {
   const triage_level_evaluation_id = generateUUID()
   const value_snomed_concept_id = PRIORITY_SNOMED_CODES[triage_level]
@@ -58,6 +67,7 @@ function insertLevel(
         employment_id,
         by_system,
         procedure_id,
+        rule_id,
       })
       .returning('id'))
     .with(
@@ -67,7 +77,6 @@ function insertLevel(
           .values({
             id: triage_level_evaluation_id,
             target_treatment_time: sql`now() + interval '${sql.raw(target_treatment_minutes.toString())} minutes'`,
-            system_priority_evaluation_id,
           })
           .returningAll(),
     )

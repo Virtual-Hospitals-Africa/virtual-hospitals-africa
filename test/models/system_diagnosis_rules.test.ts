@@ -52,6 +52,18 @@ function latestAnaphylaxisDiagnosisId(patient_id: string): Promise<string> {
 }
 
 describeParallel('db/models/system_diagnosis_rules.ts', () => {
+  /*
+    Answering "None of the above" only rules a possible diagnosis out when the task tests the
+    diagnosis itself, as "Check for anaphylaxis" does. A task checking a possible diagnosis for
+    urgent signs, like malaria's, says nothing about whether the patient has it.
+  */
+  itParallel('does not rule out a possible diagnosis from a task that only checks for its urgent signs', async () => {
+    const input = { task_description_completed: 'Check for urgent signs in suspected malaria' } as RuleRunnerInput
+    assertEquals(
+      await system_diagnosis_rules.insertImprobable(db, input, []),
+      'Task "Check for urgent signs in suspected malaria" does not rule out a diagnosis',
+    )
+  })
   afterAll(() => db.destroy())
 
   itParallel(
@@ -88,8 +100,12 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
           records: [...inserted_findings.findings, ...inserted_findings.measurements],
         }),
       )
-      assert(diagnoses_result.startsWith('Inserted 1 diagnosis(es): '))
-      const evaluation = await patient_evaluations.findOne(db, { patient_id })
+      // Low blood pressure is diagnosed too, by "Diagnose low blood pressure"
+      assert(diagnoses_result.startsWith('Inserted 2 diagnosis(es): '), diagnoses_result)
+      const evaluation = await patient_evaluations.findOne(db, {
+        patient_id,
+        s_expression: `(diagnosis (snomed_concept "Anaphylaxis" "disorder") possible)`,
+      })
       assertMatches(evaluation, {
         'root_snomed_concept_name': 'Diagnosis',
         'root_snomed_concept_category': 'observable entity',
@@ -112,6 +128,14 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
         },
         'modifiers': [],
       })
+
+      // A diagnosis made by the system is attributed to the rule that made it
+      const rule = await db.selectFrom('patient_evaluations')
+        .innerJoin('system_diagnosis_rules', 'system_diagnosis_rules.id', 'patient_evaluations.rule_id')
+        .where('patient_evaluations.id', '=', evaluation.id)
+        .select('system_diagnosis_rules.certainty')
+        .executeTakeFirst()
+      assertEquals(rule?.certainty, 'possible')
 
       // The evidence comes back in no particular order, so sort it
       const sorted_evidence = [...evaluation.destination_relations]
@@ -199,9 +223,13 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
           records: inserted_vitals.measurements,
         }),
       )
-      assert(vitals_diagnoses_result.startsWith('Inserted 1 diagnosis(es): '))
+      // Low blood pressure is diagnosed too, by "Diagnose low blood pressure"
+      assert(vitals_diagnoses_result.startsWith('Inserted 2 diagnosis(es): '), vitals_diagnoses_result)
 
-      const evaluation = await patient_evaluations.findOne(db, { patient_id })
+      const evaluation = await patient_evaluations.findOne(db, {
+        patient_id,
+        s_expression: `(diagnosis (snomed_concept "Anaphylaxis" "disorder") possible)`,
+      })
       assertMatches(evaluation, {
         'root_snomed_concept_name': 'Diagnosis',
         'root_snomed_concept_category': 'observable entity',
@@ -252,7 +280,7 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
   )
 
   itParallel(
-    'low blood pressure alone is not enough for a possible anaphylaxis diagnosis',
+    'low blood pressure alone diagnoses low blood pressure, not possible anaphylaxis',
     async () => {
       const { employee, patient_id, patient_encounter_id } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
       const inserted_findings = await patient_findings.insertMany(
@@ -287,7 +315,9 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
         }),
       )
 
-      assertEquals(diagnoses_result, 'No new system diagnoses to insert')
+      assert(diagnoses_result.startsWith('Inserted 1 diagnosis(es): '), diagnoses_result)
+      const diagnoses = await patient_evaluations.findAll(db, { patient_id })
+      assertEquals(diagnoses.map((diagnosis) => diagnosis.specific_snomed_concept_name), ['Low blood pressure'])
     },
   )
 
@@ -307,7 +337,7 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
             create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id,
           },
           findings: [
-            '(clinical_finding (snomed_concept "Dyspnea" "finding") (qualifier (snomed_concept "Sudden" "qualifier value")))',
+            '(clinical_finding (snomed_concept "Dyspnea" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))',
             '(clinical_finding (snomed_concept "Finding of chest resonance to percussion" "finding"))',
             '(clinical_finding (snomed_concept "Decreased breath sounds" "finding"))',
             '(clinical_finding (snomed_concept "Trachea displaced" "disorder"))',
@@ -452,6 +482,12 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
         .sort((a, b) => a.specific_snomed_concept_name.localeCompare(b.specific_snomed_concept_name))
       assertMatches(sorted_evidence, [
         {
+          // The temperature itself, which the "from fever page" rule takes as an alternative to fever
+          'root_snomed_concept_name': 'Measurement finding',
+          'specific_snomed_concept_name': 'Body temperature',
+          'relation_name': 'Evidence of',
+        },
+        {
           'root_snomed_concept_name': 'Clinical finding',
           'specific_snomed_concept_name': 'Drowsy',
           'specific_snomed_concept_category': 'finding',
@@ -479,7 +515,7 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
   )
 
   itParallel(
-    'no tension pneumothorax diagnosis if missing one of the findings is not present',
+    'no probable tension pneumothorax diagnosis if one of the findings is not present',
     async () => {
       const { employee, patient_id, patient_encounter_id } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
       const inserted_findings = await patient_findings.insertMany(
@@ -494,9 +530,9 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
             create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id,
           },
           findings: [
-            '(clinical_finding (snomed_concept "Dyspnea" "finding") (qualifier (snomed_concept "Sudden" "qualifier value")))',
+            // Everything the cough/difficulty breathing rule needs but a displaced trachea
+            '(clinical_finding (snomed_concept "Dyspnea" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))',
             '(clinical_finding (snomed_concept "Decreased breath sounds" "finding"))',
-            '(clinical_finding (snomed_concept "Trachea displaced" "disorder"))',
             '(clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Unilateral" "qualifier value")))',
           ],
           measurements: [
@@ -519,9 +555,11 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
         }),
       )
 
+      // Sudden breathlessness alone makes tension pneumothorax possible (page 23's gate for the
+      // "Check for tension pneumothorax" follow-up), but without a displaced trachea it is not probable
       const evaluations = await patient_evaluations.findAll(db, { patient_id })
-      const tension_pneumothorax = evaluations.find((evaluation) => evaluation.specific_snomed_concept_name === 'Tension pneumothorax')
-      assert(!tension_pneumothorax)
+      const tension_pneumothorax = evaluations.filter((evaluation) => evaluation.specific_snomed_concept_name === 'Tension pneumothorax')
+      assertEquals(tension_pneumothorax.map((evaluation) => evaluation.displays.value), ['Possible diagnosis'])
     },
   )
 
@@ -567,7 +605,7 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
           records: [...inserted_findings.findings, ...inserted_findings.measurements],
         }),
       )
-      assert(diagnoses_result.startsWith('Inserted 1 diagnosis(es): '))
+      assert(diagnoses_result.startsWith('Inserted 2 diagnosis(es): '), diagnoses_result)
       const possible_diagnosis_evaluation = await patient_evaluations.findOne(db, {
         patient_id,
         s_expression: `(diagnosis (snomed_concept "Anaphylaxis" "disorder") possible)`,
@@ -648,7 +686,7 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
           patient_encounter_id,
           procedure_id: inserted_additional_task_findings.procedure_id,
           records: inserted_additional_task_findings.findings,
-          task_description_completed: 'Check for Anaphylaxis',
+          task_description_completed: 'Check for anaphylaxis',
         }),
       )
       assert(
@@ -664,10 +702,10 @@ describeParallel('db/models/system_diagnosis_rules.ts', () => {
           patient_encounter_id,
           procedure_id: inserted_additional_task_findings.procedure_id,
           records: [],
-          task_description_completed: 'Check for Anaphylaxis',
+          task_description_completed: 'Check for anaphylaxis',
         }),
       )
-      assert(repeated_result.endsWith('Anaphylaxis is improbable, so not ruled out by task "Check for Anaphylaxis"'), repeated_result)
+      assert(repeated_result.endsWith('Anaphylaxis is improbable, so not ruled out by task "Check for anaphylaxis"'), repeated_result)
 
       const improbable_diagnosis_evaluation = await patient_evaluations.findOne(db, {
         patient_id,

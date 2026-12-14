@@ -21,7 +21,7 @@ export function* allConceptsToLookFor(
     case 'attribute':
       if (node.specific_snomed_concept) yield node.specific_snomed_concept
       break
-    case 'active_condition':
+    case 'condition':
       yield node.snomed_concept
       break
     case 'finding':

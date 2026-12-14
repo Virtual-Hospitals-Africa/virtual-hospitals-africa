@@ -272,15 +272,16 @@ describeParallel('db/models/snomed_warning_signs.ts', () => {
   describeParallel('modifiers', () => {
     itParallel('flags onset_required for a concept some rule compares against a duration', async () => {
       const { results } = await snomed_warning_signs.search(db, {
-        search: 'constipation',
+        search: 'diarrhea',
         age_determination: 'adult',
       })
 
-      const constipation = findMatching(results, { name: 'Constipation' })
-      assert(constipation.onset_required)
+      // Page 58 compares the onset of Diarrhea against 2 weeks
+      const diarrhea = findMatching(results, { name: 'Diarrhea' })
+      assert(diarrhea.onset_required)
 
-      // Acute constipation is a descendant, so it inherits the requirement
-      const acute = findMatching(results, { name: 'Acute constipation' })
+      // Acute diarrhea is a descendant, so it inherits the requirement
+      const acute = findMatching(results, { name: 'Acute diarrhea' })
       assert(acute.onset_required)
     })
 
@@ -297,10 +298,12 @@ describeParallel('db/models/snomed_warning_signs.ts', () => {
       }])
       assertEquals(cardiac_arrest.relevant_qualifiers, [])
 
-      const due_to_trauma = findMatching(results, { name: 'Cardiac arrest due to trauma' })
-      assertEquals(due_to_trauma.relevant_qualifiers, [{
-        s_expression: '(qualifier (snomed_concept "Recent" "qualifier value"))',
-      }])
+      // A descendant of Collapse, so it inherits the qualifiers of page 45's collapse rules
+      const collapse = findMatching(results, { name: 'Collapse due to cardiac arrest' })
+      assertEquals(collapse.relevant_qualifiers, [
+        { s_expression: '(qualifier (snomed_concept "During exercise" "qualifier value"))' },
+        { s_expression: '(qualifier (snomed_concept "Sudden onset" "qualifier value"))' },
+      ])
     })
   })
 
@@ -308,7 +311,6 @@ describeParallel('db/models/snomed_warning_signs.ts', () => {
     itParallel('finds a single concept without a text search', async () => {
       const cardiac_arrest = await snomed_warning_signs.findOne(db, {
         snomed_concept_id: nameAndCategorySnomedConceptBase(db, {
-          atom: 'snomed_concept',
           name: 'Cardiac arrest',
           category: 'disorder',
         }),

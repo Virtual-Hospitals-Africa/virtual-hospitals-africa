@@ -124,3 +124,8 @@ export function isManage(task: RenderedTaskToBeDone): task is RenderedTaskToBeDo
 export function isMeasurement(task: RenderedTaskToBeDone): task is RenderedTaskToBeDone & { atom: 'measurement' } {
   return task.atom === 'measurement'
 }
+
+// A measure task answered on the vitals page, which asks for it, rather than on additional tasks
+export function recordedAtVitals(task: RenderedTaskToBeDone & { atom: 'measurement' }): boolean {
+  return task.existing_record?.as_part_of_procedure?.workflow_step_name === 'measure_vitals'
+}

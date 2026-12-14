@@ -4,11 +4,14 @@
 // =============================================================================
 
 import { AdditionalChronicConditionsMultiSelect } from '../../islands/triage/AdditionalChronicConditionsMultiSelect.tsx'
-import { YesNoGrid, YesNoQuestion } from '../../islands/form/inputs/yes_no.tsx'
+import { YesNoGrid } from '../../islands/form/inputs/yes_no.tsx'
 import { MostRecentRecord } from '../../islands/MostRecentRecord.tsx'
 import { AllergiesMultiSelect } from '../../islands/triage/AllergiesMultiSelect.tsx'
+import { CommonConditionQuestion } from '../../islands/triage/CommonConditionQuestion.tsx'
 import { COMMON_CONDITIONS, CommonCondition } from '../../shared/brief_history.ts'
 import type {
+  ActiveBriefHistoryRecords,
+  ActiveConditionRecord,
   Existence,
   Maybe,
   MostRecentBriefHistoryFindings,
@@ -17,23 +20,34 @@ import type {
   Sex,
 } from '../../types.ts'
 
+// Where a No resolving a condition from an earlier encounter is posted. Absent outside an encounter (the tutorial)
+export type BriefHistoryResolving = {
+  patient_encounter_id: string
+  findings_route: string // .../open_encounter/findings, under which [finding_id]/resolved marks one resolved
+  active_records: ActiveBriefHistoryRecords
+}
+
 export function CommonConditionRow(
-  { condition, most_recent_finding, sex, organization_id }: {
+  { condition, most_recent_finding, sex, organization_id, earlier_active_records, findings_route }: {
     condition: CommonCondition
     most_recent_finding: Maybe<RenderedBriefHistoryRelativeToHealthWorker>
     sex: Sex
     organization_id: string
+    earlier_active_records: ActiveConditionRecord[]
+    findings_route: string | null
   },
 ) {
   const value: Existence | undefined = !most_recent_finding && condition.key === 'pregnancy' && sex === 'male' ? 'No' : most_recent_finding?.existence
 
   return (
-    <YesNoQuestion
+    <CommonConditionQuestion
       name={`common_conditions.${condition.key}.existence`}
       required={condition.required}
       value={value}
       label={condition.label}
       stack_on_mobile
+      earlier_active_records={earlier_active_records}
+      findings_route={findings_route}
       most_recent_finding={
         <MostRecentRecord
           record={most_recent_finding}
@@ -45,12 +59,13 @@ export function CommonConditionRow(
 }
 
 export function BriefHistorySection(
-  { most_recent_findings, additional_chronic_conditions, existing_allergies, sex, organization_id }: {
+  { most_recent_findings, additional_chronic_conditions, existing_allergies, sex, organization_id, resolving }: {
     most_recent_findings: MostRecentBriefHistoryFindings
     additional_chronic_conditions: RenderedFindingRelativeToHealthWorker[]
     existing_allergies: RenderedFindingRelativeToHealthWorker[]
     sex: Sex
     organization_id: string
+    resolving?: BriefHistoryResolving
   },
 ) {
   return (
@@ -63,6 +78,10 @@ export function BriefHistorySection(
             sex={sex}
             organization_id={organization_id}
             most_recent_finding={most_recent_findings[condition.key]}
+            earlier_active_records={resolving?.active_records[condition.key].filter((record) =>
+              record.patient_encounter_id !== resolving.patient_encounter_id
+            ) ?? []}
+            findings_route={resolving?.findings_route ?? null}
           />
         ))}
       </YesNoGrid>

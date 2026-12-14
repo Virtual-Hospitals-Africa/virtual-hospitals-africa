@@ -1,79 +1,34 @@
 import { assert } from 'std/assert/assert.ts'
 import { patient_evaluations } from './patient_evaluations.ts'
 import { EXPRESSION_BUILDERS } from './s_expression.ts'
-import { ApplicableRule, ApplicableRuleEffectSystemDiagnosisRule, RuleRunnerInput, TrxOrDb } from '../../types.ts'
+import { ApplicableRule, RuleRunnerInput, TrxOrDb } from '../../types.ts'
 import { blankSelection, success_true } from '../helpers.ts'
 import { EVIDENCE_OF_CONTEXTUAL_QUALIFIER, RELATIONSHIP } from '../../shared/snomed_concepts.ts'
 
 import { Lang } from '../../shared/s_expression_schemas.ts'
 
 import generateUUID from '../../util/uuid.ts'
-import isObjectLike from '../../util/isObjectLike.ts'
-import isKeyOf from '../../util/isKeyOf.ts'
 import { events } from './events.ts'
-import { CERTAINTY_ORDER, CERTAINTY_QUALIFIER_TO_CONCEPT, diagnosisToEvaluation } from '../../shared/diagnosis.ts'
-import { rules } from './rules.ts'
+import { CERTAINTY_ORDER, diagnosisToEvaluation } from '../../shared/diagnosis.ts'
+import { rules_with_evidence } from './rules_with_evidence.ts'
 import isString from '../../util/isString.ts'
-import { JsonValue, SnomedCategory } from '../../db.d.ts'
+import { SnomedCategory } from '../../db.d.ts'
 import { exists } from '../../util/exists.ts'
 import { pMap } from '../../util/inParallel.ts'
 import compact from '../../util/compact.ts'
 import uniq from '../../util/uniq.ts'
-import { groupBy } from '../../util/groupBy.ts'
+import { diagnosisNodeOf, diagnosisRulesByConcept, latestDiagnosis, presentDiagnosis, replacesPresentDiagnosis } from './rule_effects.ts'
 
 import { getTaskById } from '../../shared/tasks.ts'
 import { isCheckFor } from './additional_tasks.ts'
 import { s_expression_evidence } from './s_expression_evidence.ts'
-
-const concept_to_certainty_qualifier_map = Object.fromEntries(
-  Object.entries(CERTAINTY_QUALIFIER_TO_CONCEPT).map(([certainty, concept]) => [concept.name, certainty]),
-) as Record<string, keyof typeof CERTAINTY_QUALIFIER_TO_CONCEPT>
-
-type PresentDiagnosis = {
-  id: string
-  certainty: 'definite' | 'probable' | 'equivocal' | 'possible' | 'improbable'
-}
+import { patient_record_satisfying_due_tos } from './patient_record_satisfying_due_tos.ts'
 
 type InsertDiagnosisResult = {
   certainty: 'definite' | 'probable' | 'equivocal' | 'possible' | 'improbable'
   record_id: string
   specific_snomed_concept: { name: string; category: SnomedCategory }
   result: 'already_present' | 'inserted'
-}
-
-function presentDiagnosis(
-  present_diagnosis: {
-    id: string
-    value: JsonValue
-  } | undefined,
-) {
-  if (!present_diagnosis) return
-  assert(isObjectLike(present_diagnosis.value))
-  assert(isKeyOf(present_diagnosis.value.name, concept_to_certainty_qualifier_map))
-  const certainty = concept_to_certainty_qualifier_map[present_diagnosis.value.name]
-  return { id: present_diagnosis.id, certainty }
-}
-
-function shouldInsertNewDiagnosisAsPresentDiagnosisIsNonExistentOrLowerCertainty(
-  present_diagnosis: PresentDiagnosis | undefined,
-  rule_effect: ApplicableRuleEffectSystemDiagnosisRule,
-) {
-  if (!present_diagnosis) return true
-  switch (present_diagnosis.certainty) {
-    case 'definite':
-      return false
-    case 'probable':
-      return rule_effect.certainty === 'definite'
-    // While possible is a "higher" certainty
-    // improbable is the result of our having ruled out the possible diagnosis
-    // so we DO NOT insert one anew
-    case 'improbable':
-      return ['probable', 'definite'].includes(rule_effect.certainty)
-    case 'equivocal':
-      return ['probable', 'improbable', 'definite'].includes(rule_effect.certainty)
-    case 'possible':
-      return rule_effect.certainty !== 'possible'
-  }
 }
 
 type InsertedDiagnosis = {
@@ -91,9 +46,12 @@ export const system_diagnosis_rules = {
       patient_age_determination,
       matching_finding_ids,
       diagnosis_node,
+      rule_id,
     }: Pick<RuleRunnerInput, 'patient_id' | 'patient_encounter_id' | 'patient_age_determination'> & {
       matching_finding_ids: string[]
       diagnosis_node: ReturnType<typeof diagnosisToEvaluation>
+      // The rule the diagnosis is attributed to
+      rule_id: string
     },
   ): Promise<InsertedDiagnosis> {
     assert(diagnosis_node.value_snomed_concept)
@@ -110,7 +68,7 @@ export const system_diagnosis_rules = {
       patient_encounter_id,
       evaluation: diagnosis_node,
       by_system: true,
-      patient_age_determination,
+      rule_id,
     })
       .with(
         'inserting_relation_patient_records',
@@ -136,6 +94,16 @@ export const system_diagnosis_rules = {
         eb.ref('inserting_records.value_snomed_concept_id').$notNull().as('value_snomed_concept_id'),
       ]).executeTakeFirstOrThrow()
 
+    // Before EvaluationAdded is processed, so its listeners read the diagnosis's tags
+    await patient_record_satisfying_due_tos.afterInsert(trx, {
+      patient_id,
+      patient_encounter_id,
+      patient_age_determination: exists(patient_age_determination),
+      existence: 'Yes',
+      author: { by_system: true, rule_id },
+      record_ids: [inserted.record_id],
+    })
+
     await events.insert(
       trx,
       {
@@ -152,47 +120,24 @@ export const system_diagnosis_rules = {
     assert(inserted.value_snomed_concept_id)
     return inserted
   },
+  /*
+    Inserts, for each diagnosed concept, the diagnosis of highest certainty the rules apply,
+    unless the latest diagnosis of the concept is one rule_effects.replacesPresentDiagnosis
+    says it does not replace.
+  */
   insertPositiveDiagnoses(
     trx: TrxOrDb,
-    input: RuleRunnerInput & {
-      procedure_id?: string
-    },
+    input: Pick<RuleRunnerInput, 'patient_id' | 'patient_encounter_id' | 'patient_age_determination'>,
     rules_result: string | ApplicableRule[],
   ): Promise<InsertDiagnosisResult[]> {
     if (isString(rules_result)) return Promise.resolve([])
 
-    const diagnosis_rules = rules_result.filter((r): r is ApplicableRule & { rule_effect: ApplicableRuleEffectSystemDiagnosisRule } =>
-      r.rule_effect.type === 'system_diagnosis_rule'
-    )
-    const rules_grouped = groupBy(diagnosis_rules, (rule) => rule.rule_effect.snomed_concept.id)
-    return pMap([...rules_grouped.values()], async (rules_for_concept) => {
-      const highest_certainty_rule = rules_for_concept.reduce((best, rule) =>
-        CERTAINTY_ORDER[rule.rule_effect.certainty] > CERTAINTY_ORDER[best.rule_effect.certainty] ? rule : best
-      )
-      const matching_finding_ids = uniq(rules_for_concept.flatMap((r) => r.matching_finding_ids))
-      const diagnosis_node = diagnosisToEvaluation({
-        snomed_concept: {
-          atom: 'snomed_concept',
-          ...highest_certainty_rule.rule_effect.snomed_concept,
-        },
-        certainty_qualifier: highest_certainty_rule.rule_effect.certainty,
-      })
+    return pMap(diagnosisRulesByConcept(rules_result), async ({ highest, rules }) => {
+      const matching_finding_ids = uniq(rules.flatMap((r) => r.matching_finding_ids))
+      const diagnosis_node = diagnosisNodeOf(highest)
+      const already_present_diagnosis = await latestDiagnosis(trx, input, highest)
 
-      const already_present_diagnosis = await EXPRESSION_BUILDERS.evaluation(
-        trx,
-        input,
-        diagnosis_node,
-      ).select([
-        'patient_records_aggregated.value',
-      ])
-        .orderBy('patient_records_aggregated.created_at', 'desc')
-        .limit(1)
-        .executeTakeFirst()
-        .then(presentDiagnosis)
-
-      const do_insert = shouldInsertNewDiagnosisAsPresentDiagnosisIsNonExistentOrLowerCertainty(already_present_diagnosis, highest_certainty_rule.rule_effect)
-
-      if (!do_insert) {
+      if (!replacesPresentDiagnosis(already_present_diagnosis, highest.rule_effect)) {
         assert(already_present_diagnosis)
         return {
           certainty: already_present_diagnosis.certainty,
@@ -206,10 +151,11 @@ export const system_diagnosis_rules = {
         ...input,
         diagnosis_node,
         matching_finding_ids,
+        rule_id: highest.id,
       })
 
       return {
-        certainty: highest_certainty_rule.rule_effect.certainty,
+        certainty: highest.rule_effect.certainty,
         record_id: inserted_diagnosis.record_id,
         specific_snomed_concept: exists(diagnosis_node.specific_snomed_concept),
         result: 'inserted' as const,
@@ -233,6 +179,7 @@ export const system_diagnosis_rules = {
     if (!task_description_completed) return 'No task completed'
 
     const task = getTaskById(task_description_completed)
+    if (!task.rules_out_diagnosis) return `Task "${task_description_completed}" does not rule out a diagnosis`
     const { due_to } = task
     if (!(due_to.atom === 'diagnosis' && due_to.certainty_qualifier === 'possible')) {
       return `Task "${task_description_completed}" is not due to a possible diagnosis`
@@ -254,7 +201,7 @@ export const system_diagnosis_rules = {
       input,
       diagnosisToEvaluation({ snomed_concept }),
     )
-      .select(['patient_records_aggregated.value'])
+      .select(['patient_records_aggregated.value', 'patient_evaluations.rule_id'])
       .orderBy('patient_records_aggregated.created_at', 'desc')
       .limit(1)
       .executeTakeFirst()
@@ -280,10 +227,17 @@ export const system_diagnosis_rules = {
       `Task "${task_description_completed}" was answered without any of its findings being recorded as No`,
     )
 
+    // Ruling out the possible diagnosis is attributed to the rule that made it possible
+    assert(
+      latest_diagnosis.rule_id,
+      `The possible ${snomed_concept.name} diagnosis ${latest_diagnosis.id} was not made by a system diagnosis rule, so ruling it out cannot be attributed to one`,
+    )
+
     const improbable_diagnosis = await system_diagnosis_rules.insertOne(trx, {
       ...input,
       diagnosis_node: diagnosisToEvaluation({ snomed_concept, certainty_qualifier: 'improbable' }),
       matching_finding_ids: explicit_no_findings.contributing_records,
+      rule_id: latest_diagnosis.rule_id,
     })
 
     return `Inserted 1 improbable diagnosis(es): ${improbable_diagnosis.record_id}`
@@ -292,7 +246,7 @@ export const system_diagnosis_rules = {
     trx: TrxOrDb,
     input: RuleRunnerInput,
   ): Promise<string> {
-    const rules_result = await rules.getApplicableBasedOnNewRecords(trx, input, 'system_diagnosis_rule')
+    const rules_result = await rules_with_evidence.getApplicableBasedOnNewRecords(trx, input, 'system_diagnosis_rule')
     const inserted_diagnoses = await system_diagnosis_rules.insertPositiveDiagnoses(trx, input, rules_result)
 
     const positive_message = inserted_diagnoses.length

@@ -1,0 +1,54 @@
+                                                                                                                                                                                                                                                                       184
+
+
+                                                      MANAGE THE PREGNANT/BREASTFEEDING PATIENT WITH
+                                                           AN UNSUPPRESSED VIRAL LOAD (VL ≥ 50)
+                                                                         Assess and manage possible causes of unsuppressed viral load (VL ≥ 50)
+          • Check adherence and give enhanced adherence support  195. Check if pregnant patient has been vomiting up medications. Encourage disclosure.
+          • Consider medication interactions: ask about TB treatment, antiseizure medication, calcium, iron, zinc, antacids, metformin. If using any of these, manage possible medication interactions  133 or
+            discuss with experienced ART clinician or HIV hotline  200.
+          • If not on DTG-based regimen, check if same day ART switch is appropriate  132. If on DTG-based regimen, continue below:
+
+                                                                                           If breastfeeding, assess and manage baby
+             • Do HIV test on baby same day.
+             • If baby not on prophylaxis currently, start/restart AZT 12 hourly for 6 weeks and NVP daily for at least 12 weeks  186 (only stop NVP once patient’s VL < 50 or 4 weeks after final breastfeed).
+
+                                                                    Repeat patient’s VL after 4 weeks (if VL done at delivery, VL can be repeated at the 6-week postnatal visit):
+
+                                                                                                               Review patient’s second VL result
+
+              Second VL result < 50                                                                                                    Second VL result ≥ 50
+                                                                                       • Increase efforts to resolve adherence1 issues  195 and address possible medication interactions  133.
+             Repeat VL as per routine VL                                               • Has patient failed any other regimen before?
+                     monitoring:
+       • If pregnant, repeat VL at delivery.                            No. Patient on 1st-line DTG-based regimen (TLD1 or ALD1)                                                   Yes. Patient on 2nd-line or 3rd-line DTG-based regimen
+       • If breastfeeding, repeat VL
+         6 monthly.                                                                    If any of the following:                                                               Has patient been on DTG-based regimen for at least 9 months?
+                                                                • CD4 < 200                    • suspected medication interactions2
+                                                                • WHO Stage 3 or 4 disease     • perinatally infected adolescent3                                                                                                                     No
+
+                                                                         No                                Yes. Discuss need for resistance testing with experienced ART clinician or HIV hotline  200.                                  • Continue to support
+                                                                                                    If resistance testing needed, send 2 blood specimens to laboratory. Send 2 plasma EDTA tubes (purple                                    adherence.
+                                                                                                                      tops or white tops with gel). Request both VL and drug resistance test.                                             • Repeat VL in
+                                                                                                                                                                                                                                            3 months or at
+                                                                                                                                       Review patient’s drug resistance test result                                                         delivery if this is
+                                                                                                                                                                                                                                            sooner. If VL ≥ 1000,
+                                                                                                    Resistance test not done4                                              Resistance test done                                             also monitor CD4
+                                                                                                                                                                                                                                            6 monthly. If CD4
+                                                                                                                                                                                                                                            ≤ 200, restart co-
+                                                       • Continue to support adherence.                                                      • Discuss individualised regimen with ARV Drug Resistance Committee                            trimoxazole  128.
+                                                       • Repeat VL in 3 months or at delivery if this is sooner.                               (previously third line ART Committee). Do not switch without
+                                                       • If VL ≥ 1000, discuss need for resistance testing with                                discussing.
+                                                         experienced ART clinician/HIV hotline  200 and monitor                             • Repeat VL 3 months after starting new regimen. If VL ≥ 1000, also
+                                                         CD4 6 monthly. If CD4 ≤ 200, restart co-trimoxazole  128.                            monitor CD4 6 monthly. If CD4 ≤ 200, restart co-trimoxazole  128.
+   1
+    Resistance to a DTG-based regimen is rare. The most probable cause for VL non-suppression is poor adherence. 2Consider medication interactions if using rifampicin, carbamazepine, phenytoin, phenobarbital, calcium, iron, zinc, antacids, metformin.
+   3
+    Perinatally infected adolescents should be classified as TLD2 due to high likelihood of ART exposure and virological failure in the past. 4Dolutegravir drug-level testing is a reflex test done by the laboratory if available, when a drug resistance test is
+   requested. Only if DTG is detected and VL ≥ 1000 will the laboratory do HIV drug-resistance test.
+
+
+CONTENTS             CONTENTS                                                                                                    CHRONIC          CARDIOMETABOLIC                                                                       MUSCULOSKELETAL
+SYMPTOMS              CHRONIC           EMERGENCIES                TB                   HIV            HEPATITIS B (HBV)       RESPIRATORY          CONDITIONS           MENTAL HEALTH           EPILEPSY          WOMEN'S HEALTH          DISORDERS           PALLIATIVE CARE
+                    CONDITIONS                                                                                                   DISEASE
+

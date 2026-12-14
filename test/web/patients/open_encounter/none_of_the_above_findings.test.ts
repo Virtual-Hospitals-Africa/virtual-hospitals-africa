@@ -17,17 +17,19 @@ import { inverseSExpression } from '../../../../shared/s_expression_inverse.ts'
 import { normalForm } from '../../../../shared/s_expression.ts'
 import type { Lang } from '../../../../shared/s_expression_schemas.ts'
 import type { ClinicalFindingPostBody } from '../../../../shared/clinical_finding_post.ts'
+import type { NoneOfTheAboveFindingsResponse } from '../../../../shared/none_of_the_above_findings_post.ts'
 import sortBy from '../../../../util/sortBy.ts'
 import uniq from '../../../../util/uniq.ts'
 import generateUUID from '../../../../util/uuid.ts'
 import { route } from '../../../_route.ts'
+import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../../../shared/workflow.ts'
 
 const INSECT_BITE = '(clinical_finding (snomed_concept "Insect bite - wound" "disorder"))'
 const DIZZINESS = '(clinical_finding (snomed_concept "Dizziness" "finding"))'
 const SUDDEN_ONSET_ITCHING = '(clinical_finding (snomed_concept "Itching" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))'
 const EXPOSURE_TO_PEANUT = '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Peanut" "substance"))'
 const NO_COUGH = '(clinical_finding (snomed_concept "Cough" "finding") (snomed_concept "No" "qualifier value"))'
-const CHECK_FOR_ANAPHYLAXIS = 'Check for Anaphylaxis'
+const CHECK_FOR_ANAPHYLAXIS = 'Check for anaphylaxis'
 const POSSIBLE_ANAPHYLAXIS = '(diagnosis (snomed_concept "Anaphylaxis" "disorder") possible)'
 const PROBABLE_ANAPHYLAXIS = '(diagnosis (snomed_concept "Anaphylaxis" "disorder") probable)'
 const IMPROBABLE_ANAPHYLAXIS = '(diagnosis (snomed_concept "Anaphylaxis" "disorder") improbable)'
@@ -36,7 +38,7 @@ type Setup = Awaited<ReturnType<typeof setupTriageNewPatient>>
 
 /*
   Insect bite and dizziness together make anaphylaxis a possible diagnosis, which is what
-  prompts the "Check for Anaphylaxis" task. Both are recorded on the warning signs page, so
+  prompts the "Check for anaphylaxis" task. Both are recorded on the warning signs page, so
   the panel would list the remaining check_for findings of that task as unchecked.
 */
 async function setupWithPossibleAnaphylaxis() {
@@ -91,7 +93,7 @@ async function postNoneOfTheAboveOk(
   setup: Setup,
   body: { task_description: string; s_expressions: string },
   opts: { referer: string },
-): Promise<{ success: true; records: { id: string; s_expression: string }[] }> {
+): Promise<NoneOfTheAboveFindingsResponse> {
   const response = await postNoneOfTheAbove(setup, body, opts)
   const json = await response.json()
   assertEquals(response.status, 200, JSON.stringify(json))
@@ -227,6 +229,27 @@ describeParallel('/app/organizations/[organization_id]/patients/[patient_id]/ope
       },
     )
 
+    // The additional tasks page shows its check_for tasks before anything has been recorded on it
+    itParallel('records them from the additional tasks page before that step has a procedure, under a new one for the step', async () => {
+      const setup = await setupWithPossibleAnaphylaxis()
+      const { patient_id, patient_encounter_id, triageRoute } = setup
+      await events.allProcessedForEncounter(db, { patient_encounter_id })
+
+      const { records } = await postNoneOfTheAboveOk(
+        setup,
+        { task_description: CHECK_FOR_ANAPHYLAXIS, s_expressions: asLispArray(uncheckedAnaphylaxisSExpressions()) },
+        { referer: `${route}${triageRoute('additional_tasks_and_investigations')}` },
+      )
+
+      assert(records.length)
+      const record_ids = new Set(records.map((record) => record.id))
+      const recorded = (await patient_findings.findAll(db, { patient_id, include_negative: true })).filter((finding) => record_ids.has(finding.id))
+      assertEquals(
+        uniq(recorded.map((finding) => finding.as_part_of_procedure?.specific_snomed_concept_id)),
+        [WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.additional_tasks_and_investigations.snomed_concept_id],
+      )
+    })
+
     itParallel('marks the task done and dispatches FindingsAdded naming it, whose diagnosis rules downgrade the possible diagnosis to improbable', async () => {
       const setup = await setupWithPossibleAnaphylaxis()
       const { patient_id, patient_encounter_id } = setup
@@ -300,6 +323,18 @@ describeParallel('/app/organizations/[organization_id]/patients/[patient_id]/ope
         { referer },
       )
       assertEquals(second.records, [])
+      // Each finding it skipped is named with the record already answering it, so the page can show that record
+      const insect_bite_record = (await patient_findings.findAll(db, { patient_id })).find((finding) =>
+        finding.specific_snomed_concept_name === 'Insect bite - wound'
+      )
+      assert(insect_bite_record)
+      assertEquals(
+        sortBy(second.already_recorded, (record) => record.s_expression),
+        sortBy([
+          ...first.records.map(({ id, s_expression }) => ({ id, s_expression, existence: 'No' })),
+          { id: insect_bite_record.id, s_expression: normalForm(INSECT_BITE), existence: 'Yes' },
+        ], (record) => record.s_expression),
+      )
 
       const first_record_ids = new Set(first.records.map((record) => record.id))
       const all_findings = await patient_findings.findAll(db, { patient_id, include_negative: true })

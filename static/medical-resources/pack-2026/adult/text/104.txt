@@ -1,0 +1,60 @@
+                                                                                                                                                                                                                                                                104
+
+                                                     Arrange chest x-ray and doctor review. Doctor to review chest x-ray and compare with previous chest x-ray if available.
+                                                                                                  Findings suggestive of TB:
+
+
+
+
+                                                                 Lung                                                                         Intrathoracic
+               Upper lobe cavitation                                                                Pleural effusion                                                                Miliary TB                          Pericardial effusion
+                                                              opacification                                                                lymphadenopathy
+
+
+                                         Chest x-ray suggests TB                                                             Chest x-ray abnormalities not                                                 Chest x-ray normal
+                                                                                                                                   suggestive of TB
+       • If bilateral pleural effusions or pericardial effusion, refer same day.                                                                                                      • If TB symptoms, look for extrapulmonary TB:
+       • If unilateral pleural effusion: aspirate fluid and send 2 samples:                                                          Discuss/refer.                                     - If abdominal pain, swelling or diarrhoea, refer for
+         - Request TB NAAT, smear, culture, ADA and cell count.                                                                                                                            abdominal ultrasound.
+         - Ensure specimen type, site and patient details clearly indicated on request form.                                                                                            - If headache, refer for CT scan/lumbar puncture.
+         - If pus on aspiration, refer same day.                                                                                                                                        - If back pain, arrange spinal x-ray or refer.
+       • If treated for TB in last 2 years, discuss with TB expert/helpline  200.                                                                                                      - If lymph node ≥ 2cm, aspirate  42.
+       • If not treated for TB in last 2 years:                                                                                                                                       • If no TB symptoms, active TB disease unlikely:
+         - Diagnose TB on chest x-ray and start DS-TB treatment 106.                                                                                                                   - Assess for TPT if HIV or close TB contact1  100.
+         - If drug-resistant TB contact, discuss with TB expert/helpline instead  200.                                                                                                 - Advise to return if TB symptoms develop.
+
+
+
+
+                                                                                 Review TB culture and DST results every 1-2 weeks until results confirmed:
+
+                                            Culture positive for mycobacterium tuberculosis (MTB)                                                               Culture negative for MTB                        Culture positive for mycobacterium
+                                                                                                                                                                                                               other than tuberculosis (MOTT) or non-
+             No resistance to                                                                                                                                                                                    tuberculous mycobacterium (NTM)
+                                                                  Resistant to INH                                      Resistant to rifampicin              • If TB treatment already
+           rifampicin and INH                                                                                                                                  started based on TB
+                                                                                                                                                               symptoms and/or chest                             Refer to doctor to discuss with TB
+                                                       Check fluoroquinolone (FLQ) result:                              Diagnose RR-TB: start
+       Diagnose DS-TB: start                                                                                                                                   x-ray findings, continue TB                            expert/helpline  200.
+                                               • If no resistance to FLQ, diagnose INH-                                  treatment if not yet
+        treatment if not yet                                                                                                                                   treatment.
+                                                 resistant TB: start treatment if not yet                                   started 111.
+           started 106.                                                                                                                                     • If TB treatment was deferred,
+                                                 started 107.
+                                                                                                                                                               TB unlikely. Do not start TB
+                                               • If FLQ resistant, refer to DR-TB treatment
+                                                                                                                                                               treatment and reassure the
+                                                 initiation site or consult PCAC/NCAC  200.
+                                                                                                                                                               patient. Advise patient to
+                                                                                                                                                               return if symptoms recur.
+
+
+   1
+    A TB contact refers to any person who shared an enclosed space (at school, socially, or in a household setting), for ≥ 1 night or for frequent/extended daytime periods, with an adult/adolescent with pulmonary TB ("index patient"), during the 3-month
+   period before the index patient started their TB treatment.
+
+
+CONTENTS            CONTENTS                                                                                                   CHRONIC        CARDIOMETABOLIC                                                                     MUSCULOSKELETAL
+SYMPTOMS             CHRONIC           EMERGENCIES               TB                   HIV           HEPATITIS B (HBV)        RESPIRATORY        CONDITIONS          MENTAL HEALTH           EPILEPSY         WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                                  DISEASE
+

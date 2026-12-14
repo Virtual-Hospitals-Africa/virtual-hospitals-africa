@@ -1,0 +1,56 @@
+                                                                                                                                                                                                                                                                183
+
+       Assess            When to assess                                              Note
+       Syphilis          If not done during labour/delivery                          Ideally, use rapid fingerprick test, as result immediately available. If HIV negative or unknown, use a dual HIV syphilis rapid test, if available.
+       HIV test in       • At delivery (if not done/repeated)                        • Test for HIV  124. If test negative, consider need for PrEP  119.
+       patient           • If breastfeeding: at 10 weeks, 6 months, then             • If HIV positive, give routine HIV care and start ART same day  126. Test baby for HIV same day and if breastfeeding, give infant prophylaxis  177.
+                           3 monthly
+       Viral load (VL)   • At delivery                                               • Follow up results of VL done at delivery at the 3-6 day postnatal visit. If VL not done at delivery, do at this visit.
+       if HIV positive   • 6 months after delivery                                   • If VL < 50, continue ART and give routine HIV care  126.
+                                                                                                                                                                                                       Note: fill 'C#POSTNATAL' on blood request
+                         • If breastfeeding: 6 monthly                               • If VL ≥ 50, manage unsuppressed VL  184.                                                                         form code field so that VL not rejected.
+       HIV test in       • HIV-exposed: birth, 10 weeks, 6 months,                   • If patient diagnosed with HIV while breastfeeding or baby unwell, do HIV test same day.
+       baby                18 months, 6 weeks after breastfeeding stopped            • If baby < 18 months old, use HIV PCR as initial test. If positive, start ART and confirm result with second HIV PCR (or HIV viral load).
+                         • HIV-unexposed: 18 months                                  • If baby 18-24 months old, use rapid HIV test as initial test. If positive, confirm with HIV PCR test before starting ART.
+                         • At any time if baby unwell                                • If baby ≥ 24 months old, test as for adults  124.
+       Haemoglobin       6 weeks                                                     Give iron according to Hb (see below). If Hb < 10: repeat monthly until Hb reaches 10. If no improvement 1 month after starting treatment, discuss/refer.
+       Cervical          From 6 weeks                                                • If HIV negative, start screening at 25 years. Repeat every 10 years if HPV DNA test stays negative. Stop screening at 55 years  70.
+       screen                                                                        • If HIV positive, start screening at 25 years, regardless of when ART was started. Repeat every 5 years if HPV DNA test stays negative. Continue for as
+                                                                                       long as patient remains in HIV care  70.
+       Rhesus (Rh)       If patient rhesus negative: 6 hour and 6 day visit          If baby rhesus positive/unknown, give patient single dose anti-D immunoglobulin 100mcg IM, preferably within 72 hours, up to 7 days after delivery.
+
+                                                                                                                                                                                                                                                    59
+                                                                                                       Advise the postnatal patient
+          • Encourage patient to become active soon after delivery, rest frequently and eat well. Advise to keep perineum clean and to change pads 4-6 hourly.
+          • Advise to return urgently if heavy bleeding, foul-smelling vaginal discharge, red/oozing wound, fever, dizziness, severe headache or abdominal pain, blurred vision, calf pain or baby unwell.
+          • Refer to infant feeding support group and give feeding advice:
+            - Regardless of HIV status, encourage exclusive breastfeeding for 6 months: baby gets only breast milk (no formula/water/cereal) and if HIV-exposed, infant prophylaxis.
+            - Advise to only introduce food from 6 months of age while continuing with feeding choice. Advise the working patient to consider expressing breast milk for baby while away.
+            - Regardless of HIV status, continue to breastfeed until 2 years of age. If HIV positive, ensure viral suppression on ART. If HIV negative, advise 3-monthly HIV tests.
+            - If patient chooses to formula feed, check that she is able mix it correctly, afford it long-term, has access to clean boiled water, and that it will be acceptable (i.e. no disclosure issues).
+          • Discuss family planning and importance of spacing children. Advise to use reliable contraception and condoms as soon after delivery as possible.
+          • Explain that the first 1000 days of a child's life are vital to development. Encourage parents to respond when baby cries and to hold, talk/sing and make eye contact with baby to help with bonding and
+            development. If patient finds this difficult, encourage her to return more frequently and refer to support group, if available.
+
+
+                                                                                                    Treat the postnatal patient
+          • Give iron1 according to Hb:
+            - If Hb ≥ 10, give ferrous sulphate compound BPC 170mg daily or ferrous fumarate 200mg daily for 6 weeks after delivery.
+               • If daily iron not tolerated2, give instead ferrous sulphate compound BPC 340mg once weekly with food or ferrous fumarate 400mg once weekly with food for 6 weeks.
+            - If Hb < 10, give ferrous sulphate compound BPC 170mg 12 hourly with food or ferrous fumarate 200mg 12 hourly with food. Continue for 3 months after Hb reaches 10.
+          • If pain after delivery, give paracetamol 500mg-1g 4-6 hourly (up to 4g in 24 hours) and ibuprofen3 400mg 8 hourly with/after food for up to 5 days.
+          • If HIV positive patient not on ART, start ART same day  128, especially if breastfeeding. If HIV negative: assess eligibility for HIV pre-exposure prophylaxis (PrEP)  119.
+
+
+                                                                             • Treat the HIV-exposed baby 186.
+                                                                             • Routinely review patient and baby 6 hours, 6 days, and 6 weeks after delivery.
+
+   1
+    Avoid taking iron within 4 hours of taking methyldopa and within 2 hours of milk and tea. If on dolutegravir and taking at same time as iron, take with food. 2Abdominal pain, nausea, vomiting, constipation. 3Avoid ibuprofen if pre-eclampsia, peptic
+   ulcer, asthma, hypertension, heart failure, kidney disease.
+
+
+CONTENTS              CONTENTS                                                                                                CHRONIC         CARDIOMETABOLIC                                                                     MUSCULOSKELETAL
+SYMPTOMS               CHRONIC         EMERGENCIES                TB                  HIV            HEPATITIS B (HBV)      RESPIRATORY         CONDITIONS          MENTAL HEALTH            EPILEPSY         WOMEN'S HEALTH         DISORDERS          PALLIATIVE CARE
+                     CONDITIONS                                                                                               DISEASE
+

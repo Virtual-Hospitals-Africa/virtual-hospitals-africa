@@ -38,6 +38,8 @@ export type FamilyType =
   | 'Polygamous/Compound'
   | 'Single Parent'
 
+export type FindingOrConditionHistory = 'active' | 'ever' | 'this_encounter'
+
 export type Generated<T> = T extends ColumnType<infer S, infer I, infer U> ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>
 
@@ -358,11 +360,18 @@ export interface Devices {
 export interface DueTo {
   age_determinations: ArrayType<AgeDetermination>
   created_at: Generated<Timestamp>
-  history: boolean
+  history: FindingOrConditionHistory
   id: Generated<string>
+  negative: boolean
   qualifiers: Generated<string[]>
   s_expression: string
   updated_at: Generated<Timestamp>
+}
+
+export interface DueToConditions {
+  id: string
+  possible: boolean
+  specific_snomed_concept_id: Int8
 }
 
 export interface DueToEventTimeComparisons {
@@ -375,6 +384,8 @@ export interface DueToEventTimeComparisons {
 }
 
 export interface DueToFindings {
+  excluding_root_snomed_concept_id: Int8 | null
+  excluding_specific_snomed_concept_id: Int8 | null
   id: string
   is_somehow_qualified: boolean
   root_snomed_concept_id: Int8 | null
@@ -1100,6 +1111,7 @@ export interface PatientEvaluations {
   evaluates_record_id: string | null
   id: string
   procedure_id: string | null
+  rule_id: string | null
 }
 
 export interface PatientEvaluationScores {
@@ -1353,7 +1365,6 @@ export interface PatientSymptoms {
 export interface PatientTriageLevel {
   created_at: Generated<Timestamp>
   id: string
-  system_priority_evaluation_id: string | null
   target_treatment_time: Timestamp | null
 }
 
@@ -1938,6 +1949,7 @@ export interface DB {
   device_capabilities: DeviceCapabilities
   devices: Devices
   due_to: DueTo
+  due_to_conditions: DueToConditions
   due_to_event_time_comparisons: DueToEventTimeComparisons
   due_to_finding_sites: DueToFindingSites
   due_to_findings: DueToFindings

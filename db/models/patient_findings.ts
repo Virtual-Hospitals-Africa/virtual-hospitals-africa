@@ -5,7 +5,8 @@ import { baseInsertMany, patient_records, PatientRecordsSearch } from './patient
 import { sql } from 'kysely'
 import { base, QueryResult } from './_base.ts'
 
-import { maybeSnomedConceptBase, snomedConceptBase } from './s_expression.ts'
+import { buildExpression, maybeSnomedConceptBase, snomedConceptBase } from './s_expression.ts'
+import { markSuperseded } from './patient_records_base.ts'
 import { Priority, PRIORITY_SNOMED_CODES, TARGET_TIME_TO_TREATMENT_MINUTES } from '../../shared/priorities.ts'
 import { tews_component } from '../../util/validators.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
@@ -31,10 +32,13 @@ import compact from '../../util/compact.ts'
 import { assert } from 'std/assert/assert.ts'
 
 import { SNOMED_CONCEPT_IDS_TO_WORKFLOW_NAMES } from '../../shared/workflow.ts'
-import { FINDING_MATCH_TYPES, MEASUREMENT_MATCH_TYPES, withTaggingOfInsertedRecords } from './due_to.ts'
 import { patient_procedures } from './patient_procedures.ts'
 import { pMap } from '../../util/inParallel.ts'
+import { patient_record_satisfying_due_tos } from './patient_record_satisfying_due_tos.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
+import { SATS_2023_RULE_NAME } from '../../shared/sats.ts'
+import { assertOr409 } from '../../util/assertOr.ts'
+import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 
 export type PatientFindingsSearch = PatientRecordsSearch & {
   procedure_id?: string | IdSelection
@@ -50,13 +54,23 @@ type InsertCommon = {
   patient_encounter_employee_id: string
 }
 
+export type PriorityToInsert =
+  & { level: Priority }
+  & (
+    {
+      by_system: false
+      rule_id?: never
+    } | {
+      // A priority set by the system is attributed to the rule that set it
+      by_system: true
+      rule_id: string
+    }
+  )
+
 export type FindingNodeToInsert = InsertableFindingBase & {
   // Callers may supply the record id, as when the frontend generates it ahead of time
   id?: string
-  priority?: Maybe<{
-    level: Priority
-    by_system: boolean
-  }>
+  priority?: Maybe<PriorityToInsert>
   score?: {
     value: number | null
     evaluation_snomed_concept_id: string
@@ -64,10 +78,7 @@ export type FindingNodeToInsert = InsertableFindingBase & {
 }
 
 export type MeasurementToInsert = MeasurementComparison & {
-  priority?: Maybe<{
-    level: Priority
-    by_system: boolean
-  }>
+  priority?: Maybe<PriorityToInsert>
   score?: number | null
 }
 
@@ -91,6 +102,8 @@ type InsertProcedureCommon = InsertCommon & {
 }
 
 type InsertNegativeInput = InsertProcedureCommon & {
+  // Which (no X) due_tos apply, for tagging
+  patient_age_determination: AgeDetermination
   findings: Array<NegativeFindingToInsert | string>
 }
 
@@ -296,6 +309,7 @@ function insertSansDueTo(
         id: triage_level_evaluation_id,
         employment_id: priority.by_system ? null : employment_id,
         by_system: priority.by_system,
+        rule_id: priority.rule_id,
         procedure_id,
       })
 
@@ -341,6 +355,8 @@ function insertSansDueTo(
           evaluates_record_id: record_id,
           employment_id: null,
           by_system: true,
+          // Scores are the SATS scores
+          rule_id: SATS_2023_RULE_NAME,
           procedure_id,
         })
 
@@ -426,9 +442,9 @@ function insertSansDueTo(
         ),
     )
     /*
-      The CTEs below return what they insert, or an empty selection of the same shape, so the
-      due_to tagging can see the new rows: sibling CTEs share one snapshot, so RETURNING output is
-      the only view of them. Their names are the DueToInputCtes contract in due_to.ts.
+      The CTEs below return what they insert, or an empty selection of the same shape: sibling CTEs
+      share one snapshot, so RETURNING output is the only view of them within the statement. The
+      due_to tagging does not need them (it runs after the statement, in afterInsert).
     */
     .with(
       'inserting_patient_measurements',
@@ -607,9 +623,86 @@ export const patient_findings = base({
     return formatRecord(finding)
   },
   /*
-    Inserts negative findings (value No) in one statement. None can satisfy a due_to, so
-    no due_to matching is in the statement: that matching cannot know the candidate set is empty,
-    and costs as if it were not. Throws on a finding that is positive or carries a priority or score.
+    The nurse says the record `record_id` is no longer present. `s_expression` is that record as the
+    page showed it, a finding recorded Yes or a diagnosis, so nothing is read to know what it was.
+    The record has to be a still-valid record of this patient matching it, by live evaluation, else
+    409, before anything is written.
+
+    A finding's No is recorded in this encounter and the record marked RESOLVED with the No as the
+    marker's evidence, so marking the No in error brings it back. With it resolved the No may now
+    satisfy (no (active (condition X))), which it could not when it was tagged, so it is tagged again.
+
+    A diagnosis has no No: it still stands as the diagnosis made then, and is only marked RESOLVED,
+    under the procedure for the step the nurse is on. Brief history, the one page resolving
+    diagnoses, records the condition's No itself when submitted.
+  */
+  async recordResolved(
+    trx: TrxOrDbOrQueryCreator,
+    { s_expression, record_id, ...insert }: InsertProcedureCommon & {
+      patient_age_determination: AgeDetermination
+      s_expression: InsertableFindingBase | Lang['diagnosis']
+      record_id: string
+    },
+  ): Promise<InsertResult> {
+    const { patient_id, patient_encounter_id, patient_age_determination, employment_id, procedure } = insert
+    const is_diagnosis = s_expression.atom === 'diagnosis'
+    if (!is_diagnosis) {
+      assertEquals(s_expression.existence, 'Yes', 'recordResolved takes the finding recorded present, as it was recorded')
+    }
+
+    const record_being_resolved = await buildExpression(
+      trx,
+      { patient_id, patient_encounter_id, record_id },
+      is_diagnosis ? s_expression : { ...s_expression, history: 'ever' },
+    ).executeTakeFirst()
+    assertOr409(record_being_resolved, `${record_id} is not a still-valid ${inverseSExpression(s_expression)} of this patient`)
+
+    if (is_diagnosis) {
+      const { procedure_id } = await patient_procedures.ensureForWorkflowStep(trx, { patient_id, patient_encounter_id, employment_id, procedure })
+      await markSuperseded(trx, {
+        patient_id,
+        patient_encounter_id,
+        author: { by_system: false, employment_id, procedure_id },
+        marker: 'RESOLVED',
+        superseded: [{ record_id }],
+      })
+      return { procedure_id, records: [] }
+    }
+
+    const result = await patient_findings.insertManyNegative(trx, {
+      ...insert,
+      findings: [{
+        ...s_expression,
+        existence: 'No',
+        value_snomed_concept: { atom: 'snomed_concept', name: NO_QUALIFIER.name, category: NO_QUALIFIER.category },
+      }],
+    })
+
+    const [no] = result.records
+    const author = { by_system: false as const, employment_id, procedure_id: result.procedure_id }
+    await markSuperseded(trx, {
+      patient_id,
+      patient_encounter_id,
+      author,
+      marker: 'RESOLVED',
+      superseded: [{ record_id, by_record_id: no.id }],
+    })
+    await patient_record_satisfying_due_tos.tagAgain(trx, {
+      patient_id,
+      patient_encounter_id,
+      patient_age_determination,
+      existence: 'No',
+      author,
+      record_ids: [no.id],
+    })
+
+    return result
+  },
+
+  /*
+    Inserts negative findings (value No) in one statement, then runs the after-insert step on them
+    (patient_record_satisfying_due_tos.afterInsert), which tags them with the (no X) due_tos they
+    satisfy. Throws on a finding that is positive or carries a priority or score.
   */
   async insertManyNegative(
     trx: TrxOrDbOrQueryCreator,
@@ -642,14 +735,24 @@ export const patient_findings = base({
     })
 
     const query = insertSansDueTo(trx, { ...common, findings_to_insert, measurements_to_insert: [] })
-    return await selectInsertResult(query, findings_to_insert)
+    const result = await selectInsertResult(query, findings_to_insert)
+
+    await patient_record_satisfying_due_tos.afterInsert(trx, {
+      patient_id: common.patient_id,
+      patient_encounter_id: common.patient_encounter_id,
+      patient_age_determination: common.patient_age_determination,
+      existence: 'No',
+      author: { by_system: false, employment_id: common.employment_id, procedure_id: result.procedure_id },
+      record_ids: result.records.map((record) => record.id),
+    })
+
+    return result
   },
 
   /*
-    Inserts one positive finding, tagging it with the due_tos it satisfies in the same statement.
-    One at a time because a positive finding is matched against every due_to: the cost grows with
-    the number of candidates in the statement, and nothing is gained by batching, since a record
-    only ever matches a due_to through itself and its own qualifiers and attributes.
+    Inserts one positive finding, then runs the after-insert step on it
+    (patient_record_satisfying_due_tos.afterInsert), which tags it with the due_tos live
+    evaluation says it satisfies.
   */
   async insertOnePositive(
     trx: TrxOrDbOrQueryCreator,
@@ -663,13 +766,21 @@ export const patient_findings = base({
     }
 
     const query = insertSansDueTo(trx, { ...common, findings_to_insert: [prepared], measurements_to_insert: [] })
-    return await selectInsertResult(
-      withTaggingOfInsertedRecords(query, { patient_age_determination, match_types: FINDING_MATCH_TYPES }),
-      [prepared],
-    )
+    const result = await selectInsertResult(query, [prepared])
+
+    await patient_record_satisfying_due_tos.afterInsert(trx, {
+      patient_id: common.patient_id,
+      patient_encounter_id: common.patient_encounter_id,
+      patient_age_determination,
+      existence: 'Yes',
+      author: { by_system: false, employment_id: common.employment_id, procedure_id: result.procedure_id },
+      record_ids: result.records.map((record) => record.id),
+    })
+
+    return result
   },
 
-  // Inserts measurements, tagging them with the due_tos they satisfy in the same statement
+  // Inserts measurements, then runs the after-insert step on them, as insertOnePositive does
   async insertMeasurements(
     trx: TrxOrDbOrQueryCreator,
     { measurements, patient_age_determination, ...common }: InsertMeasurementsInput,
@@ -680,16 +791,25 @@ export const patient_findings = base({
     const measurements_to_insert = measurements.map((measurement) => prepareMeasurement(common, measurement))
 
     const query = insertSansDueTo(trx, { ...common, findings_to_insert: [], measurements_to_insert })
-    return await selectInsertResult(
-      withTaggingOfInsertedRecords(query, { patient_age_determination, match_types: MEASUREMENT_MATCH_TYPES }),
-      measurements_to_insert,
-    )
+    const result = await selectInsertResult(query, measurements_to_insert)
+
+    await patient_record_satisfying_due_tos.afterInsert(trx, {
+      patient_id: common.patient_id,
+      patient_encounter_id: common.patient_encounter_id,
+      patient_age_determination,
+      existence: 'Yes',
+      author: { by_system: false, employment_id: common.employment_id, procedure_id: result.procedure_id },
+      record_ids: result.records.map((record) => record.id),
+    })
+
+    return result
   },
 
   /*
     Inserts any mix of findings and measurements by dispatching to insertManyNegative (one
     statement for every negative finding), insertMeasurements (one statement) and
-    insertOnePositive (one statement per positive finding), then merges the results.
+    insertOnePositive (one statement per positive finding), then merges the results. The negative
+    findings are inserted before the rest, so a positive finding in the same call is the later answer.
 
     Prefer calling the precise method when the kind of record is known up front: a large batch
     of positive findings here silently becomes one statement per finding.
@@ -732,8 +852,9 @@ export const patient_findings = base({
       : null
     const insert_with = { ...common, procedure: shared ?? procedure }
 
-    const [negative_result, measurements_result, positive_results] = await Promise.all([
-      negatives.length ? patient_findings.insertManyNegative(trx, { ...insert_with, findings: negatives }) : null,
+    // The Nos go in first, so a Yes in the same submission contradicts them (and marks them OBSOLETE)
+    const negative_result = negatives.length ? await patient_findings.insertManyNegative(trx, { ...insert_with, findings: negatives }) : null
+    const [measurements_result, positive_results] = await Promise.all([
       measurements.length ? patient_findings.insertMeasurements(trx, { ...insert_with, measurements }) : null,
       pMap(positives, (finding) => patient_findings.insertOnePositive(trx, { ...insert_with, finding })),
     ])

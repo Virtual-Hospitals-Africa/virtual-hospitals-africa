@@ -1,0 +1,57 @@
+                                                                                                                                                                                                                                                                            16
+
+
+                                                                                                  THE EMERGENCY PATIENT
+                                                                                                      Give urgent attention to the emergency patient
+                                                                                                 Does the patient respond to voice or physical stimulation?
+
+              Yes                                                                                                                              No
+
+                                                                                               • Call for help and an automated external defibrillator (AED) or defibrillator.
+                                                                                               • Feel for carotid pulse for maximum of 10 seconds.
+
+                                                                                                                      Pulse felt                                                                                                  No pulse felt or unsure
+
+                                                                                                                 Check breathing                                                                                                       Start CPR1 17.
+
+                                      Breathing well                                                                  Gasping or not breathing
+                                                                                   • Check airway clear.
+                                                                                   • Give 1 breath with bag-valve-mask attached to 100% oxygen at 10-15L/min, every 6 seconds.
+                                                                                   • Recheck pulse every 2 minutes. If no pulse, start CPR1 17.
+
+                                                                                   Assess and manage airway, breathing, circulation and level of consciousness
+
+                          Airway                                         Breathing                                               Circulation                                                    Level of consciousness
+           • If airway obstructed (snoring,            • If difficulty breathing or oxygen                     • Establish IV access.                                       • Assess Glasgow Coma Score (GCS):
+             gurgling, noisy breathing),                 saturation < 94%, give face mask                      • If pulse < 50 and unstable (BP < 90/60,
+             open with head-tilt and chin-               oxygen to maintain saturation ≥ 94%.                    decreased consciousness, chest pain                         Best motor response              Best verbal response         Eye opening
+             lift. If neck injury suspected,           • If respiratory rate < 9 or blue lips/                   or acute heart failure3): give atropine                    6 Obeys commands                 5 Orientated                 4 Spontaneous
+             use jaw-thrust2 instead,                    tongue, connect bag-valve-mask                          0.5mg IV. Repeat every 3 minutes, up to                     5 Localises to pain              4 Confused                   3 To voice
+             keeping neck stable.                        to oxygen and slowly deliver each                       a total of 3mg.                                             4 Withdraws from pain            3 Inappropriate              2 To pain
+           • Remove foreign bodies from                  breath with the patient.                              • If shock3/SBP < 80, pulse ≥ 100 or heavy                    3 Abnormal flexion to              words                      1 None
+             mouth and suction fluids.                 • Intubate if using bag-valve-mask                        bleeding, give sodium chloride 0.9%                          pain                           2 Incomprehensible
+           • If unconscious, insert                      and still difficulty breathing, oxygen                  1L IV rapidly, repeat until SBP > 80. If                    2 Extends to pain                  sounds
+             oropharyngeal airway.                       saturation < 94% or blue lips/tongue.                   known heart problem or severe infection                     1 None                           1 None
+             If patient resists, gags or               • If sudden breathlessness, more                          suspected, give instead sodium
+             vomits, use lubricated                      resonant/decreased breath sounds/                       chloride 0.9% 500mL IV over 30 minutes,
+                                                                                                                                                                            • Add scores to give a single score out of 15:
+             nasopharyngeal airway                       pain on 1 side, deviated trachea,                       repeat until SBP > 80. Continue 1L 6
+                                                                                                                                                                              - If GCS ≤ 8, intubate patient.
+             instead.                                    tension pneumothorax likely:                            hourly. Stop if breathing worsens.
+           • Intubate if unable to                       - Insert large bore cannula above the                 • Stop bleeding: apply pressure and
+             maintain airway with oro- or                  6th rib, anterior axillary line.                      elevate limb. If bleeding still severe,
+             nasopharyngeal airway.                      - Arrange urgent chest tube.                            apply tourniquet above injury.
+        Manage further and refer urgently:
+        • While awaiting transport, continue to assess and manage airway, breathing, circulation and level of consciousness.
+        • If decreased consciousness or vomiting, place in left lateral lying (recovery) position.
+        • If decreased consciousness 18, if injured 30, if seizures/just had a seizure 20, if burns 31, if bite/sting 29, if fever 38, if rash 82, if anaphylaxis 28.
+        • If other symptom, manage as on symptom page.
+   1
+    If the patient has a life-limiting illness, consider whether or not to proceed. If CPR not needed in the palliative care patient, address the dying patient's needs 193. 2Lift chin forward with fingers under bony tips of jaw. 3Leg swelling, difficulty
+   breathing which worsens on lying down/with effort. 3If SBP < 80, pulse ≥ 100, respiratory rate > 30, confusion/restlessness, weakness, shock likely.
+
+
+CONTENTS             CONTENTS                                                                                                     CHRONIC           CARDIOMETABOLIC                                                                       MUSCULOSKELETAL
+SYMPTOMS              CHRONIC            EMERGENCIES                TB                   HIV            HEPATITIS B (HBV)       RESPIRATORY           CONDITIONS          MENTAL HEALTH            EPILEPSY          WOMEN'S HEALTH          DISORDERS            PALLIATIVE CARE
+                    CONDITIONS                                                                                                    DISEASE
+

@@ -1,0 +1,50 @@
+                                                                                                                                                                                                                                                                        107
+
+
+                                                                                     INH-RESISTANT TB: ROUTINE CARE
+                                                                                                    Assess the patient with INH-resistant TB
+                                       At diagnosis, notify1. Also register the patient in the TB register (EDRWeb) once treatment started. Update register at every visit and upon discharge from care.
+       Assess                      When to assess                             Note
+       Symptoms                    Every visit                                • If respiratory rate ≥ 30, breathless at rest or while talking, prominent use of breathing muscles, drowsy/confused, coughs up ≥ 1 tablespoon fresh blood, neck
+                                                                                stiffness, persistent vomiting or new weakness of arm/leg, give urgent attention 102.
+                                                                              • Expect gradual improvement on TB treatment. If symptoms worsen or do not get better, refer to doctor or hospital.
+       Adherence                   Every visit                                Request patient brings all medication to each visit. Check adherence on the TB card. If poor adherence  195. If interrupts TB treatment  110.
+       Side effects                Every visit                                Ask about side effects of treatment  109.
+       TB contacts                 At diagnosis                               Advise that all close TB contacts2 visit the clinic for TB screening/prevention. Ensure CHW does a home visit to screen and test TB contacts.
+       Family planning             Every visit                                • Check for pregnancy3  174. If not pregnant, advise to avoid pregnancy and assess contraceptive needs  170. If pregnant, give routine care  175.
+                                                                              • Avoid oral contraceptive and subdermal implant on TB treatment, use instead injectable or IUD plus condoms. No need to change interval between
+                                                                                injectable. If subdermal implant in place, advise additional non-hormonal method (IUD or condoms) until 4 weeks after completing TB treatment.
+       Mental health               Every visit                                If stress, anxiety or low mood, assess and manage further  98.
+       Substance use               At diagnosis and if poor adherence         In the past year, has patient: drunk ≥ 4 drinks4/session, used illegal drugs or misused prescription/over-the-counter medications? If yes to any  165.
+       Palliative care             If deteriorating                           Assess need for palliative care  191.
+       Weight and BMI    5
+                                   Every visit                                If BMI < 18.5, refer for nutritional support. Expect weight gain on treatment and adjust TB treatment dose  108. If losing weight, refer to doctor/hospital
+                                                                              same week.
+       Chest x-ray                 If needed                                  Do at 2 months if pleural effusion. Do same day if deteriorates or coughs up ≥ 1 tablespoon of fresh blood.
+       Fingerprick glucose         At diagnosis                               If known diabetes, assess glucose control more often  145. If not known with diabetes, check glucose  19.
+       HIV                         If unknown status or recent exposure       Test for HIV  124. If HIV positive, give routine HIV care and start ART  126. If on dolutegravir or lopinavir/ritonavir, increase dose  109.
+       TB NAAT result              At diagnosis                               Register as Rifampicin sensitive, INH-resistant.
+       Sputum TB smear             • At baseline (start of treatment)         Register as smear/culture positive or negative.
+       and culture6                • Month 2 and 6
+                                                                              • If still culture positive at month 2, request phenotypic DST on that same positive specimen and continue treatment while waiting for results.
+                                                                              • If culture negative at month 2, continue treatment and repeat culture at month 6.
+                                                                              • If culture becomes positive after previous negative culture, request phenotypic DST on that same positive specimen.
+       Sputum DST                  • If month 2 culture positive              • If resistance to INH only confirmed: discuss with TB expert/helpline  200.
+                                   • If negative culture becomes              • If resistant to rifampicin: diagnose multidrug-resistant TB (MDR-TB) 111.
+                                     positive                                 • If resistant to fluoroquinolones, discuss with PCAC/NCAC 200.
+       Treatment outcome           At completion of TB treatment              • If two consecutive negative cultures on separate occasions at least 7 days apart, register as cured.
+                                                                              • If culture negative but does not meet criteria for cured, register as treatment completed.
+                                                                              • If month 6 culture positive, register as treatment failure.
+                                                                                                Advise and treat the patient with INH-resistant TB 108.
+
+   1
+    Notify via NMC App (download from NICD website/app store) or www.nicd.ac.za/nmc-overview/notification-process. 2A TB contact refers to any person who shared an enclosed space (at school, socially, or in a household setting), for ≥ 1 night or for
+   frequent/extended daytime periods, with an adult/adolescent with pulmonary TB ("index patient"), during the 3-month period before the index patient started their TB treatment. 3Check only if woman of child-bearing potential has missed period and
+   not on reliable contraception. 4One drink is 1 tot of spirits, or 1 small glass (125mL) of wine or 1 can/bottle (330mL) of beer. 5BMI = weight (kg) ÷ height (m) ÷ height (m). 6Make every effort to obtain sputum. If difficulty, try in early morning or arrange
+   for induced sputum.
+
+
+CONTENTS               CONTENTS                                                                                                  CHRONIC          CARDIOMETABOLIC                                                                       MUSCULOSKELETAL
+SYMPTOMS                CHRONIC            EMERGENCIES             TB                   HIV            HEPATITIS B (HBV)       RESPIRATORY          CONDITIONS           MENTAL HEALTH           EPILEPSY          WOMEN'S HEALTH          DISORDERS           PALLIATIVE CARE
+                      CONDITIONS                                                                                                 DISEASE
+

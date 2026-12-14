@@ -1,0 +1,55 @@
+                                                                                                                                                                                                                                                                  138
+
+
+                                                                                         ASTHMA AND COPD: DIAGNOSIS
+                                 Asthma and chronic obstructive pulmonary disease (COPD) both present with cough, wheeze, tight chest or difficulty breathing. Distinguish asthma from COPD:
+
+                                             Asthma likely if several of:                                                                                                         COPD likely if several of:
+            • Onset before 20 years of age                                                                                                                  • Onset after 40 years of age
+            • Associated hayfever, allergic conjunctivitis or eczema, other allergies                                                                       • Symptoms are persistent and worsen slowly over time
+            • Intermittent symptoms with normal breathing in between                                                                                        • Cough with sputum starts long before difficulty breathing
+            • Symptoms worse at night, early morning, with cold or stress                                                                                   • History of heavy smoking or heavy cannabis use
+            • Patient or family have a history of asthma                                                                                                    • Previous TB
+            • PEFR1 response to inhaled beta-agonist (e.g. salbutamol) improves ≥ 20% (see below).                                                          • Little response to inhaled beta-agonist (e.g. salbutamol)
+                                        Give routine asthma care  140.                                                                                                      Give routine COPD care  141.
+
+                                                             Doctor to confirm diagnosis. If doctor not available, treat as asthma 140 and refer to doctor within 1 month.
+
+
+
+        How to measure peak expiratory flow rate (PEFR)                                                                                             How to assess response to inhaled beta-agonist
+                                                                                                                                                    Calculate % PEFR response to inhaled beta-agonist to help diagnose asthma
+                                                                                                                                                    • Measure 'initial PEFR’. Use the highest reading of 3 results.
+                                                                                                                                                    • Give inhaled salbutamol 200mcg (2 puffs via a spacer) and wait for 15 minutes.
+                                                                                                                                                    • Repeat PEFR - this is the 'repeat PEFR'
+                                                                                                                                4                   • Calculate % PEFR response = (repeat PEFR – initial PEFR)
+                             1                                2                                  3                                                                                                                  x 100
+                                                                                                                                                                                               Initial PEFR
+        Move marker               • Stand up and take a full,                Breathe out as              • Read the result.                         • If % PEFR response is ≥ 20%, asthma likely.
+        to bottom of                deep breath.                             hard and as fast as         • Move marker back to
+        numbered scale.           • Hold breath and place                    possible (keeping             bottom and repeat
+                                    mouthpiece between teeth.                fingers clear of              twice. Use the highest
+                                  • Form a seal with lips.                   scale).                       of the 3 readings.
+
+
+
+        Using inhalers and spacers2
+        • If patient unable to use an inhaler correctly, add a spacer to increase drug delivery to lungs, especially if using inhaled corticosteroids. This may also reduce the risk of oral candida.
+        • Clean the spacer before first use and weekly: remove the canister and wash spacer with soapy water. Allow to drip dry. Avoid rinsing with water after each use.
+
+                                     Shake inhaler                                             Stand up and breathe                                           Press pump once                                            • Then take 6 breaths keeping
+                                     and insert into                                           out. Then form a                                               to release one                                               spacer in mouth.
+                                     spacer.                                                   seal with lips around                                          puff into spacer.                                          • Repeat step 3 and 4 for
+                                                                                               mouthpiece.                                                                                                                 each puff.
+                                                                                                                                                                                                                         • Rinse mouth after using
+                                                                                     2                                                                                                                                     inhaled corticosteroid.
+                             1                                                                                                                     3                                                           4
+   1
+    Peak expiratory flow rate. 2If no spacer available, explain how to use inhaler without spacer: take off cap and shake inhaler. Stand up and breathe out. Then form seal with lips around inhaler mouthpiece. Breathe in slowly. As breathing in, press pump
+   once and keep breathing in slowly. Close mouth and hold breath for 10 seconds. Breathe out. Repeat for each puff prescribed, resting for 60 seconds between puffs. Rinse mouth after usng inhaled corticosteroid.
+
+
+CONTENTS            CONTENTS                                                                                                   CHRONIC         CARDIOMETABOLIC                                                                      MUSCULOSKELETAL
+SYMPTOMS             CHRONIC            EMERGENCIES               TB                     HIV         HEPATITIS B (HBV)       RESPIRATORY         CONDITIONS           MENTAL HEALTH           EPILEPSY         WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                                  DISEASE
+

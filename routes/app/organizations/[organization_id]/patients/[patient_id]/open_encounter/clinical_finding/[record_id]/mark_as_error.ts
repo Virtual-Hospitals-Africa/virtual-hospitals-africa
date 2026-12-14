@@ -5,6 +5,7 @@ import { workflowStepFromReferer } from '../../../../../../../../../backend/work
 import type { OpenEncounterContext } from '../../../../../../../../../types.ts'
 import { patient_procedures } from '../../../../../../../../../db/models/patient_procedures.ts'
 import { markFindingEnteredInError } from '../../../../../../../../../db/models/patient_records_base.ts'
+import { rule_reconciliation } from '../../../../../../../../../db/models/rule_reconciliation.ts'
 import { events } from '../../../../../../../../../db/models/events.ts'
 import { workflowStepSnomedConcept } from '../../../../../../../../../shared/workflow.ts'
 import { assertOr400 } from '../../../../../../../../../util/assertOr.ts'
@@ -54,6 +55,13 @@ export const handler = postHandler(
       record_id,
     })
     assertOr400(marked, `No valid finding ${record_id} in this patient's open encounter`)
+
+    await rule_reconciliation.reconcileAfterRetraction(trx, {
+      patient_id,
+      patient_encounter_id,
+      patient_age_determination,
+      retracted_record_ids: [record_id],
+    })
 
     await events.insert(trx, {
       type: 'SingleFindingMarkedAsError',

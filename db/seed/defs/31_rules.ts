@@ -11,12 +11,14 @@ import { ALL_RULES, DueToEntry, DueToInsert, dueToInsert } from '../../../shared
 import { SYSTEM_DIAGNOSIS_RULES_PARSED } from '../../../shared/system_diagnosis_rules.ts'
 import { SYSTEM_PRIORITY_EVALUATIONS_PARSED } from '../../../shared/system_priority_evaluations.ts'
 import { Lang } from '../../../shared/s_expression_schemas.ts'
+import { SATS_2023_RULE_NAME } from '../../../shared/sats.ts'
 
 export default define([
   'rules',
   'due_to',
   'due_to_qualifiers',
   'due_to_findings',
+  'due_to_conditions',
   'due_to_finding_sites',
   'due_to_measurements',
   'due_to_event_time_comparisons',
@@ -51,6 +53,9 @@ export default define([
 
   const due_to_entries = [...due_to_map.values()]
   const due_to_findings = due_to_entries.filter((e): e is DueToEntry & { insert: Extract<DueToInsert, { type: 'finding' }> } => e.insert.type === 'finding')
+  const due_to_conditions = due_to_entries.filter((e): e is DueToEntry & { insert: Extract<DueToInsert, { type: 'condition' }> } =>
+    e.insert.type === 'condition'
+  )
   const due_to_finding_sites = due_to_entries.filter((e): e is DueToEntry & { insert: Extract<DueToInsert, { type: 'finding_site' }> } =>
     e.insert.type === 'finding_site'
   )
@@ -67,6 +72,7 @@ export default define([
       s_expression: e.s_expression,
       age_determinations: e.age_determinations,
       history: e.insert.history,
+      negative: e.insert.negative,
     })))
     .onConflict((oc) =>
       oc.column('s_expression').doUpdateSet({
@@ -80,29 +86,39 @@ export default define([
 
   /*
     Insert due_to_qualifiers: a row per qualifier and per attribute of each finding/evaluation
-    due_to. A (qualifier ...) node carries only a concept, so it stores (null, concept, null),
-    while an attribute stores its whole (root, specific, value) triple, with a null value when
-    the attribute's value is an event rather than a concept.
+    due_to, and of the finding an event time comparison is about. A (qualifier ...) node carries
+    only a concept, so it stores (null, concept, null), while an attribute stores its whole
+    (root, specific, value) triple, with a null value when the attribute's value is an event
+    rather than a concept.
 
-    Nested qualifiers are flattened. Like due_to_findings, this table is a candidate index, not
-    the whole predicate: anything is_somehow_qualified gets re-checked against its s_expression.
+    Together with the exclusion on due_to_findings, these tables hold the whole predicate of a
+    due_to, so a due_to is matched without reading its s_expression. That holds because no due_to
+    nests a qualifier inside another, or excludes more than one plain finding, which is asserted.
   */
-  function qualifierRows(due_to_id: string, qualifiers: Lang['qualifier'][]): InsertRows<'due_to_qualifiers'> {
-    return qualifiers.flatMap((qualifier) => [
-      {
+  function qualifierRows(due_to_id: string, s_expression: string, qualifiers: Lang['qualifier'][]): InsertRows<'due_to_qualifiers'> {
+    return qualifiers.map((qualifier) => {
+      assert(!qualifier.qualifiers.length, `A due_to cannot nest a qualifier inside another\n${s_expression}`)
+      return {
         due_to_id,
         root_snomed_concept_id: null,
         specific_snomed_concept_id: snomedConceptId(qualifier.specific_snomed_concept),
         value_snomed_concept_id: null,
-      },
-      ...qualifierRows(due_to_id, qualifier.qualifiers),
-    ])
+      }
+    })
   }
 
-  const due_to_qualifier_rows: InsertRows<'due_to_qualifiers'> = due_to_findings.flatMap((e) => {
+  // The one plain finding a due_to excludes, if any, which due_to_findings stores as two columns. dueToInsert asserts its shape.
+  function excludedFinding(s_expression: string, excluding: Lang['excluding'][]): Lang['finding'] | null {
+    if (!excluding.length) return null
+    const { finding } = excluding[0]
+    assert(finding.atom === 'finding', `A due_to can only exclude a finding\n${s_expression}`)
+    return finding
+  }
+
+  const due_to_qualifier_rows: InsertRows<'due_to_qualifiers'> = [...due_to_findings, ...due_to_event_time_comparisons].flatMap((e) => {
     const due_to_id = due_to_id_by_s_expression.get(e.s_expression)!
     return [
-      ...qualifierRows(due_to_id, e.insert.qualifiers),
+      ...qualifierRows(due_to_id, e.s_expression, e.insert.qualifiers),
       ...e.insert.attributes.map((attribute) => ({
         due_to_id,
         root_snomed_concept_id: snomedConceptId(attribute.root_snomed_concept),
@@ -124,19 +140,43 @@ export default define([
   // Insert due_to_findings
   if (due_to_findings.length) {
     await trx.insertInto('due_to_findings')
-      .values(due_to_findings.map((e) => ({
-        id: due_to_id_by_s_expression.get(e.s_expression)!,
-        root_snomed_concept_id: e.insert.root_snomed_concept ? snomedConceptId(e.insert.root_snomed_concept) : null,
-        specific_snomed_concept_id: snomedConceptId(e.insert.specific_snomed_concept),
-        value_snomed_concept_id: e.insert.value_snomed_concept ? snomedConceptId(e.insert.value_snomed_concept) : null,
-        is_somehow_qualified: e.insert.is_somehow_qualified,
-      })))
+      .values(due_to_findings.map((e) => {
+        const excluded = excludedFinding(e.s_expression, 'excluding' in e.insert ? e.insert.excluding : [])
+        return {
+          id: due_to_id_by_s_expression.get(e.s_expression)!,
+          root_snomed_concept_id: e.insert.root_snomed_concept ? snomedConceptId(e.insert.root_snomed_concept) : null,
+          specific_snomed_concept_id: snomedConceptId(e.insert.specific_snomed_concept),
+          value_snomed_concept_id: e.insert.value_snomed_concept ? snomedConceptId(e.insert.value_snomed_concept) : null,
+          is_somehow_qualified: e.insert.is_somehow_qualified,
+          excluding_root_snomed_concept_id: excluded?.root_snomed_concept ? snomedConceptId(excluded.root_snomed_concept) : null,
+          excluding_specific_snomed_concept_id: excluded ? snomedConceptId(excluded.specific_snomed_concept!) : null,
+        }
+      }))
       .onConflict((oc) =>
         oc.column('id').doUpdateSet({
           root_snomed_concept_id: (eb) => eb.ref('excluded.root_snomed_concept_id'),
           specific_snomed_concept_id: (eb) => eb.ref('excluded.specific_snomed_concept_id'),
           value_snomed_concept_id: (eb) => eb.ref('excluded.value_snomed_concept_id'),
           is_somehow_qualified: (eb) => eb.ref('excluded.is_somehow_qualified'),
+          excluding_root_snomed_concept_id: (eb) => eb.ref('excluded.excluding_root_snomed_concept_id'),
+          excluding_specific_snomed_concept_id: (eb) => eb.ref('excluded.excluding_specific_snomed_concept_id'),
+        })
+      )
+      .execute()
+  }
+
+  // Insert due_to_conditions
+  if (due_to_conditions.length) {
+    await trx.insertInto('due_to_conditions')
+      .values(due_to_conditions.map((e) => ({
+        id: due_to_id_by_s_expression.get(e.s_expression)!,
+        specific_snomed_concept_id: snomedConceptId(e.insert.specific_snomed_concept),
+        possible: e.insert.possible,
+      })))
+      .onConflict((oc) =>
+        oc.column('id').doUpdateSet({
+          specific_snomed_concept_id: (eb) => eb.ref('excluded.specific_snomed_concept_id'),
+          possible: (eb) => eb.ref('excluded.possible'),
         })
       )
       .execute()
@@ -202,6 +242,26 @@ export default define([
 
   // Step 3: Insert rules and their specific tables, then rule_due_to
   const rule_ids: string[] = []
+
+  // Evaluations made by SATS scoring rather than by a rule in ALL_RULES are attributed to this rule.
+  // It has no due_to, so it is never matched against records, and nothing reads due_to_s_expression.
+  rule_ids.push(SATS_2023_RULE_NAME)
+  await trx.insertInto('rules')
+    .values({
+      id: SATS_2023_RULE_NAME,
+      age_determinations: ['adult', 'older child', 'younger child'],
+      description: SATS_2023_RULE_NAME,
+      due_to_s_expression: '**unused**',
+    })
+    .onConflict((oc) =>
+      oc.column('id').doUpdateSet({
+        description: (eb) => eb.ref('excluded.description'),
+        age_determinations: (eb) => eb.ref('excluded.age_determinations'),
+        due_to_s_expression: (eb) => eb.ref('excluded.due_to_s_expression'),
+      })
+    )
+    .execute()
+
   const rule_due_to_rows: { rule_id: string; due_to_id: string; always_applies_if_present: boolean }[] = []
 
   for (const rule of TASKS) {

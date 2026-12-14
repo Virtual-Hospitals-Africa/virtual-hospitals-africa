@@ -5,19 +5,31 @@ import type { DB, Existence } from '../../db.d.ts'
 import isString from '../../util/isString.ts'
 import { isAtom, parseWithSchema } from '../../shared/s_expression.ts'
 import { deduplicate, isExpression } from '../helpers.ts'
-import { any_query_single, EventTimeComparison, Lang, QueryableSingleNode } from '../../shared/s_expression_schemas.ts'
+import { any_query_single, EventTimeComparison, FindingOrConditionHistory, Lang, QueryableSingleNode } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpressions } from '../../shared/s_expression_inverse.ts'
-import { DUE_TO, EVENT, MEASUREMENT_FINDING, QUALIFIER_VALUE, RELATIONSHIP } from '../../shared/snomed_concepts.ts'
+import {
+  CLINICAL_FINDING,
+  DIAGNOSIS,
+  DUE_TO,
+  EVENT,
+  MEASUREMENT_FINDING,
+  OBSOLETE,
+  QUALIFIER_VALUE,
+  RELATIONSHIP,
+  RESOLVED,
+  SELF_REPORTED_QUALIFIER,
+  STATUS_ATTRIBUTE,
+} from '../../shared/snomed_concepts.ts'
 import isKeyOf from '../../util/isKeyOf.ts'
 import isObjectLike from '../../util/isObjectLike.ts'
-import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
+import { CONDITION_DIAGNOSIS_CERTAINTIES, diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import { humanReadableJson } from '../../util/humanReadableJson.ts'
-import { activeConditionAsOr } from '../../shared/s_expression_active_condition_as_or.ts'
 
 type PatientIdentifiers = {
   patient_id: string | IdSelection
   patient_encounter_id?: Maybe<string | IdSelection>
   procedure_id?: Maybe<string | IdSelection>
+  record_id?: string
 }
 type SatisfyingResult = {
   satisfies: boolean
@@ -26,12 +38,31 @@ type SatisfyingResult = {
 
 export function nameAndCategorySnomedConceptBase(
   trx: TrxOrDbOrQueryCreator,
-  snomed_concept: Lang['snomed_concept'],
+  snomed_concept: Pick<Lang['snomed_concept'], 'name' | 'category'>,
 ) {
   return trx
     .selectFrom('snomed_inferred_canonical_name_and_category')
     .where('name', '=', snomed_concept.name)
     .where('category', '=', snomed_concept.category)
+    .select('id')
+}
+
+export function nameAndCategorySnomedConceptListBase(
+  trx: TrxOrDbOrQueryCreator,
+  snomed_concepts: Pick<Lang['snomed_concept'], 'name' | 'category'>[],
+) {
+  return trx
+    .selectFrom('snomed_inferred_canonical_name_and_category')
+    .where((eb) =>
+      eb.or(
+        snomed_concepts.map((concept) =>
+          eb.and([
+            eb('name', '=', concept.name),
+            eb('category', '=', concept.category),
+          ])
+        ),
+      )
+    )
     .select('id')
 }
 
@@ -69,6 +100,7 @@ function baseQuery(
   {
     patient_id,
     patient_encounter_id,
+    record_id,
     root_snomed_concept,
     specific_snomed_concept,
     value_snomed_concept,
@@ -77,7 +109,7 @@ function baseQuery(
     qualifiers = [],
     attributes = [],
     excluding = [],
-    history,
+    history = 'this_encounter',
     exact = false,
   }: PatientIdentifiers & {
     root_snomed_concept?: Maybe<Lang['snomed_concept']>
@@ -94,7 +126,7 @@ function baseQuery(
     >
     existence?: Existence | 'Any'
     exact?: boolean
-    history: boolean
+    history?: FindingOrConditionHistory
     include_negative?: boolean
   },
 ) {
@@ -104,10 +136,15 @@ function baseQuery(
 
   const query = trx.selectFrom('patient_records_aggregated')
     .innerJoin('patient_records_still_valid', 'patient_records_aggregated.id', 'patient_records_still_valid.id')
+    .innerJoin('patient_records', 'patient_records.id', 'patient_records_aggregated.id')
     .where('patient_records_aggregated.patient_id', '=', patient_id)
     .$if(
-      !!patient_encounter_id && !history,
+      !!patient_encounter_id && history === 'this_encounter',
       (qb) => qb.where('patient_records_aggregated.patient_encounter_id', '=', patient_encounter_id!),
+    )
+    .$if(
+      !!record_id,
+      (qb) => qb.where('patient_records_aggregated.id', '=', record_id!),
     )
     .$if(
       !!root_snomed_concept,
@@ -158,7 +195,6 @@ function baseQuery(
       !!value_snomed_concept,
       (qb) =>
         qb
-          .innerJoin('patient_records', 'patient_records.id', 'patient_records_aggregated.id')
           .$if(!exact, (q) =>
             q.innerJoin(
               'snomed_concept_active_descendants_realized as value_descendants',
@@ -182,7 +218,80 @@ function baseQuery(
       !!existence && (existence !== 'Any'),
       (qb) => qb.where('patient_records_aggregated.existence', '=', existence as Existence),
     )
+    /*
+      As patient_record_satisfying_due_tos reads tags: a record still-validly marked OBSOLETE (a No
+      since contradicted) counts for no history; one marked RESOLVED (a Yes since resolved) still
+      counts for its history, but is no longer active.
+    */
+    .where((eb) =>
+      eb.not(
+        eb.exists(
+          trx.selectFrom('patient_evaluations')
+            .innerJoin('patient_records as marker_records', 'marker_records.id', 'patient_evaluations.id')
+            .innerJoin('patient_records_still_valid as marker_still_valid', 'marker_still_valid.id', 'patient_evaluations.id')
+            .where('patient_evaluations.evaluates_record_id', '=', eb.ref('patient_records_aggregated.id'))
+            .where('marker_records.specific_snomed_concept_id', 'in', history === 'active' ? [RESOLVED.id, OBSOLETE.id] : [OBSOLETE.id])
+            .select('patient_evaluations.id'),
+        ),
+      )
+    )
     .select('patient_records_aggregated.id')
+
+  /*
+    A No denies what it names, so it satisfies a (no X …) clause when every qualifier and attribute on
+    the No is among the clause's: "no cough" satisfies "no recurrent cough", while "no recurrent
+    cough" leaves other cough open and satisfies only clauses about recurrent cough. A clause
+    qualifier or site the same as or narrower than the No's is among them. Self reported (how the
+    answer was given) and events (when) are not what the No denies, so they are left out. Decided
+    2026-12-12; tags follow, as tagging checks each candidate with this query.
+  */
+  if (existence === 'No') {
+    // The No's concept (its qualifier, or its attribute's value) is the clause's, or broader than it
+    const covers = (on_no: 'specific_snomed_concept_id' | 'value_snomed_concept_id', clause_concept: Lang['snomed_concept']) => {
+      const no_concept = sql.ref(`on_no_record.${on_no}`)
+      const clause_concept_id = snomedConceptBase(trx, clause_concept)
+      return sql<boolean>`(${no_concept} = ${clause_concept_id} or exists (
+        select 1 from snomed_concept_active_descendants_realized as narrower
+        where narrower.ancestor_id = ${no_concept} and narrower.descendant_id = ${clause_concept_id}
+      ))`
+    }
+
+    const denying_no_more: typeof query = query.where((eb) =>
+      eb.not(eb.exists(
+        eb.selectFrom('patient_record_qualifiers as on_no')
+          .innerJoin('patient_records as on_no_record', 'on_no_record.id', 'on_no.id')
+          .whereRef('on_no.qualifies_record_id', '=', 'patient_records_aggregated.id')
+          .where('on_no_record.specific_snomed_concept_id', '!=', SELF_REPORTED_QUALIFIER.id)
+          .where((on) => on.not(on.exists(on.selectFrom('patient_events').whereRef('patient_events.id', '=', 'on_no.id').select('patient_events.id'))))
+          .where((on) =>
+            on.not(on.or([
+              ...qualifiers.map((qualifier) =>
+                on.and([
+                  on('on_no_record.root_snomed_concept_id', '=', QUALIFIER_VALUE.id),
+                  covers('specific_snomed_concept_id', qualifier.specific_snomed_concept),
+                ])
+              ),
+              ...attributes.flatMap((attribute) =>
+                attribute.value.atom === 'snomed_concept'
+                  ? [on.and([
+                    on('on_no_record.specific_snomed_concept_id', '=', snomedConceptBase(trx, attribute.specific_snomed_concept)),
+                    covers('value_snomed_concept_id', attribute.value),
+                  ])]
+                  : []
+              ),
+            ]))
+          )
+          .select('on_no.id'),
+      ))
+    )
+
+    return excluding.reduce((qb, excl): typeof query =>
+      qb.where(
+        'patient_records_aggregated.id',
+        'not in',
+        buildExpression(trx, { patient_id, patient_encounter_id }, excl.finding),
+      ), denying_no_more)
+  }
 
   const with_qualifiers: typeof query = qualifiers.reduce((qb, qualifier) => (
     qb.where(
@@ -318,7 +427,7 @@ function measurement(
 
 function evaluation(
   trx: TrxOrDbOrQueryCreator,
-  { patient_id, patient_encounter_id }: PatientIdentifiers,
+  { patient_id, patient_encounter_id, record_id }: PatientIdentifiers,
   {
     root_snomed_concept,
     specific_snomed_concept,
@@ -332,6 +441,7 @@ function evaluation(
   return baseQuery(trx, {
     patient_id,
     patient_encounter_id,
+    record_id,
     root_snomed_concept,
     specific_snomed_concept,
     value_snomed_concept,
@@ -384,7 +494,7 @@ function evaluation(
 
 function finding(
   trx: TrxOrDbOrQueryCreator,
-  { patient_id, patient_encounter_id, procedure_id }: PatientIdentifiers,
+  { patient_id, patient_encounter_id, procedure_id, record_id }: PatientIdentifiers,
   {
     root_snomed_concept,
     value_snomed_concept,
@@ -399,6 +509,7 @@ function finding(
 ) {
   return baseQuery(trx, {
     patient_id,
+    record_id,
     root_snomed_concept,
     specific_snomed_concept,
     value_snomed_concept,
@@ -407,7 +518,6 @@ function finding(
     excluding,
     exact,
     existence,
-    // For historical findings, look for findings at any point in the patient's history
     patient_encounter_id,
     history,
   })
@@ -440,7 +550,7 @@ function attribute(
     value_snomed_concept: value.atom === 'event' ? undefined : value,
     // TODO revisit this, but I think in practice since these are qualifying an existing record
     // We don't want to exclude historical qualifiers for new records ()
-    history: true,
+    history: 'ever',
   })
     .innerJoin(
       'patient_record_qualifiers',
@@ -473,6 +583,48 @@ function attribute(
 // into a Postgres interval.
 function timeAgoCutoff({ value, units }: EventTimeComparison['duration']) {
   return sql<Date>`now() - ${`${value} ${units}`}::interval`
+}
+
+function condition(
+  trx: TrxOrDbOrQueryCreator,
+  { patient_id, patient_encounter_id }: PatientIdentifiers,
+  node: QueryableSingleNode & { atom: 'condition' },
+): SelectQueryBuilder<DB, 'patient_records_aggregated', { id: string }> {
+  const certainties = [
+    ...CONDITION_DIAGNOSIS_CERTAINTIES.always,
+    ...(node.possible ? CONDITION_DIAGNOSIS_CERTAINTIES.when_possible : []),
+  ]
+  const existence: Existence = node.negative ? 'No' : 'Yes'
+
+  /*
+    Only an explicit answer resolves a Yes (RESOLVED, see patient_findings.recordResolved), so a No can stand
+    beside a Yes still active. While one is, the condition is active: no No denies it.
+  */
+  const still_active = node.negative && node.history === 'active'
+    ? condition(trx, { patient_id, patient_encounter_id }, { ...node, negative: false, possible: false })
+    : null
+
+  return baseQuery(trx, {
+    patient_id,
+    patient_encounter_id,
+    specific_snomed_concept: node.snomed_concept,
+    history: node.history,
+  })
+    .where((eb) =>
+      eb.or([
+        eb('patient_records_aggregated.root_snomed_concept_id', '=', nameAndCategorySnomedConceptBase(trx, CLINICAL_FINDING)),
+        eb.and([
+          eb('patient_records_aggregated.root_snomed_concept_id', '=', nameAndCategorySnomedConceptBase(trx, STATUS_ATTRIBUTE)),
+          eb('patient_records_aggregated.existence', '=', existence),
+        ]),
+        eb.and([
+          eb('patient_records_aggregated.root_snomed_concept_id', '=', nameAndCategorySnomedConceptBase(trx, DIAGNOSIS)),
+          eb('patient_records.value_snomed_concept_id', 'in', nameAndCategorySnomedConceptListBase(trx, certainties)),
+        ]),
+      ])
+    )
+    .where('patient_records_aggregated.existence', '=', existence)
+    .$if(!!still_active, (qb) => qb.where((eb) => eb.not(eb.exists(still_active!))))
 }
 
 export const EXPRESSION_BUILDERS = {
@@ -547,7 +699,7 @@ export const EXPRESSION_BUILDERS = {
       qualifiers,
       // TODO revisit this, but I think in practice since these are qualifying an existing record
       // We don't want to exclude historical qualifiers for new records ()
-      history: true,
+      history: 'ever',
     })
       .innerJoin(
         'patient_record_qualifiers',
@@ -556,24 +708,10 @@ export const EXPRESSION_BUILDERS = {
       )
   },
   attribute,
-  // not(trx, { patient_id, patient_encounter_id }, { expression }) {
-  //   return baseQuery(trx, {
-  //     patient_id,
-  //     patient_encounter_id,
-  //   }).where(
-  //     'patient_records_aggregated.id',
-  //     'not in',
-  //     buildExpression(
-  //       trx,
-  //       { patient_id, patient_encounter_id },
-  //       expression,
-  //     ),
-  //   )
-  // },
   or(trx, { patient_id, patient_encounter_id }, { expressions }) {
     // TODO, the history marker is just to not restrict at this stage
     // These queries feature some clearly redundant components that we might be able to clean up
-    return baseQuery(trx, { patient_id, patient_encounter_id, history: true })
+    return baseQuery(trx, { patient_id, patient_encounter_id, history: 'ever' })
       .where(
         (eb) =>
           eb.or(expressions.map((expression) => (
@@ -593,7 +731,7 @@ export const EXPRESSION_BUILDERS = {
   and(trx, { patient_id, patient_encounter_id }, { expressions }) {
     // TODO, the history marker is just to not restrict at this stage
     // These queries feature some clearly redundant components that we might be able to clean up
-    return baseQuery(trx, { patient_id, patient_encounter_id, history: true })
+    return baseQuery(trx, { patient_id, patient_encounter_id, history: 'ever' })
       .where(
         (eb) =>
           eb.and(expressions.map((expression) => (
@@ -614,26 +752,7 @@ export const EXPRESSION_BUILDERS = {
     return evaluation(trx, patient, diagnosisToEvaluation(diagnosis))
   },
   measurement,
-  // TODO: this is not quite right as this would pull historical findings
-  active_condition(trx, { patient_id, patient_encounter_id }, node) {
-    const active_condition_as_or = activeConditionAsOr(node)
-    return baseQuery(trx, { patient_id, patient_encounter_id, history: true })
-      .where(
-        (eb) =>
-          eb.or(active_condition_as_or.expressions.map((expression) => (
-            assert(expression.atom === 'finding' || expression.atom === 'diagnosis'),
-              eb(
-                'patient_records_aggregated.id',
-                'in',
-                buildExpression(
-                  trx,
-                  { patient_id, patient_encounter_id },
-                  expression,
-                ),
-              )
-          ))),
-      )
-  },
+  condition,
   '>'(trx, patient, node) {
     if (node.type === 'measurement') {
       const { measurement: m, value } = node
@@ -886,28 +1005,6 @@ export const EXPRESSION_BUILDERS = {
       attribute_query,
     )
   },
-  // any2(trx, patient, { expressions }) {
-  //   return baseQuery(trx, patient)
-  //     .where((eb) => {
-  //       // Create a CASE expression for each input expression that evaluates to 1 if true, 0 if false
-  //       const conditions = expressions.map((expression) =>
-  //         eb.case()
-  //           .when(
-  //             eb(
-  //               'patient_records_aggregated.id',
-  //               'in',
-  //               buildExpression(trx, patient, expression),
-  //             ),
-  //           )
-  //           .then(1)
-  //           .else(0)
-  //           .end()
-  //       )
-
-  //       // Sum all the boolean-to-int conversions and check if >= 2
-  //       return sql<boolean>`(${sql.join(conditions, sql` + `)}) >= 2`
-  //     })
-  // },
 } satisfies {
   [T in QueryableSingleNode['atom']]: (
     trx: TrxOrDbOrQueryCreator,

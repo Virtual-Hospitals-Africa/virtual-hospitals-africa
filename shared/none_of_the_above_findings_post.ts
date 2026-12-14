@@ -17,5 +17,8 @@ export const NoneOfTheAboveFindingsSchema = z.object({
 
 export type NoneOfTheAboveFindingsResponse = {
   success: true
+  // The negative findings recorded
   records: { id: string; s_expression: string }[]
+  // The findings skipped as already recorded this encounter, with the record answering each
+  already_recorded: { id: string; s_expression: string; existence: 'Yes' | 'No' }[]
 }

@@ -1,0 +1,106 @@
+                                                                                                                                                                                                                       7
+
+
+                                                                                             GLOSSARY
+   3TC     lamivudine                           E                                                  LDL          Lower than detectable level          R
+                                                                                                   LLETZ        large loop excision of the
+   A                                            ECG
+                                                EDD
+                                                        electrocardiogram
+                                                        estimated date of delivery                              transformation zone
+                                                                                                                                                     Respiratory rate
+                                                                                                                                                     RPCs
+                                                                                                                                                                        measured in breaths per minute
+                                                                                                                                                                        repeat prescription collection strategies
+   ABC     abacavir                                                                                LP           lumbar puncture
+                                                EDR.web electronic drug-resistant TB register                                                        RPR                rapid plasma reagin
+   ADR     adverse drug reaction                                                                   LPVr         lopinavir/ritonavir
+                                                EFV     efavirenz                                                                                    RR-TB              rifampicin-resistant tuberculosis
+   AHR     abacavir hypersensitivity reaction
+   ALP     alkaline phosphatase
+                                                eGFR    estimated glomerular filtration rate       M                                                 RtHB               road to health booklet
+                                                EGK     electronic gate keeper
+   ALT     alanine aminotransferase
+                                                ELISA   enzyme-linked immunosorbent assay
+                                                                                                   MCS          microscopy, culture and              S
+   ART     antiretroviral therapy                                                                               sensitivity
+                                                                                                                                                     SAMF               South African Medicines Formulary
+                                                EX-PUP external pick-up point                      MCV          mean cell volume
+   ATVr    atazanavir/ritonavir                                                                                                                      SAHPRA             South African Health Products Regulatory
+   AZT     zidovudine                           F                                                  MHCA         mental health care act                                  Authority
+                                                                                                   MIC          Medicines Information Centre         SBP                systolic blood pressure
+   B                                            FAC-PUP facility pick-up point
+                                                FBC     full blood count
+                                                                                                   MTB          mycobacterium tuberculosis           SFH                symphysis-fundal height
+   BAL     balanitis/balanoposthitis                                                               MU           million units                        SSW                scrotal swelling
+                                                FPG     fasting plasma glucose
+   BMI     body mass index                                                                         MUAC         mid upper arm circumference          STI                sexually transmitted infection
+                                                FT4     free thyroxine
+   BP      blood pressure measured in                                                              MUS          male urethritis syndrome
+           millimetres of mercury [mmHg]        FTC     emtricitabine
+                                                                                                                                                     T
+                                                G                                                  N
+   C                                                                                               NCAC         national clinical advisory
+                                                                                                                                                     TAF
+                                                                                                                                                     TB NAAT
+                                                                                                                                                                        tenofovir alafenamide fumarate
+                                                                                                                                                                        tuberculosis nucleic acid amplification test
+   CCMDD central chronic medicine dispensing    GCS      Glasgow Coma Scale
+                                                                                                                committee
+         and delivery                           GUS      genital ulcer syndrome                                                                      TBSA               total body surface area
+                                                                                                   NDoH         National Department of Health
+                                                                                                                                                     Tdap               tetanus reduced-strength diphtheria and
+   CD4   CD4 count of the lymphocytes with
+         a CD4 surface marker
+                                                H                                                  NSAIDs       non-steroidal anti-inflammatory                         acellular pertussis vaccine
+                                                Hb       haemoglobin                                            drugs
+   CHW   community health worker                                                                                                                     TDF                tenofovir
+                                                HbA1c    glycated haemoglobin                      NVP          nevirapine
+   CNS   central nervous system                                                                                                                      TEE                tenofovir + emtricitabine + efavirenz
+   COPD chronic obstructive pulmonary
+                                                HBsAb    hepatitis B surface antibody              O                                                 TIA                transient ischaemic attack
+         disease                                HBsAg    hepatitis B surface antigen               OGTT         oral glucose tolerance test          TIER.net           Three Interlinked Electronic Registers
+                                                HIV      human immunodeficiency virus                                                                tNGS               Targeted next-generation sequencing
+   CPR
+   CPT
+         cardiopulmonary resuscitation
+         co-trimoxazole preventive therapy      HPV      human papillomavirus                      P                                                 TLD                tenofovir + lamivudine + dolutegravir
+                                                                                                   PCAC       provincial clinical advisory
+   CrAg  cryptococcal antigen                   I                                                             committee
+                                                                                                                                                     TOP
+                                                                                                                                                     TPT
+                                                                                                                                                                        termination of pregnancy
+                                                                                                                                                                        TB preventive treatment
+   CrCl  creatinine clearance                   IM       intramuscular                             PCR        polymerase chain reaction
+   CRP   c-reactive protein                                                                                                                          TSH                thyroid stimulating hormone
+                                                IMCI     Integrated Management of                  PEFR       peak expiratory flow rate
+   CVD   cardiovascular disease                          Childhood Illness                         PEP        post-exposure prophylaxis              U
+   D                                            INH
+                                                INR
+                                                         isoniazid
+                                                         international normalised ratio
+                                                                                                   PG
+                                                                                                   PJP
+                                                                                                              plasma glucose
+                                                                                                              pneumocystis jiroveci pneumonia
+                                                                                                                                                     UTI                urinary tract infection
+   DBP     diastolic blood pressure
+                                                IU       international units                       POP        progestogen-only pill                  V
+   DMPA    depot medroxyprogesterone acetate
+                                                IUD      intrauterine device                       PPE        papular pruritic eruption              VDS                vaginal discharge syndrome
+   DRE     digital rectal examination
+                                                IV       intravenous                               PROM       prelabour rupture of membranes         VL                 viral load
+   DS-TB   drug-sensitive tuberculosis
+                                                                                                   PTB        pulmonary tuberculosis                 VTP                vertical transmission prevention
+   DST     drug susceptibility testing          L
+   DTG     dolutegravir                         LAM      lipoarabinomannan (urine TB test)
+                                                                                                   Pulse rate measured in beats per minute
+                                                                                                   PVD        peripheral vascular disease
+                                                                                                                                                     W
+   DVT     deep vein thrombosis                 LAP      lower abdominal pain                                                                        WBOTs              Ward-based outreach teams
+
+
+CONTENTS        CONTENTS                                                                            CHRONIC       CARDIOMETABOLIC                                                         MUSCULOSKELETAL
+SYMPTOMS         CHRONIC        EMERGENCIES         TB            HIV         HEPATITIS B (HBV)   RESPIRATORY       CONDITIONS       MENTAL HEALTH         EPILEPSY     WOMEN'S HEALTH       DISORDERS      PALLIATIVE CARE
+               CONDITIONS                                                                           DISEASE
+

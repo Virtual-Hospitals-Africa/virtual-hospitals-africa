@@ -1,0 +1,52 @@
+                                                                                                                                                                                                                                                                 167
+
+
+                                                                                                  EPILEPSY: ROUTINE CARE
+          • If having a seizure now or not known with epilepsy and had a recent seizure 20 to assess further.
+          • A doctor must confirm the diagnosis of epilepsy, start long term antiseizure medication and manage the patient until seizures are controlled.
+
+                                                                                                               Assess the patient with epilepsy
+       Assess                 When to assess              Note
+       Symptoms               Every visit                 Ask about seizure frequency and review seizure diary. Manage other symptoms as on symptom pages.
+       Adherence              Every visit                 Ask if patient takes treatment every day. If not, explore reasons, give adherence support  195 and refer to community health worker.
+       Side effects           Every visit                 Ask about side effects of treatment  168. If side effects intolerable, switch antiseizure medication.
+       Other medication       Every visit                 If patient on any other medication (especially TB treatment, ART or contraceptive), consider possible interactions: check the South African Medicines Formulary (SAMF), or discuss
+                                                          with MIC hotline  200.
+       Family planning        Every visit                 • Assess patient’s contraceptive needs  170.
+                                                          • If woman of child-bearing potential/planning a pregnancy on sodium valproate, discuss the risk of birth abnormalities1 and neurodevelopmental problems2 and advise to switch
+                                                            antiseizure medication. If patient agrees, switch to lamotrigine or levetiracetam  168. If patient wishes to continue valproate, ensure patient on reliable contraception
+                                                            (intrauterine device, subdermal implant, injectable or sterilisation). Doctor to discuss and have patient sign risk acknowledgement form3 yearly.
+       Pregnant               Every visit                 Give routine antenatal care  177 and folic acid 5mg daily. Refer to high risk antenatal clinic within 2 weeks. If on sodium valproate, discuss with specialist and switch to levetiracetam.
+       Depression             Every visit                 In the past month, has patient: felt down, depressed, hopeless or felt little interest or pleasure in doing things? If yes to either  159.
+       Substance use          Every visit                 In the past year, has patient: drunk ≥ 4 drinks4/session, used illegal drugs or misused prescription or over-the-counter medications? If yes to any  165.
+       Drug levels            If needed                   Drug levels should be done if: poor seizure control without alternative reason/to confirm poor adherence if good adherence reported or to confirm toxicity in symptomatic patient.
+
+                                                                                                  Advise the patient with epilepsy                                                                                125
+          • If newly diagnosed, refer to community health worker and Epilepsy South Africa for support  200. Help to get a MedicAlert® bracelet  200.
+          • Advise to keep a seizure diary to record frequency and duration of seizures, triggers and changes in medication. Educate about the need for adherence and to continue treatment even if no seizures.
+          • Help identify and avoid triggers like lack of sleep, alcohol/drug use, dehydration, flashing lights and video games.
+          • Advise to avoid dangers like: driving, swimming alone, fires, walking/cycling on busy roads, working at heights and operating machinery until seizure free for 1 year. Document discussion in clinical notes.
+          • Advise patient there are many medications that may interact with antiseizure medication (see table  168) and to discuss with doctor before starting any new medication.
+
+                                                                                                  Treat the patient with epilepsy
+          • If not on treatment:
+            - Choose an antiseizure medication based on seizure type, if patient is a man or woman, of child-bearing potential/pregnant, level of risk and other medication  168.
+            - Start a single antiseizure medication at low dose and increase until seizures stop/side effects intolerable.
+          • If already on treatment:
+            - If no further seizures, continue same dose. If still having seizures:
+               • If poor adherence, support adherence. If alcohol use/misuse, support the patient to make a change  199. If either of the two, continue same dose and review in 2 weeks.
+               • If medication interaction, adjust medications as needed. Review in 2 weeks.
+               • If none of above: increase antiseizure medication dose  168. If already on maximum dose for 4 weeks, switch antiseizure medication once  168. If already on second antiseizure medication,
+                  avoid switching again and doctor to consider add on treatment in consultation with a specialist. If needed, start add on treatment and review clinically in 1-2 weeks, while awaiting specialist advice/
+                  appointment.
+          • If switching medication due to poor control, intolerable side effects or pregnant/woman of child-bearing potential, doctor to manage as below:
+            - Continue old antiseizure medication and add new medication, increasing dose 2 weekly until no further seizures. Then slowly reduce old antiseizure medication over 6-8 weeks, until stopped.
+   1
+    Could include abnormalities of the spine, face, skull, limbs and heart. 2Could include delayed learning to walk and talk, lower intelligence, poor speech and language skills, memory problems, autism and attention deficit hyperactivity disorder. 3Form
+   available from: www.sahpra.org.za/wp-content/uploads/2025/05/GLF-CEM-PV-S01_v2-Valproate-Annual-Risk-Acknowledgement-Form-ARF.pdf. 4One drink is 1 tot of spirits, or 1 small glass (125mL) of wine or 1 can/bottle (330mL) of beer.
+
+
+CONTENTS               CONTENTS                                                                                               CHRONIC          CARDIOMETABOLIC                                                                     MUSCULOSKELETAL
+SYMPTOMS                CHRONIC             EMERGENCIES               TB                 HIV           HEPATITIS B (HBV)    RESPIRATORY          CONDITIONS          MENTAL HEALTH            EPILEPSY         WOMEN'S HEALTH         DISORDERS          PALLIATIVE CARE
+                      CONDITIONS                                                                                              DISEASE
+

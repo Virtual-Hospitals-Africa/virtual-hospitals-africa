@@ -5,22 +5,34 @@ import { HiddenInput } from '../library/HiddenInput.tsx'
 import SectionHeader from '../library/typography/SectionHeader.tsx'
 import { NoTasks } from './tasks/NoTasks.tsx'
 import { MeasurementGroup } from './tasks/MeasurementGroup.tsx'
-import { CheckForGroup } from './tasks/CheckForGroup.tsx'
+import CheckForTasks from '../../islands/triage/CheckForTasks.tsx'
+import { FollowUpGroup } from '../../islands/WarningSigns/follow_ups.ts'
 import negate from '../../util/negate.ts'
 import { ReferenceDocs } from './tasks/ReferenceDocs.tsx'
-import { isLink, isManage } from '../../shared/tasks.ts'
+import { isLink, isManage, isMeasurement, recordedAtVitals } from '../../shared/tasks.ts'
+import compactMap from '../../util/compactMap.ts'
 
 export default function AdditionalTasks({
   organization_id,
   evaluation_ids,
   task_groups,
+  follow_up_groups,
+  open_encounter_pathname,
   use_pdf_viewer = false,
 }: {
   organization_id: string
   evaluation_ids: string[]
   task_groups: TaskGroup[]
+  follow_up_groups: FollowUpGroup[]
+  // null on the triage tutorial's mock page, which posts nothing
+  open_encounter_pathname: string | null
   use_pdf_viewer?: boolean
 }) {
+  // Measurements the vitals page asked for and recorded aren't asked for again here
+  task_groups = compactMap(task_groups, (group) => {
+    const tasks = group.tasks.filter((task) => !(isMeasurement(task) && recordedAtVitals(task)))
+    return tasks.length ? { ...group, tasks } : null
+  })
   if (!task_groups.length) {
     return <NoTasks />
   }
@@ -64,10 +76,14 @@ export default function AdditionalTasks({
             <SectionHeader className='w-full xl:w-60'>
               Additional Investigations
             </SectionHeader>
-            <CheckForGroup
-              task_groups={task_groups}
-              page_mixed_completion={page_mixed_completion}
-              organization_id={organization_id}
+            <CheckForTasks
+              groups={follow_up_groups}
+              routes={open_encounter_pathname === null ? null : {
+                clinical_finding: `${open_encounter_pathname}/clinical_finding`,
+                none_of_the_above_findings: `${open_encounter_pathname}/none_of_the_above_findings`,
+                await_rules_processed: `${open_encounter_pathname}/await_rules_processed`,
+                task_groups: `${open_encounter_pathname}/task_groups`,
+              }}
             />
             {task_groups.map((group, index) => (
               <MeasurementGroup

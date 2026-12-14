@@ -20,11 +20,20 @@ export const FINDING_LIKE_CATEGORIES: SnomedCategory[] = [
 ]
 
 function baseQuery(trx: TrxOrDbOrQueryCreator, terms: SearchTerms) {
-  const has_rule_boost = sql<boolean>`exists (
-    select 1
-    from snomed_concept_active_descendants_realized adr
-    join due_to_findings df on df.specific_snomed_concept_id = adr.ancestor_id
-    where adr.descendant_id = snomed_inferred_canonical_name_and_category.id
+  // A concept a rule asks about, as a finding or as a condition, or any of its descendants
+  const has_rule_boost = sql<boolean>`(
+    exists (
+      select 1
+      from snomed_concept_active_descendants_realized adr
+      join due_to_findings df on df.specific_snomed_concept_id = adr.ancestor_id
+      where adr.descendant_id = snomed_inferred_canonical_name_and_category.id
+    )
+    or exists (
+      select 1
+      from snomed_concept_active_descendants_realized adr
+      join due_to_conditions dc on dc.specific_snomed_concept_id = adr.ancestor_id
+      where adr.descendant_id = snomed_inferred_canonical_name_and_category.id
+    )
   )`
 
   const best_similarity = terms.search

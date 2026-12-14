@@ -4,8 +4,13 @@ import VitalsInputRow from '../../vitals/InputRow.tsx'
 import MeasurementInput from '../../vitals/MeasurementInput.tsx'
 import { uniqueIdentifier } from './uniqueIdentifier.ts'
 
-export function MeasurementTask({ organization_id, task }: { organization_id: string; task: RenderedTaskToBeDone & { atom: 'measurement' } }) {
-  const name = `measurements.${uniqueIdentifier(task)}`
+export function MeasurementTask({ organization_id, task, field_name = 'measurements' }: {
+  organization_id: string
+  task: RenderedTaskToBeDone & { atom: 'measurement' }
+  // The form field the measurements are posted under: the vitals page posts its own measurements as `measurements`
+  field_name?: string
+}) {
+  const name = `${field_name}.${uniqueIdentifier(task)}`
   return (
     <>
       <VitalsInputRow

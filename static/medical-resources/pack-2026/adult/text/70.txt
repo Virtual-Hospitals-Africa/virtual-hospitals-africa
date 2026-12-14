@@ -1,0 +1,51 @@
+                                                                                                                                                                                                                                          70
+
+
+                                                                                             CERVICAL SCREENING
+       • Cervical screening is done using human papillomavirus (HPV) DNA testing to detect high risk HPV subtypes.
+       • Send one cervical sample per patient and request HPV PCR screen on the laboratory form.
+       • Reflex liquid-based cytology (LBC) is done by the laboratory on a sample only if a cervical sample tests positive for high-risk HPV subtypes other than HPV 16, 18 or 45.
+       • Manage HPV DNA results according to the cervical screening results page  71.
+
+                                                                                                 Decide when patient needs a cervical screen
+                                      Patient has no symptoms                                                                                               Patient has symptoms
+           • If HIV negative: start screening at age 25. Repeat every 10 years if HPV                 • If irregular/heavy vaginal bleeding  73, bleeding/pain with sex  74, or abnormal vaginal discharge  64.
+             DNA test stays negative. Do last screening at age 55.                                    • Do routine HPV DNA screen if able to visualise cervix and there are no visible lesions.
+           • If HIV positive: start screening at age 25, regardless of when ART was                   • If a cervical lesion is visible on speculum examination, avoid HPV DNA screening.
+             started. Repeat every 5 years if HPV DNA test stays negative. Continue                     - If extensive ulceration, irregularity, or large lesion, refer same day.
+             beyond age 55 for as long as patient remains in HIV care.                                  - If lesion not extensive, trained provider to perform punch biopsy of lesion for histology. If trained provider not
+                                                                                                           available, refer for colposcopy and histology/LLETZ to receive treatment within 4 weeks.
+                                                                                                      • If patient has symptoms not responding to treatment, discuss/refer.
+
+
+                                                                                             Assess the patient needing a cervical screen
+    Assess                      Note
+    Symptoms                    If abnormal vaginal bleeding  73. If abnormal vaginal discharge  64. If burning urination/frequency/urgency 69. If routine cervical screen is due, delay until after treatment of
+                                symptoms. If abnormal vaginal discharge/bleeding not responding to treatment, do cervical screen at same visit. Manage other symptoms on symptom pages.
+    Family planning             • Assess patient's contraceptive needs  170. Check for pregnancy  174.
+                                • If pregnant, do cervical screen before 20 weeks gestation.
+                                  - If pregnant and HPV positive with no visible cervical lesion or local swollen lymph nodes, defer treatment to 6 weeks postpartum.
+                                  - If any visible lesions or invasive cancer suspected, discuss/refer same day.
+    Examination                 • Do pelvic examination to check for pain on moving cervix and for pelvic masses. If pain on moving cervix, treat for lower abdominal pain (LAP) syndrome  64. If mass, refer.
+                                • Do speculum examination to look at cervix. If any lesion seen, avoid HPV DNA screening.
+                                  - If extensive ulceration, irregularity, or large lesion, refer same day.
+                                  - If lesion not extensive, perform a punch biopsy of lesion for histology (only if trained provider available) or refer for colposcopy/LLETZ to receive treatment within 4 weeks.
+    HIV                         • Test for HIV  124.
+                                  - If HIV positive or known HIV, give routine HIV care  126.
+                                  - If HIV negative, assess need for PrEP  119.
+
+                                                                                       Advise the patient needing a cervical screen
+       • Educate that cervical cancer is a disease that affects the mouth of the womb and is caused by certain types of HPV. HPV is passed on through sex and can stay in the body for years.
+       • Advise safer sex to lower risk of HPV and other sexually transmitted infections. Encourage consistent condom use, offer male and female condoms and advise staying with one partner at a time.
+       • Explain that cervical screening can prevent cervical cancer because it detects HPV infection and cervical changes years before cancer develops. Colposcopy is a closer examination of the cervix to
+         confirm abnormal changes.
+       • Advise that smoking increases the risk of cervical changes. If patient smokes, encourage to stop  164.
+       • If pregnant after 20 weeks gestation, advise patient to return after 6 weeks post-partum to do routine HPV DNA screening.
+
+                                                                                                        Review HPV DNA results 71
+
+
+CONTENTS            CONTENTS                                                                                         CHRONIC       CARDIOMETABOLIC                                                            MUSCULOSKELETAL
+SYMPTOMS             CHRONIC         EMERGENCIES             TB                 HIV          HEPATITIS B (HBV)     RESPIRATORY       CONDITIONS        MENTAL HEALTH        EPILEPSY       WOMEN'S HEALTH        DISORDERS      PALLIATIVE CARE
+                   CONDITIONS                                                                                        DISEASE
+

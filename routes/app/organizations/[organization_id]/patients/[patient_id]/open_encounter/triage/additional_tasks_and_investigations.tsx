@@ -173,7 +173,10 @@ export async function TriageAdditionalTasksAndInvestigationsPage(
     attempting_to_complete_workflow: false,
   })
   const { trx, encounter, health_worker_id, organization_id } = ctx.state
-  const { evaluation_ids, task_groups } = await additional_tasks.getTasksGroups(trx, { health_worker_id, encounter })
+  const [{ evaluation_ids, task_groups }, follow_up_groups] = await Promise.all([
+    additional_tasks.getTasksGroups(trx, { health_worker_id, encounter }),
+    additional_tasks.followUpGroups(trx, { health_worker_id, encounter }),
+  ])
 
   const use_pdf_viewer = getCookies(ctx.req.headers)['twa'] === '1'
 
@@ -182,6 +185,8 @@ export async function TriageAdditionalTasksAndInvestigationsPage(
       organization_id={organization_id}
       evaluation_ids={evaluation_ids}
       task_groups={task_groups}
+      follow_up_groups={follow_up_groups}
+      open_encounter_pathname={ctx.state.open_encounter_pathname}
       use_pdf_viewer={use_pdf_viewer}
     />
   )

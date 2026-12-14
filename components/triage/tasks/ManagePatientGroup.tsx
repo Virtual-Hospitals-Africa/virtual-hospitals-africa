@@ -18,7 +18,7 @@ const referral_complete_task_base = {
   attributes: [],
   displays: { finding: referral_complete_description, value: null, full: referral_complete_description },
   s_expression: '',
-  history: false,
+  history: 'this_encounter' as const,
   existing_record: null,
 }
 

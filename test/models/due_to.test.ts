@@ -7,10 +7,15 @@ import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
 import { TrxOrDb } from '../../types.ts'
 import { normalForm } from '../../shared/s_expression.ts'
+import { assertEquals } from 'std/assert/assert_equals.ts'
+import { nameAndCategorySnomedConceptBase } from '../../db/models/s_expression.ts'
+import type { Lang } from '../../shared/s_expression_schemas.ts'
+import { ATTRIBUTE, CLINICAL_FINDING, FINDING_SITE } from '../../shared/snomed_concepts.ts'
 
-// Seeded via the system_priority_evaluation "Urgent: constipation lasting over
-// 24 hours with abdominal pain"
-const CONSTIPATION_ONSET_S_EXPRESSION = `(>= (onset (active_condition (snomed_concept "Constipation" "finding"))) (time_ago 24 hours))`
+// Seeded via the system_priority_evaluation "Urgent: constipation with no stools or flatus for
+// 24 hours" (page 60) and the strangulated groin hernia rules (page 42)
+const OBSTIPATION_ONSET_S_EXPRESSION =
+  `(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hours))`
 
 const BITE_WOUND_S_EXPRESSION = normalForm('(clinical_finding (snomed_concept "Bite - wound" "disorder"))')
 
@@ -53,54 +58,98 @@ async function insertFindingAndReadSatisfiedDueTos(
     .execute()
 }
 
-describeParallel('db/models/due_to.ts', () => {
+describeParallel('due_to tagging and tables', () => {
   afterAll(() => db.destroy())
 
-  itParallel('tags an inserted finding with the due_tos it satisfies within the inserting statement', async () => {
-    const satisfying = await insertFindingAndReadSatisfiedDueTos(db, BITE_WOUND_S_EXPRESSION)
-    assert(
-      satisfying.some((row) => row.s_expression === BITE_WOUND_S_EXPRESSION),
-      `Bite - wound should satisfy ${BITE_WOUND_S_EXPRESSION}, but only satisfied:\n${satisfying.map((row) => row.s_expression).join('\n')}`,
-    )
+  describeParallel('tagging inserted records', () => {
+    itParallel('tags an inserted finding with the due_tos it satisfies within the inserting statement', async () => {
+      const satisfying = await insertFindingAndReadSatisfiedDueTos(db, BITE_WOUND_S_EXPRESSION)
+      assert(
+        satisfying.some((row) => row.s_expression === BITE_WOUND_S_EXPRESSION),
+        `Bite - wound should satisfy ${BITE_WOUND_S_EXPRESSION}, but only satisfied:\n${satisfying.map((row) => row.s_expression).join('\n')}`,
+      )
+    })
+
+    itParallel('does not tag a negative finding', async () => {
+      const satisfying = await insertFindingAndReadSatisfiedDueTos(db, `(no ${BITE_WOUND_S_EXPRESSION})`)
+      assert(satisfying.length === 0, `A negative finding should satisfy no due_to, but satisfied:\n${satisfying.map((row) => row.s_expression).join('\n')}`)
+    })
+
+    itParallel('tags a finding whose onset event satisfies an event_time_comparison due_to', async () => {
+      const satisfying = await insertFindingAndReadSatisfiedDueTos(
+        db,
+        `(clinical_finding (snomed_concept "Obstipation" "disorder") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(48)}"))`,
+      )
+      assert(
+        satisfying.some((row) => row.s_expression === OBSTIPATION_ONSET_S_EXPRESSION),
+        `Obstipation with onset 48 hours ago should satisfy ${OBSTIPATION_ONSET_S_EXPRESSION}, but only satisfied:\n${
+          satisfying.map((row) => row.s_expression).join('\n')
+        }`,
+      )
+    })
+
+    itParallel('does not tag a finding whose onset event falls outside the compared range', async () => {
+      const satisfying = await insertFindingAndReadSatisfiedDueTos(
+        db,
+        `(clinical_finding (snomed_concept "Obstipation" "disorder") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(1)}"))`,
+      )
+      assert(
+        satisfying.every((row) => row.s_expression !== OBSTIPATION_ONSET_S_EXPRESSION),
+        `Obstipation with onset 1 hour ago should not satisfy ${OBSTIPATION_ONSET_S_EXPRESSION}`,
+      )
+    })
+
+    itParallel('does not tag a finding of an unrelated concept against an event_time_comparison due_to', async () => {
+      const satisfying = await insertFindingAndReadSatisfiedDueTos(
+        db,
+        `(clinical_finding (snomed_concept "Common cold" "disorder") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(48)}"))`,
+      )
+      assert(
+        satisfying.every((row) => row.s_expression !== OBSTIPATION_ONSET_S_EXPRESSION),
+        `Common cold should not satisfy ${OBSTIPATION_ONSET_S_EXPRESSION}`,
+      )
+    })
   })
 
-  itParallel('does not tag a negative finding', async () => {
-    const satisfying = await insertFindingAndReadSatisfiedDueTos(db, `(no ${BITE_WOUND_S_EXPRESSION})`)
-    assert(satisfying.length === 0, `A negative finding should satisfy no due_to, but satisfied:\n${satisfying.map((row) => row.s_expression).join('\n')}`)
-  })
+  async function idOf(name: string, category: string): Promise<string> {
+    const { id } = await nameAndCategorySnomedConceptBase(db, { name, category: category as Lang['snomed_concept']['category'] })
+      .executeTakeFirstOrThrow()
+    return id
+  }
 
-  itParallel('tags a finding whose onset event satisfies an event_time_comparison due_to', async () => {
-    const satisfying = await insertFindingAndReadSatisfiedDueTos(
-      db,
-      `(clinical_finding (snomed_concept "Constipation" "finding") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(48)}"))`,
-    )
-    assert(
-      satisfying.some((row) => row.s_expression === CONSTIPATION_ONSET_S_EXPRESSION),
-      `Constipation with onset 48 hours ago should satisfy ${CONSTIPATION_ONSET_S_EXPRESSION}, but only satisfied:\n${
-        satisfying.map((row) => row.s_expression).join('\n')
-      }`,
-    )
-  })
+  const WOUND_EXCLUDING_BITE = normalForm(
+    '(clinical_finding (snomed_concept "Wound" "disorder") (excluding (clinical_finding (snomed_concept "Bite - wound" "disorder"))))',
+  )
 
-  itParallel('does not tag a finding whose onset event falls outside the compared range', async () => {
-    const satisfying = await insertFindingAndReadSatisfiedDueTos(
-      db,
-      `(clinical_finding (snomed_concept "Constipation" "finding") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(1)}"))`,
-    )
-    assert(
-      satisfying.every((row) => row.s_expression !== CONSTIPATION_ONSET_S_EXPRESSION),
-      `Constipation with onset 1 hour ago should not satisfy ${CONSTIPATION_ONSET_S_EXPRESSION}`,
-    )
-  })
+  // From 28-anaphylaxis.lisp, as compiled. normalForm does not take a comparison.
+  const ITCHING_NASAL_ONSET_OVER_4_WEEKS =
+    '(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Itching" "finding") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Nasal structure" "body structure")))) (time_ago 4 weeks))'
 
-  itParallel('does not tag a finding of an unrelated concept against an event_time_comparison due_to', async () => {
-    const satisfying = await insertFindingAndReadSatisfiedDueTos(
-      db,
-      `(clinical_finding (snomed_concept "Common cold" "disorder") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(48)}"))`,
-    )
-    assert(
-      satisfying.every((row) => row.s_expression !== CONSTIPATION_ONSET_S_EXPRESSION),
-      `Common cold should not satisfy ${CONSTIPATION_ONSET_S_EXPRESSION}`,
-    )
+  describeParallel('due_to tables', () => {
+    itParallel('stores the exclusion of Wound excluding Bite - wound on due_to_findings', async () => {
+      const row = await db.selectFrom('due_to')
+        .innerJoin('due_to_findings', 'due_to_findings.id', 'due_to.id')
+        .where('due_to.s_expression', '=', WOUND_EXCLUDING_BITE)
+        .select(['excluding_root_snomed_concept_id', 'excluding_specific_snomed_concept_id', 'is_somehow_qualified'])
+        .executeTakeFirstOrThrow()
+      assertEquals(row, {
+        excluding_root_snomed_concept_id: CLINICAL_FINDING.id,
+        excluding_specific_snomed_concept_id: await idOf('Bite - wound', 'disorder'),
+        is_somehow_qualified: true,
+      })
+    })
+
+    itParallel('stores the Finding site of an onset subject as a due_to_qualifiers row', async () => {
+      const rows = await db.selectFrom('due_to_qualifiers')
+        .innerJoin('due_to', 'due_to.id', 'due_to_qualifiers.due_to_id')
+        .where('due_to.s_expression', '=', ITCHING_NASAL_ONSET_OVER_4_WEEKS)
+        .select(['due_to_qualifiers.root_snomed_concept_id', 'due_to_qualifiers.specific_snomed_concept_id', 'due_to_qualifiers.value_snomed_concept_id'])
+        .execute()
+      assertEquals(rows, [{
+        root_snomed_concept_id: ATTRIBUTE.id,
+        specific_snomed_concept_id: FINDING_SITE.id,
+        value_snomed_concept_id: await idOf('Nasal structure', 'body structure'),
+      }])
+    })
   })
 })

@@ -1,0 +1,52 @@
+                                                                                                                                                                                                                                                       155
+
+
+                                         CHRONIC KIDNEY DISEASE (CKD): ROUTINE CARE                                                                                                                             Scan for kidney adjusted
+                                                                                                                                                                                                                 dosages of medication
+
+            • The patient with CKD has structural kidney damage (e.g. protein/blood in urine) or abnormal function (eGFR < 60) for > 3 months.
+            • If new or suspected CKD, doctor to review the patient and discuss/refer to specialist for initial assessment and treatment plan.
+
+
+                                                                                                    Assess the patient with chronic kidney disease
+       Assess                       When to assess                                                     Note
+       Symptoms                     Every visit                                                        If loss of appetite, nausea/vomiting, itchy skin, restless legs, shortness of breath, weakness/tiredness, seizures: repeat urine dipstick and
+                                                                                                       creatinine (eGFR). Manage other symptoms as on symptom pages.
+       Mental health                Every visit                                                        If stress, anxiety or low mood  98.
+       Palliative care              Every visit                                                        Assess need for palliative care  191.
+       Medication                   Every visit                                                        • Review all patient's medication and assess need to adjust dose based on eGFR (use QR code).
+                                                                                                       • Avoid NSAIDs (ibuprofen, aspirin), tenofovir, amikacin, glimepiride, traditional medicine.
+                                                                                                       • If eGFR < 30 and unable to monitor potassium: avoid HCTZ, spironolactone, metformin and enalapril.
+       BP                           Every visit                                                        If known hypertension  149. If BP difficult to control, refer. If not known hypertension and BP ≥ 140/90  148.
+       CVD risk                     At diagnosis, then depending on risk                               Assess and manage CVD risk  142.
+       Fingerprick glucose          Every visit                                                        If known diabetes  145. If not known diabetes  19.
+       Urine dipstick               • At diagnosis, then yearly                                        • If glucosuria and known diabetes  145. If glucosuria and not known diabetes, check glucose 19.
+                                    • If symptoms worse                                                • If not known with diabetes and ≥ 1+ proteinuria on dipstick, repeat on midstream urine sample on separate day. If it persists, do spot
+                                    • If change in treatment                                             urine protein:creatinine ratio. If > 0.15g/g or 0.015g/mmol, start enalapril. If proteinuria does not improve despite enalapril, refer.
+                                                                                                       • If blood in urine, discuss/refer with specialist.
+       Haemoglobin                  At baseline                                                        If < 13 man or < 12 woman, anaemia likely  44.
+       Potassium                    • At diagnosis and yearly                                          If potassium > 5.5, discuss/refer to doctor same day to assess whether to decrease/stop enalapril.
+                                    • 6 monthly if hypertension with eGFR < 30, then yearly
+                                    • If starting enalapril: at baseline and after 2 weeks1
+       Creatinine (eGFR)            • At diagnosis, yearly, if symptoms worse or treatment change      • If creatinine increases by > 20% from baseline, stop enalapril and refer.
+                                    • If starting enalapril: at baseline, and after 2 weeks1           • If eGFR < 30, discuss/refer to specialist.
+       Fasting lipogram             At diagnosis                                                       If cholesterol > 7.5 or triglycerides > 10, discuss/refer to specialist.
+
+                                                                                         Advise the patient with chronic kidney disease
+            • Help patient to manage CVD risk  144. Advise to limit salt intake to ≤ 1 teaspoon/day and to avoid processed foods (gravies, stock cubes, packet soup).
+            • Advise to avoid medication that might interfere with kidney function e.g. NSAIDs, tenofovir, amikacin, traditional medicine, and illegal drugs (especially methamphetamines). Scan QR code above.
+            • Explain importance of adherence to medication for control of long-term health conditions (hypertension, diabetes) to prevent worsening of kidney disease  195.
+
+
+                                                                                            Treat the patient with chronic kidney disease
+            If proteinuria and potassium normal, start enalapril 5mg 12 hourly. If no side-effects and BP remains normal, titrate up to maximum 10mg 12 hourly or until proteinuria disappears.
+            • Avoid enalapril if eGFR < 30 and unable to check potassium, potassium > 5.5, hypersensitivity, bilateral renal artery stenosis or pregnant.
+            • If no reduction in proteinuria on enalapril or enalapril contraindicated/not tolerated, refer.
+
+   1
+       If eGFR> 60, test 4 weeks after starting enalapril.
+
+CONTENTS                CONTENTS                                                                                           CHRONIC          CARDIOMETABOLIC                                                              MUSCULOSKELETAL
+SYMPTOMS                 CHRONIC             EMERGENCIES          TB                HIV             HEPATITIS B (HBV)    RESPIRATORY          CONDITIONS          MENTAL HEALTH      EPILEPSY         WOMEN'S HEALTH        DISORDERS        PALLIATIVE CARE
+                       CONDITIONS                                                                                          DISEASE
+

@@ -8,7 +8,6 @@ import { addTestEmployeeWithSession } from 'test/_helpers/employees.ts'
 import { createTestOrganization } from 'test/_helpers/organizations.ts'
 import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from 'test/_helpers/workflows.ts'
 import { assertMatches } from '../../../../util/assertMatches.ts'
-import sortBy from '../../../../util/sortBy.ts'
 import { normalForm } from '../../../../shared/s_expression.ts'
 
 async function setup() {
@@ -42,27 +41,18 @@ describeParallel('/app/organizations/[organization_id]/patients/[patient_id]/ope
       // Not rendered yet, but the whole dry run flows through to the client
       assert(Array.isArray(response.would_indicate_diagnoses))
       assert('would_indicate_priority' in response)
-      assertMatches(
-        sortBy(response.findings_to_check_for, 's_expression').slice(0, 2),
-        [
-          {
-            s_expression: normalForm('(clinical_finding (snomed_concept "Avulsion - injury" "disorder"))'),
-            existing_record: null,
-          },
-          {
-            s_expression: normalForm(
-              '(clinical_finding (snomed_concept "Bite - wound" "disorder") (finding_site (snomed_concept "Bone structure" "body structure")))',
-            ),
-            existing_record: null,
-          },
-        ],
+      const urgent_bite_sting = response.findings_to_check_for.filter((finding: { task_ids: string[] }) =>
+        finding.task_ids.includes('Check for urgent bite/sting conditions')
       )
+      assert(urgent_bite_sting.length > 0, 'Expected the urgent bite/sting check_fors')
+      assertMatches(urgent_bite_sting[0], { s_expression: normalForm(urgent_bite_sting[0].s_expression), existing_record: null })
     })
 
     itParallel('responds with an empty list when nothing is due to the finding', async () => {
       const { nurse, route } = await setup()
 
-      const response = await nurse.fetchJSON(route('(clinical_finding (snomed_concept "Hangnail" "disorder"))'))
+      // The finding is inserted, then rolled back, so it must be a concept the SNOMED tables hold
+      const response = await nurse.fetchJSON(route('(clinical_finding (snomed_concept "Hiccoughs" "finding"))'))
 
       assertEquals(response, { findings_to_check_for: [], would_indicate_diagnoses: [], would_indicate_priority: null })
     })

@@ -8,6 +8,8 @@ import { assert } from 'std/assert/assert.ts'
 import { snomed_concept_id } from '../../util/validators.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { patient_evaluations } from '../../db/models/patient_evaluations.ts'
+import { patient_record_satisfying_due_tos } from '../../db/models/patient_record_satisfying_due_tos.ts'
+import { anySystemDiagnosisRuleId } from '../_helpers/system_diagnosis_rule.ts'
 import { patient_findings } from '../../db/models/patient_findings.ts'
 import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from 'test/_helpers/workflows.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
@@ -80,16 +82,16 @@ describeParallel('db/models/additional_tasks.ts', () => {
     assert(!isString(tasks_to_insert))
 
     /*
-      An insect bite is a bite, so the snake bite check applies now that its (excluding ...)
-      clause is gone. "Wound, acute" is due to (Wound (excluding Bite - wound)) and only
-      appears because excluding clauses are no longer enforced when tagging due_tos.
+      An insect bite is a bite and a traumatic injury. "Wound, acute" is due to
+      (Wound (excluding Bite - wound)), so it does not apply.
     */
     assertMatches(sortBy(tasks_to_insert, 'description'), [
-      { description: 'Check for snake bite' },
+      { description: 'Check for local reaction or cellulitis after bite/sting' },
       { description: 'Check for urgent bite/sting conditions' },
+      { description: 'Check for urgent injured patient conditions' },
+      { description: 'Check for urgent wound conditions in the injured patient' },
       { description: 'Display medical guidance for Bites' },
       { description: 'Display medical guidance for Injured patient' },
-      { description: 'Display medical guidance for Wound, acute' },
     ])
   })
 
@@ -114,18 +116,27 @@ describeParallel('db/models/additional_tasks.ts', () => {
 
     const [inserted_finding] = inserted_findings.findings
     assert(inserted_finding)
+    const rule_id = await anySystemDiagnosisRuleId(db)
     const inserted_evalution = await patient_evaluations.insertOneNested(
       db,
       {
         patient_id,
         patient_encounter_id,
         by_system: true,
-        patient_age_determination: 'adult',
+        rule_id,
         evaluates_record_id: inserted_finding.id,
         evaluation: `(diagnosis (snomed_concept "Anaphylaxis" "disorder") possible)`,
       },
     ).executeTakeFirstOrThrow()
     assert(inserted_evalution.success)
+    await patient_record_satisfying_due_tos.afterInsert(db, {
+      patient_id,
+      patient_encounter_id,
+      patient_age_determination: 'adult',
+      existence: 'Yes',
+      author: { by_system: true, rule_id },
+      record_ids: [inserted_evalution.evaluation_id],
+    })
 
     const tasks_to_insert = await additional_tasks.getTasksToInsertUsingPreComputedTables(db, {
       patient_id,
@@ -143,7 +154,7 @@ describeParallel('db/models/additional_tasks.ts', () => {
       sortBy(tasks_to_insert, 'description'),
       [
         {
-          description: 'Check for Anaphylaxis',
+          description: 'Check for anaphylaxis',
           due_to: {
             atom: 'diagnosis',
             certainty_qualifier: 'possible',
@@ -179,7 +190,7 @@ describeParallel('db/models/additional_tasks.ts', () => {
         {
           description: 'Display medical guidance for Anaphylaxis',
           due_to: {
-            atom: 'active_condition',
+            atom: 'condition',
             snomed_concept: {
               atom: 'snomed_concept',
               name: 'Anaphylaxis',
@@ -244,8 +255,9 @@ describeParallel('db/models/additional_tasks.ts', () => {
 
     assert(!isString(tasks_to_insert))
     assertMatches(sortBy(tasks_to_insert, 'description'), [
-      { description: 'Check for urgent arm or hand symptom conditions' },
-      { description: 'Check for urgent joint conditions' },
+      { description: 'Check for causes of arm or hand symptoms' },
+      { description: 'Check for urgent arm or hand conditions' },
+      { description: 'Check for urgent joint symptom conditions' },
       { description: 'Display medical guidance for Arm symptoms' },
       { description: 'Display medical guidance for Joint symptoms' },
     ])

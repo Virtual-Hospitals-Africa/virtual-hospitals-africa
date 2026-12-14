@@ -34,7 +34,7 @@ import type { CommonConditionKey } from './shared/brief_history.ts'
 import type { VitalAssessment, VitalMeasurement } from './shared/vitals.ts'
 import type { WarningSignKey } from './shared/warning_signs.ts'
 import type { Decimal } from './util/decimal.ts'
-import type { Lang, QueryableEvidenceNode } from './shared/s_expression_schemas.ts'
+import type { FindingOrConditionHistory, Lang, QueryableEvidenceNode } from './shared/s_expression_schemas.ts'
 import type { PrescriptionFrequency } from './shared/prescription.ts'
 import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
 import { TriageRoutePatientNextStep } from './shared/triage_route_patient.ts'
@@ -2409,6 +2409,17 @@ export type VitalAssessmentFormInputDefition = {
   value?: string
 }
 
+/*
+  The option of an assessment this encounter already answered, and the record that answered it,
+  which may be narrower than the option: a bite answers "Trauma presence: Yes". The page submits
+  the record's s-expression as that option's value.
+*/
+export type VitalAssessmentPreset = {
+  option_s_expression: string
+  s_expression: string
+  record: RenderedFindingRelativeToHealthWorker
+}
+
 export type Evaluation = {
   priority: Priority
   note?: string | undefined
@@ -2818,6 +2829,18 @@ export type Existence = 'Yes' | 'No' | 'Unknown'
 
 export type MostRecentBriefHistoryFindings = {
   [c in CommonConditionKey]?: RenderedBriefHistoryRelativeToHealthWorker
+}
+
+/*
+  A record keeping a condition active (a finding, status or diagnosis), with its s_expression: what
+  the page sends to findings/[id]/resolved to resolve it
+*/
+export type ActiveConditionRecord = (RenderedFindingRelativeToHealthWorker | RenderedEvaluationRelativeToHealthWorker) & {
+  s_expression: string
+}
+
+export type ActiveBriefHistoryRecords = {
+  [c in CommonConditionKey]: ActiveConditionRecord[]
 }
 
 type SignShared<Category> = FindingRelatedModifiers & {
@@ -3449,4 +3472,10 @@ export type FindingModalMetadata = {
   }[]
   priority?: Maybe<Priority>
   onset_required: boolean
+}
+
+export type HypotheticalDueToMatch = {
+  due_to_id: string
+  s_expression: string
+  history: FindingOrConditionHistory
 }

@@ -23,9 +23,8 @@ import { CheckedWarningSign, findChecked, sameSign, signsToDisplay, tableCategor
 import { FindingSiteFilter } from './FindingSiteFilter.tsx'
 import { savedRecordId, warningSignsFormValues } from './form_values.ts'
 import { parseSExpressionAsInsertableFinding } from '../../shared/parseSExpressionAsInsertableFinding.ts'
-import { findingFullDisplay, insertableFindingFullDisplay } from '../../shared/patient_records.ts'
-import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { RemoveFindingSymbol } from '../finding/RemoveFindingSymbol.tsx'
+import { asEntered, asFindingModalMetadata } from '../finding/modal_metadata.ts'
 import negate from '../../util/negate.ts'
 import { ClinicalFindingPostBody } from '../../shared/clinical_finding_post.ts'
 import { assert } from 'std/assert/assert.ts'
@@ -33,14 +32,19 @@ import {
   accumulateFollowUps,
   asCheckedFollowUpSign,
   EMPTY_RULES_DRY_RUN,
+  fetchNewFollowUpGroups,
   findCheckedFollowUp,
   FollowUpGroup,
+  FollowUpRoutes,
   indicatedDiagnosisFollowUp,
   indicatedDiagnosisNode,
   isUnanswered,
+  knownTaskIds,
   noneOfTheAboveRequests,
+  withNewFollowUpGroups,
 } from './follow_ups.ts'
 import { FollowUpsPanel } from './FollowUpsPanel.tsx'
+import { stillPresentAnswer, StillPresentFinding, StillPresentPanel } from './StillPresentPanel.tsx'
 import { showAlertMessage } from '../alert/AlertListener.tsx'
 import { higherPriority } from '../../shared/priorities.ts'
 import { buildPriorityEvaluation, dueToHypotheticalRelation } from '../../shared/priority_evaluation.ts'
@@ -77,46 +81,6 @@ function slideFrom(el: HTMLElement | null, first: DOMRect | undefined) {
   )
 }
 
-function asEntered({ priority, clinical_finding_s_expression: s_expression }: WarningSignWithMaybeRecord) {
-  const display = insertableFindingFullDisplay(s_expression)
-  return { s_expression, priority, display }
-}
-
-// TODO we technically only need this on-demand when launching the modal, hence calling it as such
-// Could be memoized
-// TODO when working on making a FindingsModal that's actually reusable we may want to make aspects of this logic more portable
-function asFindingModalMetadata({
-  priority,
-  relevant_qualifiers,
-  predefined_attributes,
-  clinical_finding_s_expression,
-  onset_required,
-}: WarningSignWithMaybeRecord): FindingModalMetadata {
-  const sign_node = parseSExpressionAsInsertableFinding(clinical_finding_s_expression)
-
-  // The sign's qualifers are inherent to the sign itself and thus nonremovable
-  const inherent_qualifiers = sign_node.qualifiers
-  const inherent_qualifiers_s_expressions = new Set(inherent_qualifiers.map(inverseSExpression))
-
-  // The backend sends relevant_qualifiers that are in a sense redundant because they're inherent in the sign
-  // We form the optional_relevant_qualifiers, which are those that are not inherent in the sign and thus can be included or not
-  // As an example for Circumferential Burn, "Circumferential" is inherent but also sent as a relevant qualifier (because it would be relevant for a Burn)
-  // We don't want the user removing "Circumferential" for that sign, so it is not optional
-  // TODO Evaluate whether it's worth having the backend do this deduplication
-  const optional_relevant_qualifiers = relevant_qualifiers.filter((relevant_qualifier) =>
-    !inherent_qualifiers_s_expressions.has(relevant_qualifier.s_expression)
-  )
-
-  return {
-    priority,
-    predefined_attributes,
-    inherent_qualifiers,
-    optional_relevant_qualifiers,
-    onset_required,
-    display: findingFullDisplay(sign_node),
-  }
-}
-
 export default function WarningSignsInnerContent({
   post_route,
   rules_dry_run_route,
@@ -126,15 +90,23 @@ export default function WarningSignsInnerContent({
   warning_signs,
   finding_sites,
   finding_site,
+  still_present_findings = [],
+  findings_route = null,
+  follow_up_routes = null,
 }: {
   post_route: string // /app/organizations/[organization_id]/patients/[patient_id]/open_encounter/clinical_finding
   rules_dry_run_route: string | null // .../open_encounter/rules_dry_run, null skips prefetching (tutorial)
   none_of_the_above_findings_route: string | null // .../open_encounter/none_of_the_above_findings, null hides the button (tutorial)
+  // Where the follow ups raised by "None of the above" are fetched from. Null (the tutorial) fetches none.
+  follow_up_routes?: FollowUpRoutes | null
   search_results: Signal<null | WarningSignWithMaybeRecord[]>
   snomed_warning_signs_async_search: AsyncSearchHookResult<SnomedWarningSignSearchResult>
   warning_signs: WarningSignWithMaybeRecord[]
   finding_sites: FindingSiteWithMaybeRecords[] // The body sites the page can be filtered by, none for children
   finding_site: Signal<null | FindingSiteWithMaybeRecords>
+  // Symptom-like findings still active from an earlier encounter, asked about again. None on a first encounter
+  still_present_findings?: StillPresentFinding[]
+  findings_route?: string | null // .../open_encounter/findings, under which [finding_id]/resolved marks one resolved
 }) {
   const checked_signs = useSignal<CheckedWarningSign[]>(
     compactMap(warning_signs, (sign) =>
@@ -161,6 +133,14 @@ export default function WarningSignsInnerContent({
   // so the field and the results leave search mode on the same render.
   const search_input_key = useSignal(0)
 
+  // Earlier findings answered No ("no longer present"), by record id, saving until the resolved post returns
+  const resolved = useSignal(
+    new Map<string, { saving: boolean }>(
+      still_present_findings.filter((finding) => finding.resolved_in_this_encounter).map((finding) => [finding.record_id, { saving: false }]),
+    ),
+  )
+  const still_present_answers = computed(() => still_present_findings.map((finding) => stillPresentAnswer(finding, checked_signs.value, resolved.value)))
+
   const root = useRef<HTMLDivElement>(null)
   const slide_timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -180,6 +160,15 @@ export default function WarningSignsInnerContent({
         event.stopPropagation()
         showAlertMessage({
           message: 'Please answer follow up questions before continuing',
+          level: 'warning',
+        })
+        return
+      }
+      if (still_present_answers.value.some((answer) => !answer)) {
+        event.preventDefault()
+        event.stopPropagation()
+        showAlertMessage({
+          message: 'Please ask whether each finding from the last visit is still present before continuing',
           level: 'warning',
         })
       }
@@ -450,6 +439,39 @@ export default function WarningSignsInnerContent({
     })
   }
 
+  function setResolved(record_id: string, state: { saving: boolean } | null) {
+    const next = new Map(resolved.value)
+    if (state) next.set(record_id, state)
+    else next.delete(record_id)
+    resolved.value = next
+  }
+
+  /*
+    "No longer present" marks the earlier finding resolved. Shown as answered at once; should the
+    post fail the row is asked again.
+  */
+  function onStillPresentNo(finding: StillPresentFinding) {
+    if (!findings_route) return
+    setResolved(finding.record_id, { saving: true })
+    fetch(`${findings_route}/${finding.record_id}/resolved`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      // What the finding was recorded as; the route answers 409 if the record is not that
+      body: JSON.stringify({ s_expression: finding.sign.clinical_finding_s_expression }),
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`resolved responded ${response.status}: ${await response.text()}`)
+        const json = await response.json()
+        assert(json.success)
+        setResolved(finding.record_id, { saving: false })
+      })
+      .catch((error) => {
+        console.error(error)
+        setResolved(finding.record_id, null)
+        showAlertMessage({ message: 'Could not save that answer, please try again', level: 'error' })
+      })
+  }
+
   function onToggleExpanded(category: string, is_open: boolean) {
     const next = is_open ? null : category
     const current = typeof expanded_category.value === 'string' ? expanded_category.value : null
@@ -489,11 +511,16 @@ export default function WarningSignsInnerContent({
     The panel closes at once, leaving a spinner in its place. The groups answered stay in
     follow_ups_needed until their negatives are recorded, so a failure reopens the panel,
     while a group arriving from a save made meanwhile is left alone.
+
+    Once they are recorded, the follow ups the Nos raise (a task due to (and X (no Y)), say) are
+    fetched and folded in, the spinner staying until they arrive. The negatives are saved by
+    then, so failing to fetch them reopens nothing: the tasks are listed on additional tasks.
   */
   async function onNoneOfTheAbove() {
     if (!none_of_the_above_findings_route || none_of_the_above_saving.value) return
     none_of_the_above_saving.value = true
     const answered = new Set(follow_ups_needed.value.map((group) => group.key))
+    const known_task_ids = knownTaskIds(follow_ups_needed.value)
 
     try {
       // One after another so a finding checked for by two tasks is only recorded once
@@ -511,6 +538,18 @@ export default function WarningSignsInnerContent({
     } catch (error) {
       // The panel reopens so the health worker can try again
       console.error(error)
+      none_of_the_above_saving.value = false
+      return
+    }
+
+    try {
+      if (follow_up_routes) {
+        const new_groups = await fetchNewFollowUpGroups(follow_up_routes, known_task_ids)
+        follow_ups_needed.value = withNewFollowUpGroups(follow_ups_needed.value, new_groups)
+      }
+    } catch (error) {
+      console.error(error)
+      showAlertMessage({ message: 'Could not check for further follow ups. Any will be listed under additional tasks.', level: 'warning' })
     } finally {
       none_of_the_above_saving.value = false
     }
@@ -609,6 +648,14 @@ export default function WarningSignsInnerContent({
         onSave={onSaveDetails}
         onChange={onModalChange}
         onClose={() => active_modal.value = null}
+      />
+      <StillPresentPanel
+        findings={still_present_findings}
+        answers={still_present_answers.value}
+        // A new finding in this encounter: the sign has no existing_record, so the earlier one is not altered
+        onYes={(finding) => onCheck(finding.sign)}
+        onNo={onStillPresentNo}
+        onOpenDetails={onOpenDetails}
       />
       <FollowUpsPanel
         groups={follow_ups_needed.value}

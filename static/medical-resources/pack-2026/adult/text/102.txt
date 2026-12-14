@@ -1,0 +1,55 @@
+                                                                                                                                                                                                                                                                102
+
+
+                                                                                      TUBERCULOSIS (TB): DIAGNOSIS
+        Check for TB if the patient has any TB symptoms: current cough, weight loss, drenching night sweats or fever. Also test for TB, even in the absence of symptoms, if:
+         - DS-TB in last 2 years: check for TB yearly for 2 years after completing TB treatment                                 - TB contact1
+         - PLHIV: at diagnosis, at re-engagement if interrupted ART > 90 days, yearly (when viral load checked) and if          - Abnormal findings on digital CXR + computer aided detection (CAD) screening
+           pregnant at first antenatal visit
+
+
+                                                                         Give urgent attention to the patient with suspected TB and any of:
+           • Respiratory rate ≥ 30                        • Breathlessness at rest or while talking     • Drowsy/confused          • Persistent vomiting                                                  • Unable to walk unaided
+           • Pulse > 120                                  • Prominent use of breathing muscles          • Neck stiffness           • New weakness of arm/leg                                              • Severe malnutrition or wasted
+           • Temperature > 39°C                           • Coughs up ≥ 1 tablespoon of fresh blood
+        Manage and refer urgently:
+        • If breathing difficulty, give face mask oxygen to keep saturation ≥ 92% and ceftriaxone 1g IV2/IM to treat for suspected severe pneumonia.
+
+
+                                                                      Start the workup to diagnose TB in the patient not needing urgent attention
+        • Determine whether the patient has been on TB treatment and interrupted treatment for > 2 months: if DS-TB 110; if INH-resistant TB or RR-TB, refer to doctor or discuss with PCAC/NCAC  200.
+        • Send 1 sputum sample for TB NAAT: demonstrate how to give sputum sample  105. If unable to produce sputum, induce sputum  105 and refer for chest x-ray 104. Doctor to review chest x-ray.
+          - Ensure specimen type, site and patient details clearly indicated on request form. Indicate on the request form: patient's HIV status and whether the patient had TB in past 2 years.
+        • Test for HIV  124.
+        • If HIV and TB symptoms and CD4 ≤ 200 or WHO stage 3 or 4 disease, also do urine LAM test:
+          - If LAM positive, diagnose TB on urine LAM, start DS-TB treatment same day  106 and follow up TB NAAT result. If LAM negative, manage according to TB NAAT results below.
+        • Ask the patient to return for results after 2 days and manage further according to results below. If TB NAAT unsuccessful, send repeat sputum sample for TB NAAT.
+
+
+                                                        MTB detected: TB NAAT positive                                                                                                     MTB detected: TB NAAT trace
+                                                  Was the patient treated for TB in the last 2 years?                                                                              Was the patient treated for TB in the last 2 years?
+
+           Yes                                                                       No                                                                                      Yes                                                     No
+
+                                                                         Check current DST result:                                                            • Send sputum for culture and DST.                 TB symptoms and signs present and/
+                                                                                                                                                              • TB symptoms and signs present?                     or abnormal CXR suggestive TB?
+                          Rifampicin sensitive or unsuccessful                 Rifampicin sensitive and                 Rifampicin resistant or both
+                                                                                    INH-resistant                       rifampicin and INH-resistant                   No                       Yes                        Yes                       No
+                                      Send sputum:
+                         • If rifampicin sensitive, do baseline              Diagnose INH-resistant TB:                 Send a 2nd sputum sample                   Continue                                        Send sputum for                Continue
+                           smear and record result.                            Send sputum for DR-TB                       for DR-TB reflex test.                routine care.                                     culture and DST.             routine care.
+                         • If rifampicin unsuccessful do smear,                      reflex test.
+                           culture and DST.                                                                                   Diagnose RR-TB:                                                          Start DS-TB treatment
+                                                                                 Start INH-resistant TB                 • Refer or start RR-TB
+                           Start DS-TB treatment same day                       treatment  107 and                       treatment  111.                                   Review culture and DST results 104.
+                           106 and review culture and DST                     review reflex test results               • Review reflex test results
+                                    results 104.                                        104.                            104.
+   1
+    A TB contact refers to any person who shared an enclosed space (at school, socially, or in a household setting), for ≥ 1 night or for frequent/extended daytime periods, with an adult/adolescent with pulmonary TB ("index patient"), during the 3-month
+   period before the index patient started their TB treatment. 2Do not mix Ringer's lactate and IV ceftriaxone. If severe penicillin allergy (previous angioedema, anaphylaxis or urticaria), discuss with doctor.
+
+
+CONTENTS            CONTENTS                                                                                                   CHRONIC        CARDIOMETABOLIC                                                                     MUSCULOSKELETAL
+SYMPTOMS             CHRONIC           EMERGENCIES               TB                   HIV           HEPATITIS B (HBV)        RESPIRATORY        CONDITIONS          MENTAL HEALTH           EPILEPSY          WOMEN'S HEALTH         DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                                  DISEASE
+

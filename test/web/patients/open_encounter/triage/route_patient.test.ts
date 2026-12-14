@@ -17,6 +17,12 @@ import { assertMatches } from '../../../../../util/assertMatches.ts'
 import { notifications } from '../../../../../db/models/notifications.ts'
 import assertLength from '../../../../../util/assertLength.ts'
 import { referrals } from '../../../../../db/models/referrals.ts'
+import { isCheckFor } from '../../../../../db/models/additional_tasks.ts'
+import { TASKS } from '../../../../../shared/tasks.ts'
+import { inverseSExpression } from '../../../../../shared/s_expression_inverse.ts'
+import asFormData from '../../../../../util/asFormData.ts'
+import uniq from '../../../../../util/uniq.ts'
+import { route } from '../../../../_route.ts'
 import first from '../../../../../util/first.ts'
 import { addSessionForEmployee, addTestEmployeeWithSession } from '../../../../_helpers/employees.ts'
 
@@ -30,42 +36,43 @@ describeParallel('triage/route_patient', () => {
     'routes to the referral placed page after referring an anaphylaxis case, creating a notification for another health worker',
     async () => {
       const insect_bite_s_expr = '(clinical_finding (snomed_concept "Itching" "finding"))'
-      const { $: $additional_tasks, patient_encounter_id, shcp, postStep, getStep } = await setupTriageNewPatient({
-        patient_demographics: randomDemographics('ZA', 'female', 'adult'),
-        warning_signs: asWarningSignsAdult([], { pregnant: false }, insect_bite_s_expr),
-        brief_history: {
-          common_conditions: {
-            diabetes: { existence: 'No' },
-            pregnancy: { existence: 'No' },
-          },
-        },
-        height_and_weight: {
-          measurements: {
-            height: {
-              value: 160,
-              units: 'cm',
-            },
-            weight: {
-              value: 80,
-              units: 'kg',
+      const { $: $additional_tasks, patient_encounter_id, shcp, postStep, getStep, postClinicalFinding, nurse, openEncounterRoute, triageRoute } =
+        await setupTriageNewPatient({
+          patient_demographics: randomDemographics('ZA', 'female', 'adult'),
+          warning_signs: asWarningSignsAdult([], { pregnant: false }, insect_bite_s_expr),
+          brief_history: {
+            common_conditions: {
+              diabetes: { existence: 'No' },
+              pregnancy: { existence: 'No' },
             },
           },
-        },
-        measure_vitals: {
-          measurements: asVitalMeasurementFormValues({
-            respiratory_rate: 12, // 9-14 -> score 0
-            heart_rate: 60, // 51-100 -> score 0
-            blood_pressure_systolic: 88, // Low
-            blood_pressure_diastolic: 70, // Low
-            temperature: 37.6,
-          }),
-          assessments: asVitalAssessmentFormValues({
-            mobility_assessment: 'Walking',
-            consciousness: 'Alert',
-            trauma_presence: 'No',
-          }),
-        },
-      })
+          height_and_weight: {
+            measurements: {
+              height: {
+                value: 160,
+                units: 'cm',
+              },
+              weight: {
+                value: 80,
+                units: 'kg',
+              },
+            },
+          },
+          measure_vitals: {
+            measurements: asVitalMeasurementFormValues({
+              respiratory_rate: 12, // 9-14 -> score 0
+              heart_rate: 60, // 51-100 -> score 0
+              blood_pressure_systolic: 88, // Low
+              blood_pressure_diastolic: 70, // Low
+              temperature: 37.6,
+            }),
+            assessments: asVitalAssessmentFormValues({
+              mobility_assessment: 'Walking',
+              consciousness: 'Alert',
+              trauma_presence: 'No',
+            }),
+          },
+        })
 
       await events.allProcessedForEncounter(db, { patient_encounter_id })
 
@@ -76,19 +83,40 @@ describeParallel('triage/route_patient', () => {
         'Reported itching with low blood pressure alone should not raise the priority above Non-urgent before the additional tasks are answered',
       )
 
-      // deno-lint-ignore no-explicit-any
-      const additional_tasks_form_values: any = getFormValues($additional_tasks)
+      // As the follow up does when sudden-onset itching is checked, which with the low blood
+      // pressure satisfies the probable anaphylaxis rule
+      await postClinicalFinding(
+        { s_expression: '(clinical_finding (snomed_concept "Itching" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))' },
+        { referer_step: 'additional_tasks_and_investigations' },
+      )
+      await events.allProcessedForEncounter(db, { patient_encounter_id })
 
-      // Set sudden-onset itching to Yes (satisfies probable anaphylaxis rule with existing low BP),
-      // everything else to No (avoid triggering cascading tasks like mouth/throat)
-      const additional_tasks_post_data = structuredClone(additional_tasks_form_values)
-      for (const key in additional_tasks_post_data.check_for) {
-        if (key === 'finding-sudden-onset-itching') {
-          additional_tasks_post_data.check_for[key].existence = 'Yes'
-        } else if (!additional_tasks_post_data.check_for[key].existence) {
-          additional_tasks_post_data.check_for[key].existence = 'No'
-        }
+      // Everything else the check_for tasks ask about is answered No, with "none of the above"
+      // for each task; findings already recorded (the itching) are left alone
+      const task_descriptions = await db.selectFrom('patient_evaluations')
+        .innerJoin('patient_records', 'patient_records.id', 'patient_evaluations.id')
+        .where('patient_records.patient_encounter_id', '=', patient_encounter_id)
+        .where('patient_evaluations.rule_id', 'is not', null)
+        .select('patient_evaluations.rule_id')
+        .execute()
+      for (const task_description of uniq(task_descriptions.map(({ rule_id }) => rule_id!))) {
+        const to_be_done = TASKS.find((task) => task.description === task_description)?.to_be_done
+        if (!to_be_done || !isCheckFor(to_be_done)) continue
+        const response = await nurse.fetch(openEncounterRoute('none_of_the_above_findings'), {
+          method: 'POST',
+          body: asFormData({
+            task_description,
+            s_expressions: `(${uniq(to_be_done.value.map((finding) => inverseSExpression(finding))).join(' ')})`,
+          }),
+          headers: { Accept: 'application/json', Referer: `${route}${triageRoute('additional_tasks_and_investigations')}` },
+        })
+        assertEquals(response.status, 200, await response.text())
       }
+      await events.allProcessedForEncounter(db, { patient_encounter_id })
+
+      // The page's own form no longer carries check_for answers
+      // deno-lint-ignore no-explicit-any
+      const { check_for: _check_for, ...additional_tasks_post_data }: any = getFormValues($additional_tasks)
 
       await postStep({
         additional_tasks_and_investigations: additional_tasks_post_data,

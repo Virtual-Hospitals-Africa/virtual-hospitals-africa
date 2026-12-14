@@ -1,0 +1,57 @@
+                                                                                                                                                                                                                                                              58
+
+
+                                                                                                               DIARRHOEA
+                                                                           Give urgent attention to the patient with diarrhoea and any of:
+                                  • Shock1 or SBP < 80
+                                  • If patient has watery diarrhoea (with or without vomiting) and has been in cholera outbreak area in past 5 days, cholera likely 59
+        Manage and refer urgently:
+        • If shock/SBP < 80, give sodium chloride 0.9% 1L IV rapidly, repeat until systolic BP > 80. Continue 1L 6 hourly. Stop if breathing worsens. Refer same day.
+
+                                                                           Approach to the patient with diarrhoea not needing urgent attention
+        • Confirm patient has diarrhoea: ≥ 3 loose stools/day.
+        • If thirst, dry mouth or poor skin turgor, dehydration likely. Give oral rehydration solution and observe: encourage small frequent sips. Aim for 1-2L in first 2 hours. If vomits, give single dose
+          metoclopramide 10mg orally/IM/IV, wait 10 minutes and try again more slowly.
+        • If unable to drink or no better after 2 hours, give sodium chloride 0.9% 500mL IV over 30 minutes and refer.
+        • If history of prolonged constipation followed by watery stool, overflow diarrhoea likely  60.
+        • Ask about duration of diarrhoea:
+
+                                                          Diarrhoea ≤ 2 weeks                                                                                                           Diarrhoea > 2 weeks
+
+                                                      Is there blood in the stool?                                                               • If blood/mucous in the stool, refer.
+                                                                                                                                                 • Send stool for ova, cysts and parasites. Indicate on request form if patient has HIV.
+                                                       No                                                                  Yes                   • Test for HIV  124 and manage according to result:
+
+                       Has patient been in cholera outbreak area in past 5 days?                                   Dysentery likely                                   HIV positive                                   HIV negative or unknown
+                                                                                                                  • Give
+                                                                                                                    ciprofloxacin            • Give routine HIV care  126.                                         Treat for giardiasis: give
+                Yes                                                   No
+                                                                                                                    500mg                     • LPVr can cause ongoing loose stools.                          metronidazole4 2g daily for 3 days.
+                                                                                                                    12 hourly for             • Review symptoms and stool result in 1 week:
+           Cholera likely                                Gastroenteritis likely                                     3 days.
+              59.                 • Give loperamide 4mg initially, then 2mg after each loose                                                                                                                          Review stool result:
+                                                                                                                  • If no response                   Isospora belli                  Cryptosporidium
+                                     stool, up to maximum dose per weight2.                                         within 3 days,
+                                   • If vomiting, give metoclopramide 10mg 8 hourly as                             refer.                                                                                    Stool negative           Stool positive
+                                     needed for up to 5 days.                                                                                 Give co-trimoxazole
+                                   • If abdominal cramps are distressing, give hyoscine                                                      320/1600mg (4 tablets)                 Give loperamide 2mg as needed                   Treat according
+                                     butylbromide 10mg 6 hourly for up to 3 days.                                                              12 hourly for 10 days.                         up to 8mg/day.                             to result.
+                                   • Advise antibiotics are not needed and to drink lots of fluids3.
+                                   • Advise to return if: blood in stool, diarrhoea worsens or
+                                     persists > 2 weeks, or patient becomes weak/confused.                                                                    If diarrhoea persists despite treatment, refer for specialist review.
+
+                                   • Advise to increase fluid intake3. Advise frequent handwashing, with soap and water, before preparing food/after going to toilet. Wash all surfaces/equipment used in food
+                                     preparation. Wash and peel all fruit and vegetables. Use only safe/disinfected water for preparing food/drinks/ice. Cook food thoroughly, avoid raw/uncooked food, especially meat
+                                     and shellfish.
+                                   • If repeated episodes of diarrhoea and no access to clean water, refer to health promotion officer/social worker.
+                                   • If > 65 years, bed-bound or receiving palliative care, check for solid immobile bulk of stool in rectum. If present, impaction likely: refer.
+                                   • If patient has a life-limiting illness, also give routine palliative care 191.
+   1
+    If SBP < 80, pulse ≥ 100, respiratory rate > 30, confusion/restlessness, weakness, shock likely. 2Maximum dose: 10mg (34-39kg), 12mg (40-46kg), 14mg (47-53kg), 16mg (≥ 54kg). 3Give sachets of ORS and advise on home ORS solution: add 8 teaspoons of
+   sugar and half a teaspoon of salt to 1L of boiled water. 4Advise no alcohol until 48 hours after last dose of metronidazole.
+
+
+CONTENTS            CONTENTS                                                                                               CHRONIC         CARDIOMETABOLIC                                                                   MUSCULOSKELETAL
+SYMPTOMS             CHRONIC           EMERGENCIES              TB                  HIV           HEPATITIS B (HBV)      RESPIRATORY         CONDITIONS          MENTAL HEALTH           EPILEPSY        WOMEN'S HEALTH         DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                              DISEASE
+

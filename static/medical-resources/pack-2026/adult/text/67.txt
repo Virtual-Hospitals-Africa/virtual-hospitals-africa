@@ -1,0 +1,58 @@
+                                                                                                                                                                                                                                                                        67
+
+
+                                                                                                       SYPHILIS TREATMENT
+                                                               Manage the patient with either of the following: RPR titre ≥ 1:8 or ≤ 1:4 and specific treponemal test reactive:
+                                                                                                          Check pregnancy status:
+
+                                                                         Man or non-pregnant woman                                                                                                                       Pregnant
+
+                                                                  Is previous lab-based RPR result available?                                                                                  If penicillin allergy4, refer for penicillin desensitisation.
+                                                                                                                                                                                                        Otherwise continue to treat as below.
+                                        No                                                                                              Yes                                             • Give benzathine benzylpenicillin 2.4MU IM3 weekly for
+                                                                                                                                                                                          3 weeks.
+                                                                                                                                                                                        • If weekly dose late by 2 weeks or more, restart full course of
+            Does patient have a genital ulcer or signs of                                          Compare the new RPR titre to the last:                                                 treatment.
+                       secondary syphilis1?                                          Is the new RPR titre 4 times lower than before (e.g. was 1:32, now 1:8)?                           • If benzathine benzylpenicillin unavailable, give amoxicillin
+                                                                                                                                                                                          1g 8 hourly and probenecid 250mg 8 hourly:
+                     No                                  Yes                                                     No                                                    Yes                - If genital ulcer or signs of secondary syphilis1 give for
+                                                                                                                                                                                             14 days.
+          Treat for latent syphilis2                                              Is there a non-reactive RPR result from the last 2 years?                    • No further               - If asymptomatic give for 28 days.
+       • Give benzathine                                                                                                                                        syphilis               • Give partner notification slip/s with code: RPR+.
+         benzylpenicillin 2.4MU IM3                                              Yes                                       No                                    treatment
+         weekly for 3 weeks.                                                                                                                                     needed.                     Repeat lab-based RPR according to treatment received:
+       • If weekly dose late by                                                                                                                                • If partner/s           • If treated with benzathine benzylpenicillin, repeat RPR
+         2 weeks or more, restart full                Treat for early syphilis6                            Treat for late latent syphilis2                       not treated              3 months after completing treatment.
+         course of treatment.                  • If not yet done, give single dose               • Give benzathine benzylpenicillin                             in the past,           • If treated with amoxicillin and probenecid, repeat RPR
+       • If penicillin allergy4 or               benzathine benzylpenicillin                      2.4MU IM3 weekly for 3 weeks.                                 give partner             6 months after completing treatment.
+         benzathine benzylpenicillin             2.4MU IM3.                                      • If weekly dose late by 2 weeks or more,                       notification
+         unavailable, give instead             • If penicillin allergy4 or benzathine              restart full course of treatment.                             slip/s with
+                                                 benzylpenicillin unavailable,                   • If penicillin allergy4 or benzathine                                                                        Is the new RPR titre:
+         doxycycline5 100mg                                                                                                                                     code: RPR+.            • 4 times lower than before (e.g. was 1:32, now 1:8) or
+         12 hourly with food for                 give instead doxycycline5                        benzylpenicillin unavailable, give instead                    Encourage
+                                                 100mg 12 hourly with food for                     doxycycline5 100mg 12 hourly with                                                   • ≤ 1:8 or less than 2 times higher (e.g. was 1:4, now 1:8)
+         30 days. Avoid doxycycline                                                                                                                              patient
+         if breastfeeding, refer.                14 days. Avoid doxycycline if                     food for 30 days. Avoid doxycycline if                        to bring
+                                                 breastfeeding, refer.                             breastfeeding, refer.                                         partner/s                                Yes                                        No
+                                                                                                                                                                 for syphilis                No further treatment needed                        Discuss/refer
+       • Give partner notification slip/s with code: RPR+. Encourage patient to bring partner/s for syphilis testing and treatment.                              testing and
+       • If breastfeeding, manage the baby born to mother with syphilis if not yet done  185.                                                                   treatment.                        Manage baby born to mother with syphilis
+       • If treated with doxycycline, repeat RPR 6 months after completing syphilis treatment:                                                                                          • If live birth 185.
+                                                                                                                                                                                        • If stillbirth, notify7 congenital syphilis within 7 days if
+                                                               Is the new RPR titre:                                                                                                      any of:
+                                • 4 times lower (e.g. was 1:32, now 1:8) or                                                                                                               - Baby born within 30 days of mother receiving at least one
+                                • ≤ 1:8 or less than 2 times higher than the last RPR (e.g. was 1:4, now 1:8)                                                                                dose of benzathine benzylpenicillin
+                                                                                                                                                                                          - Mother received antibiotic other than benzathine
+                                                                                                                                                                                             benzylpenicillin to treat syphilis
+                          No: discuss with doctor.                                            Yes: no further syphilis treatment needed.                                                  - Mother not treated for syphilis during current pregnancy.
+   1
+    Primary syphilis: genital ulcer. Secondary syphilis: 6-8 weeks after ulcer; generalised rash involving palms/soles, flu-like symptoms, flat wart-like genital lesions, mouth ulcers, patchy hair loss. 2Latent syphilis: no current symptoms of syphilis, but a
+   positive result on serological syphilis testing. Latent syphilis may early or late, depending on the duration of infection. 3Dissolve benzathine benzylpenicillin 2.4 MU in 6mL lidocaine 1% without adrenaline (epinephrine). 4History of angioedema,
+   anaphylactic shock or bronchospasm. ⁵Doxycycline may interfere with oral contraceptive, advise to also use condoms. If also taking iron supplements or antacids, take these at least 2 hours before or 4 hours after doxycycline dose. 6Early syphilis (the
+   highly infectious phases of syphilis within the first two years of infection): includes primary, secondary and early latent syphilis. 7Notify within 7 days via NMC App or www.nicd.ac.za/nmc-overview/notification-process.
+
+
+CONTENTS            CONTENTS                                                                                                      CHRONIC        CARDIOMETABOLIC                                                                       MUSCULOSKELETAL
+SYMPTOMS             CHRONIC            EMERGENCIES                TB                   HIV            HEPATITIS B (HBV)        RESPIRATORY        CONDITIONS           MENTAL HEALTH            EPILEPSY         WOMEN'S HEALTH          DISORDERS           PALLIATIVE CARE
+                   CONDITIONS                                                                                                     DISEASE
+

@@ -1,0 +1,58 @@
+                                                                                                                                                                                                                                                     114
+
+                                                                                               Treat the patient with RR-TB
+       If not on RR-TB treatment:                                                                                                                                                    Note: manage the patient with
+       • Start and adjust treatment using steps 1-6 below.                                                                                                                             RR-TB at a health facility that
+                                                                                                                                                                                        has reliable access to RR-TB
+       • If previously treated for RR-TB for > 28 days, discuss with lab and request extended phenotypic DST on sputum sample already sent.                                            medications and monitoring
+       If on RR-TB treatment:                                                                                                                                                              equipment available.
+       • At every visit check outstanding smear, culture and DST1 results and clinical response to treatment.
+       • Confirm RR-TB treatment duration. All drugs should be continued throughout treatment unless side-effects/intolerance.
+       • If started on the short regimen (BPAL-L or BPAL or BDLLfx/C) and the baseline DR-TB reflex test shows resistance to BDQ, LZD, DLM, Pa, the patient is no longer eligible for the short regimen. Present to
+         PCAC/NCAC 200 for individualised regimen.
+       • If on high dose isoniazid or terizidone, give pyridoxine 50mg daily until TB treatment completed.
+
+
+                                                                              Review the patient with RR-TB and once treatment completed
+       • Assess patient at diagnosis, treatment initiation, 2 weeks, 4 weeks and then every 28 days throughout treatment. Review more frequently, if not improving or any problems.
+       • Once RR-TB treatment complete:
+         - Record treatment outcome  116.
+         - Follow up after 6 and 12 months: check for TB symptoms and send sputum for TB smear and culture. If symptoms, do chest x-ray. Document results in clinical records and electronic treatment register.
+         - If TB symptoms, chest x-ray worse or sputum smear/culture result positive, discuss with TB expert/helpline or PCAC/NCAC  200.
+
+
+       How to start/adjust RR-TB treatment
+                                                                    STEP 1. Decide which RR-TB regimen to give. Does the patient have any of:
+           • Severe EPTB (TB meningitis/brain tuberculoma, TB spine/bone/joint, miliary/disseminated/pericardial/abdominal/urogenital TB)  • Hb < 8, neutrophils < 0.75, platelets < 50
+           • RR-TB with documented drug resistance to BDQ, LZD, Pa or DLM                                                                  • Close contact of a confirmed BDQ resistant patient
+
+              Yes                                                                                                                        No
+     Discuss with PCAC/                                                                                                         Is patient pregnant?
+         NCAC  200
+      same day to start
+                                                  Yes: choose BDQ + DLM + LZD + LFX + CFZ (BDLLfx/C) and discuss                                                             No: choose BDQ + Pa + LZD + LFX (BPaL-L).
+        individualised
+                                                                 with specialist and inform the NCAC.
+          regimen.
+
+
+                                                                     STEP 2. Dose RR-TB medication according to chosen regimen, weight and eGFR  117.
+
+
+                                                             STEP 3. Decide likely RR-TB treatment duration according to RR-TB regimen and TB disease severity
+                                                                                            Is the patient on individualised regimen?
+
+                                                                                            No                                                                                                                                      Yes
+                          Does the patient have extensive pulmonary disease: bilateral cavities with fibrosis/scarring or cavities in ≥ 3 lung zones on chest x-ray?                                                        Plan to treat for at
+                                                                                                                                                                                                                             least 18 months.
+                   Yes: plan to treat for extensive TB disease for at least 9 months.                                                        No: plan to treat for at least 6 months.
+
+                   BDQ - bedaquiline; CFZ - clofazimine; DLM - delamanid; LFX - levofloxacin; LZD - linezolid; Pa - pretomanid; BPaL - bedaquiline, pretomanid, linezolid; BPaL-L - bedaquiline, pretomanid, linezolid, levofloxacin,
+                                                                                       BDLLfx/C - bedaquiline, delamanid, linezolid, levofloxacin, clofazimine
+
+
+
+CONTENTS          CONTENTS                                                                                              CHRONIC        CARDIOMETABOLIC                                                                   MUSCULOSKELETAL
+SYMPTOMS           CHRONIC          EMERGENCIES              TB                  HIV           HEPATITIS B (HBV)      RESPIRATORY        CONDITIONS          MENTAL HEALTH           EPILEPSY        WOMEN'S HEALTH         DISORDERS        PALLIATIVE CARE
+                 CONDITIONS                                                                                             DISEASE
+

@@ -1,0 +1,51 @@
+                                                                                                                                                                                                                                                              120
+
+
+                                                            HIV PRE-EXPOSURE PROPHYLAXIS (PREP): ROUTINE CARE
+                                                            Assess the patient starting HIV PrEP at baseline, within 28 days, then 3 monthly (oral PrEP) or 6 monthly (LEN PrEP).
+        Assess                  When to assess                                         Note
+        Symptoms                Every visit                                            Manage symptoms as on symptom pages. If cough or fever ≥ 2 weeks, unexplained weight loss or night sweats, exclude TB  102.
+        STI symptoms            Every visit                                            Screen for STIs. If discharge, rash, itch, lump/s, ulcer/s  62.
+        Adherence               Every visit                                            Ask about pill taking pattern and missed doses. If difficulty with adherence  195. If possible, align HIV PrEP visit with other visits (e.g. contraceptive visits).
+        Side effects            Every visit                                            Ask about side effects of medication (see below). Reassure these usually resolve within a few weeks.
+        Substance use           Every visit                                            In the past year, has patient: drunk ≥ 4 drinks1/session, used illegal drugs or misused prescription or over-the-counter medications? If yes to any  165.
+        Sexual health           Every visit                                            If risky sexual behaviour: new or multiple partner/s, uses condoms unreliably, has sex under influence of alcohol/drugs, give safe sex advice.
+        Drug interactions       Every visit                                            Review other medications that patient may be on:
+                                                                                       • Avoid starting LEN PrEP if using rifabutin, rifampicin, rifapentine, antiseizure medication (carbamazepine, phenytoin), ketamine or medicines used for
+                                                                                         erectile dysfunction e.g. sildenafil.
+                                                                                       • Avoid starting oral PrEP if using medications that affect the kidneys (e.g. amikacin, gentamicin).
+        Family planning         Every visit                                            Check for pregnancy  174. Assess patient's contraceptive needs  170. There are no interactions between HIV PrEP and hormonal contraception.
+        HIV test                          2
+                                Baseline , at 1 month, then 3 monthly (oral            If positive, stop HIV PrEP and give routine HIV care  126. If negative, continue HIV PrEP.
+                                PrEP) or 6 monthly (LEN PrEP)
+        HBsAg                   Baseline if using oral PrEP                            If positive, continue oral PrEP, and refer. If negative, continue oral PrEP, consider giving hepatitis B vaccine  135.
+        Creatinine (eGFR)       • At baseline:                                         • If using oral PrEP and not pregnant:
+                                  - If using oral PrEP                                   - If eGFR < 30, refer same day. If eGFR < 60, stop PrEP and repeat eGFR after two weeks.
+                                  - If using LEN PrEP and ≥ 50 years                     - If repeat eGFR ≥ 60, continue PrEP. If repeat eGFR still < 60, discuss with experienced ART clinician or HIV hotline  200.
+                                • For both:                                            • If using LEN PrEP and not pregnant:
+                                  - If diabetes/hypertension: baseline                   - If eGFR < 15, refer same day. If eGFR ≥15, continue LEN PrEP.
+                                     then yearly                                       • If pregnant: if creatinine > 85, repeat creatinine on a separate day: if repeat creatinine ≤ 85, continue PrEP.
+                                  - If pregnant: baseline, at 3 and 6 months.            - If repeat creatinine still > 85, stop PrEP and discuss with experienced ART clinician or HIV hotline  200.
+        Syphilis                At baseline                                            Test for syphilis  66.
+
+
+
+                                                                                              Advise the patient starting/on HIV PrEP
+            • Advise that HIV PrEP can be started and stopped according to risk. Discuss with nurse/doctor before stopping. Advise patient that HIV PrEP is not treatment for HIV and to avoid sharing medication.
+            • Emphasise that HIV PrEP does not prevent pregnancy or other STIs. Advise to avoid unprotected sex. Encourage reliable use of condoms and supply male and female condoms and lubricants. Offer
+              referral for male circumcision. Explain the need for regular HIV testing and advise partner/s to test for HIV. Help patient to plan and set goals for behaviour changes that may reduce his/her risk.
+            • Support adherence, encourage patient to identify friends/family who can support adherence. Refer patient to local/online support group or adherence club, if available.
+
+
+
+                                                                                                     Continue to treat the patient starting/on HIV PrEP  121.
+
+
+   1
+       One drink is 1 tot of spirits, or 1 small glass (125mL) of wine or 1 can/bottle (330mL) of beer. 2If starting PrEP is delayed, repeat HIV test on same day that PrEP is started  124.
+
+
+CONTENTS                CONTENTS                                                                                                      CHRONIC          CARDIOMETABOLIC                                                           MUSCULOSKELETAL
+SYMPTOMS                 CHRONIC              EMERGENCIES              TB                    HIV            HEPATITIS B (HBV)       RESPIRATORY          CONDITIONS           MENTAL HEALTH     EPILEPSY     WOMEN'S HEALTH         DISORDERS         PALLIATIVE CARE
+                       CONDITIONS                                                                                                     DISEASE
+

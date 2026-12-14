@@ -15,17 +15,19 @@ import {
   weightOf,
 } from './_setup.ts'
 import { route } from '../../../../_route.ts'
-import { additional_tasks } from '../../../../../db/models/additional_tasks.ts'
+import { additional_tasks, isCheckFor } from '../../../../../db/models/additional_tasks.ts'
+import { TASKS } from '../../../../../shared/tasks.ts'
+import { inverseSExpression } from '../../../../../shared/s_expression_inverse.ts'
+import type { Lang } from '../../../../../shared/s_expression_schemas.ts'
+import uniq from '../../../../../util/uniq.ts'
 import { assertMatches } from '../../../../../util/assertMatches.ts'
-import { z } from 'zod'
 import randomDemographics from '../../../../../mocks/randomDemographics.ts'
 import { assert } from 'std/assert/assert.ts'
 import { patient_evaluations } from '../../../../../db/models/patient_evaluations.ts'
-import { DIAGNOSIS } from '../../../../../shared/snomed_concepts.ts'
+import { BLOOD_GLUCOSE_STATUS, DIAGNOSIS } from '../../../../../shared/snomed_concepts.ts'
 import { events } from '../../../../../db/models/events.ts'
-import { getFormLabels, getFormValues } from 'test/_helpers/form.ts'
-
-import sortBy from '../../../../../util/sortBy.ts'
+import { getFormValues } from 'test/_helpers/form.ts'
+import { followUpDisplay } from '../../../../../islands/WarningSigns/follow_ups.ts'
 
 describeParallel('triage/additional_tasks_and_investigations', () => {
   before(waitUntilTestServerUp)
@@ -35,7 +37,7 @@ describeParallel('triage/additional_tasks_and_investigations', () => {
   afterAll(() => db.destroy())
   afterAll(() => events.closeAllProcessedPubSub({ graceful: false }))
 
-  itParallel('prompts for Nausea Vomiting Pallor Sweating in case of chest pain', async () => {
+  itParallel('prompts for Pallor Sweating, but not the common symptoms Nausea Vomiting, in case of chest pain', async () => {
     const { $, clinic, encounter, nurse } = await setupTriageNewPatient({
       patient_demographics: { date_of_birth: '2001-01-01' },
       brief_history: {
@@ -87,574 +89,41 @@ describeParallel('triage/additional_tasks_and_investigations', () => {
     const [task_group] = task_groups
     assertMatches(task_group.due_to, [{ 'displays': { 'full': 'Chest pain' } }])
 
-    const tasks = sortBy(
-      task_group.tasks,
-      (task) => task.atom === 'link' ? 0 : 1,
-      (task) => task.atom === 'finding' ? task.displays.full : '',
-    )
+    // Every finding the tasks due to chest pain check for, as the task definitions list them
+    const task_ids = await db.selectFrom('patient_evaluations')
+      .innerJoin('patient_records', 'patient_records.id', 'patient_evaluations.id')
+      .where('patient_records.patient_id', '=', encounter.patient.id)
+      .where('patient_evaluations.rule_id', 'is not', null)
+      .select('patient_evaluations.rule_id')
+      .execute()
+    const check_fors: Lang['finding'][][] = uniq(task_ids.map(({ rule_id }) => rule_id!))
+      .flatMap((rule_id) => {
+        const to_be_done = TASKS.find((task) => task.description === rule_id)?.to_be_done
+        return to_be_done && isCheckFor(to_be_done) ? [to_be_done.value] : []
+      })
+    assert(check_fors.length, 'Expected a check_for task due to chest pain')
+    const expected_check_fors = uniq(check_fors.flat().map((finding) => inverseSExpression(finding))).toSorted()
 
-    const expected = sortBy(
-      [
-        {
-          'atom': 'link',
-          'title': 'APC 2023 — Chest pain',
-          'href': '/medical-resources/primary-care/adult.pdf#page=37',
-          'thumbnail_href': '/medical-resources/za/primary-care/adult/thumbnails/400/37.png',
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Pulse irregular', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pulse irregular" "finding"))',
-          'displays': { 'value': null, 'finding': 'Pulse irregular', 'full': 'Pulse irregular' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Severe pain', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Severe pain" "finding"))',
-          'displays': { 'value': null, 'finding': 'Severe pain', 'full': 'Severe pain' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Chest pain', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [
-            {
-              'atom': 'qualifier',
-              'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'New', 'category': 'qualifier value' },
-              'qualifiers': [],
-            },
-          ],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression':
-            '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "New" "qualifier value")))',
-          'displays': { 'value': null, 'finding': 'New Chest pain', 'full': 'New Chest pain' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Chest discomfort', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [
-            {
-              'atom': 'qualifier',
-              'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'New', 'category': 'qualifier value' },
-              'qualifiers': [],
-            },
-          ],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression':
-            '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Chest discomfort" "finding") (qualifier (snomed_concept "New" "qualifier value")))',
-          'displays': { 'value': null, 'finding': 'New Chest discomfort', 'full': 'New Chest discomfort' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Nausea', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Nausea" "finding"))',
-          'displays': { 'value': null, 'finding': 'Nausea', 'full': 'Nausea' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Finding of vomiting', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Finding of vomiting" "finding"))',
-          'displays': { 'value': null, 'finding': 'Vomiting', 'full': 'Vomiting' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Pallor of skin of face', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pallor of skin of face" "finding"))',
-          'displays': { 'value': null, 'finding': 'Pallor of skin of face', 'full': 'Pallor of skin of face' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Sweating', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Sweating" "finding"))',
-          'displays': { 'value': null, 'finding': 'Sweating', 'full': 'Sweating' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Radiating chest pain', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Radiating chest pain" "finding"))',
-          'displays': { 'value': null, 'finding': 'Radiating chest pain', 'full': 'Radiating chest pain' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Pain radiating to jaw', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pain radiating to jaw" "finding"))',
-          'displays': { 'value': null, 'finding': 'Pain radiating to jaw', 'full': 'Pain radiating to jaw' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Pain radiating to neck', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pain radiating to neck" "finding"))',
-          'displays': { 'value': null, 'finding': 'Pain radiating to neck', 'full': 'Pain radiating to neck' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': {
-            'atom': 'snomed_concept',
-            'name': 'Pain radiating to left arm',
-            'category': 'finding',
-          },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pain radiating to left arm" "finding"))',
-          'displays': { 'value': null, 'finding': 'Pain radiating to left arm', 'full': 'Pain radiating to left arm' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': {
-            'atom': 'snomed_concept',
-            'name': 'Pain radiating to right arm',
-            'category': 'finding',
-          },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pain radiating to right arm" "finding"))',
-          'displays': { 'value': null, 'finding': 'Pain radiating to right arm', 'full': 'Pain radiating to right arm' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': {
-            'atom': 'snomed_concept',
-            'name': 'Pain radiating to left shoulder',
-            'category': 'finding',
-          },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pain radiating to left shoulder" "finding"))',
-          'displays': {
-            'value': null,
-            'finding': 'Pain radiating to left shoulder',
-            'full': 'Pain radiating to left shoulder',
-          },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': {
-            'atom': 'snomed_concept',
-            'name': 'Pain radiating to right shoulder',
-            'category': 'finding',
-          },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pain radiating to right shoulder" "finding"))',
-          'displays': {
-            'value': null,
-            'finding': 'Pain radiating to right shoulder',
-            'full': 'Pain radiating to right shoulder',
-          },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Difficulty breathing', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Difficulty breathing" "finding"))',
-          'displays': { 'value': null, 'finding': 'Difficulty breathing', 'full': 'Difficulty breathing' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': {
-            'atom': 'snomed_concept',
-            'name': 'History of treatment for ischemic heart disease',
-            'category': 'situation',
-          },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression':
-            '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "History of treatment for ischemic heart disease" "situation"))',
-          'displays': {
-            'value': null,
-            'finding': 'History of treatment for ischemic heart disease',
-            'full': 'History of treatment for ischemic heart disease',
-          },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Diabetes mellitus', 'category': 'disorder' },
-          'value_snomed_concept': null,
-          'qualifiers': [
-            {
-              'atom': 'qualifier',
-              'specific_snomed_concept': {
-                'atom': 'snomed_concept',
-                'name': 'Known present',
-                'category': 'qualifier value',
-              },
-              'qualifiers': [],
-            },
-          ],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression':
-            '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Diabetes mellitus" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))',
-          'displays': {
-            'value': null,
-            'finding': 'Known present Diabetes mellitus',
-            'full': 'Known present Diabetes mellitus',
-          },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Smoker', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Smoker" "finding"))',
-          'displays': { 'value': null, 'finding': 'Smoker', 'full': 'Smoker' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': {
-            'atom': 'snomed_concept',
-            'name': 'Hypertensive disorder, systemic arterial',
-            'category': 'disorder',
-          },
-          'value_snomed_concept': null,
-          'qualifiers': [
-            {
-              'atom': 'qualifier',
-              'specific_snomed_concept': {
-                'atom': 'snomed_concept',
-                'name': 'Known present',
-                'category': 'qualifier value',
-              },
-              'qualifiers': [],
-            },
-          ],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression':
-            '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Hypertensive disorder, systemic arterial" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))',
-          'displays': {
-            'value': null,
-            'finding': 'Known present Hypertensive disorder, systemic arterial',
-            'full': 'Known present Hypertensive disorder, systemic arterial',
-          },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Hypercholesterolemia', 'category': 'disorder' },
-          'value_snomed_concept': null,
-          'qualifiers': [
-            {
-              'atom': 'qualifier',
-              'specific_snomed_concept': {
-                'atom': 'snomed_concept',
-                'name': 'Known present',
-                'category': 'qualifier value',
-              },
-              'qualifiers': [],
-            },
-          ],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression':
-            '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Hypercholesterolemia" "disorder") (qualifier (snomed_concept "Known present" "qualifier value")))',
-          'displays': {
-            'value': null,
-            'finding': 'Known present Hypercholesterolemia',
-            'full': 'Known present Hypercholesterolemia',
-          },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': {
-            'atom': 'snomed_concept',
-            'name': 'Family history of ischemic heart disease',
-            'category': 'situation',
-          },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Family history of ischemic heart disease" "situation"))',
-          'displays': {
-            'value': null,
-            'finding': 'Family history of ischemic heart disease',
-            'full': 'Family history of ischemic heart disease',
-          },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'ST segment elevation', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "ST segment elevation" "finding"))',
-          'displays': { 'value': null, 'finding': 'St segment elevation', 'full': 'St segment elevation' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'ST segment depression', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "ST segment depression" "finding"))',
-          'displays': { 'value': null, 'finding': 'St segment depression', 'full': 'St segment depression' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': {
-            'atom': 'snomed_concept',
-            'name': 'Electrocardiographic left bundle branch block',
-            'category': 'finding',
-          },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Electrocardiographic left bundle branch block" "finding"))',
-          'displays': {
-            'value': null,
-            'finding': 'Electrocardiographic left bundle branch block',
-            'full': 'Electrocardiographic left bundle branch block',
-          },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': {
-            'atom': 'snomed_concept',
-            'name': 'Chest pain on breathing',
-            'category': 'finding',
-          },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Chest pain on breathing" "finding"))',
-          'displays': { 'value': null, 'finding': 'Chest pain on breathing', 'full': 'Chest pain on breathing' },
-          'existing_record': null,
-        },
-        {
-          'atom': 'finding',
-          'root_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Clinical finding', 'category': 'finding' },
-          'specific_snomed_concept': { 'atom': 'snomed_concept', 'name': 'Pleuritic pain', 'category': 'finding' },
-          'value_snomed_concept': null,
-          'qualifiers': [],
-          'attributes': [],
-          'exact': false,
-          'history': false,
-          'existence': 'Any',
-          's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pleuritic pain" "finding"))',
-          'displays': { 'value': null, 'finding': 'Pleuritic pain', 'full': 'Pleuritic pain' },
-          'existing_record': null,
-        },
-      ],
-      (task) => task.atom === 'link' ? 0 : 1,
-      (task) => task.atom === 'finding' ? task.displays!.full : '',
-    )
+    const checked_for = uniq(
+      task_group.tasks.flatMap((task) => task.atom === 'finding' ? [task.s_expression] : []),
+    ).toSorted()
+    assertEquals(checked_for, expected_check_fors)
 
-    assertMatches(tasks, expected)
-    const form_labels = getFormLabels($)
-    const form_values = getFormValues($)
-
-    assertMatches({ form_labels, form_values }, {
-      'form_labels': {
-        'check_for': {
-          'finding-nausea': { 'existence': 'Nausea*' },
-          'finding-vomiting': { 'existence': 'Vomiting*' },
-          'finding-pallor-of-skin-of-face': { 'existence': 'Pallor of skin of face*' },
-          'finding-sweating': { 'existence': 'Sweating*' },
-          'finding-radiating-chest-pain': { 'existence': 'Radiating chest pain*' },
-          'finding-pain-radiating-to-jaw': { 'existence': 'Pain radiating to jaw*' },
-          'finding-pain-radiating-to-neck': { 'existence': 'Pain radiating to neck*' },
-          'finding-pain-radiating-to-left-arm': { 'existence': 'Pain radiating to left arm*' },
-          'finding-pain-radiating-to-right-arm': { 'existence': 'Pain radiating to right arm*' },
-          'finding-difficulty-breathing': { 'existence': 'Difficulty breathing*' },
-        },
-      },
-      'form_values': {
-        'evaluation_ids': z.string().uuid().array(),
-        'check_for': {
-          'finding-nausea': {
-            's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Nausea" "finding"))',
-          },
-          'finding-vomiting': {
-            's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Finding of vomiting" "finding"))',
-          },
-          'finding-pallor-of-skin-of-face': {
-            's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pallor of skin of face" "finding"))',
-          },
-          'finding-sweating': {
-            's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Sweating" "finding"))',
-          },
-          'finding-radiating-chest-pain': {
-            's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Radiating chest pain" "finding"))',
-          },
-          'finding-pain-radiating-to-jaw': {
-            's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pain radiating to jaw" "finding"))',
-          },
-          'finding-pain-radiating-to-neck': {
-            's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pain radiating to neck" "finding"))',
-          },
-          'finding-pain-radiating-to-left-arm': {
-            's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pain radiating to left arm" "finding"))',
-          },
-          'finding-pain-radiating-to-right-arm': {
-            's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Pain radiating to right arm" "finding"))',
-          },
-          'finding-difficulty-breathing': {
-            's_expression': '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Difficulty breathing" "finding"))',
-          },
-        },
-      },
-    })
+    for (const prompted of ['Pallor of skin of face', 'Sweating']) {
+      assert(
+        checked_for.includes(`(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "${prompted}" "finding"))`),
+        `Expected chest pain to prompt for ${prompted}`,
+      )
+    }
+    // Nausea and vomiting are common symptoms, recorded before the follow-ups: page 24's Urgent rules
+    // read them without asking again
+    for (const not_prompted of ['Nausea', 'Finding of vomiting']) {
+      assert(
+        !checked_for.includes(`(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "${not_prompted}" "finding"))`),
+        `Expected chest pain not to prompt for the common symptom ${not_prompted}`,
+      )
+    }
+    assert(task_group.tasks.some((task) => task.atom === 'link'), 'Expected the chest pain guidance link')
   })
 
   itParallel(
@@ -725,7 +194,8 @@ describeParallel('triage/additional_tasks_and_investigations', () => {
   )
 
   itParallel(
-    'does give an Urgent priority + possible diagnosis for anaphylaxis given an insect bite with low blood pressure',
+    // A possible anaphylaxis is not yet Urgent: only a probable one is (`(active (condition Anaphylaxis))`)
+    'gives a possible diagnosis for anaphylaxis, but not yet an Urgent priority, given an insect bite with low blood pressure',
     async () => {
       const insect_bite_s_expr = '(clinical_finding (snomed_concept "Insect bite - wound" "disorder"))'
       const { $, patient_id: _patient_id, patient_encounter_id: _patient_encounter_id } = await setupTriageNewPatient({
@@ -760,71 +230,36 @@ describeParallel('triage/additional_tasks_and_investigations', () => {
           assessments: asVitalAssessmentFormValues({
             mobility_assessment: 'Walking',
             consciousness: 'Alert',
-            trauma_presence: 'No',
+            // Keeps the trauma preset the bite gives. "No" would enter the bite in error.
+            trauma_presence: 'Yes',
           }),
         },
       })
 
       assertEquals(
         $('#patient-drawer-priority').text(),
-        'Urgent',
+        'Non-urgent',
       )
 
-      const form_values = getFormValues($)
+      // The check_for tasks render as the warning signs page's follow up groups, grouped by what they are due to
+      const group = $('[data-due-to="anaphylaxis-diagnosis-possible-diagnosis"]').parent()
+      assertEquals(group.length, 1, 'Expected a follow up group due to the possible anaphylaxis')
+      const to_check = group.find('[data-checkbox-list-item]').map((_, item) => $(item).text().trim()).get()
+      for (
+        const s_expression of [
+          '(clinical_finding (snomed_concept "Itching" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))',
+          '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Peanut" "substance"))',
+        ]
+      ) {
+        const display = followUpDisplay(s_expression)
+        assert(to_check.includes(display), `Expected "${display}" among ${JSON.stringify(to_check)}`)
+      }
+      // The bite recorded at warning signs is already answered, so it shows as a checked record, not a checkbox
+      assert(!to_check.includes('Insect bite - wound'))
+      assert(group.find('[id^="follow-ups-checked-"]').text().includes('Insect bite - wound'))
 
-      assertMatches(form_values, {
-        evaluation_ids: z.string().uuid().array(),
-        check_for: {
-          'finding-sudden-onset-itching': {
-            s_expression:
-              '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Itching" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))',
-          },
-          'finding-sudden-onset-eruption': {
-            s_expression:
-              '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Eruption" "morphologic abnormality") (qualifier (snomed_concept "Sudden onset" "qualifier value")))',
-          },
-          'finding-insect-bite-wound': {
-            s_expression: '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Insect bite - wound" "disorder"))',
-            existing_record: {
-              id: z.string().uuid(),
-              existence: 'Yes',
-            },
-            existence: 'Yes',
-          },
-          'finding-sudden-onset-swelling-face-structure': {
-            s_expression:
-              '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Swelling" "finding") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Face structure" "body structure")) (qualifier (snomed_concept "Sudden onset" "qualifier value")))',
-          },
-          'finding-sudden-onset-swelling-tongue-structure': {
-            s_expression:
-              '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Swelling" "finding") (attribute (snomed_concept "Finding site" "attribute") (snomed_concept "Tongue structure" "body structure")) (qualifier (snomed_concept "Sudden onset" "qualifier value")))',
-          },
-          'finding-dizziness': {
-            s_expression: '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Dizziness" "finding"))',
-          },
-          'finding-collapse': {
-            s_expression: '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Collapse" "finding"))',
-          },
-          'finding-difficulty-breathing': {
-            s_expression: '(finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Difficulty breathing" "finding"))',
-          },
-          'finding-exposure-to-peanut': {
-            s_expression: '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Peanut" "substance"))',
-          },
-          'finding-exposure-to-tree-nut': {
-            s_expression: '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Tree nut" "substance"))',
-          },
-          'finding-exposure-to-eggs-edible': {
-            s_expression: '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Eggs (edible)" "substance"))',
-          },
-          'finding-exposure-to-milk': {
-            s_expression: '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Milk" "substance"))',
-          },
-          'finding-exposure-to-fish': {
-            s_expression: '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Fish" "substance"))',
-          },
-        },
-      }, { strict: true })
+      // check_for answers are posted as they are given, not with the page
+      assertEquals(Object.keys(getFormValues($) as Record<string, unknown>).includes('check_for'), false)
     },
   )
 
@@ -834,9 +269,14 @@ describeParallel('triage/additional_tasks_and_investigations', () => {
     test/web/patients/open_encounter/none_of_the_above_findings.test.ts
   */
   itParallel(
-    'prompts for blood glucose status if consciousness is not alert. If between 3-6 mmol/L for a patient with high BMI, follows up for other possible diabetes risk factors',
+    /*
+      Page 18: "Check glucose, temperature and pupils". This test used to go on to a diabetes risk
+      factors follow up (sedentary lifestyle) for a glucose of 3-6 with a high BMI, but no rule in the
+      current APC rules asks for that, so it now stops at recording the glucose.
+    */
+    'prompts for blood glucose status if consciousness is not alert, and records it',
     async () => {
-      const { $, postStep } = await setupTriageNewPatient({
+      const { $, postStep, patient_id } = await setupTriageNewPatient({
         patient_demographics: randomDemographics('ZA', 'female', 'adult'),
         warning_signs: asWarningSignsAdult([], { pregnant: false }),
         brief_history: {
@@ -895,13 +335,14 @@ describeParallel('triage/additional_tasks_and_investigations', () => {
         additional_tasks_and_investigations: post_data,
       })
 
-      assert($after_post.url.endsWith('/triage/additional_tasks_and_investigations'))
-      assertEquals($after_post('span:contains("Follow up based on new findings")').length, 1)
-
-      // deno-lint-ignore no-explicit-any
-      const after_post_form_values: any = getFormValues($after_post)
-
-      assert('finding-sedentary-lifestyle' in after_post_form_values.check_for)
+      const [glucose] = await db.selectFrom('patient_measurements')
+        .innerJoin('patient_records', 'patient_records.id', 'patient_measurements.id')
+        .innerJoin('patient_records_still_valid', 'patient_records_still_valid.id', 'patient_measurements.id')
+        .where('patient_records.patient_id', '=', patient_id)
+        .where('patient_records.specific_snomed_concept_id', '=', BLOOD_GLUCOSE_STATUS.id)
+        .select('patient_measurements.value')
+        .execute()
+      assertEquals(String(glucose?.value), '5.1', `Expected the glucose recorded, the page is now ${$after_post.url}`)
     },
   )
 

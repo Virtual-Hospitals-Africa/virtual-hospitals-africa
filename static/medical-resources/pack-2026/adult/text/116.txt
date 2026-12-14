@@ -1,0 +1,61 @@
+                                                                                                                                                                                                                                                                    116
+
+
+        Decide on treatment outcome
+                       Record treatment outcome based on minimum treatment duration for RR-TB regimen, culture conversion, number of consecutive negative cultures and clinical response
+                                                                                               First, check minimum treatment duration for RR-TB regimen:
+
+                If on BPaL-L/BPaL (or pregnant on BDLC/BDLL), and                             If extensive lung disease1/slow clinical response2 at the end of                            If on individualised regimen, minimum treatment
+            clinically well, minimum treatment duration is 6 months                          month 4 or month 3 smear/culture positive, minimum treatment                                               duration is 18 months.
+                       (ensure patient received all 168 doses).                                                    duration is 9 months.
+
+                                      Was RR-TB treatment terminated or ≥ 2 medications changed in the regimen due to any of: slow clinical response2, side effects to treatment or additional
+                                                                                           drug resistance to medicines in regimen?
+
+                                                                                                              No                                                                                                                          Yes
+
+                                                                       Has the patient completed TB treatment within minimum time frame?                                                                                    • Document this treatment
+                                                                                                                                                                                                                              episode as treatment
+                                                                                             Yes                                                                                                      No                      failure and register new
+                                                                                                                                                                                                                              treatment episode for
+                            Are there ≥ 2 consecutive negative cultures, done at least 7 days apart (culture conversion) with no reversion3                                                • If interrupted                   amended regimen.
+                                                                                                                                                                                             treatment for                  • If started on shorter
+                                                                                                                                                                                             ≥ 2 consecutive                  regimen and later picked
+                                              Yes                                                                                      No                                                                                     up on baseline sample
+                                                                                                                                                                                             months from the
+                                                                                                                                                                                             last TB treatment                that patient needs
+                    Is there at least 3 negative cultures during the                                          Was the patient clinically diagnosed with no                                                                    individualised long
+                             entire duration of treatment?                                                           bacteriological confirmation?                                           taken, document as
+                                                                                                                                                                                             loss to follow up.               regimen, avoid capturing
+                                                                                                                                                                                           • If died for any                  as treatment failure.
+                        Yes                                       No                                               Yes                                            No                         reason while                     De-register from shorter
+                                                                                                                                                                                             taking treatment,                regimen and register
+           • If clinically well,                                                               • If clinically well and no clinical                        If no clinical                    document as died.                and capture outcome for
+                                                 • If clinically well, document
+             document as cured.                                                                  evidence of treatment failure,                     improvement, no culture                                                   individualised regimen.
+                                                   as treatment completed.
+           • If no/slow clinical                 • If no/slow clinical response2,                document as treatment                                conversion or culture
+             response2, discuss with               discuss with TB expert/                       completed.                                          reversion, document as
+             TB expert/helpline                    helpline  200.                             • If no/slow clinical response2 discuss                 treatment failure.
+              200.                                                                              with TB expert/helpline or
+                                                                                                 PCAC/NCAC  200.
+        • If none of the above, check if other outcome:
+          - ‘Moved’: referred from one facility to another within same district: treatment outcome to be captured at new facility.
+          - ‘Transferred out’: referred from one facility to another in a different district, province or country: treatment outcome to be captured at new facility.
+
+
+
+                                                   BDQ - bedaquiline; CFZ - clofazimine; DLM - delamanid; LFX - levofloxacin; LZD - linezolid; Pa - pretomanid; BPaL - bedaquiline, pretomanid, linezolid;
+                                               BPaL-L- bedaquiline, pretomanid, linezolid, levofloxacin, BDLC - bedaquiline, delamanid, linezolid, clofazimine, BDLL - bedaquiline, delamanid, linezolid, levofloxacin
+
+
+
+   1
+    Extensive lung disease: chest x-ray shows bilateral cavities with fibrosis, scarring or cavities in ≥ 3 lung zones. 2 No/slow clinical response: poor weight gain, ongoing TB symptoms, poor improvement on chest x-ray. 3Bacteriological reversion: where at
+   least 2 consecutive cultures taken on different occasions at least 7 days apart, are positive either after culture conversion or in patients that did not have bacteriologically confirmed TB at start of treatment.
+
+
+CONTENTS            CONTENTS                                                                                                   CHRONIC          CARDIOMETABOLIC                                                                      MUSCULOSKELETAL
+SYMPTOMS             CHRONIC            EMERGENCIES               TB                   HIV            HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS           MENTAL HEALTH           EPILEPSY         WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                                  DISEASE
+

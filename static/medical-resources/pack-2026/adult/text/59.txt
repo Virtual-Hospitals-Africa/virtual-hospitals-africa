@@ -1,0 +1,54 @@
+                                                                                                                                                                                                                                                                  59
+
+
+                                                                                                                    CHOLERA
+             • If patient has watery diarrhoea (with or without vomiting) and has been in cholera outbreak area in past 5 days, cholera likely. Discuss all suspected cases of cholera with doctor.
+             • If possible, isolate patient. Health worker to wear gloves and apron while attending to patient. Disinfect surfaces contaminated with secretions with 70% alcohol or chlorine-based disinfectant.
+             • Check fingerprick glucose: if < 3 (< 4 if diabetes)  19.
+             • Record each episode of diarrhoea and vomiting and use this to calculate ongoing losses when giving fluid replacement below. Decide on further management according to level of dehydration:
+
+                                                                      Does patient have any of: drowsy/decreased consciousness, confused, difficulty breathing, weak pulse
+                                                                                   or ≥ 2 of: unable to drink (or drinking poorly), poor skin turgor, sunken eyes?
+
+                                                  Yes                                                                                       No: Does patient have ≥ 2 of: restless, thirsty, dry mouth, pulse ≥ 100?
+
+                     Manage as severe dehydration and refer urgently:                                                                          Yes                                                                                  No
+       • Insert 2 large bore IV lines, if possible.                                                                                  Some dehydration likely                                                              Dehydration unlikely
+       • Give Ringer's lactate IV fluid as first fluid choice. If unavailable, give                      • Give oral rehydration solution (ORS) 75mL/kg (or at least 2-4L) over 4 hours.                          Give oral rehydration solution
+         sodium chloride 0.9% IV:                                                                        • Give additional ORS (as much as tolerated) after each episode of diarrhoea/                              (ORS), at least 2L (as much as
+         - Give 30mL/kg IV over first 30 minutes, then give 70mL/kg over next 2.5                           vomiting.                                                                                                  patient wants) over 4 hours.
+           hours, while awaiting transfer.
+         - If transport delayed > 3 hours: continue 5mL/kg/hour IV.
+         - If unable to insert IV line and patient able to drink, give oral                                                                           Send stool specimen for MCS and cholera2.
+           rehydration solution (ORS) 30mL/kg over first 30 minutes, then 70mL/                                                       Ensure correct patient contact and address details appear on lab request form.
+           kg over next 2.5 hours.
+         - If unable to insert IV line and decreased level of consciousness, insert                                                                   Reassess hourly. Does patient have either of:
+           nasogastric tube (NGT) and give ORS 30mL/kg over first 30 minutes,                                                   • Signs of dehydration: unable to drink/drinking poorly, poor skin turgor, sunken eyes,
+           then 70mL/kg over next 2.5 hours.                                                                                       weak pulse/pulse ≥ 100, not passing urine, unable to walk unaided
+       • Calculate further fluids according to ongoing losses. Add 10mL/kg of IV                                                 • Ongoing diarrhoea or vomiting?
+         fluid/ORS for every episode of diarrhoea or vomiting. Increase rate of
+         fluids to give new total volume over the 2.5 hours1.                                                           Yes                                                                       No
+
+                               Reassess every 15-30 minutes.                                                 Manage as severe                                       Does patient have reliable transport to return if worse?
+       • If no better or worse, discuss with referral centre.                                                dehydration and
+       • If awake, able to drink and pulse < 100, continue IV fluids, but also                                 refer urgently                                  No                                                        Yes
+         manage as some dehydration: give ORS 75mL/kg (or at least 2-4L) over                                (see adjacent).                • Discuss/refer.                                 • Discharge patient into reliable carer's care.
+         4 hours.                                                                                                                            • Continue assessing and managing                • Advise to return if worse, unable to drink, bloody
+                                                                                                                                               for dehydration hourly (see above).              diarrhoea, fever or drowsy.
+                                                                                                                                             • If some dehydration, pregnant,                 • Advise to drink at least 250mL ORS3 after each
+       • Give single dose ciprofloxacin 1g orally.                                                                                            ≥ 60 years old or long-term health               stool.
+       • Send stool specimen for MCS and cholera2. Ensure correct patient contact                                                              condition (e.g. HIV, diabetes), give           • Advise handwashing with soap and water, before
+         and address details appear on lab request form.                                                                                       single dose ciprofloxacin 1g                    preparing food/after going to toilet. Use only safe/
+                                                                                                                                               orally.                                          disinfected water for preparing food/drinks/ice.
+
+                                                                                                              Notify4 as suspected cholera.
+   1
+    For example, if patient weighing 50kg had 2 episodes diarrhoea and 1 episode vomiting during assessment period, add 1500mL of IV/ORS fluid to IV/ORS fluid volumes above [(3 episodes of diarrhoea/vomiting) x (10mL x 50kg)]. 2If laboratory processing
+   delay > 2 hours, place specimen in Cary-Blair transport medium. Place in fridge or cooler box with ice before transport. Avoid freezing. 3Give at least 4 sachets of ORS at discharge. Also advise on home ORS solution: add 8 teaspoons of sugar and half a
+   teaspoon of salt to 1L of boiled water. 4 Notify within 24 hours via NMC App (download from NICD website/app store) or www.nicd.ac.za/nmc-overview/notification-process.
+
+
+CONTENTS            CONTENTS                                                                                                    CHRONIC       CARDIOMETABOLIC                                                                   MUSCULOSKELETAL
+SYMPTOMS             CHRONIC           EMERGENCIES               TB                  HIV            HEPATITIS B (HBV)         RESPIRATORY       CONDITIONS         MENTAL HEALTH           EPILEPSY         WOMEN'S HEALTH         DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                                   DISEASE
+

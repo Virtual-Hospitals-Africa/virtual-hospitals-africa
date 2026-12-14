@@ -1,9 +1,15 @@
 import { pMap } from '../../util/inParallel.ts'
+import type { FollowUpGroupStatus } from '../../shared/task_groups.ts'
 import { patient_evaluations } from './patient_evaluations.ts'
 
 import { buildExpression } from './s_expression.ts'
 import generateUUID from '../../util/uuid.ts'
+import { rule_effects } from './rule_effects.ts'
 import {
+  ApplicableRule,
+  EnteredFinding,
+  FindingRelatedModifiers,
+  FindingToCheckFor,
   NewRecordsToConsiderWithSatisfyingDueToIds,
   RecordValueMeasurement,
   RenderedEvaluationRelativeToHealthWorker,
@@ -14,7 +20,11 @@ import {
   TrxOrDbOrQueryCreator,
 } from '../../types.ts'
 import { exists } from '../../util/exists.ts'
-import { literalString, success_true } from '../helpers.ts'
+import { jsonArrayFrom, literalString, success_true } from '../helpers.ts'
+import { snomed_predefined_attributes } from './snomed_predefined_attributes.ts'
+import { snomed_relevant_qualifiers } from './snomed_relevant_qualifiers.ts'
+import { snomed_onset_required } from './snomed_onset_required.ts'
+import assertHasProperty from '../../util/assertHasProperty.ts'
 import { arrayIsEmpty } from '../../util/arraySize.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import { promiseProps } from '../../util/promiseProps.ts'
@@ -24,7 +34,7 @@ import { patient_record_providers } from './patient_record_providers.ts'
 import { ACTION_STATUS, DONE, DUE_TO, RELATIONSHIP, TO_BE_DONE } from '../../shared/snomed_concepts.ts'
 import { assert } from 'std/assert/assert.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
-import { formatRecord, toDisplayableRecord } from '../../shared/patient_records.ts'
+import { asNormalFormSExpression, formatRecord, toDisplayableRecord } from '../../shared/patient_records.ts'
 import { patient_findings } from './patient_findings.ts'
 import {
   Lang,
@@ -42,8 +52,8 @@ import isString from '../../util/isString.ts'
 import compact from '../../util/compact.ts'
 
 import uniq from '../../util/uniq.ts'
-import { rules } from './rules.ts'
-import { getTaskById } from '../../shared/tasks.ts'
+import { rules_with_evidence } from './rules_with_evidence.ts'
+import { getTaskById, recordedAtVitals } from '../../shared/tasks.ts'
 import isObjectLike from '../../util/isObjectLike.ts'
 import { patient_procedures } from './patient_procedures.ts'
 import { humanReadableJson } from '../../util/humanReadableJson.ts'
@@ -124,42 +134,130 @@ export function existingFindingsMatching(
   return existing_findings_query.execute()
 }
 
+/*
+  The modifiers the finding modal offers for each finding, looked up by its specific concept
+  the same way the warning signs search does for its results.
+  TODO: batch?
+*/
+async function modifiersOf(
+  trx: TrxOrDbOrQueryCreator,
+  nodes: Map<string, Lang['finding']>,
+): Promise<Map<string, FindingRelatedModifiers>> {
+  const entries = await pMap([...nodes.entries()], async ([s_expression, node]): Promise<[string, FindingRelatedModifiers]> => {
+    assertHasProperty(node, 'specific_snomed_concept')
+    const snomed_concept = node.specific_snomed_concept
+    const row = await trx.selectNoFrom((eb) => [
+      jsonArrayFrom(snomed_predefined_attributes.baseQuery(trx, { snomed_concept })).as('predefined_attributes'),
+      jsonArrayFrom(snomed_relevant_qualifiers.baseQuery(trx, { snomed_concept })).as('relevant_qualifiers'),
+      eb.exists(snomed_onset_required.baseQuery(trx, { snomed_concept })).$castTo<boolean>().as('onset_required'),
+    ]).executeTakeFirstOrThrow()
+    return [s_expression, row]
+  })
+  return new Map(entries)
+}
+
+/*
+  Each check_for finding annotated with the tasks checking for it, its modifiers and the record
+  already made for it in this encounter, if any. Used by the rules dry run for the warning signs
+  page's follow ups, and by followUpGroups for the additional tasks page's.
+*/
+export async function findingsToCheckFor(
+  trx: TrxOrDbOrQueryCreator,
+  { patient_id, patient_encounter_id, nodes, task_ids_by_s_expression }: {
+    patient_id: string
+    patient_encounter_id: string
+    // The check_for findings by s_expression. The same finding may be checked for by more than one task
+    nodes: Map<string, Lang['finding']>
+    task_ids_by_s_expression: Map<string, string[]>
+  },
+): Promise<FindingToCheckFor[]> {
+  // Rules may have indicated a diagnosis or a priority without checking for anything
+  if (!nodes.size) return []
+
+  const { existing_findings, modifiers } = await promiseProps({
+    existing_findings: existingFindingsMatching(trx, { patient_id, patient_encounter_id, nodes }),
+    modifiers: modifiersOf(trx, nodes),
+  })
+
+  return [...nodes.entries()].map(([s_expression, node]) => {
+    const existing = existing_findings.find(matching({ s_expression }))
+    assertHasProperty(node, 'specific_snomed_concept')
+    return {
+      s_expression,
+      name: node.specific_snomed_concept.name,
+      task_ids: task_ids_by_s_expression.get(s_expression)!,
+      ...modifiers.get(s_expression)!,
+      existing_record: existing
+        ? {
+          id: existing.id,
+          s_expression: asNormalFormSExpression(formatRecord(existing)),
+          existence: existing.existence,
+        }
+        : null,
+    }
+  })
+}
+
+// Each applicable task rule as the task it would insert, with the procedure already done for it, if any
+function tasksToInsert(
+  trx: TrxOrDbOrQueryCreator,
+  patient: { patient_id: string; patient_encounter_id: string },
+  applicable_rules: ApplicableRule[],
+): Promise<TaskToInsert[]> {
+  return pMap(applicable_rules, async ({ rule_effect, ...applicable_rule }) => {
+    assertEquals(rule_effect.type, 'task')
+    const { to_be_done } = getTaskById(applicable_rule.id)
+
+    const existing_procedure = await buildExpression(
+      trx,
+      patient,
+      to_be_done,
+    ).limit(1).executeTakeFirst()
+
+    return {
+      ...applicable_rule,
+      procedure_id: existing_procedure?.id || null,
+      to_be_done,
+    }
+  }).then(compact)
+}
+
 export const additional_tasks = {
   async getTasksToInsertUsingPreComputedTables(
     trx: TrxOrDbOrQueryCreator,
     new_records: NewRecordsToConsiderWithSatisfyingDueToIds,
   ): Promise<string | TaskToInsert[]> {
-    const applicable_rules = await rules.getApplicableBasedOnNewRecords(trx, new_records, 'task')
+    const applicable_rules = await rules_with_evidence.getApplicableBasedOnNewRecords(trx, new_records, 'task')
     if (isString(applicable_rules)) return applicable_rules
-
-    return pMap(applicable_rules, async ({ rule_effect, ...applicable_rule }) => {
-      assertEquals(rule_effect.type, 'task')
-      const { to_be_done } = getTaskById(applicable_rule.id)
-
-      const existing_procedure = await buildExpression(
-        trx,
-        new_records,
-        to_be_done,
-      ).limit(1).executeTakeFirst()
-
-      return {
-        ...applicable_rule,
-        procedure_id: existing_procedure?.id || null,
-        to_be_done,
-      }
-    }).then(compact)
+    return tasksToInsert(trx, new_records, applicable_rules)
   },
   async insertTasksIfNotAlreadyIdentified(
     trx: TrxOrDbOrQueryCreator,
     { patient_id, patient_encounter_id, patient_age_determination, records }: NewRecordsToConsiderWithSatisfyingDueToIds,
   ) {
-    const tasks_to_insert = await additional_tasks.getTasksToInsertUsingPreComputedTables(trx, {
+    const applicable_rules = await rules_with_evidence.getApplicableBasedOnNewRecords(trx, {
       patient_id,
       patient_encounter_id,
       patient_age_determination,
       records,
-    })
-    if (isString(tasks_to_insert)) return tasks_to_insert
+    }, 'task')
+    if (isString(applicable_rules)) return applicable_rules
+    return additional_tasks.insertForRules(trx, { patient_id, patient_encounter_id }, applicable_rules)
+  },
+
+  // Inserts the task of each applicable task rule, unless rule_effects.alreadyPresent says the encounter has it
+  async insertForRules(
+    trx: TrxOrDbOrQueryCreator,
+    { patient_id, patient_encounter_id }: { patient_id: string; patient_encounter_id: string },
+    applicable_rules: ApplicableRule[],
+  ): Promise<string> {
+    const task_rules = applicable_rules.filter((rule) => rule.rule_effect.type === 'task')
+    const present = await rule_effects.alreadyPresent(trx, { patient_id, patient_encounter_id, rules: task_rules })
+    const tasks_to_insert = await tasksToInsert(
+      trx,
+      { patient_id, patient_encounter_id },
+      task_rules.filter((rule) => !present.has(rule.id)),
+    )
 
     const results = await pMap(tasks_to_insert, async (task) => {
       const evaluation_id = generateUUID()
@@ -176,6 +274,8 @@ export const additional_tasks = {
           patient_id,
           patient_encounter_id,
           by_system: true,
+          // A task's id is the id of the rule that made it
+          rule_id: task.id,
           evaluation: `(evaluation ${ACTION_STATUS.s_expression} ${TO_BE_DONE.s_expression})`,
           value: {
             type: 'task' as const,
@@ -214,6 +314,13 @@ export const additional_tasks = {
   ): Promise<{
     evaluation_ids: string[]
     task_groups: TaskGroup[]
+    /*
+      The tasks checking for each check_for finding, by its s_expression. A finding two tasks
+      check for is listed in only one of task_groups, so this is where the other task is kept.
+    */
+    check_for_task_ids_by_s_expression: Map<string, string[]>
+    // The evaluations of the tasks asking for each measurement, by its s_expression
+    measure_task_evaluation_ids_by_s_expression: Map<string, string[]>
   }> {
     const { patient, patient_encounter_id } = encounter
     const patient_id = patient.id
@@ -224,8 +331,10 @@ export const additional_tasks = {
       s_expression: `(evaluation ${ACTION_STATUS.s_expression} ${TO_BE_DONE.s_expression})`,
     })
 
+    const check_for_task_ids_by_s_expression = new Map<string, string[]>()
+    const measure_task_evaluation_ids_by_s_expression = new Map<string, string[]>()
     if (arrayIsEmpty(evaluations)) {
-      return { evaluation_ids: [], task_groups: [] }
+      return { evaluation_ids: [], task_groups: [], check_for_task_ids_by_s_expression, measure_task_evaluation_ids_by_s_expression }
     }
 
     const task_atom_order = { 'link': 0, 'procedure': 1, 'finding': 2, 'measurement': 3 }
@@ -256,6 +365,12 @@ export const additional_tasks = {
         for (const finding_or_measurement of finding_and_measurements) {
           const s_expression = inverseSExpression(finding_or_measurement)
           s_expression_to_existing_findings.set(s_expression, finding_or_measurement)
+          if (finding_or_measurement.atom === 'finding') {
+            check_for_task_ids_by_s_expression.set(
+              s_expression,
+              uniq([...(check_for_task_ids_by_s_expression.get(s_expression) || []), task.description]),
+            )
+          }
         }
       } else if (value.atom === 'snomed_concept') {
         const s_expression = inverseSExpression(task.to_be_done)
@@ -330,7 +445,7 @@ export const additional_tasks = {
           health_worker_id,
         })
       ),
-      due_to_findings: patient_findings.getByIds(trx, due_to_record_ids, { include_invalid: true }).then((findings) =>
+      due_to_findings: patient_findings.getByIds(trx, due_to_record_ids, { include_invalid: true, include_negative: true }).then((findings) =>
         patient_record_providers.hydrateIntermediateRecords(trx, {
           records: findings,
           encounter,
@@ -404,6 +519,10 @@ export const additional_tasks = {
           return compactMap(to_be_done.value, (measurement) => {
             const s_expression = inverseSExpression(measurement)
             const { displays } = formatRecord(toDisplayableRecord(measurement))
+            measure_task_evaluation_ids_by_s_expression.set(
+              s_expression,
+              uniq([...(measure_task_evaluation_ids_by_s_expression.get(s_expression) || []), evaluation.id]),
+            )
 
             return {
               ...measurement,
@@ -469,7 +588,92 @@ export const additional_tasks = {
     return {
       evaluation_ids,
       task_groups: task_groups_complete_first.toReversed(),
+      check_for_task_ids_by_s_expression,
+      measure_task_evaluation_ids_by_s_expression,
     }
+  },
+  /*
+    The measure tasks the vitals page asks for: those open, or answered at the vitals step, so a
+    return to the page shows what was recorded. A measurement one of the page's own inputs asks
+    for (blood oxygen saturation, blood glucose) is answered by that input, so isn't asked twice.
+    The vitals submission marks the evaluation_ids done.
+  */
+  async vitalsMeasureTasks(
+    trx: TrxOrDbOrQueryCreator,
+    { health_worker_id, encounter, vital_input_concept_names }: {
+      health_worker_id: string
+      encounter: RenderedPatientEncounter
+      vital_input_concept_names: string[]
+    },
+  ): Promise<{ tasks: (RenderedTaskToBeDone & { atom: 'measurement' })[]; evaluation_ids: string[] }> {
+    const { task_groups, measure_task_evaluation_ids_by_s_expression } = await additional_tasks.getTasksGroups(trx, { health_worker_id, encounter })
+    const tasks = task_groups
+      .flatMap((group) => group.tasks)
+      .filter((task): task is RenderedTaskToBeDone & { atom: 'measurement' } => task.atom === 'measurement')
+      .filter((task) => !vital_input_concept_names.includes(task.snomed_concept.name))
+      .filter((task) => !task.existing_record || recordedAtVitals(task))
+    return {
+      tasks,
+      evaluation_ids: uniq(tasks.flatMap((task) => measure_task_evaluation_ids_by_s_expression.get(task.s_expression) || [])),
+    }
+  },
+  /*
+    The encounter's check_for tasks as the follow up groups the warning signs page shows (see
+    islands/WarningSigns/follow_ups.ts): one per record the tasks are due to, listing each finding
+    with the tasks checking for it and the record this encounter already made for it, if any. A
+    task already answered is listed too, its findings showing as answered.
+
+    `omit_task_ids` leaves out the tasks the caller already shows: a finding is left out when
+    every task checking for it is omitted, and a group with nothing left is dropped. `status`
+    keeps only the groups with a finding still unanswered (open) or with none (closed).
+  */
+  async followUpGroups(
+    trx: TrxOrDbOrQueryCreator,
+    { health_worker_id, encounter, omit_task_ids = [], status = 'all' }: {
+      health_worker_id: string
+      encounter: RenderedPatientEncounter
+      omit_task_ids?: string[]
+      status?: FollowUpGroupStatus
+    },
+  ): Promise<{ key: string; due_to: EnteredFinding; findings_to_check_for: FindingToCheckFor[] }[]> {
+    const { task_groups, check_for_task_ids_by_s_expression } = await additional_tasks.getTasksGroups(trx, { health_worker_id, encounter })
+
+    const omitted = new Set(omit_task_ids)
+    const checkedForByAnotherTask = (s_expression: string) =>
+      exists(check_for_task_ids_by_s_expression.get(s_expression)).some((task_id) => !omitted.has(task_id))
+
+    const check_for_by_group = task_groups.map((group) => ({
+      group,
+      tasks: group.tasks.filter((task): task is Extract<RenderedTaskToBeDone, { atom: 'finding' }> =>
+        task.atom === 'finding' && checkedForByAnotherTask(task.s_expression)
+      ),
+    })).filter(({ tasks }) => tasks.length)
+
+    const nodes = new Map<string, Lang['finding']>()
+    for (const { tasks } of check_for_by_group) {
+      for (const { description: _description, displays: _displays, s_expression, existing_record: _existing_record, ...node } of tasks) {
+        nodes.set(s_expression, node)
+      }
+    }
+
+    const findings = await findingsToCheckFor(trx, {
+      patient_id: encounter.patient.id,
+      patient_encounter_id: encounter.patient_encounter_id,
+      nodes,
+      task_ids_by_s_expression: check_for_task_ids_by_s_expression,
+    })
+    const by_s_expression = new Map(findings.map((finding) => [finding.s_expression, finding]))
+
+    const groups = check_for_by_group.map(({ group, tasks }) => ({
+      key: group.due_to.map((record) => record.id).join(';'),
+      due_to: {
+        s_expression: group.due_to.map((record) => asNormalFormSExpression(record)).join(' '),
+        display: group.due_to.map((record) => record.displays.full).join(', '),
+      },
+      findings_to_check_for: tasks.map((task) => exists(by_s_expression.get(task.s_expression))),
+    }))
+    if (status === 'all') return groups
+    return groups.filter((group) => group.findings_to_check_for.some((finding) => !finding.existing_record) === (status === 'open'))
   },
   /*
     Marks a task done from a procedure other than the additional tasks page, as when the

@@ -8,7 +8,7 @@ declare const CodeMirror: any
 const SAMPLE = `(task
   "Raise legs"
   adult
-  (active_condition (snomed_concept "Anaphylaxis" "disorder"))
+  (active (condition (snomed_concept "Anaphylaxis" "disorder")))
   (manage
     (snomed_concept "Elevation of lower limb" "procedure")
   )

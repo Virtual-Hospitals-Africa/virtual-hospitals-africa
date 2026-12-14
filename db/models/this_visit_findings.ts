@@ -98,8 +98,12 @@ export function groupRecordsByWorkflows(
 
         const completed = arrayIsNonEmpty(workflow_status.steps_completed) ? workflow_status.steps_completed.includes(workflow_step) : false
 
-        const in_progress = current_workflow_state?.workflow === workflow &&
+        // A step with records counts as started even if it was never completed,
+        // e.g. a finding was added and then the health worker jumped ahead
+        const in_progress = records_of_concept.length > 0 || (
+          current_workflow_state?.workflow === workflow &&
           current_workflow_state?.step === workflow_step
+        )
 
         return {
           workflow_step,

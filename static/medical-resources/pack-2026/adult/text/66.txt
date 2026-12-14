@@ -1,0 +1,55 @@
+                                                                                                                                                                                                                                                                   66
+
+
+                                                                                                          SYPHILIS TESTING
+                                                                                                             Decide what syphilis test to do
+                                                                                                    Is a previously reactive syphilis test1 documented?
+
+                                                                                                     No                                                                                                                               Yes
+
+                                                                                    Is patient pregnant/in labour?                                                                                                    Is a reactive lab-based specific
+                                                                                                                                                                                                                     treponemal test1 documented?
+                                                                  Yes: Manage further according to HIV status                                                                                    No
+                                                                                                                                                                                                                      No                         Yes
+                                     HIV negative or unknown                                                                            HIV positive
+       • If available, do dual HIV and syphilis fingerprick RDT test. If HIV positive  126.                               Do single fingerprick syphilis RDT test.                                                                   • Send blood for lab-
+       • If unavailable, test for HIV  124. and do single fingerprick syphilis RDT test.                                                                                                                                               based RPR test.
+                                                                                                                                                                                                                                      • Write on lab
+                                                                  Interpret fingerprick syphilis RDT test result:                                                                                                                       request form:
+                                                                                                                                                                                                                                        "Previous reactive
+                                                                                                                                                                                                                                        lab-based specific
+                          Syphilis RDT test non-reactive                                                              Syphilis RDT test reactive                                                                                        treponemal test".
+        Is there any of: sexual exposure (rape/sexual assault/consensual                    • Give benzathine benzylpenicillin 2.4MU IM2 same day. If penicillin                                                                       Include previous
+               sex without/burst condom) or partner RPR reactive?                             allergy3, refer to confirm allergy diagnosis and for possible penicillin                                                                  reactive syphilis
+                                                                                              desensitisation.                                                                                                                          test barcode
+            No to both                                Yes to either                         • Additional doses will be needed depending on RPR result below.                                                                            number.
+
+                                                            Send blood for lab-based RPR test. Write on lab request form: "Also do specific treponemal test on same specimen."
+
+                                                                                                     Review patient after 7 days and manage further according to results:
+
+                                                                 RPR non-reactive                                                                      RPR reactive. Check RPR titre and specific treponemal test result:
+
+                                        Lab-based specific                       Lab-based specific                                                                    RPR titre ≤ 1:4                                                       RPR titre ≥ 1:8,
+                                         treponemal tests                     treponemal test reactive                                                                                                                                         regardless
+                                            non-reactive                                                                       Lab-based specific treponemal tests non-reactive                            Lab-based specific                  of specific
+                                                                                Syphilis negative:                                                                                                      treponemal test reactive            treponemal test
+                     Syphilis negative:                                 No current active syphilis infection                                                                                                                                      result
+                                                                                                                                            Syphilis negative:
+         No current and no previous syphilis infection                     (only past syphilis infection)                  Consider other cause: test for HIV and refer to doctor to
+                                                                                                                             check for connective tissue/autoimmune disease.                                                 Treat 68.
+
+                  Plan when to retest for syphilis: if pregnant, retest at every routine antenatal visit  178. If patient on PEP, retest after 4 months  123.
+
+       FTA - fluorescent treponemal antibody assay; RDT - rapid diagnostic test; RPR - rapid plasma reagin; TPAb - rapid treponemal antibody; TPHA - treponema pallidum haemagglutination assay; TPPA - treponema pallidum particle agglutination assay
+
+   Reactive fingerprick RDT or lab-based specific treponemal tests: TPHA, TPPA, FTA, syphilis ELISA, TPAb. These tests remain reactive for life, even if syphilis treated. Avoid repeating. 2Dissolve benzathine benzylpenicillin 2.4 MU in 6mL lidocaine 1%
+   1
+
+   without adrenaline (epinephrine). 3History of angioedema, anaphylactic shock or bronchospasm.
+
+
+CONTENTS              CONTENTS                                                                                                CHRONIC         CARDIOMETABOLIC                                                                      MUSCULOSKELETAL
+SYMPTOMS               CHRONIC          EMERGENCIES               TB                  HIV            HEPATITIS B (HBV)      RESPIRATORY         CONDITIONS           MENTAL HEALTH           EPILEPSY         WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                     CONDITIONS                                                                                               DISEASE
+

@@ -1,0 +1,55 @@
+                                                                                                                                                                                                                                                                 127
+
+                                                                                                                    Decide which tests to do
+                                                     Starting/                 After 1 month                                                After 10
+       At diagnosis                                                                                  After 3 months on ART                                         6 monthly                  Yearly         Also
+                                                     changing ART              on ART                                                       months on ART
+       • Urine: dipstick and pregnancy test1         • Changing to TDF:        AZT: FBC +            • Viral load                           • Viral load           Check CD4 if:              • Viral load   • Check viral load more often if:
+       • Sputum: TB NAAT                               creatinine              differential count    • TDF: creatinine                      • CD4                  • Previous CD4 < 200       • TDF:           - Pregnant: at 1st antenatal visit and delivery
+       • Blood: creatinine, Hb, HBsAg, CD4           • Changing from                                 • AZT: FBC + differential count        • TDF: creatinine      • Not on ART                 creatinine     - Breastfeeding: 6 monthly
+         (and CrAg2 if CD4 < 200)                      TDF: HBsAg                                    • ATVr or LPVr or DRVr: fasting                               • Previous VL ≥ 1000       • Sputum: TB     - RR-TB: 6 monthly
+       • Cervical screening                          • Starting AZT: Hb                                total cholesterol, triglycerides                                                         NAAT         • Cervical screen 5 yearly
+
+                                            Review results: Results do not have to be available to start ART same day. Record correct contact details in case of abnormal results to recall patient.
+        Urine dipstick               -                                                                     • If proteinuria, check creatinine (eGFR). Interpret result below. If pregnant, recheck urine dipstick, do BP and manage further  178.
+                                                                                                           • If glycosuria, check random fingerprick glucose  19.
+        Urine pregnancy test         -                                                                     If pregnancy test positive, give antenatal care  177 and if not on ART, start same day.
+        Urine LAM                    If positive and not yet on TB treatment, start treatment  102.       If TB symptoms, or WHO stage 3 or 4 disease, do urine LAM  102.
+        TB sputum test               If sputum TB NAAT positive and not yet on TB treatment,               Interpret sputum TB NAAT results  102. Repeat TB sputum test yearly, at same time as yearly viral load.
+                                     recall within 3 days to start treatment  102.
+        CD4                          -                                                                     If CD4 < 200: if not yet done, recall patient to start co-trimoxazole  128 and assess for AHD  125. If TB symptoms do urine LAM  102.
+               2
+        CrAg                         If new positive, recall within 3 days and refer for lumbar            If CrAg positive after treatment for cryptococcal disease and no symptoms (headache, confusion, blurred/double vision, neck stiffness)
+                                     puncture. If headache, confusion or pregnant, refer urgently.         continue routine HIV care, do not recall patient.
+        Creatinine (eGFR)            If eGFR < 30, recall within 3 days and refer/discuss with             • If eGFR 30 - 50 (or creatinine > 85 in pregnant patient): recall within 7 days. Switch ART according to HBsAg result:
+                                     experienced ART clinician or HIV hotline  200.                          - If HBsAg negative: switch to ABC + 3TC + DTG. If previous hypersensitivity to ABC, use AZT instead of ABC.
+                                                                                                              - If HBsAg positive: switch to TAF + FTC + DTG. If unsure, discuss with experienced ART clinician or HIV hotline  200.
+                                                                                                              - If rise in creatinine 20-29 after starting DTG, continue ART and repeat creatinine after 1 month. If repeat the same or decreased,
+                                                                                                                 continue ART. If repeat increased further, manage as above.
+                                                                                                           • Check for proteinuria and repeat eGFR after 1 month. If repeat eGFR ≤ 50, refer to doctor to check BP, glucose, urine dipstick, send
+                                                                                                              urine for protein/creatinine ratio and arrange kidney ultrasound.
+        FBC + differential           If Hb ≤ 6, recall within 3 days and discuss/refer urgently.           • If Hb < 12 (woman) or < 13 (man), anaemia likely  44. If difficulty breathing, chest pain or dizziness, refer same day.
+        count                                                                                              • If Hb ≤ 8 or neutrophils ≤ 1.0 avoid AZT. Switch to TDF or ABC. If on AZT because of kidney problem and ABC hypersensitivity,
+                                                                                                             discuss with experienced ART clinician or HIV hotline  200.
+        Hepatitis B surface          -                                                                     • If HBsAg positive, and eGFR > 50, ensure TDF is part of ART regimen  135. If eGFR 30-50, start/switch to TAF + FTC + DTG.
+        antigen (HBsAg)                                                                                    • If HBsAg negative, check HBsAb and give 3 doses of hepatitis B vaccine if needed  135.
+        Cervical screen              -                                                                     Start screening at age 25 years  70. Repeat every 5 years if HPV DNA test stays negative.
+        ALT                          • If ALT ≥ 200, regardless of symptoms: recall within 3 days.         If ALT < 200:
+                                        Stop medications and discuss/refer same day.                       • If no symptoms: recall within 7 days. Continue medication and monitor for symptoms. Repeat ALT weekly until < 120.
+                                     • If ALT 120-199 (or total bilirubin > 40) with symptoms              • If symptoms (nausea/vomiting/abdominal pain):
+                                        (nausea/vomiting/abdominal pain): recall within 3 days.               - If ALT 50-119: doctor to assess for causes (check HBsAg; consider alcohol or drug-induced liver injury), consider interrupting/
+                                        Stop all medication and discuss/refer same day.                          delaying ART and repeat ALT within 1 week. If unsure, discuss with experienced ART clinician or HIV hotline  200.
+        Fasting total                If fasting triglycerides > 10, discuss with experienced ART           • If total cholesterol > 6 or triglycerides > 5, and on LPV/r or ATV/r, switch to DTG  132, repeat fasting total cholesterol and
+        cholesterol,                 clinician or HIV hotline  200.                                         triglycerides after 3 months. If still raised, start simvastatin 10mg at night.
+        triglycerides                                                                                      • If on LPV/r and unable to switch to DTG, switch to ATVr and repeat fasting total cholesterol and triglycerides after 3 months: if still
+                                                                                                             raised, start atorvastatin 10mg at night. If on ATV/r and unable to switch to DTG or if on DRV/r, start atorvastatin 10mg at night.
+        Viral load (VL)              -                                                                     • If VL < 50, continue routine VL monitoring (see table above). If not yet on TLD (TDF + 3TC + DTG), switch ART  132.
+                                                                                                           • If VL ≥ 50, manage unsuppressed viral load  134. If VL ≥ 1000, do CD4 to identify advanced HIV disease (AHD).
+   1
+       Only do pregnancy test if woman of child bearing potential has missed period and is not on contraception. 2Cryptococcal antigen test (CrAg): Laboratory will automatically do this if CD4 < 200.
+
+
+CONTENTS                 CONTENTS                                                                                               CHRONIC          CARDIOMETABOLIC                                                                 MUSCULOSKELETAL
+SYMPTOMS                  CHRONIC          EMERGENCIES              TB                   HIV           HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS          MENTAL HEALTH           EPILEPSY      WOMEN'S HEALTH         DISORDERS          PALLIATIVE CARE
+                        CONDITIONS                                                                                              DISEASE
+

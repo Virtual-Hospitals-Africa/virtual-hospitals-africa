@@ -1,0 +1,54 @@
+                                                                                                                                                                                                                                       119
+
+
+                                                                     HIV: PRE-EXPOSURE PROPHYLAXIS (PREP)
+       If HIV negative, sexually active patient requests HIV PrEP or is at high risk of HIV infection (see below), offer Pre-Exposure Prophylaxis (PrEP) to prevent HIV infection.
+       If exposed to infectious fluid (blood, blood-stained fluid, vaginal fluid or semen) in the last 72 hours, assess need for post-exposure prophylaxis (PEP) instead  122.
+
+                                                                                                            Assess need for PrEP
+
+      Patient requests                                                                                      Patient at high risk of HIV infection if any of:
+            PrEP                         • Patient has sex without a condom                    • Patient has sex with an HIV-positive partner (especially if partner    • Patient has a partner who is more than 5 years
+                                         • Patient has sex with more than one partner            not on ART/not virally suppressed)                                       older than him/her
+                                         • Patient has sex while using alcohol/drugs           • Patient has sex with a partner/s whose HIV status is unknown           • Patient recently or frequently diagnosed with STI
+
+                                               Yes to one or more                                                                                  No to all of above
+
+                                    Explain that patient is at high risk for HIV         • Explain that patient is at low risk for HIV infection. Encourage safe sex: use condoms reliably and have only 1 partner at a time.
+                                     infection and would benefit from PrEP.              • Offer referral for medical male circumcision. Encourage prompt treatment of STIs for patient and partner.
+                                      Continue to assess and advise below:               • Advise patient and partner to re-test for HIV every 6-12 months.
+                                                                                         • Educate about availability of PrEP to prevent HIV. If patient interested in starting PrEP continue below:
+
+                                                                          Advise and assess eligibility of the patient needing or requesting HIV PrEP
+                               • Explain HIV PrEP: Oral PrEP is two medications in one tablet and needs to be taken every day. LEN PrEP is two tablets together with two injections given into the
+                                 skin every 6 months. Both help to prevent HIV negative people from getting HIV.
+                               • Advise that HIV PrEP should be used together with other prevention methods (condoms, lubricants, male circumcision and contraception).
+                               • Explain that regular HIV testing is needed: test for HIV before starting PrEP, after 1 month and then every 3 months (oral PrEP) or every 6 months (LEN PrEP).
+                               • Reassure patient that both oral PrEP and LEN PrEP are safe in pregnancy and breastfeeding.
+
+                         Is patient willing and ready to start HIV PrEP, to adhere to medication and to return for follow-up visits and HIV tests every 3 months (oral PrEP) or every 6 months (LEN PrEP)?
+
+                                                             Yes: test for HIV  124 (if not already done at this visit). Manage according to result:                                                                    No
+                                                                                                                                                                                                                 • Encourage
+                                                                                        HIV negative                                                                                           HIV positive        patient to
+                                     Was patient at risk of HIV infection in the past 6 weeks (new or multiple sexual partner/s, or unprotected sex)?                                        • Avoid giving        follow safe sex
+                                                                                                                                                                                               HIV PrEP.           practices.
+                                                                                                                                                                                             • Explain the       • Advise patient
+             No                                                                                       Yes                                                                                                          and partner to
+                                     Does patient have any of: unwell, poor appetite, body pain, headache, sore throat, enlarged tender lymph nodes, rash, fever, sweating?                    benefits of
+                                                                                                                                                                                               starting ART.       test regularly
+                                                                                                                                                                                             • Give routine        for HIV (at least
+                                                                                   No                                                                          Yes                             HIV care            6 monthly).
+                                                                       Acute HIV infection unlikely                                                Acute HIV infection possible                 126.            • Advise patient
+                                                                                                                                                                                                                   to return once
+                                                                                                                                                                                                                   willing and
+    • If < 35kg or on medications that affect the kidneys (e.g. amikacin, gentamicin), discuss with doctor or HIV hotline  200.             • Manage as on symptom pages.                                         ready to start
+    • If history of kidney disease, do creatinine before starting PrEP. Await results: if eGFR < 60, avoid starting oral PrEP. If eGFR       • Repeat HIV test after 4 weeks.                                      HIV PrEP.
+      <15 avoid starting LEN PrEP.                                                                                                           • Delay giving HIV PrEP until confirmed
+    • If none of above, continue to assess for and start HIV PrEP same day (no need to await blood results)  120.                             HIV negative at 4 weeks.
+
+
+CONTENTS           CONTENTS                                                                                        CHRONIC      CARDIOMETABOLIC                                                           MUSCULOSKELETAL
+SYMPTOMS            CHRONIC           EMERGENCIES             TB                   HIV      HEPATITIS B (HBV)    RESPIRATORY      CONDITIONS        MENTAL HEALTH         EPILEPSY      WOMEN'S HEALTH       DISORDERS        PALLIATIVE CARE
+                  CONDITIONS                                                                                       DISEASE
+

@@ -1,0 +1,56 @@
+                                                                                                                                                                                                                                                 75
+
+
+                                                                                                       BODY/GENERAL PAIN
+                         A patient has body/general pain if his/her body aches all over or most of body is painful. If pain localised to one area: if in back 78, arm/hand 79, leg 80, foot 81, neck 79.
+
+
+                                                                                                Approach to the patient with body/general pain
+                                            • If on abacavir or zidovudine, check for urgent side effects  131.
+                                            • If fever now or in past 3 days, and in a malaria area in past 3 months, malaria likely 39.
+                                            • If tick bite (small dark brown/black scab) or tick present, tick bite fever likely 38.
+                                            • If unexplained rash or lesion/s of skin/genitals/anus/rectum/mouth/eyes and ≥ 1 of: headache/backache/body pain, swollen lymph nodes,
+                                              temperature > 38.5°C, fatigue, sore throat/nasal congestion/cough, consider mpox 40.
+                                            • If unintentional weight loss of ≥ 5% of body weight in past 4 weeks  37.
+                                            • Are there any of: temperature ≥ 38°C, cough, blocked/runny nose, sore throat, abdominal pain, nausea/vomiting, diarrhoea, burning urine?
+
+                                                                No. Screen for joint problem:                                                                                                          Yes
+            Ask patient to place hands behind head, then behind back. Bury nails in palm to make a fist and open hand. Press palms together                              • If temperature ≥ 38°C 38      • If abdominal pain  56
+                         with elbows lifted. Walk. Sit and stand up with arms folded. Is patient able to do all actions comfortably?                                     • If cough 23                   • If nausea or vomiting  57
+                                                                                                                                                                         • If blocked/runny nose 51      • If diarrhoea  58
+                                                                                                                                                                         • If sore throat 53             • If burning urine  69
+                                                   No                                                                                   Yes                                                      If none of these:
+               Check joints: are joint/s warm, tender, swollen or have limited movement?
+
+                                                                                                                                                                                     Is there recent onset body pain, headache,
+              Yes                                                      No                                                                                                                     fever, or nausea/vomiting?
+
+             77                      • Test for HIV  124.                                                                                                                                    Yes                                    No
+                                      • If low mood, stress or anxiety  98. If patient has experienced recent physical or sexual abuse  32.
+                                      • If on simvastatin/atorvastatin/rosuvastatin and muscle pain/cramps or weakness, discuss with doctor.
+                                      • If patient has a life-limiting illness, also give palliative care  191.                                                           If neck stiffness, drowsy/confused or purple/       Discuss with
+                                      • Ask about duration of pain:                                                                                                               red rash, meningitis likely 47.                doctor.
+
+                                           < 3 months                                                               ≥ 3 months                                                       Acute viral infection likely
+                               • Give paracetamol 500mg-1g                     • Give paracetamol 500mg-1g 4-6 hourly (up to 4g in 24 hours) as needed                • Advise on cough/sneeze hygiene and to wash
+                                 4-6 hourly (up to 4g in 24 hours)                for up to 5 days.                                                                       hands regularly.
+                                 as needed and ibuprofen1                        - Add ibuprofen1 400mg 8 hourly with/after food as needed for up to                  • For pain or fever, give paracetamol 500mg-
+                                 400mg 8 hourly with/after food                      5 days.                                                                              1g 4-6 hourly (up to 4g in 24 hours) as needed
+                                 as needed for up to 5 days.                      - If no better, also give tramadol 50-100mg 6 hourly (max 400mg/24 hours)              for up to 5 days.
+                               • Explain that pain does not                          for up to 5 days.                                                                  • Advise antibiotics are not needed.
+                                 always mean disease/cancer,                    • Advise to only use analgesia when necessary, avoid long term regular use.             • Advise to return if symptoms persist > 7 days,
+                                 and tests cannot always show                   • Assess and advise on chronic pain  76.                                                 or if fever returns and any of:
+                                 a reason for the pain and often                • Check glucose  19 and Hb  44.                                                         - Cough  23
+                                 are not needed.                                • Check CRP, creatinine (eGFR). If weakness/tiredness, weight gain, low mood,             - Ear pain  50
+                               • Advise to return if no better                    dry skin, constipation or cold intolerance, also check TSH. Review in 2 weeks:          - Pain over cheeks, sinusitis likely  47.
+                                 after 2 weeks.                                   - If blood results normal, consider fibromyalgia 190.                                • Advise yearly influenza vaccine if HIV, heart or
+                                                                                  - If blood results abnormal, refer to doctor.                                           lung disease.
+
+   1
+       Avoid if: peptic ulcer, asthma, hypertension, heart failure, kidney disease, pregnant.
+
+
+CONTENTS                CONTENTS                                                                                            CHRONIC           CARDIOMETABOLIC                                                       MUSCULOSKELETAL
+SYMPTOMS                 CHRONIC            EMERGENCIES                TB                   HIV       HEPATITIS B (HBV)   RESPIRATORY           CONDITIONS      MENTAL HEALTH       EPILEPSY       WOMEN'S HEALTH      DISORDERS       PALLIATIVE CARE
+                       CONDITIONS                                                                                           DISEASE
+

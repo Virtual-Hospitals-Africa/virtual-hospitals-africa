@@ -113,11 +113,10 @@ describe('shared/finding_site_signs.ts', () => {
 
   it('refers to existing snomed concepts in each case', async () => {
     for (const site of FINDING_SITES) {
-      const site_concept = await nameAndCategorySnomedConceptBase(db, { atom: 'snomed_concept', ...site.snomed_concept }).executeTakeFirst()
+      const site_concept = await nameAndCategorySnomedConceptBase(db, site.snomed_concept).executeTakeFirst()
       assert(site_concept, `No snomed concept found for site ${humanReadableJson(site.snomed_concept)}`)
       for (const excluded of site.excluding_structures) {
         const excluded_concept = await nameAndCategorySnomedConceptBase(db, {
-          atom: 'snomed_concept',
           name: excluded,
           category: 'body structure',
         }).executeTakeFirst()

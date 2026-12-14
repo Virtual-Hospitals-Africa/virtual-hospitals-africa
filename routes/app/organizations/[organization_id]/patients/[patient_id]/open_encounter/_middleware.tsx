@@ -36,7 +36,6 @@ import {
   WORKFLOW_NAV_LINKS,
   WORKFLOW_SNOMED_CONCEPTS,
   WORKFLOW_STEPS,
-  workflowStepPath,
   workflowStepSnomedConcept,
 } from '../../../../../../../shared/workflow.ts'
 import { otherEmployeePresentWithPatient, patient_workflows, PresentWithAnotherPatientError } from '../../../../../../../db/models/patient_workflows.ts'
@@ -58,6 +57,7 @@ import { OpenEncounterWorkflowLayout } from '../../../../../../../components/Ope
 import { arrayIsNonEmpty } from '../../../../../../../util/arraySize.ts'
 import { diagnoses } from '../../../../../../../db/models/diagnoses.ts'
 import { timeMiddlewareCallNext } from '../../../../../../../backend/timeMiddleware.ts'
+import { awaitEventsProcessedBeforeRendering } from '../../../../../../../backend/awaitEventsProcessed.ts'
 import { patient_findings } from '../../../../../../../db/models/patient_findings.ts'
 import { patient_record_providers } from '../../../../../../../db/models/patient_record_providers.ts'
 import { buildPriorityRecord } from '../../../../../../../db/models/priority.ts'
@@ -67,6 +67,7 @@ import { logToFileIfOnServer } from '../../../../../../../util/logToFileIfOnServ
 import { nearest_organizations } from '../../../../../../../db/models/nearest_organizations.ts'
 import { combineMutatively } from '../../../../../../../util/combine.ts'
 import { asResultAsync } from '../../../../../../../util/asResult.ts'
+import { Method } from 'fresh'
 
 export function completeLastStep(
   { state: { trx, workflow, step, workflow_status, patient_encounter_employee_id } }: OpenEncounterWorkflowPostContext,
@@ -317,28 +318,27 @@ async function fetchWorkflowGetState(
   }
 }
 
-const REQUIRE_EVENTS_ALL_PROCESSED_FOR_PATHS: string[] = [
-  workflowStepPath('triage', 'additional_tasks_and_investigations'),
-  workflowStepPath('triage', 'assign_priority'),
-]
-
 async function findPatientOpenEncounter(
   ctx: OrganizationContext,
 ): Promise<RenderedPatientOpenEncounter> {
   const { trx, present_encounter_id, organization_employment } = ctx.state
   const patient_id = getRequiredUUIDParam(ctx, 'patient_id')
-  if (REQUIRE_EVENTS_ALL_PROCESSED_FOR_PATHS.some((path) => ctx.url.pathname.endsWith(path))) {
-    const open_patient_encounters = await patient_encounters.distinctIds(trx, {
-      patient_id,
-      is_open: true,
-    }).execute()
-    assert(open_patient_encounters.length <= 2)
-    assertOr404(
-      open_patient_encounters.length,
-      'No open encounter for this patient at this organization',
-    )
-    await events.allProcessedForEncounter(trx, { patient_encounter_id: open_patient_encounters[0].id })
-  }
+  await awaitEventsProcessedBeforeRendering({
+    pathname: ctx.url.pathname,
+    method: ctx.req.method as Method,
+    async wait() {
+      const open_patient_encounters = await patient_encounters.distinctIds(trx, {
+        patient_id,
+        is_open: true,
+      }).execute()
+      assert(open_patient_encounters.length <= 2)
+      assertOr404(
+        open_patient_encounters.length,
+        'No open encounter for this patient at this organization',
+      )
+      await events.allProcessedForEncounter(trx, { patient_encounter_id: open_patient_encounters[0].id })
+    },
+  })
   const patient_encounter = await patient_encounters.getFirstOpen(trx, {
     patient_id,
   })

@@ -8,18 +8,18 @@ import db from '../../db/db.ts'
 import { describeParallel, itParallel } from 'test/_helpers/testParallel.ts'
 import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from 'test/_helpers/workflows.ts'
 import { rules_dry_run } from '../../db/models/rules_dry_run.ts'
-import { due_to } from '../../db/models/due_to.ts'
-import { rules } from '../../db/models/rules.ts'
+import { rules_with_evidence } from '../../db/models/rules_with_evidence.ts'
 import { additional_tasks, isCheckFor } from '../../db/models/additional_tasks.ts'
 import { patient_findings } from '../../db/models/patient_findings.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
 import { normalForm, parseWithSchema } from '../../shared/s_expression.ts'
-import { diagnosis as diagnosis_schema, insertable_finding_base } from '../../shared/s_expression_schemas.ts'
+import { insertable_finding_base } from '../../shared/s_expression_schemas.ts'
 import { diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import { getTaskById } from '../../shared/tasks.ts'
 import { system_diagnosis_rules } from '../../db/models/system_diagnosis_rules.ts'
 import { higherPriority, type Priority } from '../../shared/priorities.ts'
 import { patient_evaluations } from '../../db/models/patient_evaluations.ts'
+import { anySystemDiagnosisRuleId } from '../_helpers/system_diagnosis_rule.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { WARNING_SIGNS } from '../../shared/warning_signs.ts'
 import { COMMON_SYMPTOMS } from '../../shared/common_symptoms.ts'
@@ -31,46 +31,21 @@ import { pMap } from '../../util/inParallel.ts'
 import matching from '../../util/matching.ts'
 import { NewRecordsToConsider, RulesDryRun } from '../../types.ts'
 
-const URGENT_BITE_STING_CHECK_FORS = [
-  '(clinical_finding (snomed_concept "Generalized muscle weakness" "finding"))',
-  '(clinical_finding (snomed_concept "Has drooping eyelids" "finding"))',
-  '(clinical_finding (snomed_concept "Difficulty swallowing" "finding"))',
-  '(clinical_finding (snomed_concept "Difficulty talking" "finding"))',
-  '(clinical_finding (snomed_concept "Diplopia" "disorder"))',
-  '(clinical_finding (snomed_concept "Deep bite wound" "morphologic abnormality"))',
-  '(clinical_finding (snomed_concept "Avulsion - injury" "disorder"))',
-  '(clinical_finding (snomed_concept "Bite - wound" "disorder") (finding_site (snomed_concept "Joint structure" "body structure")))',
-  '(clinical_finding (snomed_concept "Bite - wound" "disorder") (finding_site (snomed_concept "Bone structure" "body structure")))',
-  '(clinical_finding (snomed_concept "Infection of bite wound" "disorder"))',
-  '(clinical_finding (snomed_concept "Bleeding" "finding") (qualifier (snomed_concept "Excessive" "qualifier value")))',
-  '(clinical_finding (snomed_concept "Bleeding" "finding") (qualifier (snomed_concept "Pulsatile" "qualifier value")))',
-].map(normalForm)
-
-const SNAKE_BITE_CHECK_FORS = [
-  '(clinical_finding (snomed_concept "Snake bite - wound" "disorder"))',
-  '(finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Snake venom" "substance"))',
-].map(normalForm)
-
-const NOSE_CHECK_FORS = [
-  '(clinical_finding (snomed_concept "Injury of head" "disorder"))',
-  '(clinical_finding (snomed_concept "Cerebrospinal fluid rhinorrhea" "disorder"))',
-  '(clinical_finding (snomed_concept "Nasal discharge" "finding") (qualifier (snomed_concept "Clear" "qualifier value")))',
-].map(normalForm)
-
-// The s_expression the due_to table stores for a (diagnosis ...) rule clause
-function diagnosisDueToSExpression(s_expression: string) {
-  return inverseSExpression(diagnosisToEvaluation(parseWithSchema(s_expression, diagnosis_schema)))
+// The check_for findings of a task, read from its definition so the tests follow the rules as they are revised
+function checkForsOf(task_id: string) {
+  const { to_be_done } = getTaskById(task_id)
+  assert(isCheckFor(to_be_done))
+  // A task may list a finding twice; the dry run keys check_fors by s_expression
+  return uniq(to_be_done.value.map((f) => inverseSExpression(f))).toSorted()
 }
+
+const URGENT_BITE_STING_CHECK_FORS = checkForsOf('Check for urgent bite/sting conditions')
+const URGENT_NOSE_CHECK_FORS = checkForsOf('Check for urgent nose symptom conditions')
 
 // A direct disjunct of "Diagnose possible anaphylaxis"
 const ITCHING_SUDDEN_ONSET = '(clinical_finding (snomed_concept "Itching" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))'
 
-const CHECK_FOR_ANAPHYLAXIS_CHECK_FORS = (() => {
-  const { to_be_done } = getTaskById('Check for Anaphylaxis')
-  assert(isCheckFor(to_be_done))
-  // The task lists Peanut twice; the dry run keys check_fors by s_expression
-  return uniq(to_be_done.value.map((f) => inverseSExpression(f))).toSorted()
-})()
+const CHECK_FOR_ANAPHYLAXIS_CHECK_FORS = checkForsOf('Check for anaphylaxis')
 
 function indicatedDiagnosis(result: RulesDryRun, name: string) {
   const entry = result.would_indicate_diagnoses.find((d) => d.diagnosis[0].snomed_concept.name === name)
@@ -85,33 +60,35 @@ function asFinding(s_expression: string) {
   return parseWithSchema(s_expression, insertable_finding_base)
 }
 
-async function dryRun(
-  { patient_id, patient_encounter_id }: { patient_id: string; patient_encounter_id: string },
-  s_expression: string,
-) {
-  const result = await rules_dry_run.forHypotheticalFinding(db, {
-    patient_id,
-    patient_encounter_id,
-    patient_age_determination: 'adult',
-    finding: asFinding(s_expression),
-  })
+type Encounter = Awaited<ReturnType<typeof insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest>>
+
+// The dry run inserts the finding inside a savepoint, so it is handed a transaction, as the route does
+async function dryRun({ patient_id, patient_encounter_id, employee }: Encounter, s_expression: string) {
+  const result = await db.transaction().execute((trx) =>
+    rules_dry_run.forHypotheticalFinding(trx, {
+      patient_id,
+      patient_encounter_id,
+      patient_age_determination: 'adult',
+      employment_id: employee.employee_id,
+      patient_encounter_employee_id: employee.patient_encounter_employee_id,
+      finding: asFinding(s_expression),
+    })
+  )
   return { ...result, findings_to_check_for: sortBy(result.findings_to_check_for, 's_expression') }
 }
 
+function hoursAgo(hours: number): string {
+  return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
+}
+
 // The check_for findings of a dry run, sorted by s_expression
-async function checkFors(
-  encounter: { patient_id: string; patient_encounter_id: string },
-  s_expression: string,
-) {
+async function checkFors(encounter: Encounter, s_expression: string) {
   const { findings_to_check_for } = await dryRun(encounter, s_expression)
   return findings_to_check_for
 }
 
-// insertMany tags the positive findings and measurements with the due_tos they satisfy as part of the insert
-async function insertFindings(
-  encounter: Awaited<ReturnType<typeof insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest>>,
-  findings: string[],
-) {
+// insertMany tags the records, Yes and No alike, with the due_tos they satisfy as part of the insert
+async function insertFindings(encounter: Encounter, findings: string[]) {
   const { employee, patient_id, patient_encounter_id } = encounter
   const inserted = await patient_findings.insertMany(db, {
     patient_id,
@@ -141,10 +118,10 @@ describeParallel('db/models/rules_dry_run.ts', () => {
 
     const result = await checkFors(encounter, '(clinical_finding (snomed_concept "Insect bite - wound" "disorder"))')
 
-    assertEquals(
-      result.map((r) => r.s_expression),
-      [...URGENT_BITE_STING_CHECK_FORS, ...SNAKE_BITE_CHECK_FORS].toSorted(),
-    )
+    // An insect bite wound is also a wound and an injury, so tasks due to those prompt too
+    for (const s_expression of URGENT_BITE_STING_CHECK_FORS) {
+      assert(result.some(matching({ s_expression })), `Expected ${s_expression}`)
+    }
     assert(result.every((r) => r.existing_record === null))
 
     const records = await patient_findings.findAll(db, {
@@ -159,15 +136,13 @@ describeParallel('db/models/rules_dry_run.ts', () => {
     const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
 
     const without_site = await checkFors(encounter, '(clinical_finding (snomed_concept "Swelling" "finding"))')
-    for (const s_expression of NOSE_CHECK_FORS) {
-      assert(!without_site.some(matching({ s_expression })), `Did not expect ${s_expression}`)
-    }
+    assert(!without_site.some((r) => r.task_ids.includes('Check for urgent nose symptom conditions')))
 
     const with_site = await checkFors(
       encounter,
       '(clinical_finding (snomed_concept "Swelling" "finding") (finding_site (snomed_concept "Nasal structure" "body structure")))',
     )
-    for (const s_expression of NOSE_CHECK_FORS) {
+    for (const s_expression of URGENT_NOSE_CHECK_FORS) {
       assert(with_site.some(matching({ s_expression })), `Expected ${s_expression}`)
     }
   })
@@ -175,19 +150,11 @@ describeParallel('db/models/rules_dry_run.ts', () => {
   itParallel('matches a finding_site due_to inferred from the SNOMED definition of the concept', async () => {
     // SNOMED defines Stenosis of nostril as having Finding site = a nasal structure, so it
     // satisfies the nasal finding_site due_to without any finding_site attribute being recorded
-    const matched_due_tos = await due_to.forHypotheticalFinding(db, {
-      patient_age_determination: 'adult',
-      finding: asFinding('(clinical_finding (snomed_concept "Stenosis of nostril" "disorder"))'),
-    })
-
-    const s_expression = normalForm('(clinical_finding (finding_site (snomed_concept "Nasal structure" "body structure")))')
-    assert(matched_due_tos.some(matching({ s_expression })), `Expected ${s_expression} among ${JSON.stringify(matched_due_tos)}`)
-
     const result = await checkFors(
       await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db),
       '(clinical_finding (snomed_concept "Stenosis of nostril" "disorder"))',
     )
-    for (const s_expression of NOSE_CHECK_FORS) {
+    for (const s_expression of URGENT_NOSE_CHECK_FORS) {
       assert(result.some(matching({ s_expression })), `Expected ${s_expression}`)
     }
   })
@@ -233,74 +200,8 @@ describeParallel('db/models/rules_dry_run.ts', () => {
 
   itParallel('returns nothing for a finding no task is due to', async () => {
     const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
-    const result = await checkFors(encounter, '(clinical_finding (snomed_concept "Hangnail" "disorder"))')
+    const result = await checkFors(encounter, '(clinical_finding (snomed_concept "Hiccoughs" "finding"))')
     assertEquals(result, [])
-  })
-
-  describeParallel('rules.getApplicableForHypotheticalRecord', () => {
-    itParallel('combines the hypothetical record with evidence already recorded for the patient', async () => {
-      const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
-      const { patient_id, patient_encounter_id } = encounter
-      const finding = asFinding('(clinical_finding (snomed_concept "Generalized muscle weakness" "finding"))')
-
-      async function applicableDescriptions() {
-        const matched_due_tos = await due_to.forHypotheticalFinding(db, { patient_age_determination: 'adult', finding })
-        const applicable = await rules.getApplicableForHypotheticalRecord(db, {
-          patient_id,
-          patient_encounter_id,
-          patient_age_determination: 'adult',
-          matched_due_tos,
-          type: 'system_priority_evaluation',
-        })
-        return applicable.map((rule) => rule.description)
-      }
-
-      // (and (Bite - wound) (or ... Generalized muscle weakness ...)) needs a bite on record
-      assert(!(await applicableDescriptions()).includes('Urgent: bite with danger signs'))
-
-      await insertFindings(encounter, ['(clinical_finding (snomed_concept "Bite - wound" "disorder"))'])
-
-      assert((await applicableDescriptions()).includes('Urgent: bite with danger signs'))
-    })
-  })
-
-  describeParallel('due_to.forHypotheticalDiagnosis', () => {
-    itParallel('matches the due_to of exactly the stated certainty, without inserting anything', async () => {
-      const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
-
-      const matched = await due_to.forHypotheticalDiagnosis(db, {
-        patient_age_determination: 'adult',
-        diagnosis: {
-          snomed_concept: { atom: 'snomed_concept', name: 'Anaphylaxis', category: 'disorder' },
-          certainty_qualifier: 'possible',
-        },
-      })
-
-      // Check for Anaphylaxis is due to (diagnosis Anaphylaxis possible)
-      const possible = diagnosisDueToSExpression('(diagnosis (snomed_concept "Anaphylaxis" "disorder") possible)')
-      // Urgent: Anaphylaxis is due to (active_condition Anaphylaxis), which expands to probable and definite only
-      const probable = diagnosisDueToSExpression('(diagnosis (snomed_concept "Anaphylaxis" "disorder") probable)')
-      assert(matched.some(matching({ s_expression: possible })), `Expected ${possible} among ${JSON.stringify(matched)}`)
-      assert(!matched.some(matching({ s_expression: probable })), `Did not expect ${probable} among ${JSON.stringify(matched)}`)
-
-      const diagnoses = await patient_evaluations.findAll(db, {
-        patient_id: encounter.patient_id,
-        s_expression: '(diagnosis (snomed_concept "Anaphylaxis" "disorder") possible)',
-      })
-      assertEquals(diagnoses, [], 'Dry run must not insert any diagnosis')
-    })
-
-    itParallel('matches active_condition due_tos for a probable diagnosis', async () => {
-      const matched = await due_to.forHypotheticalDiagnosis(db, {
-        patient_age_determination: 'adult',
-        diagnosis: {
-          snomed_concept: { atom: 'snomed_concept', name: 'Meningitis', category: 'disorder' },
-          certainty_qualifier: 'probable',
-        },
-      })
-      const probable = diagnosisDueToSExpression('(diagnosis (snomed_concept "Meningitis" "disorder") probable)')
-      assert(matched.some(matching({ s_expression: probable })), `Expected ${probable} among ${JSON.stringify(matched)}`)
-    })
   })
 
   describeParallel('would_indicate_priority', () => {
@@ -318,7 +219,7 @@ describeParallel('db/models/rules_dry_run.ts', () => {
 
     itParallel('is null, alongside no diagnoses, for a finding no rule is due to', async () => {
       const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
-      const result = await dryRun(encounter, '(clinical_finding (snomed_concept "Hangnail" "disorder"))')
+      const result = await dryRun(encounter, '(clinical_finding (snomed_concept "Hiccoughs" "finding"))')
       assertEquals(result, { findings_to_check_for: [], would_indicate_diagnoses: [], would_indicate_priority: null })
     })
   })
@@ -350,11 +251,11 @@ describeParallel('db/models/rules_dry_run.ts', () => {
         sortBy(anaphylaxis.findings_to_check_for, 's_expression').map((f) => f.s_expression),
         CHECK_FOR_ANAPHYLAXIS_CHECK_FORS,
       )
-      assert(anaphylaxis.findings_to_check_for.every((f) => f.task_ids.includes('Check for Anaphylaxis')))
+      assert(anaphylaxis.findings_to_check_for.every((f) => f.task_ids.includes('Check for anaphylaxis')))
       assert(anaphylaxis.findings_to_check_for.every((f) => f.existing_record === null))
 
-      // Check for Anaphylaxis is due to the diagnosis, not the finding, so it is not among the finding's own prompts
-      assert(!result.findings_to_check_for.some((f) => f.task_ids.includes('Check for Anaphylaxis')))
+      // Check for anaphylaxis is due to the diagnosis, not the finding, so it is not among the finding's own prompts
+      assert(!result.findings_to_check_for.some((f) => f.task_ids.includes('Check for anaphylaxis')))
     })
 
     itParallel('reports an existing record for check_for findings the diagnosis prompts for', async () => {
@@ -431,13 +332,105 @@ describeParallel('db/models/rules_dry_run.ts', () => {
       assertEquals(sortBy(dry_run.findings_to_check_for, 's_expression').map((f) => f.s_expression), actual_check_fors)
 
       // What EvaluationAdded's insertSystemPriorityEvaluationsIfNotAlreadyIdentified would raise triage to
-      const priority_rules = await rules.getApplicableBasedOnNewRecords(db, from_diagnosis, 'system_priority_evaluation')
+      const priority_rules = await rules_with_evidence.getApplicableBasedOnNewRecords(db, from_diagnosis, 'system_priority_evaluation')
       assert(!isString(priority_rules))
       const actual_priority = priority_rules.reduce<null | Priority>((acc, rule) => {
         assert(rule.rule_effect.type === 'system_priority_evaluation')
         return higherPriority(rule.rule_effect.priority, acc) ?? null
       }, null)
       assertEquals(dry_run.would_indicate_priority, actual_priority)
+    })
+  })
+
+  describeParallel('what the finding causes', () => {
+    // Urgent: bite/sting with muscle weakness is (and (or Bite - wound Venomous sting) Muscle weakness)
+    const MUSCLE_WEAKNESS = '(clinical_finding (snomed_concept "Muscle weakness" "finding"))'
+    const VENOMOUS_STING = '(clinical_finding (snomed_concept "Venomous sting" "disorder"))'
+
+    itParallel('reports a rule the finding makes apply', async () => {
+      const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
+      assertEquals((await dryRun(encounter, VENOMOUS_STING)).would_indicate_priority, null)
+
+      await insertFindings(encounter, [MUSCLE_WEAKNESS])
+
+      assertEquals((await dryRun(encounter, VENOMOUS_STING)).would_indicate_priority, 'Urgent')
+    })
+
+    itParallel("does not report a rule the patient's records already satisfied without the finding", async () => {
+      const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
+      await insertFindings(encounter, [
+        MUSCLE_WEAKNESS,
+        '(clinical_finding (snomed_concept "Bite - wound" "disorder"))',
+      ])
+
+      // The rule applies with the sting too, but the bite already made it apply
+      assertEquals((await dryRun(encounter, VENOMOUS_STING)).would_indicate_priority, null)
+    })
+
+    /*
+      What the rule would do is already present (rule_effects.alreadyPresent, as the listeners
+      use): here a diagnosis of the concept at a certainty the rule would not replace, made by
+      whatever means.
+    */
+    itParallel('does not report a rule whose effect the patient already has', async () => {
+      const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
+      const { patient_id, patient_encounter_id } = encounter
+      indicatedDiagnosis(await dryRun(encounter, ITCHING_SUDDEN_ONSET), 'Anaphylaxis')
+
+      await system_diagnosis_rules.insertOne(db, {
+        patient_id,
+        patient_encounter_id,
+        patient_age_determination: 'adult',
+        matching_finding_ids: [],
+        diagnosis_node: diagnosisToEvaluation({
+          snomed_concept: { atom: 'snomed_concept', name: 'Anaphylaxis', category: 'disorder' },
+          certainty_qualifier: 'possible',
+        }),
+        rule_id: await anySystemDiagnosisRuleId(db),
+      })
+
+      const result = await dryRun(encounter, ITCHING_SUDDEN_ONSET)
+      assert(!result.would_indicate_diagnoses.some((d) => d.diagnosis[0].snomed_concept.name === 'Anaphylaxis'))
+    })
+
+    describeParallel('a No the finding contradicts', () => {
+      /*
+        Diagnose probable acute bronchitis needs a cough with onset in the last 2 weeks, a common cold,
+        a No to recurrent cough, to crackles and to bronchial breathing, and one of tight chest, chest
+        pain or productive cough
+      */
+      async function encounterOneSymptomFromAcuteBronchitis() {
+        const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db)
+        await insertFindings(encounter, [
+          `(clinical_finding (snomed_concept "Cough" "finding") (event (snomed_concept "Time of onset" "observable entity") "${hoursAgo(24 * 7)}"))`,
+          '(clinical_finding (snomed_concept "Common cold" "disorder"))',
+        ])
+        await insertFindings(encounter, [
+          '(no (clinical_finding (snomed_concept "Cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value"))))',
+        ])
+        await insertFindings(encounter, ['(no (clinical_finding (snomed_concept "Respiratory crackles" "finding")))'])
+        await insertFindings(encounter, ['(no (clinical_finding (snomed_concept "Bronchial breathing" "finding")))'])
+        return encounter
+      }
+
+      const indicatesAcuteBronchitis = (result: RulesDryRun) =>
+        result.would_indicate_diagnoses.some((d) => d.diagnosis[0].snomed_concept.name === 'Acute bronchitis')
+
+      itParallel('still counts when the finding does not contradict it', async () => {
+        const encounter = await encounterOneSymptomFromAcuteBronchitis()
+        const result = await dryRun(encounter, '(clinical_finding (snomed_concept "Productive cough" "finding"))')
+        assert(indicatesAcuteBronchitis(result))
+      })
+
+      itParallel('no longer counts once the finding contradicts it', async () => {
+        const encounter = await encounterOneSymptomFromAcuteBronchitis()
+        // A recurrent productive cough is a recurrent cough, so the No to one is no longer true
+        const result = await dryRun(
+          encounter,
+          '(clinical_finding (snomed_concept "Productive cough" "finding") (qualifier (snomed_concept "Recurrent" "qualifier value")))',
+        )
+        assert(!indicatesAcuteBronchitis(result))
+      })
     })
   })
 

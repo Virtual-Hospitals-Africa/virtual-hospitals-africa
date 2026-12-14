@@ -553,7 +553,7 @@ export function asNormalFormSExpression<Rest>(
           attributes,
           excluding: [],
           exact: false,
-          history: false,
+          history: 'this_encounter',
           existence: record.existence,
         }
       }
@@ -566,7 +566,7 @@ export function asNormalFormSExpression<Rest>(
           evaluates: null,
           qualifiers,
           attributes,
-          history: false,
+          history: 'this_encounter',
         }
       }
       // case 'procedure': {

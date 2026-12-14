@@ -1,0 +1,47 @@
+                                                                                                                                                                                                                    8
+
+
+                                                                                           CONTENTS
+                                                                                                SYMPTOMS
+
+   A                                        D                                     I                                          P                                             T
+   Abused patient                 33        Dental symptoms            54         Injured patient                   30       Pain, back                          78        Teeth symptoms                     54
+   Abdominal pain                 56        Diarrhoea                  58         Itch                              82       Pain, body/general                  75        Throat symptoms                    53
+   Abnormal thoughts              36        Diphtheria                 53                                                    Pain, chest                         24        Tiredness                          43
+   Aggressive patient             35        Discharge, genital         62         J                                          Pain, chronic                       76        Traumatised patient                33
+   Anaemia                        44        Disruptive patient         36         Jaundice                          94       Pain, neck                          79
+   Anal symptoms                  61        Dizziness                  46         Joint symptoms                    77       Pallor                              44        U
+   Anaphylaxis                    28                                                                                         Palpitations                        26        Ulcer, genital                     62
+   Anxiety                        98        E                                     L                                          Period problems                     72        Ulcer, skin                        90
+   Arm symptoms                   79        Ear symptoms               50         Leg symptoms                      80       Pimples                             89        Unconscious patient                18
+                                            Emergency patient          16         Lump, neck/axilla/groin           42       Poisoning                           27        Urinary symptoms                   69
+   B                                        Eye symptoms               48         Lump, skin                        89       Public lice                         68
+   Back pain                      78                                              Lymphadenopathy                   42                                                     V
+   Bites                          29        F                                                                                R                                             Vaginal bleeding                   73
+   Blackheads                     89        Face symptoms              49         M                                          Rape                                32        Vaginal discharge                  62
+   Blackout                       45        Faint                      45         Malaria                           39       Rash                                82        Violent patient                    35
+   Body pain                      75        Falls                      45         Menstrual symptoms                72       Respiratory arrest                  16        Vision symptoms                    48
+   Breast symptoms                55        Fatigue                    43         Miserable patient                 98                                                     Vomiting                           57
+   Breathing difficulty           23        Fever                      38         Mouth symptoms                    52       S
+   Burns                          31        Fits                       20         Mpox                              40       Scabies, genital                    68        W
+                                            Foot symptoms              81                                                    Scalp symptoms                      95        Warts, genital                     62
+   C                                        Foot care                  81         N                                          Scrotal symptoms                    62        Weakness                           43
+   Cardiac arrest                17         Fracture                   30         Nail symptoms                     97       Seizures                            20        Weight loss                        37
+   Cancer symptoms              194                                               Nausea                            57       Self-harm                           34        Wheeze                             22
+   Cervical screening            70         G                                     Neck pain                         79       Sexual problems                     74        Wound, acute                       30
+   Chest pain                    24         Genital symptoms           62         Needlestick injury               122       Sexually transmitted infections     62        Wound, chronic                     91
+   Cholera                       59         Glucose                    19         Nose symptoms                     51       Skin symptoms                       82
+   Collapse                      45         Gum symptoms               54                                                    Sleeping difficulty                 99
+   Coma                          18                                               O                                          Smoking                            164
+   Condom broken                172         H                                     Overdose                          27       Stings                              29
+   Confused patient              36         Hair loss                  96         Overweight/obese patient         156       Stress                              98
+   Constipation                  60         Hand symptoms              79                                                    Suicidal patient                    34
+   Convulsion                    20         Headache                   47                                                    Syphilis                            66
+   Cough                         23         Hearing symptoms           50
+                                            Heartburn                  56
+
+
+CONTENTS          CONTENTS                                                                         CHRONIC     CARDIOMETABOLIC                                                         MUSCULOSKELETAL
+SYMPTOMS           CHRONIC    EMERGENCIES            TB          HIV        HEPATITIS B (HBV)    RESPIRATORY     CONDITIONS      MENTAL HEALTH       EPILEPSY         WOMEN'S HEALTH      DISORDERS      PALLIATIVE CARE
+                 CONDITIONS                                                                        DISEASE
+

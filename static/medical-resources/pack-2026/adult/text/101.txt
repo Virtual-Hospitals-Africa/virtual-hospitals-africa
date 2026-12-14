@@ -1,0 +1,63 @@
+                                                                                                                                                                                                                                                                    101
+
+                                                                                     At TPT initiation, decide patient category
+        • If never had TPT before or took TPT < 4 weeks, document as new.
+        • If completed TPT before or took TPT ≥ 4 weeks and stopped (due to adverse event, developed TB or was lost to follow up), document as previously treated.
+
+                                                                         Treat the patient needing TPT according to chosen regimen and weight
+       • Give pyridoxine together with TPT.
+       • If severe peripheral neuropathy, active liver disease or known alcohol use disorder, defer TPT.
+                     Rifapentine and isoniazid (3HP):                                      Isoniazid (6H and 12H):                                        Rifampicin and isoniazid (3RH):                                      Rifampicin (4R):
+           • 3HP is weekly rifapentine and isoniazid for                         • 6H is daily isoniazid for 6 months.                      • 3RH is daily rifampicin and isoniazid for 3 months.                      • 4R is daily rifampicin for
+             3 months.                                                           • 12H is daily isoniazid for 12 months.                    • Rifampicin interacts with ART1: adjust doses or TPT regimen.               4 months.
+           • Take with or immediately after eating.                                                                                                                                                                    • Rifampicin interacts with
+                                                                                                       Isoniazid (Daily)                                                  RH (Daily)
+           • Rifapentine decreases levels of protease inhibitors                   Weight                                                                                                                                ART1: adjust doses or TPT
+                                                                                                                                             Weight                               75/50 (use mL if
+             (lopinavir/atazanavir/ritonavir), nevirapine, and                      (kg)        100mg tablet 300mg tablet                                                                                                regimen.
+                                                                                                                                              (kg)          300/150   150/75     tablet dispersed in
+             dolutegravir (when starting): use instead 12H.
+                                                                                 2 – 3.4        ¼ tablet           -                                                                    water)                           < 10 years      15mg/kg daily
+           • Rifapentine decreases levels of oral contraceptive
+             and subdermal implant: use instead condoms and                      3.5 – 4.9      ½ tablet           -                        2-2.9         -         -          ½ tablet     5mL                          ≥ 10 years      10mg/kg daily
+             injectable or IUD contraceptive.                                    5 – 7.4        ¾ tablet           -                        3-3.9         -         -          ¾ tablet     7.5mL
+                                                                                 7.5 – 9.9      1 tablet           -                        4-5.9         -         -          1 tablet     10mL                                 Pyridoxine
+                         Isoniazid      Rifapentine Fixed dose
+                         (weekly)         (weekly) combination                   10 – 14.9      1 ½ tablet         -                        6-7.9         -         -          1 ½ tablet 15mL                         Give pyridoxine whenever
+            Weight                                     (weekly)                  15 – 19.9      2 tablets          -                        8-11.9        -         -          2 tablets 20mL                          using isoniazid to prevent
+             (kg)                                                                                                                           12-15.9       -         -          3 tablets 30mL                          peripheral neuropathy.
+                           300mg           150mg     300/300mg                   ≥ 20           3 tablets          1 tablet
+                           tablets         tablets      tablets                                                                             16-24.9       -         -          4 tablets 40mL                            < 5 years       12.5mg daily
+           25 – 29.9    2 tablets       4 tablets   3 tablets                                                                               25 – 37.9     -         2 tablets -             -                            ≥ 5 years       25mg daily
+           ≥ 30         3 tablets       6 tablets   3 tablets                                                                               38 – 54.9     -         3 tablets -             -
+                                                                                                                                            ≥ 55          2 tablets            -            -
+
+
+        • Review monthly while on TPT. Align TPT visit with other visits such as HIV routine care visit. Check for TB symptoms and side effects. Adjust dose according to weight, if needed.
+          - If patient stable and enrolled in RPC3 programme or receiving facility provided multimonth dispensing, issue TPT together with other chronic medications.
+        • Explain possible side effects to patient: low appetite, nausea, abdominal discomfort, fatigue/weakness, dark urine, pale stools. If peripheral neuropathy develops while on TPT  81.
+        • If sudden new vomiting, upper abdominal pain, jaundice, hives, wheeze, difficulty breathing, BP < 90/60 or dizziness/collapse, stop TPT, refer and report ADR2.
+        • Advise to return if TB symptoms develop. Stop TPT and send 1 sputum sample for TB NAAT  102.
+        • Advise to avoid alcohol/smoking.
+
+                                                                                          Manage patient who interrupts TPT
+        • Explore reasons for treatment interruption, address individual concerns. Educate on the importance of adherence and provide adherence support  195.
+        • Screen clinically for TB symptoms:
+          - If symptoms of TB are present, check for TB  102.
+          - If no symptoms TB, continue treatment including missed doses.
+        • If individual interrupts for the second time, avoid restarting treatment.
+
+                                                                                    Once TPT complete, decide on treatment outcome
+        • If completes full duration of TPT, document as treatment completed.                               • If stops TPT due to serious adverse event or developed TB, document as treatment stopped.
+        • If on 3HP, 3RH or 4R: if interrupts treatment for ≥ 4 weeks, document as lost to follow-up.       • If died during TPT, document as died.
+        • If on 6H or 12H: if interrupts treatment for 3 consecutive months, document as lost to follow-up.
+   1
+    Rifampicin decreases levels of protease inhibitors (lopinavir/atazanavir/ritonavir), efavirenz and nevirapine: use instead 12H. If on dolutegravir: offer 12H or increase dolutegravir dose to 50mg 12 hourly. Continue until 2 weeks after TPT completed.
+   If unsure discuss with TB expert/helpline  200. 2Email or fax adverse drug reaction (ADR) form to adr@sahpra.org.za or (012) 842 7609/10. 3Repeat prescription collection points (RPC) include ‘facility pick-up points’ (FAC-PUP), ‘external pick-up points’
+   (EX-PUP), clubs. Medications are predispensed by Central Dispensing Unit (CDU) or Central Chronic Medicine Dispensing and Delivery (CCMDD).
+
+
+CONTENTS            CONTENTS                                                                                                    CHRONIC       CARDIOMETABOLIC                                                                     MUSCULOSKELETAL
+SYMPTOMS             CHRONIC           EMERGENCIES                TB                  HIV            HEPATITIS B (HBV)        RESPIRATORY       CONDITIONS          MENTAL HEALTH            EPILEPSY         WOMEN'S HEALTH         DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                                   DISEASE
+

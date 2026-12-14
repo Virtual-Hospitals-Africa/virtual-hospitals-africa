@@ -184,6 +184,7 @@ export async function up(db: Kysely<DB>) {
           'boolean',
           (col) => col.notNull(),
         )
+        .addColumn('rule_id', 'varchar(255)', (col) => col.references('rules.id').onDelete('cascade'))
         // more such relations can be declared using patient_record_relations,
         // but evaluations are always made because of at least one other record
         .addColumn(
@@ -195,6 +196,12 @@ export async function up(db: Kysely<DB>) {
           'evaluation_is_either_by_system_or_by_person',
           sql`(
             by_system or (employment_id is not null and procedure_id is not null)
+          )`,
+        )
+        .addCheckConstraint(
+          'by_system_is_rule',
+          sql`(
+            by_system = (rule_id is not null)
           )`,
         ),
   )

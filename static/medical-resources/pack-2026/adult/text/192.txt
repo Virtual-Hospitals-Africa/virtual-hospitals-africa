@@ -1,0 +1,55 @@
+                                                                                                                                                                                                                                                    192
+
+                                                                                              Treat the patient needing palliative care
+            If pain, aim to have patient pain free at rest, able to sleep and manage daily tasks. If not already done, assess severity of pain using pain scale  76. Start pain medication based on pain type and severity:
+                                                   Non-cancer pain                                                                                                        Cancer pain
+                       • If mild (1-3) pain, start at step 1.                                                                      • If mild (1-3) pain, start at step 1.
+                       • If moderate (4-7) or severe (8-10) pain, start at step 2.                                                 • If moderate (4-7) pain, start at step 2. If severe (8-10) pain, start at step 3.
+                       • Also consider adding amitriptyline at any step.                                                           • Also consider adding amitriptyline at any step.
+
+                                                                                    If unsure, start at lower step and increase pain medication if needed.
+          • If pain controlled, continue same dose. Once controlled for 1 month, consider reducing dose or stepping down. If pain worsens, increase dose or step up again.
+          • If pain persists > 2 days or worsens, increase dose to maximum. If still no better after 2 days, move to next step.
+          • If pain not responding well, assess and provide additional social, spiritual and emotional support.
+          • If non-cancer pain uncontrolled on step 2, refer. If cancer pain uncontrolled on step 3, discuss.
+       Step                      Pain medication          Start dose                Maximum dose                     Note
+       Step 1                    Paracetamol             500mg-1g 4-6 hourly       4g in 24 hours                   If starting, give paracetamol 1g in clinic and reassess pain after 4 hours. If no better, add ibuprofen 400mg.
+       Start one or both of      Ibuprofen               400mg 8 hourly            1.2g daily                       • If starting step 1 with ibuprofen, reassess pain after 4 hours. If no better, add paracetamol 1g.
+                                                                                                                     • Give with/after food. Avoid if peptic ulcer, asthma, hypertension, heart failure, kidney disease or pregnant.
+                                                                                                                     • If also taking aspirin, advise to wait at least 30 minutes after taking aspirin before taking ibuprofen.
+       Step 2                    Tramadol                50-100mg 6 hourly         400mg daily                      • If constipation or nausea/vomiting, manage as below.
+       Add to step 1                                                                                                 • Use with caution if patient on amitriptyline, as may cause over-sedation.
+       Step 3 (only if           Morphine                • 5-10mg 4 hourly         • No maximum dose,               • Start with morphine hydrochloride. Once dose stable, consider changing to long-acting morphine sulphate.
+       cancer pain)              hydrochloride (short-    • If ≥ 65 years/liver       titrate against pain.          • Also give lactulose 10-30mL daily to prevent constipation. Avoid if diarrhoea.
+       Stop tramadol,            acting, solution)          impairment: start       • If sedated/confused            • If constipation, nausea/vomiting or itchiness, manage as below.
+       continue                  or                         2.5-5mg                   or respiratory rate <          • If on morphine hydrochloride and breakthrough pain (pain that occurs before next scheduled dose):
+       paracetamol/                                                                   12, skip 1 dose, then            - Give one extra dose morphine, then continue regular dose at scheduled times for the rest of that day.
+       ibuprofen and add         Morphine sulphate       10-20mg 12 hourly           halve usual doses                - Increase morphine doses the next day. Calculate new dose: add up total amount of extra morphine given in last 24
+                                 (long-acting, tablet)                                                                    hours. Divide this amount by 6 and add this to each regular 4 hourly dose1.
+
+       Add adjuvant              Amitriptyline           10mg at night             75mg at night                    • Advise it may cause dizziness, drowsiness. Avoid driving and using heavy machinery.
+       therapy to any step                                                                                           • If on bedaquiline: avoid amitriptyline, discuss/refer if pain uncontrolled on above medication.
+
+                                                                                        Treat side effects from pain medication or other symptoms
+                       Constipation                                Diarrhoea                      Nausea/vomiting                      Abdominal            Generalised                Acute               Cough or difficulty breathing
+                                                                                                                                        cramps               itchiness                anxiety
+        • Check for impaction (solid bulk of              Give loperamide 4mg             • Give metoclopramide3                                                                                   • If thick sputum, give steam
+          stool in rectum). If impacted, refer to         initially, then 2mg after          10mg 8 hourly (5mg 8                      Give                   Give                     Give            inhalations. If more than 30mL/day,
+          doctor.                                          each loose stool up to            hourly if eGFR < 504) as               hyoscine           chlorphenamine            diazepam           try deep breathing with postural
+        • Give sennosides A and B 13.5mg                6 hourly, up to maximum             needed.                              butylbromide          4mg 6-8 hourly as           2.5-5mg5           drainage. Refer to physiotherapist.
+          at night and/or lactulose 10-                  dose2. Avoid if overflow         • Allow patient to choose              10mg 6 hourly             needed.                as a single       • Give morphine hydrochloride
+          30mL orally daily. If needed, increase          diarrhoea or side effect           what to eat. Encourage               as needed for                                      dose or           solution 2.5-5mg 4 hourly (1-2mg
+          sennosides A and B to 27mg at                        of antibiotics.              frequent small meals.                 up to 3 days.                                    12 hourly          if known kidney failure) as needed.
+          night and/or increase lactulose to                                                                                                                                      as needed           Increase dose slowly, as needed.
+          12 hourly. If no response, refer.                         Encourage frequent small sips of fluids                                                                         for up to        • If low oxygen saturation, refer for
+                                                                         (water/tea/ginger drinks).                                                                                  10 days.          home-based oxygen.
+                                            Review 2 days after starting or changing medication. If pain/symptoms persist despite treatment or side effects intolerable, discuss/refer.
+   1
+    Example: patient on morphine 10mg 4 hourly has 3 episodes of breakthrough pain: 10mg x 3 = 30mg (total extra morphine); 30mg ÷ 6 = 5mg. Add 5mg to each 10mg regular dose. Increase morphine to 15mg 4 hourly. 2Maximum dose: 10mg (34-39kg),
+   12mg (40-46kg), 14mg (47-53kg), 16mg (≥ 54kg). 3Avoid if abdominal pain/distension and no stools/flatus/wind. 4If no response, increase metoclopramide to 5mg and 10mg on alternate days. 5If patient ≥ 65 years, give lower dose.
+
+
+CONTENTS             CONTENTS                                                                                              CHRONIC        CARDIOMETABOLIC                                                                MUSCULOSKELETAL
+SYMPTOMS              CHRONIC            EMERGENCIES          TB                  HIV            HEPATITIS B (HBV)       RESPIRATORY        CONDITIONS         MENTAL HEALTH         EPILEPSY        WOMEN'S HEALTH         DISORDERS      PALLIATIVE CARE
+                    CONDITIONS                                                                                             DISEASE
+

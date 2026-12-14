@@ -1,0 +1,63 @@
+                                                                                                                                                                                                                                                                         100
+
+
+                                                                                  ASSESS AND MANAGE TB INFECTION
+              ‘TB infection’ is different from ‘TB disease’. TB infection refers to TB bacteria that has entered the body but is not yet making the body sick – often called latent TB, which means hidden/inactive TB.
+
+
+                                                                                   Assess if patient eligible for TB preventive treatment (TPT)
+         • If patient is a close TB contact: in the past 12 months they shared an enclosed space (at school/work/socially/hostel/household/prison) for ≥ 1 night or frequent/extended daytime periods with an
+           adult/adolescent with pulmonary TB ("index patient") during the 3 months before index patient started TB treatment. Repeat TPT course for every new TB exposure.
+         • If patient is not a close TB contact: is there any of HIV positive, immunocompromise1 or known with silicosis2: give TPT if patient has never completed a course of TPT before.
+
+                                                                                                     Check for active TB disease
+                                    • If TB symptoms3: current cough, weight loss, drenching night sweats, or fever, avoid giving TPT. Start TB workup  102.
+                                    • If no TB symptoms, send 1 sputum sample for TB NAAT  102. Where needed, arrange chest x-ray and do urine LAM test  102.
+                                    • If clinically well and TB NAAT negative or unable to perform TB NAAT, active TB disease unlikely: give TPT. Repeat TPT course for every new TB exposure.
+
+                                                                                                            Choose TPT regimen
+                                 • If severe peripheral neuropathy, active liver disease, known alcohol use disorder or previous MDR or XDR TB, discuss with TB expert/helpline  200.
+                                 • If a close TB contact, check drug sensitivity results of index patient4:
+
+       Resistance                 Resistance to rifampicin                            Susceptible to rifampicin and INH                                    Drug sensitivities unknown                                       Not a close TB contact
+         to INH
+                                  Arrange chest x-ray and                                                                             Choose TPT regimen according to weight and HIV status:
+            If                        doctor review:
+       resistance                                                                                    Child < 25kg                                                                       Adult, adolescent or child ≥ 25kg
+         to INH         Chest x-ray normal              Chest x-ray
+       only, give                                       abnormal
+          4R.                                                                    If newborn exposed to TB, or newborn tests                                                             HIV positive                                               HIV negative
+                             Check index                                          positive for HIV, assess and manage  185.
+                             patient's INH            • Avoid                                                                                                            Not pregnant                                       Pregnant               • Give 3HP
+                         resistance results:            giving TPT.                     HIV exposed infant                         HIV                                                                                                               101.
+                        • If no resistance            • If not yet                                                             unexposed                                                                                                             If 3HP
+                          to INH on                     done, send                                                                                                  If any of the following:                          • If CD4 > 200 and
+                                                                              Infant          Infant          Infant no          infant                • Already on ART with VL • On LPVr/ATVr                          starting ART,                unavailable:
+                          phenotypic                    1 sputum                                                                                                                                                                                     give instead
+                          DST: give 6H                 sample for            on ART          on PEP         longer on                                   ≥ 50 in last 6 months         • 3HP unavailable                defer TPT until
+                                                                                                                                                                                                                        after delivery.              3RH or
+                           101.                        TB NAAT, TB                                              PEP                                   • Starting TLD or ALD
+                                                                                                                                                                                                                      • If CD4 ≤ 200 and             6H.
+                        • If resistance                 microscopy,            Give 6H  101.                                                                                                                                                     • If pregnant:
+                          to INH (or                    culture                                                  Give 3RH or 6H                                Yes                                No                  starting ART give
+                                                                                                                                                                                                                        12H 101.                   defer TPT
+                          unknown): check               and DST.                                                        101.                      • If never completed TPT                  • If none of                                            until after
+                          fluoroquinolone               Refer to TB                                                                                  before, give 12H  101.                  the above,             • If stable on ART
+                                                                                                                                                                                                                        defer TPT until              delivery if
+                          resistance and                specialist                                                                                 • If completed TPT before                   give 3HP                                             still eligible.
+                          discuss with TB               same week.                                                                                   and close TB contact give                  101.                   after delivery if
+                          specialist/refer.                                                                                                          6H.
+                                                                                                                                                                                                                        still eligible.
+
+
+                    6H – 6 months isoniazid;      12H – 12 months isoniazid;      3RH – 3 months rifampicin and isoniazid;      3HP – 3 months isoniazid and rifapentine;       4R – 4 months rifampicin;     DST – drug susceptibility testing
+
+   1
+    Cancer, those awaiting/received blood/organ transplant or receiving chemotherapy, dialysis or long term corticosteroids. 2Silicosis is a chronic lung disease caused by breathing in silica dust while working in mining or construction. 3TB symptoms in
+   children include: current cough, poor weight gain/failure to thrive, fever, lethargy or decreased playfulness, visible neck mass. 4If DST results of index patient unknown, ask where index patient receives TB treatment and contact clinic for treatment details.
+
+
+CONTENTS             CONTENTS                                                                                                   CHRONIC          CARDIOMETABOLIC                                                                       MUSCULOSKELETAL
+SYMPTOMS              CHRONIC           EMERGENCIES                TB                   HIV            HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS           MENTAL HEALTH           EPILEPSY          WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                    CONDITIONS                                                                                                  DISEASE
+

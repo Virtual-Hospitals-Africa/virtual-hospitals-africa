@@ -1,0 +1,50 @@
+                                                                                                                                                                                                                                                118
+
+                                                                                               Look for and manage RR-TB treatment side effects
+                                                                                           Report adverse events on EDRWeb and to SAHPRA via EDRWeb.
+        Side effect                                    TB medication likely to cause side effect                 Management: consult latest NDoH guideline or discuss with PCAC/NCAC.
+        Chest pain, palpitations                       Bedaquiline, clofazimine, delamanid,                      Do Hb and ECG and discuss with PCAC/NCAC  200 same day.
+                                                       moxifloxacin, linezolid
+        Faintness
+        Dizziness                                      Bedaquiline, clofazimine, delamanid,                      • Do Hb and ECG and discuss with PCAC/NCAC  200 same day.
+                                                       moxifloxacin, linezolid, amikacin                         • If on amikacin, stop amikacin and present to PCAC/NCAC  200 for medication substitution1.
+        Jaundice                                       Most RR-TB medications                                    Stop all medications and refer same day.
+        Nausea, vomiting, abdominal pain               Most RR-TB medications                                    • Check ALT and review result within 24 hours:
+                                                                                                                   - If ALT > 120, stop all medications and refer same day.
+                                                                                                                   - If ALT 50-120, doctor to assess for possible causes, consider interrupting treatment and repeat ALT within 1 week. If
+                                                                                                                      unsure, discuss with specialist.
+                                                                                                                 • If nausea/vomiting:
+                                                                                                                   - Reassure that this usually improves after a few weeks.
+                                                                                                                   - Advise to eat a non-fatty meal before taking medication.
+                                                                                                                   - If no better, give metoclopramide 10mg to take 30 minutes before taking RR-TB medication.
+                                                                                                                   - If still no better: if on ethionamide, give in divided doses; if on PAS, doctor to consider giving full dose at night.
+        Skin rash/itch                                 Most RR-TB medications                                    Assess and manage  82.
+        Seizures                                       Terizidone, levofloxacin, high dose INH                   Manage seizure  20 and refer same day.
+        Psychosis                                      Terizidone, high dose INH, levofloxacin,                  Manage psychosis  36 and discuss/refer same day.
+                                                       ethionamide
+        Change in        Change in visual acuity       Linezolid, ethambutol                                     • Stop linezolid and ethambutol and refer to eye specialist same day.
+        vision           or colour vision                                                                        • Discuss possible medication substitution1 with PCAC/NCAC  200.
+                         Painful/red eyes, blurred     Rifabutin                                                 Stop rifabutin and refer to eye specialist same day.
+                         vision, sensitive to light
+        Hearing loss/ringing in ears                   Amikacin                                                  Stop amikacin and discuss possible medication substitution1 with PCAC/NCAC  200.
+        Diarrhoea                                      Ethionamide, PAS, delamanid, bedaquiline, linezolid       • Reassure that this usually improves and advise to increase fluid intake.
+                                                                                                                 • Assess further  58. Give loperamide 4mg initially, then 2mg after each loose stool, up to maximum dose2.
+                                                                                                                 • If severe and not resolving, discuss with PCAC/NCAC  200. Consider taking blood for sodium, potassium and creatinine.
+        Joint pain                                     Pyrazinamide, levofloxacin, delamanid, bedaquiline        • Give ibuprofen 400mg 8 hourly as needed with/after food for up to 5 days (avoid if peptic ulcer, asthma, hypertension,
+                                                                                                                   heart failure or kidney disease, pregnant).
+                                                                                                                 • If available, refer for physiotherapy. If no improvement, discuss with PCAC/NCAC  200.
+        Pain/numbness of feet                          Terizidone, high dose INH, linezolid                      Peripheral neuropathy likely, discuss with PCAC/NCAC  200.
+        Headaches                                      Linezolid, delamanid, bedaquiline                         • Give paracetamol 500mg-1g 4-6 hourly (up to 4g in 24 hours) as needed for up to 5 days.
+                                                                                                                 • Exclude meningitis and other cause of headache  47.
+        Skin darkening                                 Clofazimine                                               Reassure that this will improve after treatment completed. Advise to limit exposure to sunlight to reduce hyperpigmentation.
+        Low mood or anxiety                            Terizidone, high dose isoniazid                           Assess low mood or anxiety  98. If antidepressant started, avoid amitriptyline (prolongs QT interval).
+        Dry skin                                       Clofazimine                                               • Wash with aqueous cream (UEA) instead of soap. Avoid using aqueous cream as moisturiser (emollient).
+                                                                                                                 • Moisturise skin with emulsifying ointment (UE) twice a day.
+   1
+       Continue other medications while awaiting response from PCAC/NCAC. 2Maximum dose: 10mg (34-39kg), 12mg (40-46kg), 14mg (47-53kg), 16mg (≥ 54kg).
+
+
+CONTENTS               CONTENTS                                                                                           CHRONIC        CARDIOMETABOLIC                                                             MUSCULOSKELETAL
+SYMPTOMS                CHRONIC          EMERGENCIES               TB                HIV          HEPATITIS B (HBV)     RESPIRATORY        CONDITIONS        MENTAL HEALTH         EPILEPSY        WOMEN'S HEALTH       DISORDERS      PALLIATIVE CARE
+                      CONDITIONS                                                                                          DISEASE
+

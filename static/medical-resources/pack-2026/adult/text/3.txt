@@ -1,0 +1,59 @@
+                                                                                                                                                                                                                                                                                3
+
+
+
+           ADULT PRIMARY CARE
+           Clinical Decision Support Guide
+           South African Edition
+           Published October 2026 | Version 4.1
+
+
+       About Adult Primary Care                                                                                                About the Knowledge Translation Foundation
+       The Adult Primary Care (APC) clinical tool is a comprehensive approach to the primary                                   The Knowledge Translation Foundation (KTF) is a South African non-profit organisation that that works to
+       care of the adult patient (18 years or older). It has been developed using clinical policies                            translate health policy and clinical evidence into practical tools that support health systems strengthening. KTF
+       and guidelines published by the National Department of Health, and is intended for use                                  partners with the Departments of Health to advance primary healthcare through the development and ongoing
+       as a clinical decision-making tool by healthcare practitioners working at primary care                                  refinement of evidence-and-policy-informed clinical guidance tools, training resources, and implementation
+       level in the public health sector in South Africa. APC is designed to support integrated                                approaches that support frontline health workers.
+       clinical consultation by prompting navigation between the three sections: general health,                               APC and KTF's other decision tools are built on a clinical decision-support methodology originally developed
+       presenting symptoms, and long-term conditions.                                                                          through the Knowledge Translation Unit (KTU) at the University of Cape Town from 2005. Since 2025, services
+       APC enhances quality person-centred care by upholding a set of key values:                                              to partners have been provided through KTF while the KTU continues to lead related research efforts.
+       • Acknowledgement of each patient’s uniqueness and multiple roles within a family and                                   APC contributes to a global network of countries using these clinical tools and methodology as part of their
+         community                                                                                                             primary healthcare reforms towards Universal Health Coverage. These include Ethiopia, Indonesia, Brazil,
+       • Respect for a patient’s concerns and choices                                                                          Nigeria and Botswana.
+       • The development of a trusting relationship with a patient
+       • Communication with a patient that is effective, courteous and empathic                                                Permissions and use
+       • The delivery of follow-up care, especially for patients with chronic conditions                                       Published by the Knowledge Translation Foundation NPC (Reg. No. 2024/333268/08), Cape Town, in collaboration
+       • Linking the patient to community-based resources and support                                                          with the South African National Department of Health. The Department may reproduce and distribute this
+                                                                                                                               edition throughout the South African public health system, and retains all rights in its own policies, guidelines,
+       • Ensuring continuity of care, where possible                                                                           circulars and emblems. Any other reproduction, adaptation, translation or distribution requires the written
+                                                                                                                               permission of KTF, except as permitted by the Terms of Use at knowledgetranslation.co.za/terms-of-use or
+       This version has been developed in collaboration with the South African National Department                             by applicable law. Third-party material is reproduced under licence or with permission and is credited in the
+       of Health. The guide has been aligned with the updates to the Primary Healthcare Level                                  Acknowledgements.
+       Standard Treatment Guidelines and Essential Medicines List for South Africa 2025 – 2029                                 Permission requests/publication enquiries: info@knowledgetranslation.co.za
+       review cycle, as of September 2026, together with current clinical policies, guidelines and
+       circulars published by the South African National Department of Health. Guide users are
+       advised to be aware that recommendations in subsequent revisions and updates of these                                   Feedback and enquiries
+       documents may differ from those included in this version of the Adult Primary Care guide,                               For information about the APC programme: knowledgetranslation.co.za.
+       and that practice, including medicine and dosing recommendations, at primary healthcare
+       level should always be aligned with the most recent version of the Standard Treatment                                   For feedback or queries on the clinical content email: apc@knowledgetranslation.co.za
+       Guidelines and Essential Medicines List for South Africa.                                                               For technical queries related to the digital guide email: platforms@knowledgetranslation.co.za
+       A case-scenario based training package accompanies the clinical tool. APC is implemented as
+       part of Integrated Clinical Services Management, a key focus within the Ideal Clinic Realisation
+       and Maintenance initiative to improve the quality of care delivered, and is complemented
+       by the Health for All health promotion tool which supports healthy behaviours.
+       Disclaimer
+       This guide is a clinical decision-support tool for registered healthcare professionals practising in South Africa. It is not for use by patients or the public, and does not replace the treating professional’s judgement or establish a legal standard of care.
+       Users must consult a range of sources and satisfy themselves that the guidance is appropriate to each patient, setting and region, and complies with applicable legislation, policy and clinical governance requirements.
+       Medicines information, including doses, routes, contraindications and interactions, must be verified against the current Essential Medicines List and Standard Treatment Guidelines, and applicable Departmental circulars, before prescribing or
+       administration.
+       To the fullest extent permitted by law, Knowledge Translation Foundation NPC makes no warranties as to accuracy, completeness, currency or fitness for purpose, and accepts no liability for any aspect of healthcare administered with the aid of this
+       information, or any other use, reliance or misuse, including use outside South Africa or otherwise than in accordance with applicable guidelines. Nothing here excludes liability that cannot lawfully be excluded, including for death or personal injury
+       caused by gross negligence, or for fraud.
+
+
+
+
+CONTENTS           CONTENTS                                                                                                        CHRONIC          CARDIOMETABOLIC                                                                          MUSCULOSKELETAL
+SYMPTOMS            CHRONIC             EMERGENCIES                TB                    HIV            HEPATITIS B (HBV)        RESPIRATORY          CONDITIONS            MENTAL HEALTH             EPILEPSY          WOMEN'S HEALTH          DISORDERS            PALLIATIVE CARE
+                  CONDITIONS                                                                                                       DISEASE
+

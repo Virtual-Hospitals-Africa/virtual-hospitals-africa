@@ -1,4 +1,4 @@
-import { TrxOrDb } from '../types.ts'
+import { NewRecordsToConsider, TrxOrDb } from '../types.ts'
 import { employees } from '../db/models/employees.ts'
 import { patient_encounters } from '../db/models/patient_encounters.ts'
 import { notifications } from '../db/models/notifications.ts'
@@ -13,9 +13,6 @@ import { WORKFLOWS } from '../shared/workflow.ts'
 import { additional_tasks } from '../db/models/additional_tasks.ts'
 import { system_priority_evaluations } from '../db/models/system_priority_evaluations.ts'
 import { patient_evaluation_scores } from '../db/models/patient_evaluation_scores.ts'
-import { patient_triage } from '../db/models/patient_triage.ts'
-import { EVALUATION_ACTION, TRIAGE_INDEX } from '../shared/snomed_concepts.ts'
-import { triageLevelFromTEWSTotal } from '../shared/vitals.ts'
 import { system_diagnosis_rules } from '../db/models/system_diagnosis_rules.ts'
 import { task_description_validator } from '../shared/tasks.ts'
 
@@ -99,29 +96,11 @@ export const EVENTS = {
       //   return due_to.addFromNewRecords(trx, payload.data)
       // },
       async insertTotalScoreAfterMeasureVitals(trx, { data: { patient_id, patient_age_determination, patient_encounter_id, procedure_id } }) {
-        const { total_score } = await patient_evaluation_scores
-          .totalTEWSEncounterScore(trx, { patient_id, patient_encounter_id })
-
-        const score_evaluation = await patient_evaluation_scores.insertOneNested(
-          trx,
-          {
-            score: total_score,
-            patient_id,
-            patient_encounter_id,
-            by_system: true,
-            evaluates_record_id: procedure_id,
-            evaluation: `(evaluation ${EVALUATION_ACTION.s_expression} ${TRIAGE_INDEX.s_expression})`,
-          },
-        )
-
-        const triage_level = triageLevelFromTEWSTotal(total_score, patient_age_determination)
-        await patient_triage.insertLevel(trx, {
+        const { total_score, triage_level } = await patient_evaluation_scores.insertTEWSTotal(trx, {
           patient_id,
           patient_encounter_id,
+          patient_age_determination,
           procedure_id,
-          by_system: true,
-          evaluates_record_ids: [score_evaluation.evaluation_id],
-          triage_level,
         })
         return `Inserted TEWS total score ${total_score} and triage level ${triage_level}`
       },
@@ -144,36 +123,7 @@ export const EVENTS = {
       }).array(),
       task_description_completed: task_description_validator.optional(),
     }),
-    {
-      insertTasksIfNotAlreadyIdentified(trx, payload) {
-        return additional_tasks.insertTasksIfNotAlreadyIdentified(
-          trx,
-          {
-            ...payload.data,
-          },
-        )
-      },
-      insertSystemDiagnosesIfNotAlreadyIdentified(trx, payload) {
-        return system_diagnosis_rules.insertSystemDiagnosesIfNotAlreadyIdentified(
-          trx,
-          {
-            ...payload.data,
-            listener_id: payload.listener_id,
-            listener_name: payload.listener_name,
-          },
-        )
-      },
-      insertSystemPriorityEvaluationsIfNotAlreadyIdentified(trx, payload) {
-        return system_priority_evaluations.insertSystemPriorityEvaluationsIfNotAlreadyIdentified(
-          trx,
-          {
-            ...payload.data,
-            listener_id: payload.listener_id,
-            listener_name: payload.listener_name,
-          },
-        )
-      },
-    },
+    ruleListeners((data: NewRecordsToConsider) => data),
   ),
   EvaluationAdded: defineEvent(
     z.object({
@@ -184,39 +134,9 @@ export const EVENTS = {
       record_id: z.string().uuid(),
       task_description_completed: z.never().optional(),
     }),
-    {
-      insertTasksIfNotAlreadyIdentified(trx, { data: { record_id, ...data } }) {
-        return additional_tasks.insertTasksIfNotAlreadyIdentified(
-          trx,
-          {
-            ...data,
-            records: [{ id: record_id, existence: 'Yes' }],
-          },
-        )
-      },
-      insertSystemDiagnosesIfNotAlreadyIdentified(trx, { listener_id, listener_name, data: { record_id, ...data } }) {
-        return system_diagnosis_rules.insertSystemDiagnosesIfNotAlreadyIdentified(
-          trx,
-          {
-            listener_id,
-            listener_name,
-            records: [{ id: record_id, existence: 'Yes' }],
-            ...data,
-          },
-        )
-      },
-      insertSystemPriorityEvaluationsIfNotAlreadyIdentified(trx, { listener_id, listener_name, data: { record_id, ...data } }) {
-        return system_priority_evaluations.insertSystemPriorityEvaluationsIfNotAlreadyIdentified(
-          trx,
-          {
-            listener_id,
-            listener_name,
-            records: [{ id: record_id, existence: 'Yes' }],
-            ...data,
-          },
-        )
-      },
-    },
+    ruleListeners((
+      { record_id, ...data }: Omit<NewRecordsToConsider, 'records' | 'task_description_completed'> & { record_id: string },
+    ): NewRecordsToConsider => ({ ...data, records: [{ id: record_id, existence: 'Yes' }] })),
   ),
   PatientNextOfKinSet: defineEvent(
     z.object({
@@ -483,6 +403,26 @@ export function isEventType(
   event_type: string,
 ): event_type is EventType {
   return event_type in EVENTS
+}
+
+/*
+  The three rule listeners, shared by every event whose records can make a rule apply. `records`
+  turns the event's data into the records to run the rules on. They stay three listeners so that
+  each retries and logs on its own.
+*/
+function ruleListeners<Data>(records: (data: Data) => NewRecordsToConsider) {
+  type Payload = { listener_id: string; listener_name: string; data: Data }
+  return {
+    insertTasksIfNotAlreadyIdentified(trx: TrxOrDb, { data }: Payload) {
+      return additional_tasks.insertTasksIfNotAlreadyIdentified(trx, records(data))
+    },
+    insertSystemDiagnosesIfNotAlreadyIdentified(trx: TrxOrDb, { listener_id, listener_name, data }: Payload) {
+      return system_diagnosis_rules.insertSystemDiagnosesIfNotAlreadyIdentified(trx, { ...records(data), listener_id, listener_name })
+    },
+    insertSystemPriorityEvaluationsIfNotAlreadyIdentified(trx: TrxOrDb, { listener_id, listener_name, data }: Payload) {
+      return system_priority_evaluations.insertSystemPriorityEvaluationsIfNotAlreadyIdentified(trx, { ...records(data), listener_id, listener_name })
+    },
+  }
 }
 
 export function defineEvent<T extends z.ZodRawShape>(

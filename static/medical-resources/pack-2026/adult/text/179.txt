@@ -1,0 +1,51 @@
+                                                                                                                                                                                                                                                                                             179
+
+                                                                                                                  Booking/first antenatal visit continued
+       Assess                   Note
+       Haemoglobin (Hb)         Give iron according to Hb  181.
+                                • If Hb < 6, or Hb 6-7.9 with symptoms (dizzy, pulse > 100, difficulty breathing at rest), refer same day to regional hospital.
+                                • If Hb 6-7.9 without symptoms, refer within 1 week to next level of care clinic.
+                                • If booking late and Hb < 10 at ≥ 36 weeks: refer to next level of care clinic and arrange delivery at hospital.
+       Rapid rhesus (Rh)        If rhesus negative, send Coombs test to check for antibodies. If Coombs positive, refer. If Coombs negative, patient will need anti-D immunoglobulin IM after delivery.
+       Syphilis                 • Ideally, use rapid fingerprick test, as result immediately available. If HIV negative or unknown, use a dual HIV syphilis rapid test, if available. If syphilis positive  67. If HIV positive  126.
+                                • If rapid tests unavailable, send blood for syphilis serology (RPR). On request form, write: "If RPR titre 1:4 or less, do specific syphilis test on same specimen." If syphilis positive  67.
+       HIV                      • If HIV negative or status unknown, test for HIV  124. If test negative, assess for PrEP  119.
+                                • If HIV positive, start ART same day if not on ART yet  126. If on ART, switch to DTG-based regimen if not on already  132. Offer couple/partner testing.
+       Viral load (VL) if HIV   • If on ART for ≥ 3 months: do VL at this visit, regardless of previous tests. Follow up result at next visit (ideally within 1 week)  180.
+       positive                 • If on ART for < 3 months: do VL at 3 months on ART or at delivery if this is sooner.                                                                                                         Note: fill 'C#ANTENATAL' on blood request
+                                                                                                                                                                                                                                form code field so that VL not rejected.
+       Hepatitis B (HBsAg)      Manage according to result  135.
+       Cervical screen          • If ≥ 20 weeks: delay cervical smear. Plan to do it at 6-week postnatal visit.
+                                • If < 20 weeks:
+                                  - If HIV negative: start screening at 25 years. Repeat every 10 years if HPV DNA test stays negative. Stop screening at 55 years  70.
+                                  - If HIV positive: start screening at 25 years, regardless of when ART was started. Repeat every 5 years if HPV DNA test stays negative. Continue for as long as patient remains in HIV care  70.
+                                                                                                      Continue to advise and treat the pregnant patient 181
+
+
+             Follow-up antenatal visits
+                                              Assess the pregnant patient at follow-up visits around 20, 26, 30, 34, 36, 38, 40 weeks (7 visits). Also review at 41 weeks if undelivered.
+       Assess                      When to assess                     Note
+       Symptoms                    Every visit                        Check if patient needs urgent attention  177. Manage symptoms as per symptom page.
+       Gestation1                  Every visit                        If ≥ 40 weeks, advanced midwife/doctor to review. If sure of dates, patient to go to hospital at exactly 41 weeks for induction (give referral letter). If unsure of dates, refer.
+       Fetal movements             Every visit from 20 weeks          • If reduced or absent fetal movements, listen for fetal heartbeat. If fetal heart beat not heard, refer.
+                                                                      • If fetal heart beat heard, arrange for cardiotocograph (CTG). If CTG not available at facility, refer. Ideally, advanced midwife to perform and interpret CTG.
+       TB                          Every visit                        • Check for TB symptoms at every visit: if cough, weight loss/poor weight gain or fever, test for TB  102. If patient has TB, refer to next level of antenatal care clinic.
+                                                                      • If HIV positive, check TB NAAT result sent at first visit (if not done, do at this visit, even if no symptoms):
+                                                                        - If TB NAAT positive, start TB treatment and refer to next level of care antenatal clinic.
+                                                                        - If TB NAAT negative (or unable to produce sputum) and:
+                                                                           • TB symptoms: if CD4 ≤ 200 or WHO stage 3 or 4 disease, do urine LAM2. If LAM positive, start TB treatment and refer. If CD4 > 200 or LAM negative, discuss/refer.
+                                                                           • No TB symptoms: start ART, if not already done  126 and assess for TPT  100.
+       Mental health               Every visit                        • If patient has suicidal thoughts or plans, previous mental illness, recent bereavement, trauma, sexual abuse/violence, no social/family support, financial difficulty  159.
+                                                                      • If low mood, stress or anxiety  98.
+       Substance use               Every visit                        • Any alcohol/drug use is risky for the baby.
+                                                                      • In past year, has patient drunk ≥ 4 drinks3/session, used illegal drugs or misused prescription or over-the-counter medications? If yes to any, discuss/refer.
+                                                                                                             Continue to assess the pregnant patient 180
+
+   1
+   Use obstetric wheel to determine gestation, based on estimated date of delivery (EDD). 2Urine LAM (lipoarabinomannan): urine test used to detect active TB in patients with low CD4s. 3One drink is 1 tot of spirits, or 1 small glass (125mL) of wine or 1 can/bottle (330mL) of beer.
+
+
+CONTENTS               CONTENTS                                                                                                          CHRONIC           CARDIOMETABOLIC                                                                              MUSCULOSKELETAL
+SYMPTOMS                CHRONIC           EMERGENCIES                  TB                     HIV             HEPATITIS B (HBV)        RESPIRATORY           CONDITIONS             MENTAL HEALTH             EPILEPSY           WOMEN'S HEALTH            DISORDERS            PALLIATIVE CARE
+                      CONDITIONS                                                                                                         DISEASE
+

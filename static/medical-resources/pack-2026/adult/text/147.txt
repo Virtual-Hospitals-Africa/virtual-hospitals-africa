@@ -1,0 +1,66 @@
+                                                                                                                                                                                                                                                                    147
+
+                                                                                                 Treat the patient with diabetes
+         • Refer to a dietitian (if available) for dietary management with yearly follow-up.
+         • Give influenza vaccine 0.5mL IM yearly.
+         • If known CVD1:
+           - Give rosuvastatin 10mg daily. If patient develops muscle pain/cramps, reduce dose to 5mg daily. If no improvement and not on LPVr/ATVr/DRVr switch to simvastatin 10mg at night or discuss
+              with specialist. Avoid if pregnant or breastfeeding.
+           - Give aspirin 150mg daily. Avoid if peptic ulcer, dyspepsia, kidney or liver disease.
+         • If no known CVD1 but CVD risk > 20%, diabetes with eGFR < 60, diabetes > 10 years, or type 2 diabetes and age > 40 years, give simvastatin2 10mg at night. Avoid if pregnant or breastfeeding.
+         • If albuminuria/proteinuria, give enalapril3 5mg 12 hourly, regardless of BP. If proteinuria persists and systolic BP > 100, increase to 10mg 12 hourly, if tolerated.
+         • Give glucose-lowering medication using stepwise approach as in table below. Ensure patient is adherent before stepping up treatment.
+       Step      Medication                Breakfast               Supper                     Bedtime (before 22h00)          Note
+                 Metformin                500mg                                                                              • Avoid if eGFR < 30, liver disease, uncontrolled heart failure, alcoholism.
+                                           500mg                   500mg                                                      • If eGFR 30-45, maximum dose is 1g daily.
+                                           850mg                   850mg                                                      • If on dolutegravir, initiate metformin at a low dose (500mg to 1000mg total daily dose), titrating up as needed, up
+        Step                               1g                      1g                                                           to 2g daily. If already on metformin and initiating dolutegravir, maintain/reduce dose to ≤ 2g daily.
+         1                                                                                                                    • Take with meals. Nausea/abdominal cramps/diarrhoea usually resolves: advise not to stop treatment.
+                                                                                                                              • Increase monthly if fasting glucose > 8 (or postprandial4 glucose > 10) or HbA1c > 8%, and patient adherent.
+                                                                                                                              • If up to 2g daily needed, metformin may be given as 850mg 8 hourly instead of 1g twice daily.
+                                                                                                                              • If after 3 months on maximum dose HbA1c > 8%, move to step 2.
+
+                 Add glimepiride          1mg
+                 (preferred if patient     2mg                                                                                • Continue metformin.
+                 > 65 years)               3mg                                                                                • Glimepiride: take with breakfast.
+                 or                        4mg (up to 8mg)                                                                      - Increase glimepiride by 1mg, at weekly intervals, up to 8mg daily if fasting glucose > 8 (or postprandial4 glucose
+        Step     glibenclamide                                                                                                    > 10) or HbA1c > 8%, and patient is adherent.
+                                           2.5mg                                                                              • Glibenclamide: avoid if > 65 years.
+         2                                 5mg                                                                                  - Take glibenclamide 30 minutes before meals. Avoid missing meals.
+                                           5mg                     2.5mg                                                        - Increase every 2 weeks if fasting glucose > 8 (or postprandial4 glucose > 10) or HbA1c > 8%, and patient adherent.
+                                           5mg                     5mg                                                        • Avoid both if pregnant, eGFR < 60, liver disease and co-trimoxazole allergy.
+                                           7.5mg                   5mg                                                        • If after 3 months on maximum dose HbA1c > 8%, move to step 3.
+                                           10mg                    5mg
+
+                 Add basal                                                                                                   • Stop glimepiride/glibenclamide but continue metformin when starting insulin. Educate about insulin  146.
+        Step                                                                                  Start at 10IU. If glucose
+                 insulin                                                                                                      • Advise to check glucose daily (2 hours after a meal) and on waking 3 times a week. Keep a record of readings.
+         3       (intermediate or
+                 long-acting)
+                                                                                              remains raised, increase by
+                                                                                              2-4units each week
+                                                                                                                              • If fasting glucose frequently > 8 (or postprandial4 glucose > 10), increase by 2-4units each week.
+                                                                                                                              • If patient having episodes of hypoglycaemia, refer to doctor. If > 20IU needed, move to step 4.
+
+                 Substitute basal          0.2IU/kg                0.1IU/kg                                                   • Continue with metformin. Stop glimepiride/glibenclamide and basal insulin.
+                 insulin with              0.2IU/kg + 4IU          0.1IU/kg                                                   • Educate about insulin  146.
+        Step     biphasic insulin         0.2IU/kg + 4IU          0.1IU/kg + 4IU                                             • Start with 0.3units/kg/day. Patient to give two-thirds of total daily insulin dose 30 minutes before breakfast and
+         4                                 0.2IU/kg + 8IU
+                                           0.2IU/kg + 8IU
+                                                                   0.1IU/kg + 4IU
+                                                                   0.1IU/kg + 8IU
+                                                                                                                                one-third of total daily insulin dose 30 minutes before supper.
+                                                                                                                              • Advise to check glucose daily (2 hours after a meal) and on waking 3 times a week. Keep a record of readings.
+                                           0.2IU/kg + 12IU         0.1IU/kg + 8IU etc.                                        • If fasting glucose frequently > 8 (or postprandial4 glucose > 10), increase dose by 4 units each week.
+                                                                                                                              • If HbA1c > 8% after 3 months, discuss with specialist.
+                                                                                                 Review the patient with diabetes 6 monthly once stable.
+
+   1
+    Cardiovascular disease (CVD) includes ischaemic heart disease, peripheral vascular disease and stroke/TIA. 2If HIV positive and on LPVr/ATVr switch to dolutegravir. If unable to switch to dolutegravir, switch to/continue ATVr. If on ATVr/DRVr, avoid
+   simvastatin, give atorvastatin 10mg daily instead. 3Avoid in pregnancy, previous angioedema or renal artery stenosis. If persistent cough, refer to doctor to consider alternative. 4Two hours after eating.
+
+
+CONTENTS            CONTENTS                                                                                                    CHRONIC         CARDIOMETABOLIC                                                                       MUSCULOSKELETAL
+SYMPTOMS             CHRONIC             EMERGENCIES               TB                   HIV            HEPATITIS B (HBV)      RESPIRATORY         CONDITIONS           MENTAL HEALTH            EPILEPSY         WOMEN'S HEALTH          DISORDERS          PALLIATIVE CARE
+                   CONDITIONS                                                                                                   DISEASE
+

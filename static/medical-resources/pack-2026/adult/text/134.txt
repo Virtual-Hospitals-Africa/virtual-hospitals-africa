@@ -1,0 +1,56 @@
+                                                                                                                                                                                                                                                                          134
+
+
+         Manage the patient with an unsuppressed viral load (VL ≥ 50)
+                                                                     Assess and manage possible causes of unsuppressed viral load (VL ≥ 50):
+         • If pregnant or breastfeeding 184.
+         • Check for underlying causes like adherence issues  195 and medication interactions  133. Emphasise condom and contraception use. Encourage HIV testing for partner/s and children.
+
+                                                                           • If patient is not on TLD or ALD, check if same day ART switch is appropriate  132.
+                                                                           • If patient is on DTG-based regimen, repeat VL in 3 months.
+
+                                                                                                                 3 month follow up for VL result
+
+       Second viral load                                                                                                  Second viral load result ≥ 50
+          result < 50                                                          • Increase efforts to resolve adherence1 issues  195 and address possible medication interactions  133.
+                                                                               • Has patient failed any other regimen before?
+       Continue routine
+        VL monitoring                                     No: patient is on 1st-line DTG-based regimen (TLD1 or ALD1)                                                              Yes: patient is on 2nd-line or 3rd-line DTG-based regimen
+            127.
+                                                                                  If any of the following:                                                                     Has patient been on DTG-based regimen for at least 9 months?
+                                       • Suspected medication interaction2               • CD4 < 200 or WHO Stage 3/4 disease
+                                       • Perinatally infected adolescent3                • VL remains elevated despite good adherence                                                                                                                   No
+
+                                             No                                                                  Yes: has patient had 2 or more consecutive VL ≥ 1000?                                                                      • Continue to address
+                                                                                                                                                                                                                                              adherence and
+                                                                     No                                                                         Yes                                                                                           possible drug
+                                                                                                • Discuss need for resistance testing with experienced ART clinician or HIV hotline 200.                                                     interactions.
+                                                                                                • If resistance testing needed, send 2 blood specimens to laboratory. Send 2 plasma EDTA tubes                                              • If VL ≥ 1000, monitor
+                                                                                                  (purple tops or white tops with gel). Request both VL and drug resistance test.                                                             CD4 6 monthly.
+                                                                                                                                                                                                                                              If CD4 ≤ 200,
+                                                                                                                              Follow up for VL and drug resistance test result:                                                               assess for AHD
+                                                                                                                                                                                                                                               125 and restart
+                                                                                                                                                                                                                                              co-trimoxazole
+                                                                                       Third VL result < 50                                                        Third VL result ≥ 50                                                        128.
+                                                                                                                                                                                                                                            • Repeat VL in
+                                                                                                                            Resistance test not done4                                Resistance test done                                     6 months. If repeat
+                                                                                                                                                                                                                                              VL ≥ 50 discuss
+                                                                                                                                                                                                                                              with experienced
+                                 • Resistance testing not indicated. Continue to address adherence and possible drug                                           • Discuss individualised regimen with ARV Drug                                 ART clinician or HIV
+                                   interactions.                                                                                                                 Resistance Committee (previously third line ART                              hotline  200.
+                                 • If VL ≥ 1000, monitor CD4 6 monthly. If CD4 ≤ 200, assess for advanced HIV disease (AHD)                                      Committee). Do not switch without discussing.
+                                    125 and restart co-trimoxazole  128.                                                                                     • If VL ≥ 1000, monitor CD4 6 monthly. If CD4 ≤ 200,
+                                 • Repeat VL in 6 months. If repeat VL ≥ 50, discuss with experienced ART clinician or HIV hotline                               assess for AHD  125 and restart co-trimoxazole
+                                    200.                                                                                                                         128.
+                                                                                                                                                               • Repeat VL 3 months after starting new regimen.
+
+   1
+    Resistance to DTG-based regimen is rare – the most likely cause for VL non-suppression is poor adherence. 2Consider medication interactions if using rifampicin, carbamazepine, phenytoin, phenobarbital, calcium, iron, antacids. 3Perinatally infected
+   adolescents should be classified as TLD2 due to high likelihood of ART exposure and virological failure in the past. 4Dolutegravir drug-level testing is a reflex test done by the laboratory if available, when a drug resistance test is requested. Only if DTG is
+   detected and VL ≥ 1000 will the laboratory do HIV drug-resistance test.
+
+
+CONTENTS             CONTENTS                                                                                                      CHRONIC         CARDIOMETABOLIC                                                                        MUSCULOSKELETAL
+SYMPTOMS              CHRONIC            EMERGENCIES                TB                   HIV            HEPATITIS B (HBV)        RESPIRATORY         CONDITIONS           MENTAL HEALTH            EPILEPSY          WOMEN'S HEALTH          DISORDERS           PALLIATIVE CARE
+                    CONDITIONS                                                                                                     DISEASE
+

@@ -1,0 +1,66 @@
+                                                                                                                                                                                                                                                                         129
+
+
+           Start or restart ART
+                                                                                                    STEP 1. Decide what ART regimen to start or restart
+
+                      Patient starting ART                                                                                           Patient restarting ART after treatment interruption
+
+           Is patient known with kidney disease                             • Address reasons for treatment interruption  195. Encourage HIV testing for partner/s and children. Use HIV index testing forms, if available.
+        (eGFR ≤ 50 or if pregnant creatinine > 85)?                         • If on third-line ART, discuss with experienced ART clinician or HIV hotline  200.
+                                                                            • If not on third-line ART, has patient previously been taking LPVr or ATVr for 2 or more years?
+                 No                          Yes
+                                                                                                                                               No                                                                                                        Yes
+                                                                                                Previously on: LPVr or ATVr for < 2 years, or a NVP-, EFV- or DTG-based regimen, or unknown                                                          First check
+         Choose: TDF +            • If eGFR 30-50: use
+                                                                                                                                                                                                                                                    eligibility to
+          3TC + DTG.               ABC + 3TC +
+                                                                                                                                                                                                                                                    restart ART
+          The fixed dose             DTG. The fixed                                                  Is patient known with kidney disease (eGFR ≤ 50 or if pregnant creatinine > 85)?
+                                                                                                                                                                                                                                                   and switch to
+           combination               dose combination
+                                                                                                                                                                                                                                                   TLD same day
+        known as TLD1.              known as ALD1.
+                                                                                        No                                                                                     Yes                                                                      132.
+                                   • If eGFR ≤ 30:
+                                                                  • Start TDF + 3TC + DTG same day:                       • If eGFR ≤ 30: discuss with experienced ART clinician or HIV hotline  200.
+                                     discuss with
+                                                                    fixed combination dose tablet TLD.                      • If eGFR 30-50: choose ART according to HBsAg result:
+                                     experienced ART
+                                                                  • Record as TLD1 if patient never failed                    - If HBsAg negative: switch to ABC + 3TC + DTG. Use the fixed combination dose tablet
+                                     clinician or HIV
+                                                                    a previous ART regimen and TLD2 if                           ALD. If previous hypersensitivity to ABC, use instead AZT + 3TC + DTG.
+                                     hotline  200.
+                                                                    patient failed a previous ART regimen.                     - If HBsAg positive: switch to TAF + FTC + DTG.
+
+                                                                                 Decide where patient will continue to collect medication and when to repeat viral load according to duration of treatment interruption:
+
+                                                                       Patient has                                                                   Patient has interrupted treatment for ≥ 28 days
+                                                                      interrupted
+                                                                     treatment for
+                                                                                                                                                                            Any of:
+                                                                        < 28 days
+                                                                                                    • Unwell with symptoms                                    • Interrupted for 90 days or more                        • VL ≥ 50 before interruption
+                                                                                                    • Known with CD4 < 200 or TB or stage 4 illness           • Pregnant                                               • Switching regimen to TLD today
+
+                                                                                                          No                                                                                                  Yes
+                                                                                       • Do VL as per routine yearly schedule.                                           • Assess for advanced HIV disease  125.
+                                                                                       • Enrol patient in RPC1.                                                          • If not known with TB, send sputum for TB NAAT.
+                                                                                       • Give a 3-month medication refill.                                               • Do CD4 at this visit, and repeat VL after 3 months if restarting ART.
+
+
+                                                                        STEP 2. Check for possible medication interactions and adjust ART or dosing if needed
+                                               Ask about other medication especially TB treatment and antiseizure medication, contraceptives, calcium, iron, zinc, antacids, metformin  133.
+
+
+                                                                                                STEP 3. Take bloods according to chosen ART regimen  127.
+
+         ABC – abacavir; ATVr - atazanavir/ritonavir; AZT – zidovudine; DTG – dolutegravir; EFV – efavirenz; FTC – emtricitabine; LPVr – lopinavir/ritonavir; TDF – tenofovir disoproxil fumarate; TAF – tenofovir alafenamide;                  3TC – lamivudine
+   1
+       Repeat prescription collection points (RPC) include ‘facility pick-up points’ (FAC-PUP), ‘external pick-up points’ (EX-PUP), clubs. Medications are pre-dispensed by Central Dispensing Unit (CDU) or Central Chronic Medicine Dispensing and Delivery (CCMDD).
+
+
+CONTENTS               CONTENTS                                                                                                   CHRONIC          CARDIOMETABOLIC                                                                     MUSCULOSKELETAL
+SYMPTOMS                CHRONIC            EMERGENCIES               TB                   HIV            HEPATITIS B (HBV)      RESPIRATORY          CONDITIONS          MENTAL HEALTH            EPILEPSY         WOMEN'S HEALTH         DISORDERS           PALLIATIVE CARE
+                      CONDITIONS                                                                                                  DISEASE
+

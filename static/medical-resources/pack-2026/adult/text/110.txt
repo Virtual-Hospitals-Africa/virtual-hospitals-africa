@@ -1,0 +1,53 @@
+                                                                                                                                                                                                                                      110
+
+                                                                              Manage the patient with DS-TB and a positive week 7 smear
+       • Look for explanation for result: if poor adherence, give enhanced adherence support  195, alcohol/drug use  165, low mood/stress/anxiety  98 or treatment side effects  109.
+       • Send 1 sputum for culture and DST and change to continuation phase.
+       • Follow up culture and DST result every 1-2 weeks until available and review:
+
+                                     Sensitive to rifampicin and INH                                                 Resistant to INH only                                           Resistant to rifampicin
+
+               • Continue with continuation phase  108 and monitor clinically.                                   Diagnose INH-resistant TB                                            Diagnose RR-TB
+               • Repeat TB microscopy (smear) at week 23:                                                     • Start treatment same day 107.            • Stop DS-TB treatment and register as treatment failure.
+                                                                                                              • Register patient as INH-resistant         • Register in drug-resistant TB register.
+                  Smear positive                                       Smear negative                           TB.                                       • Give routine RR-TB care and start treatment same day 111.
+                                                                                                                                                          • If RR-TB care not available, refer to DR-TB initiation site.
+       Manage as positive week 23 smear                  Stop DS-TB treatment and register as
+                  (below).                                     treatment completed.
+
+
+                                                                                 Manage the patient with DS-TB and a positive week 23 smear
+       • Look for explanation for result: if poor adherence, give enhanced adherence support  195, alcohol/drug use  165, low mood/stress/anxiety  98 or treatment side effects  109.
+       • Send 1 sputum sample for culture and DST (first line PZA and second line drugs).
+       • Complete current course of TB treatment while awaiting DST results. Review with DST results, stop DS-TB treatment and register as treatment failure.
+       • Follow up culture and DST result every 1-2 weeks until available and review:
+         - If sensitive: re-start DS-TB treatment and give enhanced adherence support  195.
+         - If resistant: refer to DR-TB initiation site for assessment and treatment.
+
+
+                                                                               Manage the patient who interrupts DS-TB treatment
+       • Look for explanation for treatment interruption and give enhanced adherence support  195.
+         - If alcohol/drug use  165, low mood/stress/anxiety  98 or treatment side effects  109. If PLHIV and interrupted ART  129.
+       • Manage according to duration of interruption:
+
+           Interrupted for                                              Interrupted for 1-2 months                                                                        Interrupted for ≥ 2 months
+             < 1 month
+                                                        Send 1 sputum sample for TB NAAT. Continue DS-TB                                         • Do not restart DS-TB treatment and register patient as loss to follow up.
+                                                             treatment and review result after 2 days:                                           • Screen for TB symptoms and assess the patient clinically  102.
+                                                                                                                                                 • Send 1 sputum sample for TB NAAT and review result after 2 days:
+                                         TB NAAT negative                                      TB NAAT positive
+                                                                                                                                                       Rifampicin resistant                           Rifampicin sensitive
+                                                                        Rifampicin sensitive                 Rifampicin resistant
+                                                                                                            Stop DS-TB treatment.                                                                • Restart full course of DS-TB
+                  • Continue DS-TB treatment.                                                                                                                                                      treatment 106.
+                  • Extend treatment phase by the number of missed doses.                                                            Diagnose RR-TB                                              • Register as re-treatment
+                                                                                                        • Give routine RR-TB care and start treatment same day 111.                               after loss to follow up.
+                                                                                                        • Register in drug-resistant TB register as "previously treated with first
+                                                                                                          line drugs".
+                                                                                                        • If RR-TB care not available, refer to DR-TB treatment initiation site.
+
+
+CONTENTS          CONTENTS                                                                                       CHRONIC       CARDIOMETABOLIC                                                             MUSCULOSKELETAL
+SYMPTOMS           CHRONIC         EMERGENCIES          TB                  HIV         HEPATITIS B (HBV)      RESPIRATORY       CONDITIONS         MENTAL HEALTH       EPILEPSY          WOMEN'S HEALTH      DISORDERS       PALLIATIVE CARE
+                 CONDITIONS                                                                                      DISEASE
+
