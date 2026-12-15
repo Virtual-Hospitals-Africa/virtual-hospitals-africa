@@ -286,10 +286,12 @@ describeParallel('db/models/snomed_warning_signs.ts', () => {
     })
 
     itParallel('includes predefined attributes and relevant qualifiers', async () => {
+      // Past the first page, as Collapse due to cardiac arrest ties with several other results
+      // around the 10th, and nothing orders results that tie
       const { results } = await snomed_warning_signs.search(db, {
         search: 'cardiac arrest',
         age_determination: 'adult',
-      })
+      }, { rows_per_page: 20 })
 
       const cardiac_arrest = findMatching(results, { name: 'Cardiac arrest' })
       assert(!cardiac_arrest.onset_required)

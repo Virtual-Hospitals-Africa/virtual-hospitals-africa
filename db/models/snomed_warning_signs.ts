@@ -34,12 +34,16 @@ type SearchTerms = {
   within one of them is dropped, however well it otherwise matches.
 */
 export const snomed_warning_signs = base({
-  verbose: true,
   top_level_table: 'snomed_concept_finding_like',
   baseQuery(trx: TrxOrDbOrQueryCreator, { age_determination, pregnancy, finding_site, excluding_structures, ...terms }: SearchTerms) {
     const predefined_within_chosen = sql<boolean>`predefined_within_chosen.descendant_id is not null`
     const chosen_within_predefined = sql<boolean>`chosen_within_predefined.descendant_id is not null`
     const predefined_is_more_specific = sql<boolean>`(${predefined_within_chosen} and predefined_site.id != chosen_site.id)`
+
+    // A finding's predefined site only matters when there is a site to compare it against. Without
+    // one, each site join is cut short with a literal false, which Postgres plans as doing nothing,
+    // rather than looking up the predefined site of every matching concept before the limit.
+    const comparing_sites = !!finding_site || !!excluding_structures?.length
 
     return trx.selectFrom(
       snomed_concept_finding_like.baseQuery(trx, terms)
@@ -57,6 +61,7 @@ export const snomed_warning_signs = base({
         trx.selectFrom('snomed_inferred_canonical_name_and_category')
           .where('name', '=', finding_site ?? '')
           .where('category', '=', 'body structure')
+          .$if(!finding_site, (qb) => qb.where(sql<boolean>`false`))
           .select(['id', 'name'])
           .limit(1)
           .as('chosen_site'),
@@ -69,6 +74,7 @@ export const snomed_warning_signs = base({
             .whereRef('snomed_relationship.source_id', '=', 'results.id')
             .where('snomed_relationship.type_id', '=', FINDING_SITE.id)
             .where('snomed_relationship.active', '=', true)
+            .$if(!comparing_sites, (qb) => qb.where(sql<boolean>`false`))
             .select(['site.id', 'site.name'])
             .limit(1)
             .as('predefined_site'),
@@ -100,6 +106,7 @@ export const snomed_warning_signs = base({
             .where('excluding_structure.category', '=', 'body structure')
             // An empty list is spelled as a name no structure has, so the join is always shaped the same
             .where('excluding_structure.name', 'in', excluding_structures?.length ? excluding_structures : [''])
+            .$if(!excluding_structures?.length, (qb) => qb.where(sql<boolean>`false`))
             .select('excluding_structure.id')
             .limit(1)
             .as('excluded'),

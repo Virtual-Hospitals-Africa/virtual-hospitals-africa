@@ -81,7 +81,8 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, terms: SearchTerms) {
         join
           .on('snomed_inferred_canonical_name_and_category.category', '=', 'situation')
           .onRef('associated_finding_relationship.source_id', '=', 'snomed_inferred_canonical_name_and_category.id')
-          .on('associated_finding_relationship.type_id', '=', ASSOCIATED_FINDING.id),
+          .on('associated_finding_relationship.type_id', '=', ASSOCIATED_FINDING.id)
+          .on('associated_finding_relationship.active', '=', true),
     )
     .leftJoin('snomed_inferred_canonical_name_and_category as associated_finding', 'associated_finding.id', 'associated_finding_relationship.destination_id')
     .where('preferred_category_of_same_name.id', 'is', null)
@@ -90,7 +91,8 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, terms: SearchTerms) {
         eb.selectFrom('snomed_relationship')
           .whereRef('source_id', '=', 'snomed_inferred_canonical_name_and_category.id')
           .where('snomed_relationship.type_id', '=', FINDING_CONTEXT.id)
-          .where('snomed_relationship.destination_id', '=', KNOWN_ABSENT.id),
+          .where('snomed_relationship.destination_id', '=', KNOWN_ABSENT.id)
+          .where('snomed_relationship.active', '=', true),
       ))
     )
     .select((eb) => [
@@ -111,7 +113,10 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, terms: SearchTerms) {
   if (terms.search) {
     query = query
       .where(sql<boolean>`${terms.search} <% term`)
-      .orderBy(best_similarity, 'desc')
+      // By the selected column rather than its expression: the expression carries the search as
+      // fresh bind parameters, so Postgres would not recognize it as the one already selected and
+      // would compute the similarity and the rule boost a second time for every concept
+      .orderBy('best_similarity', 'desc')
   }
 
   if (terms.chronic) {
@@ -119,6 +124,7 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, terms: SearchTerms) {
       .innerJoin('snomed_relationship', 'snomed_relationship.source_id', 'snomed_inferred_canonical_name_and_category.id')
       .where('snomed_relationship.type_id', '=', CLINICAL_COURSE.id)
       .where('snomed_relationship.destination_id', '=', CHRONIC.id)
+      .where('snomed_relationship.active', '=', true)
   }
 
   return query
