@@ -14,7 +14,6 @@ export default HealthWorkerHomePage(
       ctx.state.trx,
       ctx.state.health_worker,
     )
-    console.log({ threads })
     const organization_id = defaultOrganizationId(ctx.state.health_worker)
     return (
       <ThreadList

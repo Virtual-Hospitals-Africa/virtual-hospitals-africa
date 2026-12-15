@@ -21,7 +21,7 @@ export const handler = postHandler(
 
     assert(employee_ids.length, 'Must complete onboarding first')
 
-    const message = await messages.send(ctx.state.trx, {
+    await messages.send(ctx.state.trx, {
       thread_id,
       body: form_values.message,
       sender_participant_id: message_thread_participants.distinctIds(
@@ -30,7 +30,6 @@ export const handler = postHandler(
       ),
     })
 
-    console.log('message', message)
     return new Response('Message Created', {
       status: 201,
     })
