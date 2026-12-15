@@ -113,7 +113,10 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, terms: SearchTerms) {
   if (terms.search) {
     query = query
       .where(sql<boolean>`${terms.search} <% term`)
-      .orderBy(best_similarity, 'desc')
+      // By the selected column rather than its expression: the expression carries the search as
+      // fresh bind parameters, so Postgres would not recognize it as the one already selected and
+      // would compute the similarity and the rule boost a second time for every concept
+      .orderBy('best_similarity', 'desc')
   }
 
   if (terms.chronic) {
