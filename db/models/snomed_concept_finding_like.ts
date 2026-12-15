@@ -124,6 +124,7 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, terms: SearchTerms) {
       .innerJoin('snomed_relationship', 'snomed_relationship.source_id', 'snomed_inferred_canonical_name_and_category.id')
       .where('snomed_relationship.type_id', '=', CLINICAL_COURSE.id)
       .where('snomed_relationship.destination_id', '=', CHRONIC.id)
+      .where('snomed_relationship.active', '=', true)
   }
 
   return query
