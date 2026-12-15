@@ -32,6 +32,7 @@ import {
   together,
   TYPE_2_DIABETES,
   yes,
+  yesResolved,
 } from 'test/_helpers/active_condition_scenarios.ts'
 
 /*
@@ -197,6 +198,20 @@ describeParallel('(no (active (condition X))) and (active (condition X)) as evid
   runTests([], [inError(no(DIABETES)), no(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M12')
   // no second encounter: the first stays open and is "this encounter"
   runTests([no(DIABETES)], NO_SECOND_ENCOUNTER, [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M1-single')
+
+  // ---- A Yes recorded with its own Resolved event: resolved like a RESOLVED marker ----
+  // no longer active, but nothing denies it either, and it still counts for its history
+  runTests(
+    [yesResolved(DIABETES)],
+    [],
+    [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, false], [HISTORY_DIABETES, true]],
+    'RA1',
+  )
+  runTests([], [yesResolved(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, false]], 'RA2')
+  // with the Yes resolved, a plain No stands
+  runTests([yesResolved(DIABETES)], [no(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'RA3')
+  // a narrower Yes resolved the same way no longer makes the broader condition active
+  runTests([yesResolved(TYPE_2_DIABETES)], [], [[ACTIVE_DIABETES, false]], 'RA4')
 
   // ---- The earlier or later record is narrower (TYPE_2_DIABETES) or broader (GLUCOSE_METABOLISM_DISORDER) ----
   runTests([yes(TYPE_2_DIABETES)], [no(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M13')
