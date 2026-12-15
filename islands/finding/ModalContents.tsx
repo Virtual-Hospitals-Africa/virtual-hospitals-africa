@@ -1,7 +1,7 @@
 import { DialogTitle } from '@headlessui/react'
 import { useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import { Button } from '../../components/library/Button.tsx'
-import { PaperAirplaneIcon, XMarkIcon } from '../../components/library/icons/heroicons/outline.tsx'
+import { PaperAirplaneIcon } from '../../components/library/icons/heroicons/outline.tsx'
 import { EnteredFinding, FindingModalMetadata, FindingSiteSnomedConcept, Maybe, RenderedSnomedConcept } from '../../types.ts'
 import { FindingSite } from './FindingSite.tsx'
 import { PainLevelSelect } from './PainLevel.tsx'

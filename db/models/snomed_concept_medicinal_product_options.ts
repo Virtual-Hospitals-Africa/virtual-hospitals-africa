@@ -1,0 +1,272 @@
+import { ExpressionBuilder, sql } from 'kysely'
+import type { ExactTimeSpecification, RenderedSnomedConcept, TrxOrDbOrQueryCreator } from '../../types.ts'
+import type { DB, SnomedCategory, SnomedInferredCanonicalNameAndCategory, SnomedRelationship } from '../../db.d.ts'
+import { base } from './_base.ts'
+import { asText, jsonArrayFrom, jsonObjectFrom } from '../helpers.ts'
+import {
+  HAS_BASIC_DOSE_FORM,
+  HAS_CONCENTRATION_STRENGTH_DENOMINATOR_UNIT,
+  HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE,
+  HAS_CONCENTRATION_STRENGTH_NUMERATOR_UNIT,
+  HAS_CONCENTRATION_STRENGTH_NUMERATOR_VALUE,
+  HAS_DOSE_FORM_INTENDED_SITE,
+  HAS_MANUFACTURED_DOSE_FORM,
+  HAS_PRECISE_ACTIVE_INGREDIENT,
+  HAS_PRESENTATION_STRENGTH_DENOMINATOR_UNIT,
+  HAS_PRESENTATION_STRENGTH_DENOMINATOR_VALUE,
+  HAS_PRESENTATION_STRENGTH_NUMERATOR_UNIT,
+  HAS_PRESENTATION_STRENGTH_NUMERATOR_VALUE,
+  HAS_UNIT_OF_PRESENTATION,
+} from '../../shared/snomed_concepts.ts'
+import { assertEquals } from 'std/assert/assert_equals.ts'
+import { positive_decimal, positive_integer } from '../../util/validators.ts'
+import assertHasProperty from '../../util/assertHasProperty.ts'
+
+// The medicinal product whose clinical drugs to give, by id or by its full name
+type SearchTerms = {
+  medicinal_product_id?: string
+  medicinal_product_name?: string
+}
+
+export type MedicinalProductOptionIngredient = RenderedSnomedConcept & {
+  strength: { value: number; units: string }
+}
+
+// One precise form of a medicinal product, from a clinical drug descended from it
+export type MedicinalProductOption = {
+  clinical_drug: RenderedSnomedConcept
+  form: { name: string; category: SnomedCategory } | null
+  route: { name: string; category: SnomedCategory } | null
+  // The active ingredients, ordered by name, each with its own strength in this clinical drug
+  ingredients: MedicinalProductOptionIngredient[]
+  // What a single dose is counted in, e.g. "tablet" or "mL"
+  dosage_units: string | null
+  per_time?: ExactTimeSpecification | null
+}
+
+// Abbreviations for the units SNOMED measures strength in. Anything else is used as named.
+const UNIT_ABBREVIATIONS: Record<string, string> = {
+  'milligram': 'mg',
+  'gram': 'g',
+  'microgram': 'mcg',
+  'nanogram': 'ng',
+  'milliliter': 'mL',
+  'microliter': 'µL',
+  'international unit': 'IU',
+  'unit': 'unit',
+  'million unit': 'MU',
+  'hour': 'h',
+}
+
+function unitDisplay(snomed_unit_name: string) {
+  const lower = snomed_unit_name.toLowerCase()
+  return UNIT_ABBREVIATIONS[lower] ?? lower.replaceAll(' ', '-')
+}
+
+// SNOMED concrete values are spelled "#500"
+function concreteNumber(value: string) {
+  return positive_decimal.parse(value.replace(/^#/, '')).toNumber()
+}
+
+type ClinicalDrugTables = DB & { clinical_drug: SnomedInferredCanonicalNameAndCategory }
+type ClinicalDrugEB = ExpressionBuilder<ClinicalDrugTables, 'clinical_drug'>
+type IngredientEB = ExpressionBuilder<ClinicalDrugTables & { ingredient: SnomedRelationship }, 'clinical_drug' | 'ingredient'>
+
+// An attribute (basic dose form, intended site) of the dose form the clinical drug is manufactured in
+function doseFormAttribute(eb: ClinicalDrugEB, attribute: { id: string }) {
+  return eb.selectFrom('snomed_relationship as manufactured_dose_form')
+    .innerJoin('snomed_relationship as dose_form_attribute', (join) =>
+      join.onRef('dose_form_attribute.source_id', '=', 'manufactured_dose_form.destination_id')
+        .on('dose_form_attribute.type_id', '=', attribute.id)
+        .on('dose_form_attribute.active', '=', true))
+    .innerJoin('snomed_inferred_canonical_name_and_category as value_concept', 'value_concept.id', 'dose_form_attribute.destination_id')
+    .whereRef('manufactured_dose_form.source_id', '=', 'clinical_drug.id')
+    .where('manufactured_dose_form.type_id', '=', HAS_MANUFACTURED_DOSE_FORM.id)
+    .where('manufactured_dose_form.active', '=', true)
+    .select(['value_concept.name', 'value_concept.category'])
+    .orderBy('value_concept.name')
+    .limit(1)
+}
+
+// The number in the ingredient's relationship group for one side of its strength
+function strengthValue(eb: IngredientEB, attribute: { id: string }) {
+  return eb.selectFrom('snomed_relationship_concrete_values as concrete')
+    .whereRef('concrete.source_id', '=', 'clinical_drug.id')
+    .whereRef('concrete.relationship_group', '=', 'ingredient.relationship_group')
+    .where('concrete.type_id', '=', attribute.id)
+    .where('concrete.active', '=', true)
+    .select('concrete.value')
+    .limit(1)
+}
+
+// The unit in the ingredient's relationship group for one side of its strength
+function strengthUnit(eb: IngredientEB, attribute: { id: string }) {
+  return eb.selectFrom('snomed_relationship as unit_relationship')
+    .innerJoin('snomed_inferred_canonical_name_and_category as unit', 'unit.id', 'unit_relationship.destination_id')
+    .whereRef('unit_relationship.source_id', '=', 'clinical_drug.id')
+    .whereRef('unit_relationship.relationship_group', '=', 'ingredient.relationship_group')
+    .where('unit_relationship.type_id', '=', attribute.id)
+    .where('unit_relationship.active', '=', true)
+    .limit(1)
+}
+
+/*
+  The forms, routes and strengths a medicinal product comes in. A medicinal product only says
+  what its active ingredients are; the clinical drugs descended from it each say precisely which
+  dose form, at what strength. When every clinical drug agrees on a form, route or strength, it
+  is implied by the medicinal product and need not be asked or recorded.
+
+  Each row is a clinical drug, so getById takes a clinical drug's id.
+*/
+function baseQuery(trx: TrxOrDbOrQueryCreator, { medicinal_product_id, medicinal_product_name }: SearchTerms) {
+  return trx
+    .selectFrom('snomed_inferred_canonical_name_and_category as clinical_drug')
+    .where('clinical_drug.category', '=', 'clinical drug')
+    .$if(!!medicinal_product_id || !!medicinal_product_name, (qb) =>
+      qb.where((eb) =>
+        eb.exists(
+          eb.selectFrom('snomed_concept_active_descendants_realized as descendants')
+            .whereRef('descendants.descendant_id', '=', 'clinical_drug.id')
+            .where(
+              'descendants.ancestor_id',
+              '=',
+              medicinal_product_id ?? ((eb_named) =>
+                eb_named.selectFrom('snomed_inferred_canonical_name_and_category as named')
+                  .where('named.name', '=', medicinal_product_name!)
+                  .where('named.category', '=', 'medicinal product')
+                  .select('named.id')),
+            )
+            .select(sql.lit(1).as('descends')),
+        )
+      ))
+    .select((eb) => [
+      asText(eb, 'clinical_drug.id').as('clinical_drug_id'),
+      'clinical_drug.name as clinical_drug_name',
+      jsonObjectFrom(doseFormAttribute(eb, HAS_BASIC_DOSE_FORM)).as('form'),
+      jsonObjectFrom(doseFormAttribute(eb, HAS_DOSE_FORM_INTENDED_SITE)).as('route'),
+      eb.selectFrom('snomed_relationship as has_unit_of_presentation')
+        .innerJoin('snomed_inferred_canonical_name_and_category as unit_of_presentation', 'unit_of_presentation.id', 'has_unit_of_presentation.destination_id')
+        .whereRef('has_unit_of_presentation.source_id', '=', 'clinical_drug.id')
+        .where('has_unit_of_presentation.type_id', '=', HAS_UNIT_OF_PRESENTATION.id)
+        .where('has_unit_of_presentation.active', '=', true)
+        .select('unit_of_presentation.name')
+        .limit(1)
+        .as('unit_of_presentation'),
+      // Presentation strength (per tablet) is preferred to concentration strength (per mL) when a clinical drug has both
+      jsonArrayFrom(
+        eb.selectFrom('snomed_relationship as ingredient')
+          .innerJoin('snomed_inferred_canonical_name_and_category as substance', 'substance.id', 'ingredient.destination_id')
+          .whereRef('ingredient.source_id', '=', 'clinical_drug.id')
+          .where('ingredient.type_id', '=', HAS_PRECISE_ACTIVE_INGREDIENT.id)
+          .where('ingredient.active', '=', true)
+          .select((eb_ingredient) => [
+            asText(eb_ingredient, 'substance.id').as('substance_id'),
+            'substance.name as substance_name',
+            'substance.category as substance_category',
+            eb_ingredient.fn.coalesce(
+              strengthValue(eb_ingredient, HAS_PRESENTATION_STRENGTH_NUMERATOR_VALUE),
+              strengthValue(eb_ingredient, HAS_CONCENTRATION_STRENGTH_NUMERATOR_VALUE),
+            ).as('numerator_value'),
+            eb_ingredient.fn.coalesce(
+              strengthUnit(eb_ingredient, HAS_PRESENTATION_STRENGTH_NUMERATOR_UNIT).select('unit.name'),
+              strengthUnit(eb_ingredient, HAS_CONCENTRATION_STRENGTH_NUMERATOR_UNIT).select('unit.name'),
+            ).as('numerator_unit'),
+            eb_ingredient.fn.coalesce(
+              strengthValue(eb_ingredient, HAS_PRESENTATION_STRENGTH_DENOMINATOR_VALUE),
+              strengthValue(eb_ingredient, HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE),
+            ).as('denominator_value'),
+            eb_ingredient.fn.coalesce(
+              strengthUnit(eb_ingredient, HAS_PRESENTATION_STRENGTH_DENOMINATOR_UNIT).select('unit.name'),
+              strengthUnit(eb_ingredient, HAS_CONCENTRATION_STRENGTH_DENOMINATOR_UNIT).select('unit.name'),
+            ).as('denominator_unit'),
+            eb_ingredient.fn.coalesce(
+              strengthUnit(eb_ingredient, HAS_PRESENTATION_STRENGTH_DENOMINATOR_UNIT).select('unit.category'),
+              strengthUnit(eb_ingredient, HAS_CONCENTRATION_STRENGTH_DENOMINATOR_UNIT).select('unit.category'),
+            ).as('denominator_unit_category'),
+          ])
+          .orderBy('substance.name'),
+      ).as('ingredients'),
+    ])
+    .orderBy('clinical_drug.name')
+}
+
+const RATE_DENOMINATOR_UNITS = new Set(['hour'])
+
+type OptionRow = Awaited<ReturnType<ReturnType<typeof baseQuery>['executeTakeFirstOrThrow']>>
+
+type CompleteIngredient = {
+  substance_id: string
+  substance_name: string
+  substance_category: SnomedCategory
+  numerator_value: string
+  numerator_unit: string
+  denominator_value: string
+  denominator_unit: string
+  denominator_unit_category: SnomedCategory
+}
+
+/*
+  "500 milligram / 1 Tablet" is a strength of 500mg, taken a tablet at a time.
+  "50 milligram / 1 Milliliter" is a strength of 50mg/mL, taken a mL at a time.
+*/
+function formatResult(row: OptionRow): MedicinalProductOption {
+  const ingredients = row.ingredients.map((ingredient): CompleteIngredient => {
+    assertHasProperty(ingredient, 'numerator_value')
+    assertHasProperty(ingredient, 'numerator_unit')
+    assertHasProperty(ingredient, 'denominator_value')
+    assertHasProperty(ingredient, 'denominator_unit')
+    assertHasProperty(ingredient, 'denominator_unit_category')
+    return ingredient
+  })
+  // Dosed by measure (mL, g) when strength is a concentration, but not by time when it is a release rate,
+  // as in a patch's "2.5 milligram / 24 hour": that is dosed by the patch
+  const liquid = ingredients.find((ingredient) =>
+    ingredient.denominator_unit_category !== 'unit of presentation' && !RATE_DENOMINATOR_UNITS.has(ingredient.denominator_unit.toLowerCase())
+  )
+  const dosage_units = liquid ? unitDisplay(liquid.denominator_unit) : row.unit_of_presentation?.toLowerCase() ?? null
+
+  const [first_ingredient, ...other_ingredients] = ingredients
+  const first_ingredient_denominator_units = first_ingredient.denominator_unit
+  const first_ingredient_denominator_value = concreteNumber(first_ingredient.denominator_value)
+  if (first_ingredient_denominator_value !== 1) {
+    assertEquals(first_ingredient_denominator_units, 'hour')
+  } else {
+    assertEquals(unitDisplay(first_ingredient_denominator_units), dosage_units)
+  }
+
+  for (const other_ingredient of other_ingredients) {
+    const other_ingredient_denominator_units = other_ingredient.denominator_unit
+    const other_ingredient_denominator_value = concreteNumber(other_ingredient.denominator_value)
+    assertEquals(first_ingredient_denominator_units, other_ingredient_denominator_units)
+    assertEquals(first_ingredient_denominator_value, other_ingredient_denominator_value)
+  }
+
+  return {
+    clinical_drug: {
+      snomed_concept_id: row.clinical_drug_id,
+      name: row.clinical_drug_name,
+      category: 'clinical drug',
+    },
+    form: row.form,
+    route: row.route,
+    ingredients: ingredients.map((ingredient): MedicinalProductOptionIngredient => ({
+      snomed_concept_id: ingredient.substance_id,
+      name: ingredient.substance_name,
+      category: ingredient.substance_category,
+      strength: {
+        value: concreteNumber(ingredient.numerator_value),
+        units: unitDisplay(ingredient.numerator_unit),
+      },
+    })),
+    dosage_units,
+    per_time: first_ingredient_denominator_units === 'hour'
+      ? { value: positive_integer.parse(first_ingredient_denominator_value), units: first_ingredient_denominator_units }
+      : null,
+  }
+}
+
+export const snomed_concept_medicinal_product_options = base({
+  top_level_table: 'clinical_drug' as unknown as 'snomed_concept',
+  baseQuery,
+  formatResult,
+})

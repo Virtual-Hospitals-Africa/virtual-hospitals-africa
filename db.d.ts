@@ -471,7 +471,7 @@ export interface Events {
 
 export interface Examinations {
   consultation_step: string
-  display: string
+  display_name: string
   identifier: string
   order: number
   path: string
@@ -1194,6 +1194,11 @@ export interface PatientMeasurements {
   value: Numeric
 }
 
+export interface PatientMedications {
+  id: string
+  medication_id: string | null
+}
+
 export interface PatientPrescriptionMedications {
   id: string
   medication_id: string
@@ -1268,6 +1273,7 @@ export interface PatientRecordRelations {
 export interface PatientRecords {
   created_at: Generated<Timestamp>
   id: Generated<string>
+  notes: string | null
   patient_encounter_id: string
   patient_id: string
   root_snomed_concept_id: Int8
@@ -1734,6 +1740,18 @@ export interface SnomedInferredCanonicalNameAndCategory {
   name: string
 }
 
+export interface SnomedMedicinalProductGenerics {
+  display: string
+  id: Int8
+}
+
+export interface SnomedMedicinalProductSearchTerms {
+  country: string | null
+  generic_id: Int8
+  kind: string
+  term: string
+}
+
 export interface SnomedRefsetSimple {
   active: boolean
   effective_time: Timestamp
@@ -2039,6 +2057,7 @@ export interface DB {
   patient_insurance: PatientInsurance
   patient_kin: PatientKin
   patient_measurements: PatientMeasurements
+  patient_medications: PatientMedications
   patient_prescription_medication_schedules: PatientPrescriptionMedicationSchedules
   patient_prescription_medications: PatientPrescriptionMedications
   patient_prescription_redemption_codes: PatientPrescriptionRedemptionCodes
@@ -2095,6 +2114,8 @@ export interface DB {
   snomed_description: SnomedDescription
   snomed_iissscc_refset_extended_map: SnomedIisssccRefsetExtendedMap
   snomed_inferred_canonical_name_and_category: SnomedInferredCanonicalNameAndCategory
+  snomed_medicinal_product_generics: SnomedMedicinalProductGenerics
+  snomed_medicinal_product_search_terms: SnomedMedicinalProductSearchTerms
   snomed_refset_simple: SnomedRefsetSimple
   snomed_relationship: SnomedRelationship
   snomed_relationship_concrete_values: SnomedRelationshipConcreteValues
