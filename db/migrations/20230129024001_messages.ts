@@ -11,16 +11,6 @@ export async function up(db: Kysely<DB>) {
 
   await createStandardTable(
     db,
-    'message_thread_subjects',
-    (qb) =>
-      qb
-        .addColumn('thread_id', 'uuid', (col) => col.notNull().references('message_threads.id'))
-        .addColumn('table_name', 'varchar(255)', (col) => col.notNull())
-        .addColumn('row_id', 'uuid', (col) => col.notNull()),
-  )
-
-  await createStandardTable(
-    db,
     'message_thread_participants',
     (qb) =>
       qb
@@ -49,15 +39,9 @@ export async function up(db: Kysely<DB>) {
     'message_reads',
     (qb) =>
       qb
-        .addColumn('message_id', 'uuid', (col) => col.notNull().references('message_threads.id'))
+        .addColumn('message_id', 'uuid', (col) => col.notNull().references('messages.id'))
         .addColumn('participant_id', 'uuid', (col) => col.notNull().references('message_thread_participants.id')),
   )
-
-  await db.schema
-    .createIndex('idx_message_thread_subjects_thread_id')
-    .on('message_thread_subjects')
-    .column('thread_id')
-    .execute()
 
   await db.schema
     .createIndex('idx_message_thread_participants_thread_id')
@@ -94,6 +78,5 @@ export async function down(db: Kysely<DB>) {
   await db.schema.dropTable('message_reads').execute()
   await db.schema.dropTable('messages').execute()
   await db.schema.dropTable('message_thread_participants').execute()
-  await db.schema.dropTable('message_thread_subjects').execute()
   await db.schema.dropTable('message_threads').execute()
 }

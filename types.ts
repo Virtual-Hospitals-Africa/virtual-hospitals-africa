@@ -2234,10 +2234,8 @@ export type RenderedMessageThreadBase = {
   updated_at: Date
   participant_id: string
   participants: RenderedMessageThreadParticipant[]
-  subjects: {
-    table_name: string
-    row_id: string
-  }[]
+  patient_id: string | null
+  manual_priority: MessagePriority | null
 }
 
 export type RenderedMessage = {

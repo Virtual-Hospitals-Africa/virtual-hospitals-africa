@@ -66,6 +66,13 @@ describeParallel('/app/messaging', () => {
       assert(isUUID(thread_id))
       assertEquals(path, ['app', 'messaging', 'threads', thread_id])
 
+      const thread = await db
+        .selectFrom('message_threads')
+        .where('id', '=', thread_id)
+        .select(['patient_id', 'manual_priority'])
+        .executeTakeFirstOrThrow()
+      assertEquals(thread, { patient_id: null, manual_priority: 'Urgent' })
+
       const participants = await db
         .selectFrom('message_thread_participants')
         .where('thread_id', '=', thread_id)

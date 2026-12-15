@@ -70,6 +70,17 @@ export async function up(db: Kysely<DB>) {
     ])
     .execute()
 
+  // A thread is about one patient, whose priority is calculated live, or, for admin
+  // threads (e.g. inventory), about no patient with a priority set by the sender
+  await db.schema.alterTable('message_threads')
+    .addColumn('patient_id', 'uuid', (col) => col.references('patients.id'))
+    .addColumn('manual_priority', sql`message_priority`)
+    .execute()
+
+  await db.schema.alterTable('message_threads')
+    .addCheckConstraint('patient_or_manual_priority', sql`num_nonnulls(patient_id, manual_priority) = 1`)
+    .execute()
+
   await createStandardTable(
     db,
     'message_drafts',
@@ -142,6 +153,15 @@ export async function down(db: Kysely<DB>) {
   await db.schema.dropTable('message_draft_concerning').execute()
   await db.schema.dropTable('message_draft_targets').execute()
   await db.schema.dropTable('message_drafts').execute()
+
+  await db.schema.alterTable('message_threads')
+    .dropConstraint('patient_or_manual_priority')
+    .execute()
+
+  await db.schema.alterTable('message_threads')
+    .dropColumn('manual_priority')
+    .dropColumn('patient_id')
+    .execute()
 
   await db.schema.dropType('message_priority').execute()
   await db.schema.dropType('message_concerning_type').execute()

@@ -80,7 +80,7 @@ export const handler = postHandler(
     const { thread_id } = await message_threads.create(ctx.state.trx, {
       sender: { table_name: 'employment', row_id: employment_id },
       recipients: recipient_ids.map((row_id) => ({ table_name: 'employment', row_id })),
-      subjects: [],
+      subject: { manual_priority: form_values.priority },
       initial_message: { body: form_values.body },
     })
     await message_drafts.removeById(ctx.state.trx, message_draft_id)

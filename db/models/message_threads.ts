@@ -1,4 +1,5 @@
 import { assert } from 'std/assert/assert.ts'
+import type { MessagePriority } from '../../db.d.ts'
 import {
   IdSelection,
   RenderedEmployee,
@@ -9,7 +10,7 @@ import {
   RenderedMessageThreadWithMostRecentMessage,
   TrxOrDbOrQueryCreator,
 } from '../../types.ts'
-import { blankSelection, jsonArrayFrom, success_true } from '../helpers.ts'
+import { jsonArrayFrom, success_true } from '../helpers.ts'
 import { employees } from './employees.ts'
 import { type IntermediateMessage, messages } from './messages.ts'
 import { promiseProps } from '../../util/promiseProps.ts'
@@ -30,7 +31,7 @@ function baseQuery(
   return trx
     .selectFrom('message_threads')
     .selectAll('message_threads')
-    .select((eb) => [
+    .select((eb) =>
       jsonArrayFrom(
         eb.selectFrom('message_thread_participants as participants')
           .whereRef('participants.thread_id', '=', 'message_threads.id')
@@ -39,18 +40,8 @@ function baseQuery(
             'participants.table_name',
             'participants.row_id',
           ]),
-      ).as('participants'),
-      jsonArrayFrom(
-        eb
-          .selectFrom('message_thread_subjects')
-          .select(['table_name', 'row_id'])
-          .whereRef(
-            'message_thread_subjects.thread_id',
-            '=',
-            'message_threads.id',
-          ),
-      ).as('subjects'),
-    ])
+      ).as('participants')
+    )
     .$if(!!opts.thread_id, (qb) =>
       qb.where(
         'message_threads.id',
@@ -144,7 +135,7 @@ export const message_threads = base({
   formatResult: (x: IntermediateMessageThread): IntermediateMessageThread => x,
   async create(
     trx: TrxOrDbOrQueryCreator,
-    { sender, recipients, subjects, initial_message }: {
+    { sender, recipients, subject, initial_message }: {
       sender: {
         table_name: string
         row_id: string
@@ -153,10 +144,8 @@ export const message_threads = base({
         table_name: string
         row_id: string
       }[]
-      subjects: {
-        table_name: string
-        row_id: string
-      }[]
+      // A patient, whose priority is calculated live, or a manually set priority for admin threads
+      subject: { patient_id: string } | { manual_priority: MessagePriority }
       initial_message: {
         body: string
       }
@@ -172,17 +161,7 @@ export const message_threads = base({
       'inserting_thread',
       (qb) =>
         qb.insertInto('message_threads')
-          .values({ id: thread_id }),
-    ).with(
-      'inserting_thread_subjects',
-      (qb) =>
-        subjects.length
-          ? qb.insertInto('message_thread_subjects')
-            .values(subjects.map((s) => ({
-              ...s,
-              thread_id,
-            })))
-          : blankSelection(qb),
+          .values({ id: thread_id, ...subject }),
     ).with(
       'inserting_sender',
       (qb) =>

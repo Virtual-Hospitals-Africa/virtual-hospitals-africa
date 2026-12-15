@@ -905,15 +905,8 @@ export interface MessageThreadParticipants {
 export interface MessageThreads {
   created_at: Generated<Timestamp>
   id: Generated<string>
-  updated_at: Generated<Timestamp>
-}
-
-export interface MessageThreadSubjects {
-  created_at: Generated<Timestamp>
-  id: Generated<string>
-  row_id: string
-  table_name: string
-  thread_id: string
+  manual_priority: MessagePriority | null
+  patient_id: string | null
   updated_at: Generated<Timestamp>
 }
 
@@ -2018,7 +2011,6 @@ export interface DB {
   message_drafts: MessageDrafts
   message_reads: MessageReads
   message_thread_participants: MessageThreadParticipants
-  message_thread_subjects: MessageThreadSubjects
   message_threads: MessageThreads
   messages: Messages
   organization_consumables: OrganizationConsumables
