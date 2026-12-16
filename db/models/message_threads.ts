@@ -23,6 +23,8 @@ import matching from '../../util/matching.ts'
 import { employeeDisplay } from '../../util/healthWorkerDisplay.ts'
 import { pMap } from '../../util/inParallel.ts'
 import zip from '../../util/zip.ts'
+import { patient_encounters } from './patient_encounters.ts'
+import type { Priority } from '../../shared/priorities.ts'
 
 function baseQuery(
   trx: TrxOrDbOrQueryCreator,
@@ -129,6 +131,17 @@ function renderedMessage(
   }
 }
 
+// An admin thread's priority is set by its sender. A patient thread's is that of the patient's
+// open encounter, read live so it reflects any upgrade or downgrade since the thread started.
+async function threadPriority(
+  trx: TrxOrDbOrQueryCreator,
+  { patient_id, manual_priority }: Pick<IntermediateMessageThread, 'patient_id' | 'manual_priority'>,
+): Promise<Priority | null> {
+  if (!patient_id) return manual_priority
+  const open_encounter = await patient_encounters.getFirstOpen(trx, { patient_id })
+  return open_encounter?.priority?.name ?? null
+}
+
 export const message_threads = base({
   top_level_table: 'message_threads' as const,
   baseQuery,
@@ -232,6 +245,7 @@ export const message_threads = base({
     })
 
     assertOr404(thread, `No thread ${message_thread_id}`)
+    const priority = await threadPriority(trx, thread)
 
     const my_participant = exists(thread.participants.find(
       (participant) => employee_ids.includes(participant.row_id),
@@ -251,6 +265,7 @@ export const message_threads = base({
 
     return {
       ...thread,
+      priority,
       participant_id: my_participant.participant_id,
       participants: rendered_participants_list,
       messages: rendered_messages,
@@ -269,12 +284,13 @@ export const message_threads = base({
     const threads = await message_threads.findAll(trx, { employee_ids })
     const thread_ids = threads.map((t) => t.id)
 
-    const { most_recent_messages_raw, raw_employees } = await promiseProps({
+    const { most_recent_messages_raw, priorities, raw_employees } = await promiseProps({
       // TODO: do this via rank and get all of this down to one round trip
       most_recent_messages_raw: pMap(
         threads,
         (thread) => messages.findFirst(trx, { thread_id: thread.id }),
       ),
+      priorities: pMap(threads, (thread) => threadPriority(trx, thread)),
       raw_employees: thread_ids.length
         ? employees.getByIds(
           trx,
@@ -288,8 +304,8 @@ export const message_threads = base({
     })
 
     return Array.from(
-      zip(threads, most_recent_messages_raw).map(
-        ([thread, message]): RenderedMessageThreadWithMostRecentMessage => {
+      zip(zip(threads, most_recent_messages_raw), priorities).map(
+        ([[thread, message], priority]): RenderedMessageThreadWithMostRecentMessage => {
           const my_participant = exists(thread.participants.find(
             (participant) => employee_ids.includes(participant.row_id),
           ))
@@ -308,6 +324,7 @@ export const message_threads = base({
 
           return {
             ...thread,
+            priority,
             participant_id: my_participant.participant_id,
             participants: rendered_participants_list,
             most_recent_message,

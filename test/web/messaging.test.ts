@@ -8,6 +8,16 @@ import { createTestOrganization } from '../_helpers/organizations.ts'
 import waitUntilTestServerUp from '../_helpers/waitUntilTestServerUp.ts'
 import generateUUID, { isUUID } from '../../util/uuid.ts'
 import compact from '../../util/compact.ts'
+import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
+import { message_threads } from '../../db/models/message_threads.ts'
+import { patient_findings } from '../../db/models/patient_findings.ts'
+import { patient_triage } from '../../db/models/patient_triage.ts'
+import { patient_encounters } from '../../db/models/patient_encounters.ts'
+import { markFindingEnteredInError } from '../../db/models/patient_records_base.ts'
+import { SATS_2023_RULE_NAME } from '../../shared/sats.ts'
+import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
+import { TriageLevel } from '../../shared/priorities.ts'
+import assertLength from '../../util/assertLength.ts'
 
 describeParallel('/app/messaging', () => {
   before(waitUntilTestServerUp)
@@ -93,6 +103,91 @@ describeParallel('/app/messaging', () => {
         .select('body')
         .execute()
       assertEquals(messages, [{ body: 'Can you review this prescription?' }])
+
+      const $ = await sender.fetchCheerio('/app/messaging')
+      assertEquals($(`a[href="/app/messaging/threads/${thread_id}"]`).text().includes('Urgent'), true)
+    },
+  )
+
+  itParallel(
+    "shows a patient thread at the patient's live encounter priority, and none once the encounter closes",
+    async () => {
+      const { id: organization_id } = await createTestOrganization(db)
+      const sender = await addTestEmployeeWithSession(db, {
+        role: 'nurse',
+        specialty: 'Primary care',
+        organization_id,
+      })
+      const recipient = await addTestEmployee(db, { role: 'doctor', organization_id })
+      const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+      const { patient_id, patient_encounter_id, employee } = encounter
+
+      // A triage level stands while the finding it evaluates is still valid
+      async function triageOn(triage_level: TriageLevel, finding: string) {
+        const inserted = await patient_findings.insertMany(db, {
+          patient_id,
+          patient_encounter_id,
+          patient_encounter_employee_id: employee.patient_encounter_employee_id,
+          employment_id: employee.employee_id,
+          patient_age_determination: 'adult',
+          procedure: {
+            create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id,
+          },
+          findings: [finding],
+        })
+        const [record, ...others] = inserted.findings
+        assert(record)
+        assertLength(others, 0)
+        await patient_triage.insertLevel(db, {
+          patient_id,
+          patient_encounter_id,
+          by_system: true,
+          rule_id: SATS_2023_RULE_NAME,
+          triage_level,
+          evaluates_record_ids: [record.id],
+        })
+        return { record_id: record.id, procedure_id: inserted.procedure_id }
+      }
+      const emergency = await triageOn('Emergency', '(clinical_finding (snomed_concept "Muscle weakness" "finding"))')
+      await triageOn('Urgent', '(clinical_finding (snomed_concept "Bite - wound" "disorder"))')
+
+      const { thread_id } = await message_threads.create(db, {
+        sender: { table_name: 'employment', row_id: sender.health_worker.employee_id },
+        recipients: [{ table_name: 'employment', row_id: recipient.employee_id }],
+        subject: { patient_id },
+        initial_message: { body: 'Thoughts on this patient?' },
+      })
+
+      async function badges() {
+        const $list = await sender.fetchCheerio('/app/messaging')
+        const $thread = await sender.fetchCheerio(`/app/messaging/threads/${thread_id}`)
+        return {
+          list: $list(`a[href="/app/messaging/threads/${thread_id}"]`).text(),
+          thread: $thread('h2').parent().text(),
+        }
+      }
+
+      const before = await badges()
+      assert(before.list.includes('Emergency'), before.list)
+      assert(before.thread.includes('Emergency'), before.thread)
+
+      // Entering the emergency finding in error downgrades the encounter, and so the thread
+      assert(
+        await markFindingEnteredInError(db, {
+          patient_id,
+          patient_encounter_id,
+          employment_id: employee.employee_id,
+          ...emergency,
+        }),
+      )
+      const downgraded = await badges()
+      assert(downgraded.list.includes('Urgent') && !downgraded.list.includes('Emergency'), downgraded.list)
+      assert(downgraded.thread.includes('Urgent') && !downgraded.thread.includes('Emergency'), downgraded.thread)
+
+      await patient_encounters.close(db, { patient_encounter_id })
+      const closed = await badges()
+      assert(!closed.list.includes('Urgent'), closed.list)
+      assert(!closed.thread.includes('Urgent'), closed.thread)
     },
   )
 

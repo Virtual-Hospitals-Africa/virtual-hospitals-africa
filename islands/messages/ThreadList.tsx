@@ -4,6 +4,7 @@ import cls from '../../util/cls.ts'
 import { RenderedMessageThreadWithMostRecentMessage } from '../../types.ts'
 import { Button } from '../../components/library/Button.tsx'
 import { PlusIcon } from '../../components/library/icons/heroicons/outline.tsx'
+import PriorityBadge from '../../components/PriorityBadge.tsx'
 
 type ThreadListProps = {
   threads: RenderedMessageThreadWithMostRecentMessage[]
@@ -102,7 +103,6 @@ function SingleThread({
   isSelected,
   toggleSelection,
 }: SingleMessageProps): JSX.Element {
-  console.log(thread)
   return (
     <a href={`/app/messaging/threads/${thread.id}`}>
       <summary
@@ -128,7 +128,8 @@ function SingleThread({
                 {thread.most_recent_message.body}
               </span>
             </div>
-            <div className='w-32 flex items-center justify-end'>
+            <div className='w-56 flex items-center justify-end gap-2'>
+              {thread.priority && <PriorityBadge priority={thread.priority} />}
               <span x-show='!messageHover' className='text-sm text-gray-500'>
                 {new Date(thread.most_recent_message.created_at)
                   .toLocaleDateString()}

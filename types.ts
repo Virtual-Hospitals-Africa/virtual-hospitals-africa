@@ -2236,6 +2236,8 @@ export type RenderedMessageThreadBase = {
   participants: RenderedMessageThreadParticipant[]
   patient_id: string | null
   manual_priority: MessagePriority | null
+  // Live for patient threads; null when the patient has no open encounter
+  priority: Priority | null
 }
 
 export type RenderedMessage = {
