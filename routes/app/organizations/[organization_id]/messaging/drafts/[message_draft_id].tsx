@@ -1,4 +1,4 @@
-import { z, ZodObject, ZodTypeAny } from 'zod'
+import { z, ZodTypeAny } from 'zod'
 import { RenderedMessageDraft } from '../../../../../../types.ts'
 import { message_drafts } from '../../../../../../db/models/message_drafts.ts'
 import { message_targets } from '../../../../../../db/models/message_targets.ts'
@@ -12,27 +12,42 @@ import { OrganizationContext } from '../../../../../../types.ts'
 import { message_threads } from '../../../../../../db/models/message_threads.ts'
 import { assertOr400 } from '../../../../../../util/assertOr.ts'
 import redirect from '../../../../../../util/redirect.ts'
+import { MessageTargetCategory } from '../../../../../../shared/message_targets.ts'
 
-const MessageTargetSchema = z.record(z.string(), z.literal(true)).transform(
-  (value) => Object.keys(value),
-).optional()
+// Each targets row submits the targets selected in it, as a list of rendered targets
+const SelectedTargetsSchema = z.array(z.object({
+  target_type: z.enum(
+    [
+      'organization',
+      'employee',
+      'role',
+      'organization_category',
+      'locality',
+      'administrative_area_level_1',
+      'administrative_area_level_2',
+    ] satisfies MessageTargetType[],
+  ),
+  id: z.string(),
+})).default([])
 
-const MessageTargetsSchema = z.object({
-  organization: MessageTargetSchema,
-  employee: MessageTargetSchema,
-  role: MessageTargetSchema,
-  organization_category: MessageTargetSchema,
-  locality: MessageTargetSchema,
-  administrative_area_level_1: MessageTargetSchema,
-  administrative_area_level_2: MessageTargetSchema,
-}) satisfies ZodObject<
+// The ids of the selected targets, by target type
+const MessageTargetsSchema = z.object(
   {
-    [t in MessageTargetType]: ZodTypeAny
+    regions: SelectedTargetsSchema,
+    organizations: SelectedTargetsSchema,
+    health_workers: SelectedTargetsSchema,
+  } satisfies { [c in MessageTargetCategory]: ZodTypeAny },
+).transform((by_category) => {
+  const targets: { [t in MessageTargetType]?: string[] } = {}
+  for (const { target_type, id } of Object.values(by_category).flat()) {
+    targets[target_type] = [...targets[target_type] ?? [], id]
   }
->
+  return targets
+})
 
 const MessageDraftSchema = z.object({
-  body: z.string(),
+  // An empty message arrives as no field at all, which sending then rejects with a message
+  body: z.string().default(''),
   priority: z.enum([
     'Non-urgent',
     'Urgent',
@@ -55,11 +70,12 @@ export const handler = postHandler(
     const message_draft_id = getRequiredUUIDParam(ctx, 'message_draft_id')
     const employment_id = ctx.state.organization_employment.employment_id
 
-    if (form_values.action === 'save_draft') {
+    const { action, ...draft } = form_values
+    if (action === 'save_draft') {
       await message_drafts.save(
         ctx.state.trx,
         {
-          ...form_values,
+          ...draft,
           message_draft_id,
           employment_id,
         },
@@ -67,12 +83,9 @@ export const handler = postHandler(
       return redirect(ctx.url.pathname)
     }
 
-    // Only messages to individual health workers can be sent for now
-    const { employee: employee_ids = [], ...group_targets } = form_values.targets
-    assertOr400(
-      Object.values(group_targets).every((ids) => !ids?.length),
-      'Messages can only be sent to individual recipients for now',
-    )
+    // Only individual health workers receive messages for now. Regions and facilities
+    // picked are kept on the draft but not yet sent to.
+    const { employee: employee_ids = [] } = form_values.targets
     const recipient_ids = employee_ids.filter((id) => id !== employment_id)
     assertOr400(recipient_ids.length, 'Please choose at least one recipient')
     assertOr400(form_values.body.trim(), 'Please write a message')

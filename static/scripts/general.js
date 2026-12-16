@@ -272,7 +272,8 @@ addEventListener('submit', function (event) {
   }
 
   // TODO: Add a loading indicator
-  fetch(form.action, {
+  // Not form.action, which is the element instead when a form has one named "action"
+  fetch(form.getAttribute('action') || location.href, {
     method: 'POST',
     body: form_data,
   }).then(function (response) {

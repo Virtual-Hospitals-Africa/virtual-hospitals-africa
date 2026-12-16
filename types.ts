@@ -2327,7 +2327,8 @@ export type MessageTargetEntities = {
 export type RenderedMessageTargets = {
   [TargetType in keyof MessageTargetEntities]:
     & {
-      id?: string
+      // The target's uuid (employee, organization) or value (region, role, category)
+      id: string
       target_type: TargetType
       target_category: MessageTargetCategory
       display: string

@@ -2,7 +2,6 @@
 import { assert } from 'std/assert/assert.ts'
 import { JsonValue, MessageTargetType } from '../../db.d.ts'
 import {
-  HasStringId,
   Maybe,
   MessageTargetEntities,
   RenderedEmployee,
@@ -33,6 +32,13 @@ type IntermediateTargetResult<TargetType extends MessageTargetType> = {
   target_type: TargetType
   target_uuid?: string | null
   target_value?: JsonValue
+}
+
+// What a selected target is submitted as: the uuid of an employee or organization, or the value of a region, role or category
+function targetId(target: IntermediateTargetResult<MessageTargetType>): string {
+  const id = target.target_uuid ?? target.target_value
+  assert(isString(id))
+  return id
 }
 
 const TARGET_ENTITY_FETCHERS = {
@@ -160,11 +166,11 @@ const TARGET_DISPLAYS = {
 const TARGET_GETTERS = {
   async employee(
     trx: TrxOrDbOrQueryCreator,
-    target: HasStringId<IntermediateTargetResult<'employee'>>,
+    target: IntermediateTargetResult<'employee'>,
   ): Promise<RenderedMessageTargets['employee']> {
     const employee = await TARGET_ENTITY_FETCHERS.employee(trx, target)
     return {
-      id: target.id,
+      id: targetId(target),
       target_type: 'employee',
       target_category: 'health_workers',
       ...TARGET_DISPLAYS.employee(employee),
@@ -173,11 +179,11 @@ const TARGET_GETTERS = {
   },
   async organization(
     trx: TrxOrDbOrQueryCreator,
-    target: HasStringId<IntermediateTargetResult<'organization'>>,
+    target: IntermediateTargetResult<'organization'>,
   ): Promise<RenderedMessageTargets['organization']> {
     const organization = await TARGET_ENTITY_FETCHERS.organization(trx, target)
     return {
-      id: target.id,
+      id: targetId(target),
       target_type: 'organization',
       target_category: 'organizations',
       ...TARGET_DISPLAYS.organization(organization),
@@ -186,11 +192,11 @@ const TARGET_GETTERS = {
   },
   async role(
     trx: TrxOrDbOrQueryCreator,
-    target: HasStringId<IntermediateTargetResult<'role'>>,
+    target: IntermediateTargetResult<'role'>,
   ): Promise<RenderedMessageTargets['role']> {
     const role = await TARGET_ENTITY_FETCHERS.role(trx, target)
     return {
-      id: target.id,
+      id: targetId(target),
       target_type: 'role',
       target_category: 'health_workers',
       ...TARGET_DISPLAYS.role(role),
@@ -199,12 +205,12 @@ const TARGET_GETTERS = {
   },
   async organization_category(
     trx: TrxOrDbOrQueryCreator,
-    target: HasStringId<IntermediateTargetResult<'organization_category'>>,
+    target: IntermediateTargetResult<'organization_category'>,
   ): Promise<RenderedMessageTargets['organization_category']> {
     const organization_category = await TARGET_ENTITY_FETCHERS
       .organization_category(trx, target)
     return {
-      id: target.id,
+      id: targetId(target),
       target_type: 'organization_category',
       target_category: 'organizations',
       ...TARGET_DISPLAYS.organization_category(organization_category),
@@ -213,11 +219,11 @@ const TARGET_GETTERS = {
   },
   async locality(
     trx: TrxOrDbOrQueryCreator,
-    target: HasStringId<IntermediateTargetResult<'locality'>>,
+    target: IntermediateTargetResult<'locality'>,
   ): Promise<RenderedMessageTargets['locality']> {
     const locality = await TARGET_ENTITY_FETCHERS.locality(trx, target)
     return {
-      id: target.id,
+      id: targetId(target),
       target_type: 'locality',
       target_category: 'regions',
       ...TARGET_DISPLAYS.locality(locality),
@@ -226,14 +232,12 @@ const TARGET_GETTERS = {
   },
   async administrative_area_level_1(
     trx: TrxOrDbOrQueryCreator,
-    target: HasStringId<
-      IntermediateTargetResult<'administrative_area_level_1'>
-    >,
+    target: IntermediateTargetResult<'administrative_area_level_1'>,
   ): Promise<RenderedMessageTargets['administrative_area_level_1']> {
     const administrative_area_level_1 = await TARGET_ENTITY_FETCHERS
       .administrative_area_level_1(trx, target)
     return {
-      id: target.id,
+      id: targetId(target),
       target_type: 'administrative_area_level_1',
       target_category: 'regions',
       ...TARGET_DISPLAYS.administrative_area_level_1(
@@ -244,14 +248,12 @@ const TARGET_GETTERS = {
   },
   async administrative_area_level_2(
     trx: TrxOrDbOrQueryCreator,
-    target: HasStringId<
-      IntermediateTargetResult<'administrative_area_level_2'>
-    >,
+    target: IntermediateTargetResult<'administrative_area_level_2'>,
   ): Promise<RenderedMessageTargets['administrative_area_level_2']> {
     const administrative_area_level_2 = await TARGET_ENTITY_FETCHERS
       .administrative_area_level_2(trx, target)
     return {
-      id: target.id,
+      id: targetId(target),
       target_type: 'administrative_area_level_2',
       target_category: 'regions',
       ...TARGET_DISPLAYS.administrative_area_level_2(
@@ -263,7 +265,7 @@ const TARGET_GETTERS = {
 } satisfies {
   [T in MessageTargetType]: ((
     trx: TrxOrDbOrQueryCreator,
-    target: HasStringId<IntermediateTargetResult<T>>,
+    target: IntermediateTargetResult<T>,
   ) => Promise<RenderedMessageTargets[T]>)
 }
 
@@ -306,6 +308,7 @@ const MESSAGE_CATEGORY_SEARCH = {
 
     return [
       ...localities.map(({ locality }) => ({
+        id: locality,
         target_type: 'locality' as const,
         target_category: 'regions' as const,
         ...TARGET_DISPLAYS.locality(locality),
@@ -314,6 +317,7 @@ const MESSAGE_CATEGORY_SEARCH = {
       ...administrative_areas_level_1.map((
         { administrative_area_level_1 },
       ) => ({
+        id: administrative_area_level_1,
         target_type: 'administrative_area_level_1' as const,
         target_category: 'regions' as const,
         ...TARGET_DISPLAYS.administrative_area_level_1(
@@ -324,6 +328,7 @@ const MESSAGE_CATEGORY_SEARCH = {
       ...administrative_areas_level_2.map((
         { administrative_area_level_2 },
       ) => ({
+        id: administrative_area_level_2,
         target_type: 'administrative_area_level_2' as const,
         target_category: 'regions' as const,
         ...TARGET_DISPLAYS.administrative_area_level_2(
@@ -345,6 +350,7 @@ const MESSAGE_CATEGORY_SEARCH = {
 
     const organization_results = organization_search.results.map(
       (organization) => ({
+        id: organization.id,
         target_type: 'organization' as const,
         target_category: 'organizations' as const,
         ...TARGET_DISPLAYS.organization(organization),
@@ -366,6 +372,7 @@ const MESSAGE_CATEGORY_SEARCH = {
     })
 
     const employee_results = employees_search.results.map((employee) => ({
+      id: employee.employee_id,
       target_type: 'employee' as const,
       target_category: 'health_workers' as const,
       ...TARGET_DISPLAYS.employee(employee),

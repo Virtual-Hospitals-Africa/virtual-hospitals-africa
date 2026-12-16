@@ -59,14 +59,50 @@ describeParallel('/app/messaging', () => {
         organization_id,
       })
 
+      // Pick the recipient as the Recipients search does
+      const search = await sender.fetchOk(
+        `/app/messaging/targets?message_target_category=health_workers&search=${encodeURIComponent(recipient.name)}`,
+        { headers: { accept: 'application/json' } },
+      )
+      const { results } = await search.json()
+      const picked = results.filter((target: { id: string }) => target.id === recipient.employee_id)
+      assertLength(picked, 1)
+
+      // A facility picked too doesn't stop the message going to the recipient
+      const { name: organization_name } = await db.selectFrom('organizations')
+        .where('id', '=', organization_id)
+        .select('name')
+        .executeTakeFirstOrThrow()
+      const facility_search = await sender.fetchOk(
+        `/app/messaging/targets?message_target_category=organizations&search=${encodeURIComponent(organization_name)}`,
+        { headers: { accept: 'application/json' } },
+      )
+      const facilities = (await facility_search.json()).results.filter((target: { id: string }) => target.id === organization_id)
+      assertLength(facilities, 1)
+
+      // Save the draft, then send it with the targets as its page submits them
+      const draft_url = `/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}`
+      const draft = new FormData()
+      draft.set('body', 'Can you review this prescription?')
+      draft.set('priority', 'Urgent')
+      draft.set('action', 'save_draft')
+      draft.set('targets.health_workers', JSON.stringify(picked))
+      draft.set('targets.organizations', JSON.stringify(facilities))
+      const $draft = await sender.fetchCheerio(draft_url, { method: 'POST', body: draft })
+      const saved_recipients = $draft('input[name="targets.health_workers"]').val()
+      const saved_facilities = $draft('input[name="targets.organizations"]').val()
+      assert(typeof saved_recipients === 'string')
+      assert(typeof saved_facilities === 'string')
+
       const body = new FormData()
       body.set('body', 'Can you review this prescription?')
       body.set('priority', 'Urgent')
       body.set('action', 'send_message')
-      body.set(`targets.employee.${recipient.employee_id}`, 'true')
+      body.set('targets.health_workers', saved_recipients)
+      body.set('targets.organizations', saved_facilities)
 
       const response = await sender.fetchOk(
-        `/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}`,
+        draft_url,
         { method: 'POST', body },
         { cancel_response_body: true },
       )
