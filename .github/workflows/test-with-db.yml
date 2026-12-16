@@ -54,6 +54,8 @@ jobs:
         run: ${{ inputs.build }}
 
       - name: ${{ inputs.run-step-name }}
+        env:
+          TEST_PARALLEL: 1
         run: ${{ inputs.run }}
 
       - name: Upload server logs on failure
