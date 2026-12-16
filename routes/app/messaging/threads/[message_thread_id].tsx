@@ -8,6 +8,9 @@ import { getRequiredUUIDParam } from '../../../../util/getParam.ts'
 import { ChatThread } from '../../../../islands/messages/ChatThread.tsx'
 import { postHandler } from '../../../../backend/postHandler.ts'
 import { assert } from 'std/assert/assert.ts'
+import { patientDrawerProps } from '../../../../backend/patient_drawer.ts'
+import { PatientDrawerV4 } from '../../../../islands/Drawer.tsx'
+import { exists } from '../../../../util/exists.ts'
 
 const MessageSchema = z.object({
   message: z.string(),
@@ -37,7 +40,6 @@ export const handler = postHandler(
 )
 
 export default HealthWorkerHomePage(
-  'Messaging',
   async function MessagingPage(
     ctx: LoggedInHealthWorkerContext,
   ) {
@@ -48,6 +50,34 @@ export default HealthWorkerHomePage(
       thread_id,
     )
 
-    return <ChatThread thread={thread} />
+    const others = thread.participants.filter((participant) => !participant.is_me)
+    const title = `Conversation with ${others.map((participant) => participant.display).join(', ')}`
+
+    if (!thread.patient_id) {
+      return { title, children: <ChatThread thread={thread} /> }
+    }
+
+    const { health_worker } = ctx.state
+    const drawer_props = await patientDrawerProps(ctx.state.trx, {
+      patient_id: thread.patient_id,
+      health_worker_id: health_worker.id,
+      organization_employment: exists(
+        health_worker.organizations.find((organization) => organization.employment_id === thread.my_employment_id),
+      ),
+    })
+
+    return {
+      title,
+      children: (
+        <ChatThread
+          thread={thread}
+          patient={drawer_props.patient}
+          patient_href={drawer_props.patient.completed_registration
+            ? `/app/organizations/${drawer_props.organization_id}/patients/${thread.patient_id}/profile`
+            : undefined}
+        />
+      ),
+      drawer: <PatientDrawerV4 {...drawer_props} />,
+    }
   },
 )

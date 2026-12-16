@@ -199,7 +199,7 @@ describeParallel('/app/messaging', () => {
         const $thread = await sender.fetchCheerio(`/app/messaging/threads/${thread_id}`)
         return {
           list: $list(`a[href="/app/messaging/threads/${thread_id}"]`).text(),
-          thread: $thread('h2').parent().text(),
+          thread: $thread('#thread-subject').text(),
         }
       }
 
@@ -226,6 +226,108 @@ describeParallel('/app/messaging', () => {
       assert(!closed.thread.includes('Urgent'), closed.thread)
     },
   )
+
+  itParallel(
+    "a draft about a patient shows the patient's drawer, and sends as a thread about them that shows it too",
+    async () => {
+      const { id: organization_id } = await createTestOrganization(db)
+      const sender = await addTestEmployeeWithSession(db, {
+        role: 'nurse',
+        specialty: 'Primary care',
+        organization_id,
+      })
+      const recipient = await addTestEmployee(db, { role: 'doctor', organization_id })
+      const { patient_id } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+      const { name: patient_name } = await db.selectFrom('patients')
+        .where('id', '=', patient_id)
+        .select('name')
+        .executeTakeFirstOrThrow()
+      assert(patient_name)
+
+      // Picking the patient saves the draft, as the patient search does
+      const draft_url = `/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}`
+      const draft = new FormData()
+      draft.set('body', 'Can you see this patient?')
+      draft.set('patient_id', patient_id)
+      draft.set('patient_name', patient_name)
+      draft.set('action', 'save_draft')
+      const $draft = await sender.fetchCheerio(draft_url, { method: 'POST', body: draft })
+      assertEquals($draft('input[name="patient_id"]').val(), patient_id)
+      assert($draft('#patient-drawer').text().includes(patient_name), 'expected the patient drawer')
+      // The thread will take the patient's priority, so there is none to choose
+      assertEquals($draft('input[name="priority"]').length, 0)
+
+      const body = new FormData()
+      body.set('body', 'Can you see this patient?')
+      body.set('patient_id', patient_id)
+      body.set('action', 'send_message')
+      body.set('targets.health_workers', JSON.stringify([{ target_type: 'employee', id: recipient.employee_id }]))
+      const response = await sender.fetchOk(draft_url, { method: 'POST', body }, { cancel_response_body: true })
+      const thread_id = new URL(response.url).pathname.split('/').at(-1)
+      assert(isUUID(thread_id))
+
+      const thread = await db
+        .selectFrom('message_threads')
+        .where('id', '=', thread_id)
+        .select(['patient_id', 'manual_priority'])
+        .executeTakeFirstOrThrow()
+      assertEquals(thread, { patient_id, manual_priority: null })
+
+      const $thread = await sender.fetchCheerio(`/app/messaging/threads/${thread_id}`)
+      assert($thread('#patient-drawer').text().includes(patient_name), 'expected the patient drawer on the thread')
+    },
+  )
+
+  itParallel('the patient search lists every patient again once the search is cleared', async () => {
+    const { id: organization_id } = await createTestOrganization(db)
+    const sender = await addTestEmployeeWithSession(db, {
+      role: 'nurse',
+      specialty: 'Primary care',
+      organization_id,
+    })
+    const { patient_id } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+    const { name } = await db.selectFrom('patients')
+      .where('id', '=', patient_id)
+      .select('name')
+      .executeTakeFirstOrThrow()
+    assert(name)
+
+    // As the search sends it, with no search param once the field is blank
+    async function searchPatients(query?: string) {
+      const response = await sender.fetchOk(query ? `/app/patients?search=${encodeURIComponent(query)}` : '/app/patients', {
+        headers: { accept: 'application/json' },
+      })
+      const { results }: { results: { name: string }[] } = await response.json()
+      return results
+    }
+
+    const searched = await searchPatients(name)
+    assert(searched.length && searched.every((patient) => patient.name.includes(name)), 'expected only patients matching the search')
+    const cleared = await searchPatients()
+    assert(cleared.some((patient) => patient.name !== name), 'expected the cleared search to list other patients')
+  })
+
+  itParallel('rejects sending a message about no patient without a priority', async () => {
+    const { id: organization_id } = await createTestOrganization(db)
+    const sender = await addTestEmployeeWithSession(db, {
+      role: 'nurse',
+      specialty: 'Primary care',
+      organization_id,
+    })
+    const recipient = await addTestEmployee(db, { role: 'doctor', organization_id })
+
+    const body = new FormData()
+    body.set('body', 'Hello?')
+    body.set('action', 'send_message')
+    body.set('targets.health_workers', JSON.stringify([{ target_type: 'employee', id: recipient.employee_id }]))
+
+    const response = await sender.fetch(
+      `/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}`,
+      { method: 'POST', body },
+    )
+    await response.body?.cancel()
+    assertEquals(response.status, 400)
+  })
 
   itParallel('rejects sending with no recipient', async () => {
     const { id: organization_id } = await createTestOrganization(db)

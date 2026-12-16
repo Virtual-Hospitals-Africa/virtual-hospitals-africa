@@ -13,6 +13,8 @@ import { message_threads } from '../../../../../../db/models/message_threads.ts'
 import { assertOr400 } from '../../../../../../util/assertOr.ts'
 import redirect from '../../../../../../util/redirect.ts'
 import { MessageTargetCategory } from '../../../../../../shared/message_targets.ts'
+import { patientDrawerProps } from '../../../../../../backend/patient_drawer.ts'
+import { PatientDrawerV4 } from '../../../../../../islands/Drawer.tsx'
 
 // Each targets row submits the targets selected in it, as a list of rendered targets
 const SelectedTargetsSchema = z.array(z.object({
@@ -48,12 +50,15 @@ const MessageTargetsSchema = z.object(
 const MessageDraftSchema = z.object({
   // An empty message arrives as no field at all, which sending then rejects with a message
   body: z.string().default(''),
+  // The patient the message is about. Absent for admin messages, which carry a priority instead.
+  patient_id: z.string().uuid().optional(),
+  // Not shown when a patient is picked, whose priority is the thread's
   priority: z.enum([
     'Non-urgent',
     'Urgent',
     'Very urgent',
     'Emergency',
-  ]),
+  ]).optional(),
   action: z.enum([
     'save_draft',
     'send_message',
@@ -90,10 +95,13 @@ export const handler = postHandler(
     assertOr400(recipient_ids.length, 'Please choose at least one recipient')
     assertOr400(form_values.body.trim(), 'Please write a message')
 
+    const { patient_id, priority } = form_values
+    assertOr400(patient_id || priority, 'Please choose a patient, or a priority for a message about no patient')
+
     const { thread_id } = await message_threads.create(ctx.state.trx, {
       sender: { table_name: 'employment', row_id: employment_id },
       recipients: recipient_ids.map((row_id) => ({ table_name: 'employment', row_id })),
-      subject: { manual_priority: form_values.priority },
+      subject: patient_id ? { patient_id } : { manual_priority: priority! },
       initial_message: { body: form_values.body },
     })
     await message_drafts.removeById(ctx.state.trx, message_draft_id)
@@ -117,6 +125,7 @@ async function draftFromFormValues(
     id: getRequiredUUIDParam(ctx, 'message_draft_id'),
     employment_id: ctx.state.organization_employment.employment_id,
     body: form_values.body ?? '',
+    patient_id: form_values.patient_id ?? null,
     priority: form_values.priority ?? 'Non-urgent',
     targets,
     created_at: new Date(),
@@ -138,6 +147,20 @@ export default HealthWorkerHomePage(
       await draftFromFormValues(ctx)
     )
 
-    return <MessageDraft draft={draft} />
+    if (!draft.patient_id) {
+      return { children: <MessageDraft draft={draft} /> }
+    }
+
+    const { health_worker_id, organization_employment } = ctx.state
+    const drawer_props = await patientDrawerProps(ctx.state.trx, {
+      patient_id: draft.patient_id,
+      health_worker_id,
+      organization_employment,
+    })
+
+    return {
+      children: <MessageDraft draft={draft} patient={drawer_props.patient} patient_priority={drawer_props.priority?.name ?? null} />,
+      drawer: <PatientDrawerV4 {...drawer_props} />,
+    }
   },
 )

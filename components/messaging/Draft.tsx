@@ -1,16 +1,20 @@
-import { RenderedMessageDraft } from '../../types.ts'
+import { RenderedMessageDraft, RenderedPatient } from '../../types.ts'
 import Form from '../library/Form.tsx'
 import { Button } from '../library/Button.tsx'
-import PriorityDropdown from '../../islands/messaging/drafts/PriorityDropdown.tsx'
 import RichTextEditor from '../../islands/messaging/drafts/RichTextEditor.tsx'
 import { TargetsRow } from '../../islands/messaging/drafts/TargetsRow.tsx'
 import { groupByCategory } from '../../shared/message_targets.ts'
+import { DraftSubject, SAVE_DRAFT_BUTTON_ID } from '../../islands/messaging/drafts/DraftSubject.tsx'
+import { Priority } from '../../shared/priorities.ts'
 
 export type DraftProps = {
   draft?: Partial<RenderedMessageDraft>
+  patient?: RenderedPatient
+  // The live priority of the patient's open encounter, shown in place of choosing one
+  patient_priority?: Priority | null
 }
 
-export default function MessageDraft({ draft = {} }: DraftProps) {
+export default function MessageDraft({ draft = {}, patient, patient_priority = null }: DraftProps) {
   const priority = draft.priority ?? 'Emergency'
   const body = draft.body ?? ''
 
@@ -22,16 +26,9 @@ export default function MessageDraft({ draft = {} }: DraftProps) {
         method='POST'
         class='bg-white shadow-sm rounded-lg'
       >
-        {/* Header with Title and Priority */}
-        <div class='flex items-center justify-between px-6 py-4 border-b border-gray-200'>
-          <h1 class='text-2xl font-semibold text-gray-900'>Draft Message</h1>
-          <PriorityDropdown
-            name='priority'
-            initial_priority={priority}
-          />
-        </div>
-
         <div class='space-y-0'>
+          <DraftSubject patient={patient} patient_priority={patient_priority} initial_priority={priority} />
+
           {/* Regions Row */}
           <TargetsRow
             label='Regions'
@@ -86,6 +83,7 @@ export default function MessageDraft({ draft = {} }: DraftProps) {
               type='submit'
               name='action'
               value='save_draft'
+              id={SAVE_DRAFT_BUTTON_ID}
               variant='secondary'
             >
               Save to drafts

@@ -16,6 +16,7 @@ function baseQuery(trx: TrxOrDbOrQueryCreator) {
       'message_drafts.employment_id',
       'message_drafts.body',
       'message_drafts.priority',
+      'message_drafts.patient_id',
       'message_drafts.created_at',
       'message_drafts.updated_at',
       jsonArrayFrom(
@@ -73,11 +74,14 @@ export const message_drafts = {
     {
       message_draft_id,
       targets = {},
-      ...updates
+      // Cleared when the form no longer submits a patient
+      patient_id = null,
+      ...rest
     }: {
       message_draft_id: string
       body: string
-      priority: MessagePriority
+      patient_id?: string | null
+      priority?: MessagePriority | null
       targets?: {
         organization?: string[]
         employee?: string[]
@@ -90,6 +94,7 @@ export const message_drafts = {
       employment_id: string
     },
   ): Promise<{ success: true }> {
+    const updates = { ...rest, patient_id }
     const draft_targets: InsertObject<DB, 'message_draft_targets'>[] = entries(
       targets,
     )

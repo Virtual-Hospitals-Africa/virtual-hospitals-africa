@@ -2261,6 +2261,8 @@ export type RenderedMessageThreadWithMostRecentMessage =
   }
 
 export type RenderedMessageThreadWithAllMessages = RenderedMessageThreadBase & {
+  // The viewer's employment taking part in the thread, which decides the organization they see the patient from
+  my_employment_id: string
   messages: RenderedMessage[]
   last_message_read_by_everyone_else_id?: string
 }
@@ -2342,19 +2344,13 @@ export type RenderedMessageTargets = {
 
 export type RenderedMessageTarget = RenderedMessageTargets[keyof RenderedMessageTargets]
 
-export type RenderedMessageDraftConcerning = {
-  id: string
-  table_name: 'patient' | 'patient_record'
-  target_uuid?: string | null
-  target_value?: unknown | null
-  display?: string
-}
-
 export type RenderedMessageDraft = {
   id: string
   employment_id: string
   body: string
-  priority: MessagePriority
+  // The patient the message is about, whose priority is the thread's. Without one the sender picks a priority.
+  patient_id: string | null
+  priority: MessagePriority | null
   targets: RenderedMessageTarget[]
   created_at: Date
   updated_at: Date
@@ -2508,7 +2504,8 @@ export type PatientDrawerV4Props = {
   priority: RenderedPatientEncounter['priority']
   priority_evaluation: RenderedEvaluationRelativeToHealthWorker | null
   organization_id: string
-  current_workflow: Workflow
+  // None outside of a workflow, e.g. on a message about the patient, so every workflow is rolled up
+  current_workflow: Workflow | null
   this_visit_findings: RenderedSidebarWorkflow[]
   this_visit_diagnoses: RenderedEvaluationRelativeToHealthWorker[]
   patient_history: RenderedPatientHistory

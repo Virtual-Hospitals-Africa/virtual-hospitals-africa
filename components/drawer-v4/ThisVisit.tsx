@@ -112,7 +112,7 @@ function ExpandedWorkflowSection(
 export function DrawerThisVisit(
   { organization_id, current_workflow, this_visit_findings, this_visit_diagnoses }: {
     organization_id: string
-    current_workflow: Workflow
+    current_workflow: Workflow | null
     this_visit_findings: RenderedSidebarWorkflow[]
     this_visit_diagnoses: RenderedEvaluationRelativeToHealthWorker[]
   },

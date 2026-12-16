@@ -1,5 +1,7 @@
+import { ComponentChildren, JSX } from 'preact'
 import Avatar from '../../components/library/Avatar.tsx'
-import { RenderedMessage, RenderedMessageThreadWithAllMessages } from '../../types.ts'
+import { RenderedMessage, RenderedMessageThreadWithAllMessages, RenderedPatient } from '../../types.ts'
+import { ArrowUpRightIcon, FlagIcon, UserIcon } from '../../components/library/icons/heroicons/outline.tsx'
 import cls from '../../util/cls.ts'
 import { initials } from '../../util/initials.ts'
 import { useSignal } from '@preact/signals'
@@ -10,30 +12,67 @@ function SingleMessage({ message, thread }: {
   message: RenderedMessage
   thread: RenderedMessageThreadWithAllMessages
 }) {
+  const { is_me } = message.sender
   return (
-    <div
-      className={cls(
-        'p-3 rounded-lg',
-        message.sender.is_me ? 'col-start-6 col-end-13' : 'col-start-1 col-end-8',
-      )}
-    >
-      <div className='flex flex-row items-center'>
-        <a href={message.sender.href}>
-          <Avatar
-            src={message.sender.avatar_url}
-            initials={initials(message.sender.display)}
-          />
-        </a>
-        <div className='relative ml-3 text-sm bg-white py-2 px-4 shadow rounded-xl'>
-          <div>{message.body}</div>
-          {message.id === thread.last_message_read_by_everyone_else_id && (
-            <div className='absolute text-xs bottom-0 right-0 -mb-5 mr-2 text-gray-500'>
-              Seen
-            </div>
-          )}
-        </div>
+    // Your own messages sit on the right, with your avatar outermost
+    <div className={cls('flex items-start gap-3', is_me && 'flex-row-reverse')}>
+      <a href={message.sender.href} className='shrink-0'>
+        <Avatar
+          src={message.sender.avatar_url}
+          initials={initials(message.sender.display)}
+        />
+      </a>
+      <div
+        className={cls(
+          'relative max-w-[70%] rounded-xl px-4 py-2 text-sm shadow',
+          is_me ? 'bg-indigo-500 text-white' : 'bg-white',
+        )}
+      >
+        <div className='whitespace-pre-wrap break-words'>{message.body}</div>
+        {message.id === thread.last_message_read_by_everyone_else_id && (
+          <div className='absolute right-0 -bottom-5 text-xs text-gray-500'>
+            Seen
+          </div>
+        )}
       </div>
     </div>
+  )
+}
+
+// Labelled like a Notion page property, so the value reads as what the thread is about
+function ThreadProperty({ icon, label, children }: {
+  icon: JSX.Element
+  label: string
+  children: ComponentChildren
+}) {
+  return (
+    <div className='flex min-h-9 items-center gap-2'>
+      <span className='flex w-24 shrink-0 items-center gap-1.5 text-sm text-gray-500'>
+        {icon}
+        {label}
+      </span>
+      {children}
+    </div>
+  )
+}
+
+// A link to the patient's record, styled as a chip so it reads as a record rather than plain text
+function PatientChip({ patient, href }: { patient: RenderedPatient; href?: string }) {
+  const name = patient.name ?? 'Unnamed patient'
+  const Tag = href ? 'a' : 'span'
+  return (
+    <Tag
+      href={href}
+      className={cls(
+        'inline-flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2 py-1 text-sm',
+        href && 'hover:bg-gray-50',
+      )}
+    >
+      <Avatar src={patient.avatar_url} initials={initials(name)} size='sm' />
+      <span className='font-medium text-gray-900'>{name}</span>
+      {patient.description && <span className='text-gray-500'>{patient.description}</span>}
+      {href && <ArrowUpRightIcon className='size-3.5 text-gray-400' />}
+    </Tag>
   )
 }
 
@@ -136,7 +175,11 @@ function MessageSendForm({ onSubmit }: {
 }
 
 export function ChatThread(
-  { thread }: { thread: RenderedMessageThreadWithAllMessages },
+  { thread, patient, patient_href }: {
+    thread: RenderedMessageThreadWithAllMessages
+    patient?: RenderedPatient
+    patient_href?: string
+  },
 ) {
   const messages = useSignal(thread.messages)
 
@@ -144,16 +187,18 @@ export function ChatThread(
     <div className='flex h-screen antialiased text-gray-800'>
       <div className='flex flex-row h-full w-full overflow-x-hidden'>
         <div className='flex flex-col flex-auto h-full p-6'>
-          <div className='flex items-center justify-between pb-4'>
-            <h2 className='text-lg font-semibold'>
-              {thread.participants.filter((p) => !p.is_me).map((p) => p.display).join(', ')}
-            </h2>
-            {thread.priority && <PriorityBadge priority={thread.priority} />}
+          <div id='thread-subject' className='flex flex-col gap-1 pb-4'>
+            <ThreadProperty icon={<UserIcon className='size-4' />} label='Patient'>
+              {patient ? <PatientChip patient={patient} href={patient_href} /> : <span className='text-sm text-gray-400'>None</span>}
+            </ThreadProperty>
+            <ThreadProperty icon={<FlagIcon className='size-4' />} label='Priority'>
+              <PriorityBadge priority={thread.priority} />
+            </ThreadProperty>
           </div>
           <div className='flex flex-col flex-auto flex-shrink-0 rounded-2xl bg-gray-100 h-full p-4'>
             <div className='flex flex-col h-full overflow-x-auto mb-4'>
               <div className='flex flex-col h-full'>
-                <div className='grid grid-cols-12 gap-y-2'>
+                <div className='flex flex-col gap-6 p-3'>
                   {messages.value.map((message) => (
                     <SingleMessage
                       key={message.id}

@@ -267,6 +267,7 @@ export const message_threads = base({
       ...thread,
       priority,
       participant_id: my_participant.participant_id,
+      my_employment_id: my_participant.row_id,
       participants: rendered_participants_list,
       messages: rendered_messages,
       last_message_read_by_everyone_else_id: last_message_read_by_everyone_else
