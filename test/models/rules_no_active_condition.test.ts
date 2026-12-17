@@ -199,7 +199,7 @@ describeParallel('(no (active (condition X))) and (active (condition X)) as evid
   // no second encounter: the first stays open and is "this encounter"
   runTests([no(DIABETES)], NO_SECOND_ENCOUNTER, [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'M1-single')
 
-  // ---- A Yes recorded with its own Resolved event: resolved like a RESOLVED marker ----
+  // ---- A Yes resolved as recorded (its own Resolved event): resolved like a RESOLVED marker (record_resolutions) ----
   // no longer active, but nothing denies it either, and it still counts for its history
   runTests(
     [yesResolved(DIABETES)],
@@ -212,6 +212,15 @@ describeParallel('(no (active (condition X))) and (active (condition X)) as evid
   runTests([yesResolved(DIABETES)], [no(DIABETES)], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'RA3')
   // a narrower Yes resolved the same way no longer makes the broader condition active
   runTests([yesResolved(TYPE_2_DIABETES)], [], [[ACTIVE_DIABETES, false]], 'RA4')
+  // a resolved Yes still says there was diabetes, so it makes an earlier No obsolete: the No counts for nothing
+  runTests(
+    [no(DIABETES)],
+    [yesResolved(DIABETES)],
+    [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, false], [HISTORY_DIABETES, true], [NO_HISTORY_DIABETES, false]],
+    'RA5',
+  )
+  // a resolving No after a Yes resolved as recorded leaves it resolved, and the No stands
+  runTests([yesResolved(DIABETES)], [resolving(no(DIABETES))], [[NO_ACTIVE_DIABETES, true], [ACTIVE_DIABETES, false]], 'RA6')
 
   // ---- The earlier or later record is narrower (TYPE_2_DIABETES) or broader (GLUCOSE_METABOLISM_DISORDER) ----
   runTests([yes(TYPE_2_DIABETES)], [no(DIABETES)], [[NO_ACTIVE_DIABETES, false], [ACTIVE_DIABETES, true]], 'M13')
