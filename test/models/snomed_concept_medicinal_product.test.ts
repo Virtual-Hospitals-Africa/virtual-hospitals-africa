@@ -43,8 +43,37 @@ describeParallel('db/models/snomed_concept_medicinal_product.ts', () => {
         assert(brand.medication_id)
         assert(brand.name)
       }
-      const brand_names = cetirizine.brands.map((brand) => brand.name)
-      assertEquals(brand_names.length, new Set(brand_names).size, 'Each trade name is expected once')
+      const brand_registrations = cetirizine.brands.map((brand) => `${brand.name} ${brand.detail}`)
+      assertEquals(brand_registrations.length, new Set(brand_registrations).size, 'Each trade name is expected once per form and strength')
+    })
+
+    itParallel('lists a brand once for each strength and form it is registered in, telling them apart', async () => {
+      // NORVASC is registered in Zimbabwe twice, in 5 mg and 10 mg tablets
+      const { results } = await snomed_concept_medicinal_product.search(db, { search: 'norvasc', all_countries: true })
+      const amlodipine = results.find((result) => result.display === 'Amlodipine')
+      const norvasc = amlodipine?.brands.filter((brand) => brand.name === 'NORVASC')
+      assertEquals(norvasc?.map((brand) => brand.detail), ['Amlodipine 10 mg tablet', 'Amlodipine 5 mg tablet'])
+    })
+
+    itParallel('gives a concentration per milliliter', async () => {
+      const { results } = await snomed_concept_medicinal_product.search(db, { search: 'ADCO-AMOXYCILLIN' })
+      const amoxicillin = results.find((result) => result.id === ONLY_AMOXICILLIN)
+      const suspension = amoxicillin?.brands.find((brand) => brand.name === 'ADCO-AMOXYCILLIN 125 mg/5 ml')
+      assertEquals(suspension?.detail, 'Amoxicillin 25 mg/mL suspension')
+    })
+
+    itParallel("gives each ingredient's strength beside it", async () => {
+      const { results } = await snomed_concept_medicinal_product.search(db, { search: 'ADIPEN SF' })
+      const amoxiclav = results.find((result) => result.display === 'Amoxicillin + clavulanic acid')
+      const suspension = amoxiclav?.brands.find((brand) => brand.name === 'ADIPEN SF')
+      assertEquals(suspension?.detail, 'Amoxicillin 50 mg + clavulanic acid 12.5 mg per mL suspension')
+    })
+
+    itParallel('names just the medicinal product and form when an ingredient has no strength', async () => {
+      const { results } = await snomed_concept_medicinal_product.search(db, { search: 'CIDABAX SF' })
+      const amoxiclav = results.find((result) => result.display === 'Amoxicillin + clavulanic acid')
+      const suspension = amoxiclav?.brands.find((brand) => brand.name === '* CIDABAX SF')
+      assertEquals(suspension?.detail, 'Amoxicillin + clavulanic acid suspension')
     })
 
     itParallel('returns the medicinal product, with only the matching brands, when only a brand matched', async () => {
