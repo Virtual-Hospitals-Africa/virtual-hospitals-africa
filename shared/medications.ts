@@ -1,5 +1,4 @@
 import compact from '../util/compact.ts'
-import { exists } from '../util/exists.ts'
 import type { SnomedCategory } from '../db.d.ts'
 import type { TimeUnit } from '../types.ts'
 import { assert } from 'std/assert/assert.ts'
@@ -17,24 +16,25 @@ export function asMedicationCategory({ name, category }: { name: string; categor
 // The units a schedule's duration may be given in
 export const DURATION_UNITS = ['day', 'week', 'month', 'year'] as const satisfies readonly TimeUnit[]
 
-// A patient_medication_schedules row as read back as JSON, see db/models/patient_findings_taking_medication.ts
+// One schedule of a medication as read back as JSON from its records, see db/models/patient_findings_taking_medication.ts
 export type MedicationScheduleRow = {
-  dosage: string | number | null
-  dosage_units: string | null
+  dosage: { value: string | number; units: string } | null
   frequency: { name: string; category: SnomedCategory } | null
-  duration: number | null
-  duration_unit: string | null
+  duration: { value: string | number; units: string } | null
   // YYYY-MM-DD
   start_date: string | null
 }
 
-export function scheduleFromRow(row: MedicationScheduleRow): TakingMedicationSchedule {
+const TIME_UNITS: readonly TimeUnit[] = ['second', 'minute', 'hour', 'day', 'week', 'month', 'year']
+
+export function scheduleFromRow({ dosage, frequency, duration, start_date }: MedicationScheduleRow): TakingMedicationSchedule {
+  const duration_units = duration && TIME_UNITS.find((units) => units === duration.units)
+  assert(!duration || duration_units, `A duration is in ${TIME_UNITS.join(', ')}, not ${duration?.units}`)
   return {
-    dosage: row.dosage == null ? null : { value: Number(row.dosage), units: exists(row.dosage_units) },
-    frequency: row.frequency && { atom: 'snomed_concept', ...row.frequency },
-    // The table only holds the units its check constraint allows, which are TimeUnits
-    duration: row.duration == null ? null : { value: row.duration, units: exists(row.duration_unit) as TimeUnit },
-    start: row.start_date,
+    dosage: dosage && { value: Number(dosage.value), units: dosage.units },
+    frequency: frequency && { atom: 'snomed_concept', ...frequency },
+    duration: duration && duration_units ? { value: Number(duration.value), units: duration_units } : null,
+    start: start_date,
   }
 }
 
@@ -51,6 +51,13 @@ export function activeIngredientsDisplay(medicinal_product_name: string): string
     .replaceAll(', ', ' + ')
 }
 
+// Units a dose is measured out in, any amount of them, rather than counted in (tablets, capsules, puffs)
+const MEASURED_DOSAGE_UNITS = new Set(['ml', 'l', 'µl', 'ul', 'g', 'mg', 'mcg', 'µg', 'ng', 'iu', 'unit', 'units', 'mu'])
+
+export function isMeasuredDosage(dosage_units: string): boolean {
+  return MEASURED_DOSAGE_UNITS.has(dosage_units.trim().toLowerCase())
+}
+
 // "Clavulanic acid" -> "clavulanic acid", leaving an acronym ("DNA") as it is
 function lowerFirst(name: string): string {
   return /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name
@@ -62,11 +69,11 @@ function lowerFirst(name: string): string {
     "Amoxicillin 400 mg + clavulanic acid 57 mg per mL"
 */
 export function ingredientStrengthsDisplay(
-  ingredients: { name: string; strength: { value: number; units: string } }[],
+  ingredients: { name: string; strength: MedicationMeasurement }[],
   // "mL", "24 h", or null for a strength per tablet, capsule...
   per: string | null,
 ): string {
-  const each = ingredients.map(({ name, strength }) => `${lowerFirst(name)} ${strength.value} ${strength.units}`)
+  const each = ingredients.map(({ name, strength }) => `${lowerFirst(name)} ${measurementDisplay(strength, ' ')}`)
   const display = each.length > 1 ? compact([each.join(' + '), per && `per ${per}`]).join(' ') : compact([each[0], per]).join('/')
   return display[0].toUpperCase() + display.slice(1)
 }

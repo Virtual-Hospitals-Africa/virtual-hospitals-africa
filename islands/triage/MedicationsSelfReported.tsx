@@ -1,8 +1,9 @@
 import { Signal, signal, useComputed, useSignal, useSignalEffect } from '@preact/signals'
-import { useEffect, useRef } from 'preact/hooks'
+import { useEffect } from 'preact/hooks'
 import z from 'zod'
 import AsyncSearch from '../AsyncSearch.tsx'
 import { MostRecentRecord } from '../MostRecentRecord.tsx'
+import { StandardModal, StandardModalForm } from '../StandardModal.tsx'
 import { Button } from '../../components/library/Button.tsx'
 import { HiddenInput } from '../../components/library/HiddenInput.tsx'
 import { Label } from '../../components/library/Label.tsx'
@@ -16,13 +17,14 @@ import type { MedicinalProductOption, RenderedFindingRelativeToHealthWorker } fr
 import type { MedicationSearchOption } from '../../routes/app/snomed/medicinal-product.ts'
 import type { Lang, SnomedConcept } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
-import { DURATION_UNITS, medicationDisplay } from '../../shared/medications.ts'
+import { DURATION_UNITS, isMeasuredDosage, medicationDisplay } from '../../shared/medications.ts'
 import {
   DurationUnit,
   enteredSchedule,
   MEDICATION_FREQUENCIES,
   medicationChoices,
   mostSpecificMedication,
+  strengthDisplay,
   strengthsKey,
   withImplied,
 } from '../../shared/medication_options.ts'
@@ -36,20 +38,19 @@ import compact from '../../util/compact.ts'
 const search_route = '/app/snomed/medicinal-product'
 const options_route = '/app/snomed/medicinal-product-options'
 
-// How long the panel takes to collapse into its pill once added
-const COLLAPSE_MILLISECONDS = 200
-
 /*
-  The forms, strengths and routes a medicinal product comes in, fetched once per product for
-  as long as the page lives. Both the panel (to know what to ask) and the pill (to describe what
-  the product implies) want them.
+  The forms, strengths and routes a medicinal product comes in, or the brand of it picked comes
+  in, fetched once per product and brand for as long as the page lives. Both the modal (to know
+  what to ask) and the pill (to describe what the product implies) want them.
 */
-const options_by_product_name = new Map<string, Promise<MedicinalProductOption[]>>()
+const options_by_product = new Map<string, Promise<MedicinalProductOption[]>>()
 
-function fetchOptions(medicinal_product_name: string): Promise<MedicinalProductOption[]> {
-  const cached = options_by_product_name.get(medicinal_product_name)
+function fetchOptions(medicinal_product_name: string, medication_id: string | null): Promise<MedicinalProductOption[]> {
+  const key = `${medicinal_product_name}:${medication_id}`
+  const cached = options_by_product.get(key)
   if (cached) return cached
-  const fetching = fetch(`${options_route}?${new URLSearchParams({ name: medicinal_product_name })}`, {
+  const params = new URLSearchParams({ name: medicinal_product_name, ...(medication_id && { medication_id }) })
+  const fetching = fetch(`${options_route}?${params}`, {
     headers: { accept: 'application/json' },
   })
     .then(async (response) => {
@@ -61,25 +62,25 @@ function fetchOptions(medicinal_product_name: string): Promise<MedicinalProductO
       // Without options nothing is implied and nothing is asked beyond the schedules, so the
       // medication can still be recorded, as the medicinal product. Don't cache the failure.
       console.error(error)
-      options_by_product_name.delete(medicinal_product_name)
+      options_by_product.delete(key)
       return []
     })
-  options_by_product_name.set(medicinal_product_name, fetching)
+  options_by_product.set(key, fetching)
   return fetching
 }
 
-function useOptions(medicinal_product_name: string): Signal<MedicinalProductOption[] | null> {
+function useOptions(medicinal_product_name: string, medication_id: string | null): Signal<MedicinalProductOption[] | null> {
   const options = useSignal<MedicinalProductOption[] | null>(null)
   useEffect(() => {
     let current = true
     options.value = null
-    fetchOptions(medicinal_product_name).then((fetched) => {
+    fetchOptions(medicinal_product_name, medication_id).then((fetched) => {
       if (current) options.value = fetched
     })
     return () => {
       current = false
     }
-  }, [medicinal_product_name])
+  }, [medicinal_product_name, medication_id])
   return options
 }
 
@@ -118,7 +119,7 @@ function conditionsOnPage(existing_conditions: SnomedConcept[]): TakenForOption[
 
 /*
   A medication in the search box. Straight from the search it is only picked: what the health
-  worker enters in the panel makes it one.
+  worker enters in the modal makes it one.
 */
 type AddedMedication = {
   id: string
@@ -154,7 +155,7 @@ function asPicked(option: MedicationSearchOption): Picked {
 
 // "10mg cetirizine" with the icon of its form, or with its form named when there is no icon for it
 function MedicationPill({ added }: { added: AddedMedication }) {
-  const options = useOptions(added.medicinal_product_name)
+  const options = useOptions(added.medicinal_product_name, added.taking.medication.medication_id)
   const in_full = withImplied(added.taking.medication, options.value ?? [], added.medicinal_product_name)
   const display = medicationDisplay({ ...added.taking, medication: in_full })
   const FormIcon = medicationFormIcon({ form: in_full.form?.name ?? null, route: in_full.route?.name ?? null })
@@ -168,7 +169,7 @@ function MedicationPill({ added }: { added: AddedMedication }) {
 }
 
 function SelectedMedication({ item }: { item: SearchItem }) {
-  // Only added medications stay selected: a pick is taken straight back out and opened in the panel
+  // Only added medications stay selected: a pick is taken straight back out and opened in the modal
   return isAdded(item) ? <MedicationPill added={item} /> : <span>{item.name}</span>
 }
 
@@ -221,7 +222,15 @@ function ScheduleFields({ entry, index, default_dosage_units, onRemove }: {
   default_dosage_units: string
   onRemove: (() => void) | null
 }) {
-  const id = `medication-panel-schedule-${index}`
+  const id = `medication-modal-schedule-${index}`
+  // Measured out (5 mL, 2.5 mL) rather than counted (½ tablet, 2 tablets)
+  const measured = isMeasuredDosage(entry.dosage_units.value ?? default_dosage_units)
+
+  // A measured amount the counted dosages don't include would otherwise be kept, unseen
+  useEffect(() => {
+    if (!measured && !DOSAGES.some(([, value]) => value === entry.dosage.value)) entry.dosage.value = ''
+  }, [measured])
+
   return (
     <div id={id} className='flex flex-col gap-3'>
       {onRemove && (
@@ -238,17 +247,31 @@ function ScheduleFields({ entry, index, default_dosage_units, onRemove }: {
         </div>
       )}
       <div className='flex items-end gap-3'>
-        <Select
-          id={`${id}-dosage`}
-          name={null}
-          label='Dosage'
-          onChange={(event) => entry.dosage.value = event.currentTarget.value}
-        >
-          <option value=''>Select</option>
-          {DOSAGES.map(([dosage_text, dosage_value]) => (
-            <option key={dosage_value} value={dosage_value} selected={entry.dosage.value === dosage_value}>{dosage_text}</option>
-          ))}
-        </Select>
+        {measured
+          ? (
+            <TextInput
+              id={`${id}-dosage`}
+              name={null}
+              label='Dosage'
+              inputmode='decimal'
+              min={0}
+              value={entry.dosage.value}
+              onInput={(event) => entry.dosage.value = event.currentTarget.value}
+            />
+          )
+          : (
+            <Select
+              id={`${id}-dosage`}
+              name={null}
+              label='Dosage'
+              onChange={(event) => entry.dosage.value = event.currentTarget.value}
+            >
+              <option value=''>Select</option>
+              {DOSAGES.map(([dosage_text, dosage_value]) => (
+                <option key={dosage_value} value={dosage_value} selected={entry.dosage.value === dosage_value}>{dosage_text}</option>
+              ))}
+            </Select>
+          )}
         <TextInput
           id={`${id}-dosage-units`}
           name={null}
@@ -294,22 +317,19 @@ function ScheduleFields({ entry, index, default_dosage_units, onRemove }: {
   (its only form, say) is shown, not asked. Everything asked is optional. The medication is
   recorded as the most specific concept what is chosen pins down, see mostSpecificMedication.
 */
-function MedicationPanel({ picked, existing_conditions, onChange, onAdd, onRemove }: {
+function MedicationModalContents({ picked, existing_conditions, onAdd, onCancel }: {
   picked: Picked
   existing_conditions: SnomedConcept[]
-  // Called with the medication as currently entered: once shown and again on every edit
-  onChange(taking: Lang['taking_medication']): void
   onAdd(taking: Lang['taking_medication']): void
-  onRemove(): void
+  onCancel(): void
 }) {
-  const options = useOptions(picked.medicinal_product_name)
+  const options = useOptions(picked.medicinal_product_name, picked.medication_id)
   const form = useSignal<string | null>(null)
   const strength = useSignal<string | null>(null)
   const route = useSignal<string | null>(null)
   const schedules = useSignal<ScheduleEntry[]>([newScheduleEntry()])
   const taken_for = useSignal('')
   const notes = useSignal('')
-  const collapsing = useSignal(false)
 
   // The conditions are in other inputs of the form, so they are read again whenever one changes
   const conditions = useSignal<TakenForOption[]>([])
@@ -358,49 +378,31 @@ function MedicationPanel({ picked, existing_conditions, onChange, onAdd, onRemov
     }
   })
 
-  useSignalEffect(() => {
-    onChange(taking.value)
-  })
-
-  // Brought into view when picked, as it may open below the fold
-  const panel_ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    panel_ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  }, [])
-
-  function add() {
-    collapsing.value = true
-    const added = taking.value
-    setTimeout(() => onAdd(added), COLLAPSE_MILLISECONDS)
-  }
-
   const { forms, strengths, routes } = choices.value
 
   return (
-    <div
-      ref={panel_ref}
-      id='medication-panel'
-      className={cls(
-        'mt-2 flex flex-col gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3 origin-top transition-all ease-in',
-        collapsing.value ? 'max-h-0 scale-y-0 opacity-0 overflow-hidden !p-0 !border-0' : 'max-h-[160rem] opacity-100',
-      )}
-      style={{ transitionDuration: `${COLLAPSE_MILLISECONDS}ms` }}
+    <StandardModalForm
+      id='medication-modal'
+      title={picked.name}
+      subtitle={picked.description}
+      onSubmit={() => onAdd(taking.value)}
+      footer={
+        <>
+          <Button variant='tertiary' className='flex-1' type='button' onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button
+            id='medication-modal-add'
+            variant='primary'
+            className='flex-1'
+            type='submit'
+            left_icon={<PlusIcon className='h-4 w-4' />}
+          >
+            Add
+          </Button>
+        </>
+      }
     >
-      <div className='flex items-start gap-2'>
-        <div className='flex-1 min-w-0'>
-          <p className='text-sm font-semibold text-gray-900'>{picked.name}</p>
-          {picked.description && <p className='text-xs text-gray-500'>{picked.description}</p>}
-        </div>
-        <button
-          type='button'
-          title={`Remove ${picked.name}`}
-          className='rounded-md p-0.5 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500'
-          onClick={onRemove}
-        >
-          <XMarkIcon className='h-5 w-5' />
-        </button>
-      </div>
-
       {forms.length === 1 && choices.value.form && <Implied label='Form' value={choices.value.form.name} />}
       {forms.length > 1 && (
         <Select
@@ -408,27 +410,12 @@ function MedicationPanel({ picked, existing_conditions, onChange, onAdd, onRemov
           label='Form'
           onChange={(event) => {
             form.value = event.currentTarget.value || null
-            strength.value = null
             route.value = null
+            strength.value = null
           }}
         >
           <option value=''>Select form</option>
           {forms.map((option) => <option key={option.name} value={option.name} selected={form.value === option.name}>{option.name}</option>)}
-        </Select>
-      )}
-
-      {strengths.length === 1 && choices.value.strength && <Implied label='Strength' value={strengthsKey(choices.value.strength)} />}
-      {strengths.length > 1 && (
-        <Select
-          name={null}
-          label='Strength'
-          onChange={(event) => {
-            strength.value = event.currentTarget.value || null
-            route.value = null
-          }}
-        >
-          <option value=''>Select strength</option>
-          {strengths.map(strengthsKey).map((key) => <option key={key} value={key} selected={strength.value === key}>{key}</option>)}
         </Select>
       )}
 
@@ -437,10 +424,28 @@ function MedicationPanel({ picked, existing_conditions, onChange, onAdd, onRemov
         <Select
           name={null}
           label='Route'
-          onChange={(event) => route.value = event.currentTarget.value || null}
+          onChange={(event) => {
+            route.value = event.currentTarget.value || null
+            strength.value = null
+          }}
         >
           <option value=''>Select route</option>
           {routes.map((option) => <option key={option.name} value={option.name} selected={route.value === option.name}>{option.name}</option>)}
+        </Select>
+      )}
+
+      {strengths.length === 1 && choices.value.strength && <Implied label='Strength' value={strengthDisplay(options.value ?? [], choices.value.strength)} />}
+      {strengths.length > 1 && (
+        <Select
+          name={null}
+          label='Strength'
+          onChange={(event) => strength.value = event.currentTarget.value || null}
+        >
+          <option value=''>Select strength</option>
+          {strengths.map((option_strengths) => {
+            const key = strengthsKey(option_strengths)
+            return <option key={key} value={key} selected={strength.value === key}>{strengthDisplay(options.value ?? [], option_strengths)}</option>
+          })}
         </Select>
       )}
 
@@ -455,7 +460,7 @@ function MedicationPanel({ picked, existing_conditions, onChange, onAdd, onRemov
       ))}
       <div>
         <Button
-          id='medication-panel-add-schedule'
+          id='medication-modal-add-schedule'
           type='button'
           variant='ghostlink'
           size='sm'
@@ -467,7 +472,7 @@ function MedicationPanel({ picked, existing_conditions, onChange, onAdd, onRemov
       </div>
 
       <Select
-        id='medication-panel-taken-for'
+        id='medication-modal-taken-for'
         name={null}
         label='Taken for'
         disabled={!conditions.value.length}
@@ -480,28 +485,14 @@ function MedicationPanel({ picked, existing_conditions, onChange, onAdd, onRemov
       </Select>
 
       <TextArea name={null} label='Notes' signal={notes} rows={2} />
-
-      <div className='flex justify-end'>
-        <Button
-          id='medication-panel-add'
-          type='button'
-          variant='primary'
-          left_icon={<PlusIcon className='h-4 w-4' />}
-          onClick={add}
-        >
-          Add
-        </Button>
-      </div>
-    </div>
+    </StandardModalForm>
   )
 }
 
 /*
   The medications a patient says they are taking. Searching picks a medication (a medicinal
-  product, or one of its brands), opening a panel below the search box for its details; adding
-  it collapses the panel into a pill in the search box, where more can be searched for. A
-  medication still in the panel when the page is submitted is submitted as entered so far: the
-  health worker picked it, so it is not dropped.
+  product, or one of its brands), opening a modal for its details; adding it makes it a pill in
+  the search box, where more can be searched for.
 
   Submitted as taking_medications, a JSON array of (taking_medication ...) s-expressions, see
   shared/s_expression_schemas.ts. Medications recorded before are listed, not resubmitted.
@@ -513,23 +504,21 @@ export function MedicationsSelfReported({ existing_medications, existing_conditi
   organization_id: string
 }) {
   const items = useSignal<SearchItem[]>([])
+  // Kept while the modal animates closed, so its contents don't vanish first
   const picked = useSignal<Picked | null>(null)
-  const in_panel = useSignal<Lang['taking_medication'] | null>(null)
+  const modal_open = useSignal(false)
 
   // The search adds what is selected straight to its pills. A selection is not a medication
-  // until its details are entered, so it is taken back out and opened in the panel.
+  // until its details are entered, so it is taken back out and opened in the modal.
   useSignalEffect(() => {
     const selection = items.value.find((item) => !isAdded(item))
     if (!selection || isAdded(selection)) return
     items.value = items.value.filter(isAdded)
     picked.value = asPicked(selection)
-    in_panel.value = null
+    modal_open.value = true
   })
 
-  const taking_medications = useComputed(() => {
-    const added = items.value.filter(isAdded).map((item) => item.taking)
-    return compact([...added, in_panel.value]).map(inverseSExpression)
-  })
+  const taking_medications = useComputed(() => items.value.filter(isAdded).map((item) => inverseSExpression(item.taking)))
 
   const placeholder = existing_medications.length ? 'No new medications selected' : 'No medications selected'
 
@@ -547,28 +536,30 @@ export function MedicationsSelfReported({ existing_medications, existing_conditi
         />
       </Label>
       {taking_medications.value.length > 0 && <HiddenInput name='taking_medications' value={taking_medications.value} />}
-      {picked.value && (
-        <MedicationPanel
-          // A panel per pick, so picking another medication starts from blank
-          key={`${picked.value.medicinal_product_name}:${picked.value.medication_id}`}
-          picked={picked.value}
-          existing_conditions={existing_conditions}
-          onChange={(taking) => in_panel.value = taking}
-          onAdd={(taking) => {
-            const medicinal_product_name = picked.value!.medicinal_product_name
-            items.value = [
-              ...items.value,
-              { id: crypto.randomUUID(), name: medicationDisplay(taking).short, taking, medicinal_product_name },
-            ]
-            picked.value = null
-            in_panel.value = null
-          }}
-          onRemove={() => {
-            picked.value = null
-            in_panel.value = null
-          }}
-        />
-      )}
+      <StandardModal
+        open={modal_open.value}
+        afterLeave={() => {
+          if (!modal_open.value) picked.value = null
+        }}
+      >
+        {picked.value && (
+          <MedicationModalContents
+            // Contents per pick, so picking another medication starts from blank
+            key={`${picked.value.medicinal_product_name}:${picked.value.medication_id}`}
+            picked={picked.value}
+            existing_conditions={existing_conditions}
+            onAdd={(taking) => {
+              const medicinal_product_name = picked.value!.medicinal_product_name
+              items.value = [
+                ...items.value,
+                { id: crypto.randomUUID(), name: medicationDisplay(taking).short, taking, medicinal_product_name },
+              ]
+              modal_open.value = false
+            }}
+            onCancel={() => modal_open.value = false}
+          />
+        )}
+      </StandardModal>
       {existing_medications.length > 0 && (
         <div class='pl-1 pt-2 flex flex-col gap-2'>
           {existing_medications.map((medication) => <MostRecentRecord key={medication.id} record={medication} organization_id={organization_id} />)}

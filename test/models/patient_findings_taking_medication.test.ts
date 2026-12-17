@@ -124,6 +124,89 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     assertEquals(medication.display.schedule, '2 tablets for 3 days, then 1 tablet once daily')
   })
 
+  itParallel('records each schedule as a Dosage qualifying the medication, itself qualified by what else was said of it', async () => {
+    const { patient_encounter_id, insertTakingMedication } = await setup()
+    const { records: [{ id }] } = await insertTakingMedication(
+      `(taking_medication (medication ${CETIRIZINE}) ` +
+        '(schedule (dosage 2 "tablet") (duration 3 "day") (start "2026-11-01")) ' +
+        '(schedule (frequency (snomed_concept "Once daily" "qualifier value"))))',
+    )
+
+    const qualifying = (record_id: string) =>
+      db.selectFrom('patient_record_qualifiers')
+        .innerJoin('patient_records_aggregated', 'patient_records_aggregated.id', 'patient_record_qualifiers.id')
+        .where('patient_record_qualifiers.qualifies_record_id', '=', record_id)
+        .where('patient_records_aggregated.patient_encounter_id', '=', patient_encounter_id)
+
+    const schedules = await qualifying(id)
+      .innerJoin('patient_medication_schedules', 'patient_medication_schedules.id', 'patient_record_qualifiers.id')
+      .orderBy('patient_medication_schedules.order', 'asc')
+      .select([
+        'patient_records_aggregated.id',
+        'patient_medication_schedules.order',
+        'patient_records_aggregated.root_snomed_concept_name',
+        'patient_records_aggregated.specific_snomed_concept_name',
+        'patient_records_aggregated.value',
+      ])
+      .execute()
+    assertEquals(schedules.map(({ id: _id, ...schedule }) => schedule), [
+      { order: 0, root_snomed_concept_name: 'Attribute', specific_snomed_concept_name: 'Dosage', value: { type: 'measurement', value: '2', units: 'tablet' } },
+      // No amount was given, so there is only what qualifies it
+      { order: 1, root_snomed_concept_name: 'Attribute', specific_snomed_concept_name: 'Dosage', value: null },
+    ])
+
+    const parts = (schedule_id: string) =>
+      qualifying(schedule_id)
+        .orderBy('patient_records_aggregated.created_at', 'asc')
+        .select([
+          'patient_records_aggregated.root_snomed_concept_name',
+          'patient_records_aggregated.specific_snomed_concept_name',
+          'patient_records_aggregated.value',
+        ])
+        .execute()
+    const [first, second] = schedules
+    const [duration, start, ...no_more] = await parts(first.id)
+    assertEquals(duration, {
+      root_snomed_concept_name: 'Attribute',
+      specific_snomed_concept_name: 'Duration',
+      value: { type: 'measurement', value: '3', units: 'day' },
+    })
+    assertEquals([start.root_snomed_concept_name, start.specific_snomed_concept_name], ['Event', 'Date treatment started'])
+    assert(start.value && typeof start.value === 'object' && 'datetime' in start.value && typeof start.value.datetime === 'string')
+    assertEquals(new Date(start.value.datetime).toISOString(), '2026-11-01T00:00:00.000Z')
+    assertEquals(no_more, [])
+
+    const [{ value: frequency, ...frequency_record }, ...nothing_else] = await parts(second.id)
+    assertEquals(frequency_record, { root_snomed_concept_name: 'Attribute', specific_snomed_concept_name: 'Frequency' })
+    assert(frequency && typeof frequency === 'object' && 'name' in frequency)
+    assertEquals([frequency.type, frequency.name, frequency.category], ['snomed_concept', 'Once daily', 'qualifier value'])
+    assertEquals(nothing_else, [])
+  })
+
+  itParallel('no longer says a schedule once that schedule is altered, keeping the others', async () => {
+    const { nurse, patient_id, patient_encounter_id, procedure_id, insertTakingMedication } = await setup()
+    const { records: [{ id }] } = await insertTakingMedication(TAPERING_CETIRIZINE)
+
+    const first_schedule = await db.selectFrom('patient_medication_schedules')
+      .innerJoin('patient_record_qualifiers', 'patient_record_qualifiers.id', 'patient_medication_schedules.id')
+      .where('patient_record_qualifiers.qualifies_record_id', '=', id)
+      .where('patient_medication_schedules.order', '=', 0)
+      .select('patient_medication_schedules.id')
+      .executeTakeFirstOrThrow()
+
+    await markAltered(db, {
+      patient_id,
+      patient_encounter_id,
+      employment_id: nurse.employee_id,
+      procedure_id,
+      altered_record_ids: [first_schedule.id],
+    })
+
+    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_id })
+    assertEquals(medication.id, id)
+    assertEquals(medication.display.schedule, '1 tablet once daily')
+  })
+
   itParallel('keeps the order of repeated strengths', async () => {
     const { patient_encounter_id, insertTakingMedication } = await setup()
     await insertTakingMedication(AMOXICILLIN_CLAVULANIC_ACID)
