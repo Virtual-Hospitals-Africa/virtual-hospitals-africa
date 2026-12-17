@@ -3,6 +3,8 @@ import { recordChipClassName } from '../components/drawer-v4/recordChipClassName
 import { RecordPanel } from '../components/library/RecordPanel.tsx'
 import { RenderedRecordRelativeToHealthWorker } from '../types.ts'
 import { hyphenate } from '../util/hyphenate.ts'
+import cls from '../util/cls.ts'
+import { MENTION_DRAG_TYPE, recordMention } from '../shared/message_body.ts'
 
 export function RecordChipWithPopover({
   record,
@@ -12,8 +14,19 @@ export function RecordChipWithPopover({
   organization_id: string
 }) {
   return (
-    <Popover className='relative record-chip' id={'record-chip-' + hyphenate(record.displays.full)}>
-      <PopoverButton className={recordChipClassName(record)}>
+    <Popover
+      className='relative record-chip'
+      id={'record-chip-' + hyphenate(record.displays.full)}
+      // Headless UI's button cancels the mouse press, which stops the chip being dragged.
+      // Kept from it, the press can start a drag, and the popover still opens on the click.
+      onMouseDownCapture={(event: MouseEvent) => event.stopPropagation()}
+    >
+      <PopoverButton
+        className={cls(recordChipClassName(record), 'cursor-grab active:cursor-grabbing')}
+        // Dropped on a message being written, the record becomes a mention in it
+        draggable
+        onDragStart={(event: DragEvent) => event.dataTransfer?.setData(MENTION_DRAG_TYPE, JSON.stringify(recordMention(record)))}
+      >
         {record.displays.full}
       </PopoverButton>
       <PopoverPanel anchor={{ to: 'bottom start', gap: 8, padding: 8 }} className='panel z-50 transition duration-100 ease-out'>

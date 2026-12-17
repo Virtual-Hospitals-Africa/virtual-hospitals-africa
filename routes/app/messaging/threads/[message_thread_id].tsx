@@ -8,13 +8,17 @@ import { getRequiredUUIDParam } from '../../../../util/getParam.ts'
 import { ChatThread } from '../../../../islands/messages/ChatThread.tsx'
 import { postHandler } from '../../../../backend/postHandler.ts'
 import { assert } from 'std/assert/assert.ts'
-import { patientDrawerProps } from '../../../../backend/patient_drawer.ts'
+import { drawerMentionOptions, patientDrawerProps } from '../../../../backend/patient_drawer.ts'
 import { PatientDrawerV4 } from '../../../../islands/Drawer.tsx'
 import { exists } from '../../../../util/exists.ts'
+import { parseMessageBody } from '../../../../backend/message_body.ts'
 
+// The reply's document, which the form parser has already read from JSON
 const MessageSchema = z.object({
-  message: z.string(),
+  body: z.looseObject({ type: z.string() }).transform(parseMessageBody),
 })
+
+const INBOX = { href: '/app/messaging', label: 'Messages' }
 
 export const handler = postHandler(
   MessageSchema,
@@ -26,7 +30,7 @@ export const handler = postHandler(
 
     await messages.send(ctx.state.trx, {
       thread_id,
-      body: form_values.message,
+      ...form_values.body,
       sender_participant_id: message_thread_participants.distinctIds(
         ctx.state.trx,
         { thread_id, employee_ids },
@@ -54,7 +58,7 @@ export default HealthWorkerHomePage(
     const title = `Conversation with ${others.map((participant) => participant.display).join(', ')}`
 
     if (!thread.patient_id) {
-      return { title, children: <ChatThread thread={thread} /> }
+      return { title, fill_height: true, back: INBOX, children: <ChatThread thread={thread} /> }
     }
 
     const { health_worker } = ctx.state
@@ -68,13 +72,12 @@ export default HealthWorkerHomePage(
 
     return {
       title,
+      fill_height: true,
+      back: INBOX,
       children: (
         <ChatThread
           thread={thread}
-          patient={drawer_props.patient}
-          patient_href={drawer_props.patient.completed_registration
-            ? `/app/organizations/${drawer_props.organization_id}/patients/${thread.patient_id}/profile`
-            : undefined}
+          mention_options={drawerMentionOptions(drawer_props)}
         />
       ),
       drawer: <PatientDrawerV4 {...drawer_props} />,

@@ -11,6 +11,7 @@ export type HealthWorkerContentsWithSidebarAndDrawerProps<T> = {
   avatar_url?: HeaderProps['avatar_url']
   mobile_account?: HeaderProps['mobile_account']
   mobile_header_action?: HeaderProps['mobile_header_action']
+  back?: HeaderProps['back']
   compact_mobile?: boolean
   footer: ComponentChild
   drawer?: ComponentChild
@@ -25,6 +26,7 @@ export default function HealthWorkerContentsWithSidebarAndDrawer<T>(
     avatar_url,
     mobile_account,
     mobile_header_action,
+    back,
     compact_mobile,
     footer,
     drawer,
@@ -44,12 +46,14 @@ export default function HealthWorkerContentsWithSidebarAndDrawer<T>(
             avatar_url={avatar_url}
             mobile_account={mobile_account}
             mobile_header_action={mobile_header_action}
+            back={back}
           />
           <AlertListener initial_url={url} below_mobile_header />
           <div className={cls('flex-1 flex flex-col overflow-y-auto', !!drawer && 'max-md:order-2', compact_mobile && 'max-md:bg-white')}>
             {children}
           </div>
-          {footer}
+          {/* The section's children are laid out by order below md when there's a drawer, so the footer is put last to stay at the bottom */}
+          {drawer ? <div className='max-md:order-3'>{footer}</div> : footer}
         </section>
         {drawer}
       </div>

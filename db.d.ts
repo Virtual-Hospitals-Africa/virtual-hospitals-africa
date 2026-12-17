@@ -846,7 +846,7 @@ export interface Medications {
 }
 
 export interface MessageDrafts {
-  body: string
+  body: Json
   created_at: Generated<Timestamp>
   employment_id: string
   id: Generated<string>
@@ -874,7 +874,8 @@ export interface MessageReads {
 }
 
 export interface Messages {
-  body: string
+  body: Json
+  body_text: string
   created_at: Generated<Timestamp>
   id: Generated<string>
   is_from_system: Generated<boolean>

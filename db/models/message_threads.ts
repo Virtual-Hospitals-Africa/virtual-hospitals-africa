@@ -25,6 +25,7 @@ import { pMap } from '../../util/inParallel.ts'
 import zip from '../../util/zip.ts'
 import { patient_encounters } from './patient_encounters.ts'
 import type { Priority } from '../../shared/priorities.ts'
+import type { MessageBody } from '../../shared/message_body.ts'
 
 function baseQuery(
   trx: TrxOrDbOrQueryCreator,
@@ -160,7 +161,8 @@ export const message_threads = base({
       // A patient, whose priority is calculated live, or a manually set priority for admin threads
       subject: { patient_id: string } | { manual_priority: MessagePriority }
       initial_message: {
-        body: string
+        body: MessageBody
+        body_text: string
       }
     },
   ) {
@@ -199,6 +201,7 @@ export const message_threads = base({
             thread_id,
             sender_participant_id: sender_participant_id,
             body: initial_message.body,
+            body_text: initial_message.body_text,
           })).selectNoFrom([
         success_true,
       ])

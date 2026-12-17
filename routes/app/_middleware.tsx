@@ -16,6 +16,7 @@ import { attachTrx } from '../../backend/attachTrx.ts'
 import { assert } from 'std/assert/assert.ts'
 import { defaultOrganizationId } from '../../shared/defaultOrganizationId.ts'
 import { HealthWorkerHomePageLayout } from '../../components/library/layout/HealthWorkerHomePage.tsx'
+import type { HeaderBack } from '../../components/library/Header.tsx'
 import { MobileHomepageFooter } from '../../components/library/layout/MobileHomepageFooter.tsx'
 import { getHealthWorkerCookie, getSessionCookie, session_key } from '../../shared/session_cookie.ts'
 import { __local_storage__ } from '../../backend/local_storage.ts'
@@ -141,6 +142,10 @@ export function getLoggedInHealthWorker(
 type RenderedSeparately = {
   drawer?: JSX.Element
   title?: string
+  // The page fills the height below the header rather than scrolling, as a chat does with its reply box at the bottom
+  fill_height?: boolean
+  // Where the page's back button goes, e.g. from a conversation to the inbox
+  back?: HeaderBack
   children: JSX.Element
 }
 
@@ -199,11 +204,19 @@ export function HealthWorkerHomePage<
     })
 
     let drawer: JSX.Element | undefined
+    let fill_height = false
+    let back: HeaderBack | undefined
     if (rendered instanceof Response) {
       return rendered
     }
     if ('drawer' in rendered) {
       drawer = rendered.drawer
+    }
+    if ('fill_height' in rendered) {
+      fill_height = !!rendered.fill_height
+    }
+    if ('back' in rendered) {
+      back = rendered.back
     }
     if ('title' in rendered) {
       title = rendered.title as string
@@ -231,6 +244,8 @@ export function HealthWorkerHomePage<
         health_worker_notification_count={health_worker_notification_count}
         health_worker_notification_priority={health_worker_notification_priority}
         drawer={drawer}
+        fill_height={fill_height}
+        back={back}
         footer={
           <MobileHomepageFooter
             route={ctx.route!}

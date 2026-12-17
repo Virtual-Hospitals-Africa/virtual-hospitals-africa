@@ -39,6 +39,7 @@ import type { PrescriptionFrequency } from './shared/prescription.ts'
 import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
 import { TriageRoutePatientNextStep } from './shared/triage_route_patient.ts'
 import { AppliedDose, Medicine, ParsedPatientCase } from './shared/recommended_doses.ts'
+import type { MessageBody } from './shared/message_body.ts'
 export { type Department } from './shared/departments.ts'
 export { type DietFrequency } from './shared/diet.ts'
 export { type Priority } from './shared/priorities.ts'
@@ -2246,7 +2247,8 @@ export type RenderedMessage = {
   id: string
   updated_at: Date
   thread_id: string
-  body: string
+  body: MessageBody
+  body_text: string
   sender: RenderedMessageSender
   read_by_others: {
     participant_id: string
@@ -2347,7 +2349,7 @@ export type RenderedMessageTarget = RenderedMessageTargets[keyof RenderedMessage
 export type RenderedMessageDraft = {
   id: string
   employment_id: string
-  body: string
+  body: MessageBody
   // The patient the message is about, whose priority is the thread's. Without one the sender picks a priority.
   patient_id: string | null
   priority: MessagePriority | null

@@ -5,6 +5,7 @@ import { Maybe } from '../../types.ts'
 import { RenderedNotification } from '../../types.ts'
 import { HEADER_HEIGHT_PX } from './HeaderHeight.ts'
 import { MobileAccountDrawer } from '../../islands/MobileAccountDrawer.tsx'
+import { ChevronLeftIcon } from './icons/heroicons/outline.tsx'
 // import { NotificationsButton } from '../../islands/Notifications.tsx'
 
 export type HeaderProps = {
@@ -18,16 +19,37 @@ export type HeaderProps = {
     profile_href: string
   }
   mobile_header_action?: ComponentChild
+  // Where the page goes back to, such as a conversation back to the inbox, shown before the title
+  back?: HeaderBack
   notifications?: RenderedNotification[]
 }
 
+export type HeaderBack = { href: string; label: string }
+
+function BackButton({ back, className }: { back: HeaderBack; className?: string }) {
+  return (
+    <a
+      href={back.href}
+      id='header-back'
+      aria-label={`Back to ${back.label}`}
+      title={`Back to ${back.label}`}
+      className={`flex size-10 shrink-0 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 ${className ?? ''}`}
+    >
+      <ChevronLeftIcon className='size-6' />
+    </a>
+  )
+}
+
 function HeaderLeft(
-  { title }: { title: string },
+  { title, back }: { title: string; back?: HeaderBack },
 ) {
   return (
-    <h1 className="text-Netural-Colors-primary text-3xl font-bold font-['Inter'] leading-10">
-      {title}
-    </h1>
+    <div className='flex items-center gap-2'>
+      {back && <BackButton back={back} className='-ml-2' />}
+      <h1 className="text-Netural-Colors-primary text-3xl font-bold font-['Inter'] leading-10">
+        {title}
+      </h1>
+    </div>
   )
 }
 
@@ -59,15 +81,21 @@ function HeaderWithoutNav() {
 
 // Avatar left, single-line title centered, actions right. Both side slots reserve 40px so the title stays centered.
 function MobileHeader(
-  { title, mobile_account, mobile_header_action }: {
+  { title, mobile_account, mobile_header_action, back }: {
     title: string
     mobile_account?: HeaderProps['mobile_account']
     mobile_header_action?: ComponentChild
+    back?: HeaderBack
   },
 ) {
   return (
     <header className='flex w-full shrink-0 items-center gap-2 bg-white px-4 py-2 md:hidden'>
-      {mobile_account ? <MobileAccountDrawer {...mobile_account} /> : <div className='size-10 shrink-0' />}
+      {/* As in a phone's own apps, a page with somewhere to go back to has a back button where the account would be */}
+      {back
+        ? <BackButton back={back} className='-ml-2' />
+        : mobile_account
+        ? <MobileAccountDrawer {...mobile_account} />
+        : <div className='size-10 shrink-0' />}
       <h1
         className="min-w-0 flex-1 truncate text-center font-['Inter'] text-heading-1 font-semibold text-[#1e1b18]"
         title={title}
@@ -82,7 +110,7 @@ function MobileHeader(
 }
 
 export function Header(
-  { title, variant, mobile_account, mobile_header_action /*, avatar_url, notifications */ }: HeaderProps,
+  { title, variant, mobile_account, mobile_header_action, back /*, avatar_url, notifications */ }: HeaderProps,
 ) {
   if (variant === 'just logo') return <HeaderWithoutNav />
   const right = null
@@ -101,11 +129,12 @@ export function Header(
         title={title}
         mobile_account={mobile_account}
         mobile_header_action={mobile_header_action}
+        back={back}
       />
       <div className='hidden w-full md:block'>
         <HeaderBase>
           <div>
-            <HeaderLeft title={title} />
+            <HeaderLeft title={title} back={back} />
           </div>
           {right}
         </HeaderBase>

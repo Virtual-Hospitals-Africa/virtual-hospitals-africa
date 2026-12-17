@@ -1,39 +1,97 @@
 import { ComponentChildren, JSX } from 'preact'
 import Avatar from '../../components/library/Avatar.tsx'
-import { RenderedMessage, RenderedMessageThreadWithAllMessages, RenderedPatient } from '../../types.ts'
-import { ArrowUpRightIcon, FlagIcon, UserIcon } from '../../components/library/icons/heroicons/outline.tsx'
+import { RenderedMessage, RenderedMessageThreadWithAllMessages } from '../../types.ts'
+import { FlagIcon } from '../../components/library/icons/heroicons/outline.tsx'
 import cls from '../../util/cls.ts'
 import { initials } from '../../util/initials.ts'
 import { useSignal } from '@preact/signals'
+import { useEffect, useRef } from 'preact/hooks'
 import PriorityBadge from '../../components/PriorityBadge.tsx'
+import { MessageBodyView } from '../../components/messaging/MessageBodyView.tsx'
+import type { MessageMentionAttrs } from '../../shared/message_body.ts'
+import { ReplyEditor, type SentReply } from '../messaging/drafts/MessageEditor.tsx'
+
+// As in iMessage, a time is shown above a message that comes a while after the one before it,
+// and messages one person sends in a row are grouped, with their avatar beside the last of them
+const TIME_LABEL_AFTER_MS = 60 * 60 * 1000
+const GROUP_WITHIN_MS = 5 * 60 * 1000
+
+// A message sent from this page shows straight away, before the server has it
+type ShownMessage = RenderedMessage & { status?: 'sending' | 'sent' | 'failed' }
+
+type MessageRow = {
+  message: ShownMessage
+  time_label: string | null
+  starts_group: boolean
+  ends_group: boolean
+}
+
+function senderKey({ sender }: RenderedMessage): string {
+  return sender.participant_id ?? 'system'
+}
+
+function timeLabel(at: Date): string {
+  const time = at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  const days_ago = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / (24 * 60 * 60 * 1000))
+  if (days_ago === 0) return `Today ${time}`
+  if (days_ago === 1) return `Yesterday ${time}`
+  if (days_ago < 7) return `${at.toLocaleDateString([], { weekday: 'long' })} ${time}`
+  return `${at.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}, ${time}`
+}
+
+function messageRows(messages: ShownMessage[]): MessageRow[] {
+  const rows: MessageRow[] = []
+  let previous: MessageRow | undefined
+  for (const message of messages) {
+    const at = new Date(message.created_at).getTime()
+    const since_previous = previous ? at - new Date(previous.message.created_at).getTime() : Infinity
+    const time_label = since_previous > TIME_LABEL_AFTER_MS ? timeLabel(new Date(message.created_at)) : null
+    const continues_group = !!previous && !time_label && senderKey(previous.message) === senderKey(message) &&
+      since_previous < GROUP_WITHIN_MS
+    if (previous && !continues_group) previous.ends_group = true
+    previous = { message, time_label, starts_group: !continues_group, ends_group: false }
+    rows.push(previous)
+  }
+  if (previous) previous.ends_group = true
+  return rows
+}
 
 // TODO support system messages
-function SingleMessage({ message, thread }: {
-  message: RenderedMessage
+function SingleMessage({ row: { message, time_label, starts_group, ends_group }, thread, retry }: {
+  row: MessageRow
   thread: RenderedMessageThreadWithAllMessages
+  retry(): void
 }) {
   const { is_me } = message.sender
   return (
-    // Your own messages sit on the right, with your avatar outermost
-    <div className={cls('flex items-start gap-3', is_me && 'flex-row-reverse')}>
-      <a href={message.sender.href} className='shrink-0'>
-        <Avatar
-          src={message.sender.avatar_url}
-          initials={initials(message.sender.display)}
-        />
-      </a>
-      <div
-        className={cls(
-          'relative max-w-[70%] rounded-xl px-4 py-2 text-sm shadow',
-          is_me ? 'bg-indigo-500 text-white' : 'bg-white',
-        )}
-      >
-        <div className='whitespace-pre-wrap break-words'>{message.body}</div>
-        {message.id === thread.last_message_read_by_everyone_else_id && (
-          <div className='absolute right-0 -bottom-5 text-xs text-gray-500'>
-            Seen
+    <div className={starts_group ? 'mt-4' : 'mt-1'}>
+      {time_label && <div className='mt-2 mb-4 text-center text-xs font-medium text-gray-400'>{time_label}</div>}
+      {/* Your own messages sit on the right, with your avatar outermost */}
+      <div className={cls('flex items-end gap-3', is_me && 'flex-row-reverse')}>
+        <a href={message.sender.href} className={cls('shrink-0', !ends_group && 'invisible')} aria-hidden={!ends_group}>
+          <Avatar
+            src={message.sender.avatar_url}
+            initials={initials(message.sender.display)}
+          />
+        </a>
+        <div className={cls('flex max-w-[70%] flex-col', is_me ? 'items-end' : 'items-start')}>
+          <div
+            className={cls(
+              'rounded-2xl px-4 py-2 text-sm shadow-sm',
+              is_me ? 'bg-indigo-500 text-white' : 'bg-white text-gray-900',
+              message.status === 'sending' && 'opacity-70',
+            )}
+          >
+            <MessageBodyView body={message.body} tone={is_me ? 'on_dark' : 'on_light'} />
           </div>
-        )}
+          {message.status === 'sending' && <div className='mt-1 text-xs text-gray-400'>Sending…</div>}
+          {message.status === 'failed' && (
+            <button type='button' onClick={retry} className='mt-1 text-xs font-medium text-red-600 hover:underline'>
+              Not sent. Tap to retry
+            </button>
+          )}
+          {message.id === thread.last_message_read_by_everyone_else_id && <div className='mt-1 text-xs text-gray-500'>Seen</div>}
+        </div>
       </div>
     </div>
   )
@@ -56,178 +114,87 @@ function ThreadProperty({ icon, label, children }: {
   )
 }
 
-// A link to the patient's record, styled as a chip so it reads as a record rather than plain text
-function PatientChip({ patient, href }: { patient: RenderedPatient; href?: string }) {
-  const name = patient.name ?? 'Unnamed patient'
-  const Tag = href ? 'a' : 'span'
-  return (
-    <Tag
-      href={href}
-      className={cls(
-        'inline-flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2 py-1 text-sm',
-        href && 'hover:bg-gray-50',
-      )}
-    >
-      <Avatar src={patient.avatar_url} initials={initials(name)} size='sm' />
-      <span className='font-medium text-gray-900'>{name}</span>
-      {patient.description && <span className='text-gray-500'>{patient.description}</span>}
-      {href && <ArrowUpRightIcon className='size-3.5 text-gray-400' />}
-    </Tag>
-  )
-}
-
-function MessageSendForm({ onSubmit }: {
-  onSubmit(message: string): void
-}) {
-  return (
-    <form
-      id='message-send-form'
-      method='POST'
-      className='flex flex-row items-center h-16 rounded-xl bg-white w-full px-4'
-      onSubmit={(event) => {
-        const message = event.currentTarget.elements.namedItem(
-          'message',
-        ) as HTMLInputElement
-        onSubmit(message.value)
-        setTimeout(() => {
-          ;(document.getElementById('message-send-form') as HTMLFormElement)
-            .reset()
-        }, 0)
-      }}
-    >
-      <div>
-        <button
-          type='button'
-          className='flex items-center justify-center text-gray-400 hover:text-gray-600'
-        >
-          <svg
-            className='w-5 h-5'
-            fill='none'
-            stroke='currentColor'
-            viewBox='0 0 24 24'
-            xmlns='http://www.w3.org/2000/svg'
-          >
-            <path
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth={2}
-              d='M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13'
-            />
-          </svg>
-        </button>
-      </div>
-      <div className='flex-grow ml-4'>
-        <div className='relative w-full'>
-          <input
-            type='text'
-            name='message'
-            className='flex w-full border rounded-xl focus:outline-none focus:border-indigo-300 pl-4 h-10'
-            value={undefined}
-            required
-          />
-          <button
-            type='button'
-            className='absolute flex items-center justify-center h-full w-12 right-0 top-0 text-gray-400 hover:text-gray-600'
-          >
-            <svg
-              className='w-6 h-6'
-              fill='none'
-              stroke='currentColor'
-              viewBox='0 0 24 24'
-              xmlns='http://www.w3.org/2000/svg'
-            >
-              <path
-                strokeLinecap='round'
-                strokeLinejoin='round'
-                strokeWidth={2}
-                d='M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
-              />
-            </svg>
-          </button>
-        </div>
-      </div>
-      <div className='ml-4'>
-        <button
-          type='submit'
-          className='flex items-center justify-center bg-indigo-500 hover:bg-indigo-600 rounded-xl text-white px-4 py-1 flex-shrink-0'
-        >
-          <span>Send</span>
-          <span className='ml-2'>
-            <svg
-              className='w-4 h-4 transform rotate-45 -mt-px'
-              fill='none'
-              stroke='currentColor'
-              viewBox='0 0 24 24'
-              xmlns='http://www.w3.org/2000/svg'
-            >
-              <path
-                strokeLinecap='round'
-                strokeLinejoin='round'
-                strokeWidth={2}
-                d='M12 19l9 2-9-18-9 18 9-2zm0 0v-8'
-              />
-            </svg>
-          </span>
-        </button>
-      </div>
-    </form>
-  )
+function postReply({ body }: SentReply): Promise<boolean> {
+  const form = new FormData()
+  form.set('body', JSON.stringify(body))
+  return fetch(location.pathname, { method: 'POST', body: form }).then((response) => response.ok, () => false)
 }
 
 export function ChatThread(
-  { thread, patient, patient_href }: {
+  { thread, mention_options = [] }: {
     thread: RenderedMessageThreadWithAllMessages
-    patient?: RenderedPatient
-    patient_href?: string
+    // What a reply can @mention, from the patient's records
+    mention_options?: MessageMentionAttrs[]
   },
 ) {
-  const messages = useSignal(thread.messages)
+  // Oldest first, so the newest sits by the reply box as in a chat app
+  const messages = useSignal<ShownMessage[]>([...thread.messages].reverse())
+  const scroller = useRef<HTMLDivElement>(null)
+  const has_scrolled = useRef(false)
+
+  // Opens on the newest message, and glides down to each one sent
+  useEffect(() => {
+    const element = scroller.current
+    if (!element) return
+    element.scrollTo({ top: element.scrollHeight, behavior: has_scrolled.current ? 'smooth' : 'auto' })
+    has_scrolled.current = true
+  }, [messages.value.length])
+
+  function setStatus(id: string, status: ShownMessage['status']) {
+    messages.value = messages.value.map((message) => message.id === id ? { ...message, status } : message)
+  }
+
+  // Shown straight away while it sends, and marked if it couldn't be, so it can be tried again
+  async function send(reply: SentReply, id = `local-${crypto.randomUUID()}`) {
+    if (messages.value.some((message) => message.id === id)) {
+      setStatus(id, 'sending')
+    } else {
+      const now = new Date()
+      messages.value = [
+        ...messages.value,
+        {
+          read_by_me_at: null,
+          created_at: now,
+          updated_at: now,
+          thread_id: thread.id,
+          id,
+          ...reply,
+          read_by_others: [],
+          sender: thread.participants.find((p) => p.is_me)!,
+          status: 'sending',
+        },
+      ]
+    }
+    setStatus(id, await postReply(reply) ? 'sent' : 'failed')
+  }
 
   return (
-    <div className='flex h-screen antialiased text-gray-800'>
-      <div className='flex flex-row h-full w-full overflow-x-hidden'>
-        <div className='flex flex-col flex-auto h-full p-6'>
-          <div id='thread-subject' className='flex flex-col gap-1 pb-4'>
-            <ThreadProperty icon={<UserIcon className='size-4' />} label='Patient'>
-              {patient ? <PatientChip patient={patient} href={patient_href} /> : <span className='text-sm text-gray-400'>None</span>}
-            </ThreadProperty>
-            <ThreadProperty icon={<FlagIcon className='size-4' />} label='Priority'>
-              <PriorityBadge priority={thread.priority} />
-            </ThreadProperty>
-          </div>
-          <div className='flex flex-col flex-auto flex-shrink-0 rounded-2xl bg-gray-100 h-full p-4'>
-            <div className='flex flex-col h-full overflow-x-auto mb-4'>
-              <div className='flex flex-col h-full'>
-                <div className='flex flex-col gap-6 p-3'>
-                  {messages.value.map((message) => (
-                    <SingleMessage
-                      key={message.id}
-                      message={message}
-                      thread={thread}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-            <MessageSendForm
-              onSubmit={(message: string) => {
-                messages.value = [
-                  {
-                    read_by_me_at: null,
-                    created_at: new Date(),
-                    updated_at: new Date(),
-                    thread_id: thread.id,
-                    id: `new-${messages.value.length}`,
-                    body: message,
-                    read_by_others: [],
-                    sender: thread.participants.find((p) => p.is_me)!,
-                  },
-                  ...messages.value,
-                ]
-              }}
-            />
+    <div className='flex min-h-0 flex-1 flex-col pb-4 text-gray-800 antialiased'>
+      {
+        /* A thread about a patient has their drawer beside it, which shows them and their live priority.
+          A thread about no patient has only the priority its sender set. */
+      }
+      {!thread.patient_id && (
+        <div id='thread-subject' className='flex shrink-0 flex-col gap-1 pb-3'>
+          <ThreadProperty icon={<FlagIcon className='size-4' />} label='Priority'>
+            <PriorityBadge priority={thread.priority} />
+          </ThreadProperty>
+        </div>
+      )}
+      <div className='flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-gray-50'>
+        <div ref={scroller} className='min-h-0 flex-1 overflow-y-auto overscroll-contain'>
+          <div id='thread-messages' className='flex flex-col px-4 pt-2 pb-4'>
+            {messageRows(messages.value).map((row) => (
+              <SingleMessage
+                key={row.message.id}
+                row={row}
+                thread={thread}
+                retry={() => send(row.message, row.message.id)}
+              />
+            ))}
           </div>
         </div>
+        <ReplyEditor mention_options={mention_options} onSend={(reply) => send(reply)} />
       </div>
     </div>
   )

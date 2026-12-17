@@ -18,6 +18,7 @@ import { SATS_2023_RULE_NAME } from '../../shared/sats.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
 import { TriageLevel } from '../../shared/priorities.ts'
 import assertLength from '../../util/assertLength.ts'
+import { messageBodyFromText } from '../../shared/message_body.ts'
 
 describeParallel('/app/messaging', () => {
   before(waitUntilTestServerUp)
@@ -83,7 +84,7 @@ describeParallel('/app/messaging', () => {
       // Save the draft, then send it with the targets as its page submits them
       const draft_url = `/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}`
       const draft = new FormData()
-      draft.set('body', 'Can you review this prescription?')
+      draft.set('body', JSON.stringify(messageBodyFromText('Can you review this prescription?')))
       draft.set('priority', 'Urgent')
       draft.set('action', 'save_draft')
       draft.set('targets.health_workers', JSON.stringify(picked))
@@ -95,7 +96,7 @@ describeParallel('/app/messaging', () => {
       assert(typeof saved_facilities === 'string')
 
       const body = new FormData()
-      body.set('body', 'Can you review this prescription?')
+      body.set('body', JSON.stringify(messageBodyFromText('Can you review this prescription?')))
       body.set('priority', 'Urgent')
       body.set('action', 'send_message')
       body.set('targets.health_workers', saved_recipients)
@@ -136,9 +137,9 @@ describeParallel('/app/messaging', () => {
       const messages = await db
         .selectFrom('messages')
         .where('thread_id', '=', thread_id)
-        .select('body')
+        .select('body_text')
         .execute()
-      assertEquals(messages, [{ body: 'Can you review this prescription?' }])
+      assertEquals(messages, [{ body_text: 'Can you review this prescription?' }])
 
       const $ = await sender.fetchCheerio('/app/messaging')
       assertEquals($(`a[href="/app/messaging/threads/${thread_id}"]`).text().includes('Urgent'), true)
@@ -191,7 +192,7 @@ describeParallel('/app/messaging', () => {
         sender: { table_name: 'employment', row_id: sender.health_worker.employee_id },
         recipients: [{ table_name: 'employment', row_id: recipient.employee_id }],
         subject: { patient_id },
-        initial_message: { body: 'Thoughts on this patient?' },
+        initial_message: { body: messageBodyFromText('Thoughts on this patient?'), body_text: 'Thoughts on this patient?' },
       })
 
       async function badges() {
@@ -199,7 +200,8 @@ describeParallel('/app/messaging', () => {
         const $thread = await sender.fetchCheerio(`/app/messaging/threads/${thread_id}`)
         return {
           list: $list(`a[href="/app/messaging/threads/${thread_id}"]`).text(),
-          thread: $thread('#thread-subject').text(),
+          // A patient thread shows its live priority in the patient's drawer
+          thread: $thread('#patient-drawer-priority').text(),
         }
       }
 
@@ -247,7 +249,7 @@ describeParallel('/app/messaging', () => {
       // Picking the patient saves the draft, as the patient search does
       const draft_url = `/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}`
       const draft = new FormData()
-      draft.set('body', 'Can you see this patient?')
+      draft.set('body', JSON.stringify(messageBodyFromText('Can you see this patient?')))
       draft.set('patient_id', patient_id)
       draft.set('patient_name', patient_name)
       draft.set('action', 'save_draft')
@@ -258,7 +260,7 @@ describeParallel('/app/messaging', () => {
       assertEquals($draft('input[name="priority"]').length, 0)
 
       const body = new FormData()
-      body.set('body', 'Can you see this patient?')
+      body.set('body', JSON.stringify(messageBodyFromText('Can you see this patient?')))
       body.set('patient_id', patient_id)
       body.set('action', 'send_message')
       body.set('targets.health_workers', JSON.stringify([{ target_type: 'employee', id: recipient.employee_id }]))
@@ -317,7 +319,7 @@ describeParallel('/app/messaging', () => {
     const recipient = await addTestEmployee(db, { role: 'doctor', organization_id })
 
     const body = new FormData()
-    body.set('body', 'Hello?')
+    body.set('body', JSON.stringify(messageBodyFromText('Hello?')))
     body.set('action', 'send_message')
     body.set('targets.health_workers', JSON.stringify([{ target_type: 'employee', id: recipient.employee_id }]))
 
@@ -338,7 +340,7 @@ describeParallel('/app/messaging', () => {
     })
 
     const body = new FormData()
-    body.set('body', 'Hello?')
+    body.set('body', JSON.stringify(messageBodyFromText('Hello?')))
     body.set('priority', 'Non-urgent')
     body.set('action', 'send_message')
 

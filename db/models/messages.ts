@@ -3,6 +3,7 @@ import { jsonArrayFrom } from '../helpers.ts'
 import { events } from './events.ts'
 import { base, QueryResult } from './_base.ts'
 import isString from '../../util/isString.ts'
+import { MessageBody, messageBodyFromText } from '../../shared/message_body.ts'
 
 function baseQuery(
   trx: TrxOrDbOrQueryCreator,
@@ -12,7 +13,8 @@ function baseQuery(
     .selectFrom('messages')
     .orderBy('messages.created_at', 'desc')
     .selectAll('messages')
-    .select((eb) =>
+    .select((eb) => [
+      eb.ref('messages.body').$castTo<MessageBody>().as('body'),
       jsonArrayFrom(
         eb.selectFrom('message_reads')
           .whereRef('message_reads.message_id', '=', 'messages.id')
@@ -20,8 +22,8 @@ function baseQuery(
             'message_reads.participant_id',
             'message_reads.created_at as read_at',
           ]),
-      ).as('reads')
-    )
+      ).as('reads'),
+    ])
     .$if(!!opts.thread_id, (qb) =>
       qb.where(
         'messages.thread_id',
@@ -38,9 +40,10 @@ export const messages = base({
   formatResult: (x: IntermediateMessage): IntermediateMessage => x,
   async send(
     trx: TrxOrDbOrQueryCreator,
-    { thread_id, sender_participant_id, body }: {
+    { thread_id, sender_participant_id, body, body_text }: {
       thread_id: string
-      body: string
+      body: MessageBody
+      body_text: string
       sender_participant_id: string | IdSelection
     },
   ) {
@@ -48,6 +51,7 @@ export const messages = base({
       .values({
         thread_id,
         body,
+        body_text,
         sender_participant_id,
       })
       .returningAll()
@@ -63,7 +67,7 @@ export const messages = base({
   },
   sendFromSystem(
     trx: TrxOrDbOrQueryCreator,
-    values: {
+    { body, ...values }: {
       thread_id: string
       body: string
       created_at?: Date
@@ -72,6 +76,8 @@ export const messages = base({
     return trx.insertInto('messages')
       .values({
         ...values,
+        body: messageBodyFromText(body),
+        body_text: body,
         is_from_system: true,
       })
       .returningAll()

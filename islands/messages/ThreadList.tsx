@@ -125,7 +125,7 @@ function SingleThread({
                 {thread.most_recent_message.sender.display}
               </span>
               <span className='w-96 text-gray-600 text-sm truncate'>
-                {thread.most_recent_message.body}
+                {thread.most_recent_message.body_text}
               </span>
             </div>
             <div className='w-56 flex items-center justify-end gap-2'>

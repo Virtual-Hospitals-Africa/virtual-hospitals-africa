@@ -5,6 +5,8 @@ import HealthWorkerContentsWithSidebarAndDrawer from './HealthWorkerContentsWith
 import { HealthWorkerSidebarBottom } from '../HealthWorkerSidebarBottom.tsx'
 import { HealthWorkerHomePageSidebar } from '../sidebar/HealthWorkerHomePage.tsx'
 import { employeeDisplay } from '../../../util/healthWorkerDisplay.ts'
+import cls from '../../../util/cls.ts'
+import type { HeaderBack } from '../Header.tsx'
 
 /**
  * Standalone layout component for health worker home pages.
@@ -17,6 +19,8 @@ export function HealthWorkerHomePageLayout({
   params,
   employee,
   drawer,
+  fill_height,
+  back,
   footer,
   tutorial,
   health_worker_notification_count = 0,
@@ -29,6 +33,9 @@ export function HealthWorkerHomePageLayout({
   params: Record<string, string>
   employee: RenderedEmployee
   drawer?: ComponentChild
+  // Fills the height below the header instead of growing with its contents
+  fill_height?: boolean
+  back?: HeaderBack
   footer: ComponentChild
   tutorial?: boolean
   health_worker_notification_count?: number
@@ -62,8 +69,9 @@ export function HealthWorkerHomePageLayout({
       }
       footer={footer}
       drawer={drawer}
+      back={back}
     >
-      <div className='px-4'>{children}</div>
+      <div className={cls('px-4', fill_height && 'flex min-h-0 flex-1 flex-col')}>{children}</div>
     </HealthWorkerContentsWithSidebarAndDrawer>
   )
 }

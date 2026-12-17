@@ -247,7 +247,7 @@ export const EVENTS = {
 
           const whatsapp_to_send = {
             type: 'string' as const,
-            message_body: message.body,
+            message_body: message.body_text,
           }
           const whatsapp_response = await whatsapp.sendMessage({
             chatbot_name: 'pharmacist',

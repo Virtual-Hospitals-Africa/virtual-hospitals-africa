@@ -20,6 +20,7 @@ import { buildPriorityRecord } from '../db/models/priority.ts'
 import { patient_encounters } from '../db/models/patient_encounters.ts'
 import { patients } from '../db/models/patients.ts'
 import { EVALUATION_ACTION, TRIAGE_INDEX } from '../shared/snomed_concepts.ts'
+import { MessageMentionAttrs, recordMention } from '../shared/message_body.ts'
 
 /**
  * What the patient drawer shows about a patient's open encounter, as seen by the viewer
@@ -142,4 +143,26 @@ export async function patientDrawerProps(
     nearest_hospital: null,
     refer_route,
   }
+}
+
+/**
+ * The patient's records a message about them can @mention: this visit's diagnoses and findings,
+ * then their history, each once.
+ */
+export function drawerMentionOptions(
+  { this_visit_diagnoses, this_visit_findings, patient_history }: PatientDrawerV4Props,
+): MessageMentionAttrs[] {
+  const records = [
+    ...this_visit_diagnoses,
+    ...this_visit_findings.flatMap((workflow) => workflow.steps.flatMap((step) => step.records)),
+    ...patient_history.pre_existing_conditions,
+    ...patient_history.allergies,
+    ...patient_history.family_history,
+    ...patient_history.major_surgeries,
+    ...patient_history.lifestyle,
+    ...patient_history.documents ?? [],
+    ...patient_history.lab_results ?? [],
+  ]
+  const seen = new Set<string>()
+  return records.filter((record) => !seen.has(record.id) && !!seen.add(record.id)).map(recordMention)
 }

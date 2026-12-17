@@ -1,0 +1,227 @@
+import { afterAll, before, describe, it } from 'std/testing/bdd.ts'
+import { assert } from 'std/assert/assert.ts'
+import { assertEquals } from 'std/assert/assert_equals.ts'
+import puppeteer, { type Browser, type Page } from 'puppeteer'
+import db from '../../db/db.ts'
+import { route } from '../_route.ts'
+import waitUntilTestServerUp from '../_helpers/waitUntilTestServerUp.ts'
+import { addTestEmployee, addTestEmployeeWithSession } from '../_helpers/employees.ts'
+import { createTestOrganization } from '../_helpers/organizations.ts'
+import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
+import { patient_findings } from '../../db/models/patient_findings.ts'
+import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
+import { messageBodyFromText } from '../../shared/message_body.ts'
+import generateUUID, { isUUID } from '../../util/uuid.ts'
+
+type PostedMention = { type: string; attrs?: { kind?: string; id?: string; label?: string } }
+
+function mentionsIn(page: Page): Promise<PostedMention[]> {
+  return page.$eval('input[name="body"]', (input) => {
+    const found: PostedMention[] = []
+    const walk = (node: { type: string; attrs?: PostedMention['attrs']; content?: unknown[] }) => {
+      if (node.type === 'mention') found.push(node)
+      for (const child of node.content ?? []) walk(child as typeof node)
+    }
+    walk(JSON.parse((input as HTMLInputElement).value))
+    return found
+  })
+}
+
+describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () => {
+  let browser: Browser
+  let page: Page
+  const page_errors: string[] = []
+
+  before(async () => {
+    await waitUntilTestServerUp()
+    browser = await puppeteer.launch({ args: ['--ignore-certificate-errors', '--no-sandbox'], headless: true })
+    page = await browser.newPage()
+    // Without it a headless browser never starts a drag the mouse makes
+    await page.setDragInterception(true)
+    await page.setViewport({ width: 1400, height: 1000 })
+    page.on('pageerror', (error) => page_errors.push(String(error)))
+  })
+
+  afterAll(async () => {
+    await browser?.close()
+    await db.destroy()
+  })
+
+  it("mentions a patient's finding by typing @ and by dragging it from the drawer, and the thread shows both as chips", async () => {
+    const { id: organization_id } = await createTestOrganization(db)
+    const sender = await addTestEmployeeWithSession(db, { role: 'nurse', specialty: 'Primary care', organization_id })
+    const recipient = await addTestEmployee(db, { role: 'doctor', organization_id })
+    const { patient_id, patient_encounter_id, employee } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(
+      db,
+      organization_id,
+    )
+    await patient_findings.insertMany(db, {
+      patient_id,
+      patient_encounter_id,
+      patient_encounter_employee_id: employee.patient_encounter_employee_id,
+      employment_id: employee.employee_id,
+      patient_age_determination: 'adult',
+      procedure: {
+        create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id,
+      },
+      findings: ['(clinical_finding (snomed_concept "Muscle weakness" "finding"))'],
+    })
+
+    const draft_url = `/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}`
+    const draft = new FormData()
+    draft.set('body', JSON.stringify(messageBodyFromText('')))
+    draft.set('patient_id', patient_id)
+    draft.set('action', 'save_draft')
+    draft.set('targets.health_workers', JSON.stringify([{ target_type: 'employee', id: recipient.employee_id }]))
+    await sender.fetchOk(draft_url, { method: 'POST', body: draft }, { cancel_response_body: true })
+
+    const { hostname } = new URL(route)
+    await page.setCookie(
+      { name: 'session_id', value: sender.session_id, domain: hostname },
+      { name: 'health_worker_id', value: sender.health_worker.id, domain: hostname },
+    )
+    await page.goto(`${route}${draft_url}`, { waitUntil: 'networkidle2' })
+    await page.waitForSelector('#message-editor .ProseMirror')
+
+    await page.click('#message-editor .ProseMirror')
+    await page.keyboard.type('Please look at @musc')
+    await page.waitForSelector('#mention-suggestions li')
+    // The menu opens under the line being typed rather than over it
+    const { caret_bottom, menu_top } = await page.evaluate(() => ({
+      caret_bottom: window.getSelection()!.getRangeAt(0).getBoundingClientRect().bottom,
+      menu_top: document.querySelector('#mention-suggestions')!.getBoundingClientRect().top,
+    }))
+    assert(menu_top > caret_bottom, `expected the menu (top ${menu_top}) below the caret (bottom ${caret_bottom})`)
+    if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/mention-menu.png` })
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('and ')
+
+    // Dragged with the mouse, as a person would, so the chip's own press handling is part of it
+    const chip = await page.$('#patient-drawer [draggable="true"]')
+    const editor = await page.$('#message-editor .ProseMirror')
+    assert(chip && editor, 'expected a draggable chip in the drawer and the editor')
+    const chip_box = await chip.boundingBox()
+    const editor_box = await editor.boundingBox()
+    assert(chip_box && editor_box)
+    // Puppeteer waits forever for a drag the page never starts, so give up after a while
+    await Promise.race([
+      page.mouse.dragAndDrop(
+        { x: chip_box.x + chip_box.width / 2, y: chip_box.y + chip_box.height / 2 },
+        { x: editor_box.x + editor_box.width - 10, y: editor_box.y + editor_box.height - 10 },
+      ),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('the chip could not be dragged')), 5000)),
+    ])
+
+    // Clicking the chip, rather than dragging it, still opens its details
+    await chip.click()
+    await page.waitForSelector('[id^="headlessui-popover-panel"]', { timeout: 5000 })
+    await page.keyboard.press('Escape')
+
+    // Dropped below the text, the chip joins the end of the line rather than starting a new one
+    const paragraphs = await page.$eval('input[name="body"]', (input) => JSON.parse((input as HTMLInputElement).value).content.length)
+    assertEquals(paragraphs, 1)
+
+    const mentions = await mentionsIn(page)
+    assertEquals(mentions.map(({ attrs }) => [attrs?.kind, attrs?.label]), [
+      ['finding', 'Muscle weakness'],
+      ['finding', 'Muscle weakness'],
+    ])
+
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'networkidle2' }),
+      page.click('button[value="send_message"]'),
+    ])
+    const thread_id = new URL(page.url()).pathname.split('/').at(-1)
+    assert(isUUID(thread_id), page.url())
+
+    const chips = await page.$$eval('#thread-messages .mention', (elements) => elements.map((element) => element.textContent))
+    assertEquals(chips, ['@Muscle weakness', '@Muscle weakness'])
+
+    const { body_text } = await db.selectFrom('messages')
+      .where('thread_id', '=', thread_id)
+      .select('body_text')
+      .executeTakeFirstOrThrow()
+    assertEquals(body_text, 'Please look at @Muscle weakness and @Muscle weakness')
+
+    // Mentions in your own message are tinted to suit its bubble
+    const own_chip_classes = await page.$eval('#thread-messages .mention', (element) => element.className)
+    assert(own_chip_classes.includes('text-white'), own_chip_classes)
+    // The patient's drawer shows who the thread is about, so the thread has no rows of its own for them
+    assertEquals(await page.$('#thread-subject'), null)
+
+    // The reply box sits at the bottom of the screen, without scrolling the page
+    const composer = await page.$('#message-send-form')
+    const composer_box = await composer?.boundingBox()
+    assert(composer_box && composer_box.y + composer_box.height <= 1000, `expected the reply box on screen: ${JSON.stringify(composer_box)}`)
+
+    // Enter sends, Shift+Enter breaks the line, and replies follow the first message, oldest first
+    const reply_box = '#reply-editor .ProseMirror'
+    await page.click(reply_box)
+    await page.keyboard.type('First reply')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('Second reply,')
+    await page.keyboard.down('Shift')
+    await page.keyboard.press('Enter')
+    await page.keyboard.up('Shift')
+    await page.keyboard.type('on two lines')
+    await page.keyboard.press('Enter')
+
+    // A reply can @mention too, where Enter picks the suggestion rather than sending
+    await page.keyboard.type('See @musc')
+    await page.waitForSelector('#mention-suggestions li')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('and')
+
+    // and a chip dragged from the drawer drops into it
+    const reply_editor_box = await (await page.$(reply_box))?.boundingBox()
+    const drawer_chip_box = await (await page.$('#patient-drawer [draggable="true"]'))?.boundingBox()
+    assert(reply_editor_box && drawer_chip_box)
+    await Promise.race([
+      page.mouse.dragAndDrop(
+        { x: drawer_chip_box.x + drawer_chip_box.width / 2, y: drawer_chip_box.y + drawer_chip_box.height / 2 },
+        { x: reply_editor_box.x + reply_editor_box.width - 10, y: reply_editor_box.y + reply_editor_box.height / 2 },
+      ),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('the chip could not be dragged to the reply')), 5000)),
+    ])
+    await page.click('#message-send-form button[type="submit"]')
+    await page.waitForFunction(() => !document.querySelector('#thread-messages')?.textContent?.includes('Sending'))
+    assertEquals(await page.$eval(reply_box, (element) => element.textContent), '')
+
+    const bubbles = () => page.$$eval('#thread-messages .rounded-2xl', (elements) => elements.map((element) => element.textContent?.trim()))
+    const expected = [
+      'Please look at @Muscle weakness and @Muscle weakness',
+      'First reply',
+      'Second reply,on two lines',
+      'See @Muscle weakness and @Muscle weakness',
+    ]
+    assertEquals(await bubbles(), expected)
+    assertEquals(await page.$$eval('#thread-messages .mention', (elements) => elements.length), 4)
+    if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/thread.png` })
+
+    // They were saved, so they're there after a reload too
+    await page.reload({ waitUntil: 'networkidle2' })
+    assertEquals(await bubbles(), expected)
+
+    // On a phone the app's icon bar stays at the bottom, below the reply box
+    await page.setViewport({ width: 390, height: 844 })
+    await page.reload({ waitUntil: 'networkidle2' })
+    const phone_reply_box = await (await page.$('#message-send-form'))?.boundingBox()
+    const icon_bar = await page.$$eval('nav', (navs) =>
+      navs.filter((nav) => nav.textContent?.includes('Emergency') && nav.getBoundingClientRect().height)
+        .map((nav) => nav.getBoundingClientRect().toJSON() as DOMRect))
+    const icon_bar_box = icon_bar.find(() => true)
+    assert(phone_reply_box && icon_bar_box, 'expected the reply box and the icon bar on a phone')
+    assert(
+      icon_bar_box.y >= phone_reply_box.y + phone_reply_box.height,
+      `icon bar at ${icon_bar_box.y}, reply box ends ${phone_reply_box.y + phone_reply_box.height}`,
+    )
+    assert(icon_bar_box.y + icon_bar_box.height <= 844 + 1, `expected the icon bar on screen: ${JSON.stringify(icon_bar_box)}`)
+    if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/thread-mobile.png` })
+
+    // The back button returns to the inbox
+    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), page.click('#header-back')])
+    assertEquals(new URL(page.url()).pathname, '/app/messaging')
+
+    assertEquals(page_errors, [])
+  })
+})

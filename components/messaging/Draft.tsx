@@ -1,22 +1,25 @@
 import { RenderedMessageDraft, RenderedPatient } from '../../types.ts'
 import Form from '../library/Form.tsx'
 import { Button } from '../library/Button.tsx'
-import RichTextEditor from '../../islands/messaging/drafts/RichTextEditor.tsx'
+import MessageEditor from '../../islands/messaging/drafts/MessageEditor.tsx'
 import { TargetsRow } from '../../islands/messaging/drafts/TargetsRow.tsx'
 import { groupByCategory } from '../../shared/message_targets.ts'
 import { DraftSubject, SAVE_DRAFT_BUTTON_ID } from '../../islands/messaging/drafts/DraftSubject.tsx'
 import { Priority } from '../../shared/priorities.ts'
+import { messageBodyFromText, MessageMentionAttrs } from '../../shared/message_body.ts'
 
 export type DraftProps = {
   draft?: Partial<RenderedMessageDraft>
   patient?: RenderedPatient
   // The live priority of the patient's open encounter, shown in place of choosing one
   patient_priority?: Priority | null
+  // What can be @mentioned, from the patient's records
+  mention_options?: MessageMentionAttrs[]
 }
 
-export default function MessageDraft({ draft = {}, patient, patient_priority = null }: DraftProps) {
+export default function MessageDraft({ draft = {}, patient, patient_priority = null, mention_options = [] }: DraftProps) {
   const priority = draft.priority ?? 'Emergency'
-  const body = draft.body ?? ''
+  const body = draft.body ?? messageBodyFromText('')
 
   const targets = groupByCategory(draft.targets || [])
 
@@ -71,9 +74,10 @@ export default function MessageDraft({ draft = {}, patient, patient_priority = n
 
           {/* Message Body with Toolbar */}
           <div class='px-6 py-4'>
-            <RichTextEditor
+            <MessageEditor
               name='body'
-              initial_value={body}
+              initial_body={body}
+              mention_options={mention_options}
             />
           </div>
 

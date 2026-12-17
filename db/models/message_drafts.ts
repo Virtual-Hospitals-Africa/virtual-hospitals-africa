@@ -7,6 +7,7 @@ import { pMap } from '../../util/inParallel.ts'
 import { blankSelection, jsonArrayFrom, success_true } from '../helpers.ts'
 import { QueryResult } from './_base.ts'
 import { message_targets } from './message_targets.ts'
+import type { MessageBody } from '../../shared/message_body.ts'
 
 function baseQuery(trx: TrxOrDbOrQueryCreator) {
   return trx
@@ -14,7 +15,7 @@ function baseQuery(trx: TrxOrDbOrQueryCreator) {
     .select((eb) => [
       'message_drafts.id',
       'message_drafts.employment_id',
-      'message_drafts.body',
+      eb.ref('message_drafts.body').$castTo<MessageBody>().as('body'),
       'message_drafts.priority',
       'message_drafts.patient_id',
       'message_drafts.created_at',
@@ -79,7 +80,7 @@ export const message_drafts = {
       ...rest
     }: {
       message_draft_id: string
-      body: string
+      body: MessageBody
       patient_id?: string | null
       priority?: MessagePriority | null
       targets?: {

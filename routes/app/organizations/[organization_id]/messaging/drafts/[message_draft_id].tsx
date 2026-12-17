@@ -13,8 +13,10 @@ import { message_threads } from '../../../../../../db/models/message_threads.ts'
 import { assertOr400 } from '../../../../../../util/assertOr.ts'
 import redirect from '../../../../../../util/redirect.ts'
 import { MessageTargetCategory } from '../../../../../../shared/message_targets.ts'
-import { patientDrawerProps } from '../../../../../../backend/patient_drawer.ts'
+import { drawerMentionOptions, patientDrawerProps } from '../../../../../../backend/patient_drawer.ts'
 import { PatientDrawerV4 } from '../../../../../../islands/Drawer.tsx'
+import { parseMessageBody } from '../../../../../../backend/message_body.ts'
+import { messageBodyFromText } from '../../../../../../shared/message_body.ts'
 
 // Each targets row submits the targets selected in it, as a list of rendered targets
 const SelectedTargetsSchema = z.array(z.object({
@@ -48,8 +50,10 @@ const MessageTargetsSchema = z.object(
 })
 
 const MessageDraftSchema = z.object({
-  // An empty message arrives as no field at all, which sending then rejects with a message
-  body: z.string().default(''),
+  // The editor's document as JSON. An empty message arrives as no field at all, which sending then rejects with a message
+  body: z.looseObject({ type: z.string() }).optional().transform((posted) =>
+    posted ? parseMessageBody(posted) : { body: messageBodyFromText(''), body_text: '' }
+  ),
   // The patient the message is about. Absent for admin messages, which carry a priority instead.
   patient_id: z.string().uuid().optional(),
   // Not shown when a patient is picked, whose priority is the thread's
@@ -75,12 +79,13 @@ export const handler = postHandler(
     const message_draft_id = getRequiredUUIDParam(ctx, 'message_draft_id')
     const employment_id = ctx.state.organization_employment.employment_id
 
-    const { action, ...draft } = form_values
+    const { action, body: { body }, ...draft } = form_values
     if (action === 'save_draft') {
       await message_drafts.save(
         ctx.state.trx,
         {
           ...draft,
+          body,
           message_draft_id,
           employment_id,
         },
@@ -93,7 +98,7 @@ export const handler = postHandler(
     const { employee: employee_ids = [] } = form_values.targets
     const recipient_ids = employee_ids.filter((id) => id !== employment_id)
     assertOr400(recipient_ids.length, 'Please choose at least one recipient')
-    assertOr400(form_values.body.trim(), 'Please write a message')
+    assertOr400(form_values.body.body_text, 'Please write a message')
 
     const { patient_id, priority } = form_values
     assertOr400(patient_id || priority, 'Please choose a patient, or a priority for a message about no patient')
@@ -102,7 +107,7 @@ export const handler = postHandler(
       sender: { table_name: 'employment', row_id: employment_id },
       recipients: recipient_ids.map((row_id) => ({ table_name: 'employment', row_id })),
       subject: patient_id ? { patient_id } : { manual_priority: priority! },
-      initial_message: { body: form_values.body },
+      initial_message: form_values.body,
     })
     await message_drafts.removeById(ctx.state.trx, message_draft_id)
 
@@ -124,7 +129,7 @@ async function draftFromFormValues(
   return {
     id: getRequiredUUIDParam(ctx, 'message_draft_id'),
     employment_id: ctx.state.organization_employment.employment_id,
-    body: form_values.body ?? '',
+    body: form_values.body?.body ?? messageBodyFromText(''),
     patient_id: form_values.patient_id ?? null,
     priority: form_values.priority ?? 'Non-urgent',
     targets,
@@ -159,7 +164,14 @@ export default HealthWorkerHomePage(
     })
 
     return {
-      children: <MessageDraft draft={draft} patient={drawer_props.patient} patient_priority={drawer_props.priority?.name ?? null} />,
+      children: (
+        <MessageDraft
+          draft={draft}
+          patient={drawer_props.patient}
+          patient_priority={drawer_props.priority?.name ?? null}
+          mention_options={drawerMentionOptions(drawer_props)}
+        />
+      ),
       drawer: <PatientDrawerV4 {...drawer_props} />,
     }
   },
