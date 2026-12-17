@@ -471,7 +471,7 @@ export interface Events {
 
 export interface Examinations {
   consultation_step: string
-  display_name: string
+  display: string
   identifier: string
   order: number
   path: string
@@ -1214,15 +1214,8 @@ export interface PatientMedications {
 }
 
 export interface PatientMedicationSchedules {
-  dosage: Numeric | null
-  dosage_units: string | null
-  duration: number | null
-  duration_unit: string | null
-  frequency_snomed_concept_id: Int8 | null
-  id: Generated<string>
+  id: string
   order: number
-  patient_medication_id: string
-  start_date: Timestamp | null
 }
 
 export interface PatientPrescriptionMedications {

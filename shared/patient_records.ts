@@ -472,7 +472,16 @@ export function divideQualifiersAndAddDisplay<
     (qualifier) => qualifier.root_snomed_concept_name === 'Qualifier value',
   )
 
-  const attributes = unformatted_attributes.map(addDisplay)
+  /*
+    An attribute may have attributes of its own, as the dosage of a medication has a frequency.
+    Those say how the attribute holds rather than what it is, so only its prefixes go to its display.
+  */
+  const attributes = unformatted_attributes.map((attribute) =>
+    addDisplay({
+      ...attribute,
+      qualifiers: (attribute.qualifiers || []).filter((qualifier) => qualifier.root_snomed_concept_name === 'Qualifier value'),
+    })
+  )
   assertAll(attributes, (attribute): asserts attribute is RenderedAttribute => {
     if (attribute.value) {
       assertOneOf(attribute.value.type, [

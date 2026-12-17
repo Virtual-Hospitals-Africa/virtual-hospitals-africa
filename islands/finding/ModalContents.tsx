@@ -1,4 +1,3 @@
-import { DialogTitle } from '@headlessui/react'
 import { useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import { Button } from '../../components/library/Button.tsx'
 import { PaperAirplaneIcon } from '../../components/library/icons/heroicons/outline.tsx'
@@ -19,6 +18,7 @@ import { RemoveFindingSymbol } from './RemoveFindingSymbol.tsx'
 import { parseSExpressionAsInsertableFinding } from '../../shared/parseSExpressionAsInsertableFinding.ts'
 import { higherPriority } from '../../shared/priorities.ts'
 import { findingFullDisplay } from '../../shared/patient_records.ts'
+import { StandardModalForm } from '../StandardModal.tsx'
 
 function isFindingSite(attribute: Lang['attribute']): attribute is SnomedConceptAttribute {
   return attribute.specific_snomed_concept.name === FINDING_SITE.name
@@ -182,68 +182,53 @@ export function FindingModalContents(
     onChange?.(entered_finding.value)
   })
 
-  function handleSave() {
-    onSave(entered_finding.value)
-  }
-
   return (
-    <form
-      className='flex flex-col max-h-[90vh]'
-      onSubmit={(event) => {
-        event.preventDefault()
-        handleSave()
-      }}
+    <StandardModalForm
+      title={metadata.display}
+      onSubmit={() => onSave(entered_finding.value)}
+      footer={
+        <>
+          <Button
+            variant={just_checked ? 'tertiary' : 'semidestructive'}
+            className='flex-1'
+            type='button'
+            onClick={() => {
+              onSave(RemoveFindingSymbol)
+              onClose()
+            }}
+          >
+            {just_checked ? 'Cancel' : 'Remove'}
+          </Button>
+          <Button
+            id='finding-modal-save'
+            variant='primary'
+            className='flex-1'
+            type='submit'
+            left_icon={<PaperAirplaneIcon className='h-4 w-4' />}
+          >
+            Save
+          </Button>
+        </>
+      }
     >
-      {/* Header */}
-      <div className='relative px-6 pt-8 pb-4 text-center'>
-        <DialogTitle className='text-xl font-bold text-gray-900'>
-          {metadata.display}
-        </DialogTitle>
-      </div>
-      <div className='overflow-y-auto flex-1 px-6 pb-4 flex flex-col gap-5'>
-        <PainLevelSelect
-          value={pain_level.value}
-          onChange={(value) => pain_level.value = value}
-        />
-        <QualifierSearch
-          signal={qualifiers}
-          optional_relevant_qualifiers={metadata.optional_relevant_qualifiers}
-        />
-        <FindingSite
-          search_within={search_within_finding_site}
-          value={finding_sites.value}
-          onChange={(value) => finding_sites.value = value}
-        />
-        <OnsetRow
-          onset_required={metadata.onset_required}
-          dates={dates.value}
-          onChange={(value) => dates.value = value}
-        />
-      </div>
-
-      {/* Footer */}
-      <div className='flex gap-3 border-t border-gray-100 px-6 py-4'>
-        <Button
-          variant={just_checked ? 'tertiary' : 'semidestructive'}
-          className='flex-1'
-          type='button'
-          onClick={() => {
-            onSave(RemoveFindingSymbol)
-            onClose()
-          }}
-        >
-          {just_checked ? 'Cancel' : 'Remove'}
-        </Button>
-        <Button
-          id='finding-modal-save'
-          variant='primary'
-          className='flex-1'
-          type='submit'
-          left_icon={<PaperAirplaneIcon className='h-4 w-4' />}
-        >
-          Save
-        </Button>
-      </div>
-    </form>
+      <PainLevelSelect
+        value={pain_level.value}
+        onChange={(value) => pain_level.value = value}
+      />
+      <QualifierSearch
+        signal={qualifiers}
+        optional_relevant_qualifiers={metadata.optional_relevant_qualifiers}
+      />
+      <FindingSite
+        search_within={search_within_finding_site}
+        value={finding_sites.value}
+        onChange={(value) => finding_sites.value = value}
+      />
+      <OnsetRow
+        onset_required={metadata.onset_required}
+        dates={dates.value}
+        onChange={(value) => dates.value = value}
+      />
+    </StandardModalForm>
   )
 }

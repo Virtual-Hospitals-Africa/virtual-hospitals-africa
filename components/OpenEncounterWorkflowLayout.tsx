@@ -131,7 +131,7 @@ export function OpenEncounterWorkflowLayout({
           />
         )
         : undefined}
-      footer={<div className='max-md:hidden'>TODO</div>}
+      footer={null}
     >
       {workflow !== 'registration' && (
         <WorkflowStepsMobileNav

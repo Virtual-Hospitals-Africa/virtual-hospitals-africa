@@ -6,7 +6,12 @@ import { assertOr400 } from '../../util/assertOr.ts'
 import { asText, blankSelection, jsonArrayFrom, jsonBuildNullableObject, jsonObjectFrom } from '../helpers.ts'
 import {
   ATTRIBUTE,
+  DATE_TREATMENT_STARTED,
+  DOSAGE,
   DUE_TO,
+  DURATION,
+  EVENT,
+  FREQUENCY,
   HAS_MANUFACTURED_DOSE_FORM,
   HAS_STRENGTH,
   RELATIONSHIP,
@@ -23,12 +28,22 @@ import { asMedicationCategory, MedicationDisplay, medicationDisplay, MedicationS
 
     - a patient_findings row, because it was reported to us
     - a patient_medications row, with the manufactured (brand) medication when one was picked
-    - patient_medication_schedules rows, one per way they take it, in order
 
   When the patient said what they take it for, it is also the source of a "Due to"
   patient_record_relations row whose destination is the record of that condition. Form, route and
   strengths are attribute records qualifying it, written only when given; notes go in
-  patient_records.notes. patient_findings.insertTakingMedication and
+  patient_records.notes.
+
+  Each way they take it (a schedule) is a "Dosage" attribute record qualifying it too, whose
+  measurement is the amount taken each time. What else was said of that schedule qualifies the
+  Dosage record in turn, so the parts of one schedule stay together:
+
+    - "Frequency", an attribute whose value is the concept ("Once daily")
+    - "Duration", an attribute with a measurement (5 "day")
+    - "Date treatment started", an event
+
+  A Dosage record is also a patient_medication_schedules row, which says where it comes among the
+  medication's schedules. patient_findings.insertTakingMedication and
   patient_findings.findAllTakingMedication are the way in and out.
 */
 
@@ -54,29 +69,47 @@ export type TakingMedicationSearch = {
   include_invalid?: boolean
 }
 
-// The schedules of the medication record_id, in order, as MedicationScheduleRows
+// The records qualifying the schedule schedule_id as the given attribute: its frequency, say
+function schedulePart(trx: TrxOrDbOrQueryCreator, schedule_id: Expression<string>, attribute: { id: string }) {
+  return trx.selectFrom('patient_record_qualifiers as part_links')
+    .innerJoin('patient_records as part_records', 'part_records.id', 'part_links.id')
+    .where('part_links.qualifies_record_id', '=', schedule_id)
+    .where('part_records.specific_snomed_concept_id', '=', attribute.id)
+}
+
+// The schedules of the medication record_id still on record, in order, as MedicationScheduleRows
 export function medicationSchedules(trx: TrxOrDbOrQueryCreator, record_id: Expression<string>): RawBuilder<MedicationScheduleRow[]> {
   return jsonArrayFrom(
     trx.selectFrom('patient_medication_schedules')
-      .leftJoin(
-        'snomed_inferred_canonical_name_and_category as frequency',
-        'frequency.id',
-        'patient_medication_schedules.frequency_snomed_concept_id',
-      )
-      .where('patient_medication_schedules.patient_medication_id', '=', record_id)
+      .innerJoin('patient_record_qualifiers as schedule_links', 'schedule_links.id', 'patient_medication_schedules.id')
+      .innerJoin('patient_records_still_valid as schedules_still_valid', 'schedules_still_valid.id', 'patient_medication_schedules.id')
+      .leftJoin('patient_measurements as dosages', 'dosages.id', 'patient_medication_schedules.id')
+      .where('schedule_links.qualifies_record_id', '=', record_id)
       .orderBy('patient_medication_schedules.order', 'asc')
-      .select((eb_schedule) => [
-        'patient_medication_schedules.dosage',
-        'patient_medication_schedules.dosage_units',
-        jsonBuildNullableObject(eb_schedule.ref('frequency.id'), {
-          name: eb_schedule.ref('frequency.name'),
-          category: eb_schedule.ref('frequency.category'),
-        }).as('frequency'),
-        'patient_medication_schedules.duration',
-        'patient_medication_schedules.duration_unit',
-        asText(eb_schedule, 'patient_medication_schedules.start_date').as('start_date'),
-      ]),
-    // A frequency's name and category are there whenever it is, as it joins on the concept's id
+      .select((eb_schedule) => {
+        const schedule_id = eb_schedule.ref('patient_medication_schedules.id')
+        return [
+          jsonBuildNullableObject(eb_schedule.ref('dosages.id'), {
+            value: eb_schedule.ref('dosages.value'),
+            units: eb_schedule.ref('dosages.units'),
+          }).as('dosage'),
+          jsonObjectFrom(
+            schedulePart(trx, schedule_id, FREQUENCY)
+              .innerJoin('snomed_inferred_canonical_name_and_category as frequency', 'frequency.id', 'part_records.value_snomed_concept_id')
+              .select(['frequency.name', 'frequency.category']),
+          ).as('frequency'),
+          jsonObjectFrom(
+            schedulePart(trx, schedule_id, DURATION)
+              .innerJoin('patient_measurements as durations', 'durations.id', 'part_links.id')
+              .select(['durations.value', 'durations.units']),
+          ).as('duration'),
+          // A start is a date, kept as the event of that day beginning in UTC. Kysely has no builder for AT TIME ZONE.
+          schedulePart(trx, schedule_id, DATE_TREATMENT_STARTED)
+            .innerJoin('patient_events as starts', 'starts.id', 'part_links.id')
+            .select(sql<string>`to_char(${sql.ref('starts.datetime')} at time zone 'UTC', 'YYYY-MM-DD')`.as('start_date'))
+            .as('start_date'),
+        ]
+      }),
   ).$castTo<MedicationScheduleRow[]>()
 }
 
@@ -128,6 +161,8 @@ export function takingMedicationsQuery(
         eb.selectFrom('patient_record_qualifiers')
           .innerJoin('patient_records_aggregated as attribute_records', 'attribute_records.id', 'patient_record_qualifiers.id')
           .whereRef('patient_record_qualifiers.qualifies_record_id', '=', 'patient_medications.id')
+          // Its schedules qualify it too, and are read with what qualifies them, below
+          .where('attribute_records.specific_snomed_concept_id', '!=', DOSAGE.id)
           .select((eb_attributes) => [
             asText(eb_attributes, 'attribute_records.specific_snomed_concept_id').as('attribute_snomed_concept_id'),
             'attribute_records.value',
@@ -285,16 +320,8 @@ export async function insertTakingMedication(
   const relation_rows: InsertRows<'patient_record_relations'> = []
   const attribute_links: InsertRows<'patient_record_qualifiers'> = []
   const measurement_rows: InsertRows<'patient_measurements'> = []
-  const schedule_rows: InsertRows<'patient_medication_schedules'> = schedules.map((schedule, order) => ({
-    patient_medication_id: id,
-    order,
-    dosage: schedule.dosage?.value ?? null,
-    dosage_units: schedule.dosage?.units ?? null,
-    frequency_snomed_concept_id: schedule.frequency && snomedConceptId(schedule.frequency),
-    duration: schedule.duration?.value ?? null,
-    duration_unit: schedule.duration?.units ?? null,
-    start_date: schedule.start,
-  }))
+  const event_rows: InsertRows<'patient_events'> = []
+  const schedule_rows: InsertRows<'patient_medication_schedules'> = []
 
   if (taken_for_record) {
     const relation_id = generateUUID()
@@ -308,27 +335,42 @@ export async function insertTakingMedication(
     relation_rows.push({ id: relation_id, source_id: id, destination_id: taken_for_record.id })
   }
 
-  function addAttribute(attribute: { id: string }, value?: Lang['snomed_concept']) {
+  // A record qualifying the medication, or one of its schedules
+  function addAttribute(
+    qualifies_record_id: string,
+    attribute: { id: string },
+    { root = ATTRIBUTE, value }: { root?: { id: string }; value?: Lang['snomed_concept'] } = {},
+  ) {
     const attribute_id = generateUUID()
     record_rows.push({
       id: attribute_id,
       patient_id,
       patient_encounter_id,
-      root_snomed_concept_id: ATTRIBUTE.id,
+      root_snomed_concept_id: root.id,
       specific_snomed_concept_id: attribute.id,
       value_snomed_concept_id: value ? snomedConceptId(value) : null,
       // Increasing, so attributes read back in the order they were given. Kysely has no builder for interval arithmetic.
       created_at: sql<Date>`now() + ${attribute_links.length + 1} * interval '1 microsecond'`,
     })
-    attribute_links.push({ id: attribute_id, qualifies_record_id: id })
+    attribute_links.push({ id: attribute_id, qualifies_record_id })
     return attribute_id
   }
 
-  if (medication.form) addAttribute(HAS_MANUFACTURED_DOSE_FORM, medication.form)
-  if (medication.route) addAttribute(ROUTE_OF_ADMINISTRATION, medication.route)
+  if (medication.form) addAttribute(id, HAS_MANUFACTURED_DOSE_FORM, { value: medication.form })
+  if (medication.route) addAttribute(id, ROUTE_OF_ADMINISTRATION, { value: medication.route })
   for (const { value, units } of medication.strengths) {
-    measurement_rows.push({ id: addAttribute(HAS_STRENGTH), value, units })
+    measurement_rows.push({ id: addAttribute(id, HAS_STRENGTH), value, units })
   }
+
+  schedules.forEach(({ dosage, frequency, duration, start }, order) => {
+    // The amount taken each time is the schedule's own value, when it was given
+    const schedule_id = addAttribute(id, DOSAGE)
+    schedule_rows.push({ id: schedule_id, order })
+    if (dosage) measurement_rows.push({ id: schedule_id, ...dosage })
+    if (frequency) addAttribute(schedule_id, FREQUENCY, { value: frequency })
+    if (duration) measurement_rows.push({ id: addAttribute(schedule_id, DURATION), ...duration })
+    if (start) event_rows.push({ id: addAttribute(schedule_id, DATE_TREATMENT_STARTED, { root: EVENT }), datetime: `${start}T00:00:00Z` })
+  })
 
   return trx
     .with('inserting_records', (qb) => qb.insertInto('patient_records').values(record_rows).returning('id'))
@@ -341,6 +383,7 @@ export async function insertTakingMedication(
     .with('inserting_relation', (qb) => relation_rows.length ? qb.insertInto('patient_record_relations').values(relation_rows) : blankSelection(qb))
     .with('inserting_attribute_links', (qb) => attribute_links.length ? qb.insertInto('patient_record_qualifiers').values(attribute_links) : blankSelection(qb))
     .with('inserting_measurements', (qb) => measurement_rows.length ? qb.insertInto('patient_measurements').values(measurement_rows) : blankSelection(qb))
+    .with('inserting_events', (qb) => event_rows.length ? qb.insertInto('patient_events').values(event_rows) : blankSelection(qb))
     .selectFrom('inserting_records')
     .where('inserting_records.id', '=', id)
     .select('inserting_records.id')
