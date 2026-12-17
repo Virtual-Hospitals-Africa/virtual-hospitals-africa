@@ -65,7 +65,7 @@
       ;; Red box (and page 59): watery diarrhoea (with or without vomiting)
       (clinical_finding (snomed_concept "Diarrhea" "finding") (qualifier (snomed_concept "Watery" "qualifier value")))
       ;; Flowchart: diarrhoea <= 2 weeks, no blood in stool
-      (and (<= (onset (clinical_finding (snomed_concept "Diarrhea" "finding"))) (time_ago 2 weeks))
+      (and (<= (onset (clinical_finding (snomed_concept "Diarrhea" "finding"))) (time_ago 2 week))
            (no (clinical_finding (snomed_concept "Hematochezia" "finding"))))
     )
   )
@@ -104,7 +104,7 @@
   )
   adult
   (and
-    (<= (onset (clinical_finding (snomed_concept "Diarrhea" "finding"))) (time_ago 2 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Diarrhea" "finding"))) (time_ago 2 week))
     (clinical_finding (snomed_concept "Hematochezia" "finding"))
   )
 )
@@ -116,7 +116,7 @@
   )
   adult
   (and
-    (<= (onset (clinical_finding (snomed_concept "Diarrhea" "finding"))) (time_ago 2 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Diarrhea" "finding"))) (time_ago 2 week))
     (no (clinical_finding (snomed_concept "Hematochezia" "finding")))
     (no (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Vibrio cholerae" "organism")))
   )

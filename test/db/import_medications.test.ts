@@ -1,3 +1,4 @@
+import { assert } from 'std/assert/assert.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import { afterAll, describe, it } from 'std/testing/bdd.ts'
 import { parseMedicationSouthAfrica, parseSouthAfricaIngredient, SouthAfricaMedicationRow } from '../../db/seed/defs/inventory_medication/south_africa.ts'
@@ -5,8 +6,12 @@ import { ParsedMedication } from '../../db/seed/defs/inventory_medication/shared
 import { performLookups } from '../../db/seed/defs/inventory_medication/lookup.ts'
 import db from '../../db/db.ts'
 
-import { PRODUCT_CONTAINING_PRECISELY_NALBUPHINE_HYDROCHLORIDE_10_MILLIGRAM_1_MILLILITER_CONVENTIONAL_RELEASE_SOLUTION_FOR_INJECTION } from '../../shared/snomed_concepts.ts'
-import pick from '../../util/pick.ts'
+import {
+  MICROGRAM,
+  MILLIGRAM,
+  MILLILITER,
+  PRODUCT_CONTAINING_PRECISELY_NALBUPHINE_HYDROCHLORIDE_10_MILLIGRAM_1_MILLILITER_CONVENTIONAL_RELEASE_SOLUTION_FOR_INJECTION,
+} from '../../shared/snomed_concepts.ts'
 import { assertMatches } from '../../util/assertMatches.ts'
 
 describe('seed', () => {
@@ -130,6 +135,20 @@ describe('seed', () => {
       'applicant_name': 'Adcock Ingram Limited',
       'manufacturers': 'Adcock Ingram Limited',
       'snomed_concept_id': '775788003',
+      // Product containing precisely epinephrine 12.5 microgram/1 milliliter and lidocaine hydrochloride 20 milligram/1 milliliter conventional release solution for injection
+      'clinical_drug_id': '784976006',
+      'ingredients': [
+        {
+          'substance_id': '387362001',
+          'basis_of_strength_substance_id': '387362001',
+          'strength': { numerator_value: 12.5, numerator_unit_id: MICROGRAM.id, denominator_value: 1, denominator_unit_id: MILLILITER.id },
+        },
+        {
+          'substance_id': '61773008',
+          'basis_of_strength_substance_id': '61773008',
+          'strength': { numerator_value: 20, numerator_unit_id: MILLIGRAM.id, denominator_value: 1, denominator_unit_id: MILLILITER.id },
+        },
+      ],
     })
     assertEquals(medicinal_product, {
       'id': '775788003',
@@ -158,20 +177,44 @@ describe('seed', () => {
 
     const [medication] = await performLookups(db, [parsed], { write_failure_files: false })
 
-    assertEquals(medication.routes, ['INJECTION'], 'Routes is inferred to be INJECTION based on the precise medciation we found')
+    assertEquals(
+      medication.clinical_drug_id,
+      PRODUCT_CONTAINING_PRECISELY_NALBUPHINE_HYDROCHLORIDE_10_MILLIGRAM_1_MILLILITER_CONVENTIONAL_RELEASE_SOLUTION_FOR_INJECTION.id,
+    )
 
     const medicinal_product = await db.selectFrom('snomed_inferred_canonical_name_and_category')
       .where('id', '=', medication.snomed_concept_id)
       .selectAll()
       .executeTakeFirst()
 
-    assertEquals(medicinal_product, {
-      ...pick(['id', 'name', 'category'])(
-        PRODUCT_CONTAINING_PRECISELY_NALBUPHINE_HYDROCHLORIDE_10_MILLIGRAM_1_MILLILITER_CONVENTIONAL_RELEASE_SOLUTION_FOR_INJECTION,
-      ),
-      language_code: 'en',
-      description_id: '3752306018',
+    assertEquals(medicinal_product?.name, 'Product containing only nalbuphine', 'A medication is always recorded as its medicinal product')
+  })
+
+  it('records no clinical drug when several fit, as when the salt is not labelled', async () => {
+    const parsed = parseMedicationSouthAfrica({
+      'secureId': 'CfDJ8JZt5E2q6SJAoUYxRcwyi1imToKgg4tm4bSxtMk1ZZLsdrEEiLunbnaZVPiXHSDp6BjRARWvqvsnRuKEZA-LwwfDoxX-0jt1LCaw_OEN1IM-WP88eUAs83IvqjJxemzrvg',
+      'applicantName': 'GlaxoSmithKline South Africa (Pty) Limited',
+      'appSecureId': 'CfDJ8JZt5E2q6SJAoUYxRcwyi1iYw25aXsWaUni1V4YloI0W_TIxGOn2oIKSqtIrOv6g2fFbR9psXLd3Wfq5g1BcTg9u6EgXwVzwhhFg2QWEvwOl-SQSJvsn3CoAdb_4lZ7sGg',
+      'application_no': 'A390030',
+      'licence_no': 'A39/20.2.8/0030',
+      'productName': 'KIVEXA',
+      'status': 'Registered',
+      'expiryDate': '1900/01/01',
+      'reg_date': '2005/09/23',
+      'ingredient': 'EACH TABLET CONTAINS \nABACAVIR 600,0 mg\nLAMIVUDINE 300,0 mg',
+      'therapeutic_area': null,
+      'api': 'None',
     })
+
+    // SNOMED has abacavir and lamivudine 600/300 mg tablets as abacavir sulfate and as abacavir hydrochloride
+    const [medication] = await performLookups(db, [parsed], { write_failure_files: false })
+
+    assertEquals(medication.clinical_drug_id, null)
+    const medicinal_product = await db.selectFrom('snomed_inferred_canonical_name_and_category')
+      .where('id', '=', medication.snomed_concept_id)
+      .select('name')
+      .executeTakeFirst()
+    assertEquals(medicinal_product?.name, 'Product containing only abacavir and lamivudine')
   })
 
   it('can find medicinal products with exact dosages', async () => {
@@ -202,6 +245,14 @@ describe('seed', () => {
       .executeTakeFirst()
 
     assertEquals(medicinal_product?.name, 'Product containing only epinephrine')
+
+    // 0,15 mg per 0,3 ml is SNOMED's 500 microgram per 1 milliliter
+    assert(medication.clinical_drug_id, 'Expected the clinical drug to be known precisely')
+    const clinical_drug = await db.selectFrom('snomed_inferred_canonical_name_and_category')
+      .where('id', '=', medication.clinical_drug_id)
+      .select('name')
+      .executeTakeFirst()
+    assertEquals(clinical_drug, { name: 'Product containing precisely epinephrine 500 microgram/1 milliliter conventional release solution for injection' })
   })
 
   it('can find albumin human', async () => {

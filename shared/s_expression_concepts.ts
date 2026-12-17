@@ -91,6 +91,17 @@ export function* allConceptsToLookFor(
     case 'system_priority_evaluation':
       yield* allConceptsToLookFor(node.due_to)
       break
+    case 'taking_medication': {
+      const { medication, taken_for, schedules } = node
+      yield medication.snomed_concept
+      if (medication.form) yield medication.form
+      if (medication.route) yield medication.route
+      if (taken_for) yield* allConceptsToLookFor(taken_for)
+      for (const { frequency } of schedules) {
+        if (frequency) yield frequency
+      }
+      break
+    }
     default:
       assertUnreachable(node)
   }

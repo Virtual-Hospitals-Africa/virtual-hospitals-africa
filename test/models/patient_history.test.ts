@@ -180,6 +180,24 @@ describeParallel('db/models/patient_history.ts', () => {
       )
     })
 
+    itParallel('pulls in the medications the patient said they are taking', async () => {
+      const ctx = await setup()
+      const { findings: [{ id }] } = await insertHistoryFinding(
+        ctx,
+        '(taking_medication (medication (snomed_concept "Product containing only cetirizine" "medicinal product") ' +
+          '(form (snomed_concept "Tablet" "basic dose form")) (strength 10 "mg")) ' +
+          '(schedule (dosage 1 "tablet") (frequency (snomed_concept "Once daily" "qualifier value")) (duration 5 "day")))',
+      )
+
+      const history = await getHistory(ctx)
+
+      assertEquals(history.medications.length, 1)
+      const [medication] = history.medications
+      assertEquals(medication.id, id)
+      assertEquals(medication.type, 'finding')
+      assertEquals(medication.displays.full, '10mg cetirizine tablet, 1 tablet once daily for 5 days')
+    })
+
     itParallel('pulls in prescriptions as procedures', async () => {
       const ctx = await setup()
 

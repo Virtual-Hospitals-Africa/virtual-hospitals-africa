@@ -1,6 +1,6 @@
 import { assert } from 'std/assert/assert.ts'
 import compact from '../util/compact.ts'
-import { AnyNode, EventValue, Lang } from './s_expression_schemas.ts'
+import { AnyNode, EventValue, Lang, TakingMedicationSchedule } from './s_expression_schemas.ts'
 import { AgeDetermination } from '../types.ts'
 import { ALLERGIC_CONDITION, ATTRIBUTE, PATIENT_MANAGEMENT_PROCEDURE, PROCEDURE, TIME_OF_ONSET } from './snomed_concepts.ts'
 import assertLength from '../util/assertLength.ts'
@@ -23,6 +23,33 @@ function snomedConceptToString(node: Lang['snomed_concept']): string {
 function quoted(str: string): string {
   assert(str, `attempting to enquote falsy value ${str}`)
   return `"${str}"`
+}
+
+// Any text, as free-text notes, escaped as the s-expression parser reads it back
+export function quotedText(str: string): string {
+  return `"${str.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\n')}"`
+}
+
+function medicationToString(node: Lang['medication']): string {
+  const parts = compact([
+    snomedConceptToString(node.snomed_concept),
+    node.form && `(form ${snomedConceptToString(node.form)})`,
+    node.route && `(route ${snomedConceptToString(node.route)})`,
+    ...node.strengths.map(({ value, units }) => `(strength ${value} ${quotedText(units)})`),
+    node.medication_id && `(medication_id ${quotedText(node.medication_id)})`,
+  ])
+  return `(medication ${parts.join(' ')})`
+}
+
+function scheduleToString({ dosage, frequency, duration, start }: TakingMedicationSchedule): string {
+  const parts = compact([
+    dosage && `(dosage ${dosage.value} ${quotedText(dosage.units)})`,
+    frequency && `(frequency ${snomedConceptToString(frequency)})`,
+    duration && `(duration ${duration.value} ${quotedText(duration.units)})`,
+    start && `(start ${quotedText(start)})`,
+  ])
+  assert(parts.length, 'A schedule says at least one of its dosage, frequency, duration or start')
+  return `(schedule ${parts.join(' ')})`
 }
 
 function ages(node: { ages: AgeDetermination[] }) {
@@ -236,6 +263,20 @@ export function inverseSExpression(node: AnyNode): string {
 
     case 'diagnosis': {
       return `(diagnosis ${snomedConceptToString(node.snomed_concept)} ${node.certainty_qualifier})`
+    }
+
+    case 'medication': {
+      return medicationToString(node)
+    }
+
+    case 'taking_medication': {
+      const parts = compact([
+        medicationToString(node.medication),
+        node.taken_for && `(taken_for ${snomedConceptToString(node.taken_for.snomed_concept)})`,
+        ...node.schedules.map(scheduleToString),
+        node.notes && `(notes ${quotedText(node.notes)})`,
+      ])
+      return `(taking_medication ${parts.join(' ')})`
     }
 
     case 'system_diagnosis_rule': {

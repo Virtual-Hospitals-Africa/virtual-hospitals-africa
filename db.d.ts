@@ -471,7 +471,7 @@ export interface Events {
 
 export interface Examinations {
   consultation_step: string
-  display_name: string
+  display: string
   identifier: string
   order: number
   path: string
@@ -825,6 +825,19 @@ export interface MedicationDoses {
   value: Numeric
 }
 
+export interface MedicationIngredients {
+  basis_of_strength_substance_id: Int8
+  created_at: Generated<Timestamp>
+  denominator_unit_id: Int8 | null
+  denominator_value: Numeric | null
+  id: Generated<string>
+  medication_id: string
+  numerator_unit_id: Int8 | null
+  numerator_value: Numeric | null
+  substance_id: Int8
+  updated_at: Generated<Timestamp>
+}
+
 export interface MedicationRecalls {
   created_at: Generated<Timestamp>
   id: Generated<string>
@@ -836,6 +849,7 @@ export interface MedicationRecalls {
 
 export interface Medications {
   applicant_name: string
+  clinical_drug_id: Int8 | null
   created_at: Generated<Timestamp>
   form: string
   form_route: Generated<string>
@@ -1197,6 +1211,18 @@ export interface PatientMeasurements {
 export interface PatientMedications {
   id: string
   medication_id: string | null
+}
+
+export interface PatientMedicationSchedules {
+  dosage: Numeric | null
+  dosage_units: string | null
+  duration: number | null
+  duration_unit: string | null
+  frequency_snomed_concept_id: Int8 | null
+  id: Generated<string>
+  order: number
+  patient_medication_id: string
+  start_date: Timestamp | null
 }
 
 export interface PatientPrescriptionMedications {
@@ -2017,6 +2043,7 @@ export interface DB {
   medication_dose_ingredient_strengths: MedicationDoseIngredientStrengths
   medication_dose_ingredients: MedicationDoseIngredients
   medication_doses: MedicationDoses
+  medication_ingredients: MedicationIngredients
   medication_recalls: MedicationRecalls
   medications: Medications
   message_draft_concerning: MessageDraftConcerning
@@ -2057,6 +2084,7 @@ export interface DB {
   patient_insurance: PatientInsurance
   patient_kin: PatientKin
   patient_measurements: PatientMeasurements
+  patient_medication_schedules: PatientMedicationSchedules
   patient_medications: PatientMedications
   patient_prescription_medication_schedules: PatientPrescriptionMedicationSchedules
   patient_prescription_medications: PatientPrescriptionMedications
