@@ -5,6 +5,7 @@ import { base } from './_base.ts'
 import { asText, jsonArrayFrom, jsonObjectFrom } from '../helpers.ts'
 import {
   HAS_BASIC_DOSE_FORM,
+  HAS_BASIS_OF_STRENGTH_SUBSTANCE,
   HAS_CONCENTRATION_STRENGTH_DENOMINATOR_UNIT,
   HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE,
   HAS_CONCENTRATION_STRENGTH_NUMERATOR_UNIT,
@@ -22,10 +23,11 @@ import { assertEquals } from 'std/assert/assert_equals.ts'
 import { positive_decimal, positive_integer } from '../../util/validators.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
 
-// The medicinal product whose clinical drugs to give, by id or by its full name
+// The medicinal product whose clinical drugs to give, by id or by its full name, and the brand of it picked
 type SearchTerms = {
   medicinal_product_id?: string
   medicinal_product_name?: string
+  medication_id?: string
 }
 
 // Abbreviations for the units SNOMED measures strength in. Anything else is used as named.
@@ -42,7 +44,7 @@ const UNIT_ABBREVIATIONS: Record<string, string> = {
   'hour': 'h',
 }
 
-function unitDisplay(snomed_unit_name: string) {
+export function unitDisplay(snomed_unit_name: string) {
   const lower = snomed_unit_name.toLowerCase()
   return UNIT_ABBREVIATIONS[lower] ?? lower.replaceAll(' ', '-')
 }
@@ -102,10 +104,22 @@ function strengthUnit(eb: IngredientEB, attribute: { id: string }) {
 
   Each row is a clinical drug, so getById takes a clinical drug's id.
 */
-function baseQuery(trx: TrxOrDbOrQueryCreator, { medicinal_product_id, medicinal_product_name }: SearchTerms) {
+function baseQuery(trx: TrxOrDbOrQueryCreator, { medicinal_product_id, medicinal_product_name, medication_id }: SearchTerms) {
   return trx
     .selectFrom('snomed_inferred_canonical_name_and_category as clinical_drug')
     .where('clinical_drug.category', '=', 'clinical drug')
+    // A brand comes in only the clinical drug it was found to be, when it was found to be one
+    .$if(!!medication_id, (qb) =>
+      qb.where((eb) =>
+        eb(
+          eb.fn.coalesce(
+            eb.selectFrom('medications').where('medications.id', '=', medication_id!).select('medications.clinical_drug_id'),
+            eb.ref('clinical_drug.id'),
+          ),
+          '=',
+          eb.ref('clinical_drug.id'),
+        )
+      ))
     .$if(!!medicinal_product_id || !!medicinal_product_name, (qb) =>
       qb.where((eb) =>
         eb.exists(
@@ -166,6 +180,8 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, { medicinal_product_id, medicinal
             asText(eb_ingredient, 'substance.id').as('substance_id'),
             'substance.name as substance_name',
             'substance.category as substance_category',
+            // What the strength is of, as clavulanic acid for clavulanate potassium
+            strengthUnit(eb_ingredient, HAS_BASIS_OF_STRENGTH_SUBSTANCE).select('unit.name').as('basis_of_strength'),
             eb_ingredient.fn.coalesce(
               strengthValue(eb_ingredient, HAS_PRESENTATION_STRENGTH_NUMERATOR_VALUE),
               strengthValue(eb_ingredient, HAS_CONCENTRATION_STRENGTH_NUMERATOR_VALUE),
@@ -201,6 +217,7 @@ type CompleteIngredient = {
   substance_id: string
   substance_name: string
   substance_category: SnomedCategory
+  basis_of_strength: string | null
   numerator_value: string
   numerator_unit: string
   denominator_value: string
@@ -257,12 +274,16 @@ function formatResult(row: OptionRow): MedicinalProductOption {
       snomed_concept_id: ingredient.substance_id,
       name: ingredient.substance_name,
       category: ingredient.substance_category,
+      strength_of: ingredient.basis_of_strength ?? ingredient.substance_name,
       strength: {
         value: concreteNumber(ingredient.numerator_value),
         units: unitDisplay(ingredient.numerator_unit),
       },
     })),
     dosage_units,
+    strength_per: first_ingredient.denominator_unit_category === 'unit of presentation'
+      ? null
+      : `${first_ingredient_denominator_value === 1 ? '' : `${first_ingredient_denominator_value} `}${unitDisplay(first_ingredient_denominator_units)}`,
     per_time: first_ingredient_denominator_units === 'hour'
       ? { value: positive_integer.parse(first_ingredient_denominator_value), units: first_ingredient_denominator_units }
       : null,

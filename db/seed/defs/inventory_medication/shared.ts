@@ -38,7 +38,25 @@ export type ParsedMedication = ParsedMedicationBase<ParsedDose>
 
 export type ParsedMedicationWhoseIngredientsAreSnomedConcepts = ParsedMedicationBase<ParsedDoseWhoseIngredientsAreSnomedConcepts>
 
-export type ParsedMedicationWithSnomedConceptMedicinalProduct = ParsedMedicationWhoseIngredientsAreSnomedConcepts & { snomed_concept_id: string }
+// An active ingredient as SNOMED would state it, see db/seed/defs/inventory_medication/clinical_drugs.ts
+export type MedicationIngredientInSnomedTerms = {
+  substance_id: string
+  basis_of_strength_substance_id: string
+  strength: null | {
+    numerator_value: number
+    numerator_unit_id: string
+    denominator_value: number
+    denominator_unit_id: string
+  }
+}
+
+export type ParsedMedicationWithSnomedConceptMedicinalProduct = ParsedMedicationWhoseIngredientsAreSnomedConcepts & {
+  // The medicinal product, as in "Product containing only amoxicillin"
+  snomed_concept_id: string
+  // The clinical drug it is, when known precisely
+  clinical_drug_id: string | null
+  ingredients: MedicationIngredientInSnomedTerms[]
+}
 
 export const unaffiliated_form_to_route: Record<string, string[]> = {
   BALSAM: ['ORAL', 'TOPICAL'],

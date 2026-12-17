@@ -11,7 +11,7 @@ import {
   THREE_TIMES_DAILY,
   TWICE_A_DAY,
 } from './snomed_concepts.ts'
-import { DURATION_UNITS } from './medications.ts'
+import { DURATION_UNITS, ingredientStrengthsDisplay } from './medications.ts'
 import type { Lang, MedicationMeasurement, SnomedConcept, TakingMedicationSchedule } from './s_expression_schemas.ts'
 
 // How often a medication is taken, as the SNOMED concepts a medication's frequency may be
@@ -39,6 +39,18 @@ function strengthsOf(option: MedicinalProductOption): MedicationMeasurement[] {
   return option.ingredients.map((ingredient) => ingredient.strength)
 }
 
+/*
+  A strength the options come in, with each ingredient named and what it is per:
+  "Amoxicillin 120 mg + clavulanic acid 8.58 mg per mL", as strengthsKey's "120mg/8.58mg" doesn't say
+*/
+export function strengthDisplay(options: MedicinalProductOption[], strengths: MedicationMeasurement[]): string {
+  const key = strengthsKey(strengths)
+  const option = options.find((candidate) => strengthsKey(strengthsOf(candidate)) === key)
+  return option
+    ? ingredientStrengthsDisplay(option.ingredients.map(({ strength_of, strength }) => ({ name: strength_of, strength })), option.strength_per)
+    : key
+}
+
 function distinct<T>(items: T[], key: (item: T) => string): T[] {
   const seen = new Set<string>()
   return items.filter((item) => {
@@ -64,27 +76,27 @@ function asConcept({ name, category }: SnomedConcept): Lang['snomed_concept'] {
 export type MedicationChoices = {
   // What there is to choose between. A list of one is no choice: it is implied.
   forms: SnomedConcept[]
-  strengths: MedicationMeasurement[][]
   routes: SnomedConcept[]
+  strengths: MedicationMeasurement[][]
   // What is in effect: the one implied, else the one chosen, else null
   form: SnomedConcept | null
-  strength: MedicationMeasurement[] | null
   route: SnomedConcept | null
+  strength: MedicationMeasurement[] | null
   // What a dose is counted in ("tablet", "mL"), when what is in effect settles it
   dosage_units: string | null
 }
 
 type Chosen = {
   form: string | null
+  route: string | null
   // As strengthsKey gives
   strength: string | null
-  route: string | null
 }
 
 /*
-  A medicinal product comes in the forms, strengths and routes of the clinical drugs descended
-  from it (its options). Each choice narrows the next: the strengths on offer are those of the
-  form in effect, and the routes those of the form and strength in effect. Where only one remains
+  A medicinal product comes in the forms, routes and strengths of the clinical drugs descended
+  from it (its options). Each choice narrows the next: the routes on offer are those of the
+  form in effect, and the strengths those of the form and route in effect. Where only one remains
   there is nothing to ask: it is implied by the medicinal product and what was already chosen.
 */
 export function medicationChoices(options: MedicinalProductOption[], chosen: Chosen): MedicationChoices {
@@ -92,22 +104,22 @@ export function medicationChoices(options: MedicinalProductOption[], chosen: Cho
   const form = only(forms) ?? forms.find((candidate) => candidate.name === chosen.form) ?? null
   const of_form = form ? options.filter((option) => option.form?.name === form.name) : options
 
-  const strengths = distinct(of_form.map(strengthsOf).filter((option_strengths) => option_strengths.length), strengthsKey)
-  const strength = only(strengths) ?? strengths.find((candidate) => strengthsKey(candidate) === chosen.strength) ?? null
-  const of_strength = strength ? of_form.filter((option) => strengthsKey(strengthsOf(option)) === strengthsKey(strength)) : of_form
-
-  const routes = distinct(of_strength.map((option) => option.route).filter(present), (route) => route.name)
+  const routes = distinct(of_form.map((option) => option.route).filter(present), (route) => route.name)
   const route = only(routes) ?? routes.find((candidate) => candidate.name === chosen.route) ?? null
-  const of_route = route ? of_strength.filter((option) => option.route?.name === route.name) : of_strength
+  const of_route = route ? of_form.filter((option) => option.route?.name === route.name) : of_form
+
+  const strengths = distinct(of_route.map(strengthsOf).filter((option_strengths) => option_strengths.length), strengthsKey)
+  const strength = only(strengths) ?? strengths.find((candidate) => strengthsKey(candidate) === chosen.strength) ?? null
+  const of_strength = strength ? of_route.filter((option) => strengthsKey(strengthsOf(option)) === strengthsKey(strength)) : of_route
 
   return {
     forms,
-    strengths,
     routes,
+    strengths,
     form,
-    strength,
     route,
-    dosage_units: only(distinct(of_route.map((option) => option.dosage_units).filter(present), (units) => units)),
+    strength,
+    dosage_units: only(distinct(of_strength.map((option) => option.dosage_units).filter(present), (units) => units)),
   }
 }
 

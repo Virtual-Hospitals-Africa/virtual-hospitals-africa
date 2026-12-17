@@ -34,8 +34,15 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
       },
       form: { name: 'Tablet', category: 'basic dose form' },
       route: { name: 'Oral', category: 'intended site' },
-      ingredients: [{ snomed_concept_id: AMOXICILLIN, name: 'Amoxicillin', category: 'substance', strength: { value: 500, units: 'mg' } }],
+      ingredients: [{
+        snomed_concept_id: AMOXICILLIN,
+        name: 'Amoxicillin',
+        category: 'substance',
+        strength_of: 'Amoxicillin',
+        strength: { value: 500, units: 'mg' },
+      }],
       dosage_units: 'tablet',
+      strength_per: null,
       per_time: null,
     })
 
@@ -46,6 +53,7 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
       route: { name: 'Oral', category: 'intended site' },
       ingredients: [{ name: 'Amoxicillin', strength: { value: 50, units: 'mg' } }],
       dosage_units: 'mL',
+      strength_per: 'mL',
     })
 
     const routes = new Set(options.map((option) => option.route?.name))
@@ -91,10 +99,17 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
       route: { name: 'Oral', category: 'intended site' },
       // Ordered by ingredient name
       ingredients: [
-        { snomed_concept_id: AMOXICILLIN, name: 'Amoxicillin', category: 'substance', strength: { value: 500, units: 'mg' } },
-        { snomed_concept_id: CLAVULANATE_POTASSIUM, name: 'Clavulanate potassium', category: 'substance', strength: { value: 125, units: 'mg' } },
+        { snomed_concept_id: AMOXICILLIN, name: 'Amoxicillin', category: 'substance', strength_of: 'Amoxicillin', strength: { value: 500, units: 'mg' } },
+        {
+          snomed_concept_id: CLAVULANATE_POTASSIUM,
+          name: 'Clavulanate potassium',
+          category: 'substance',
+          strength_of: 'Clavulanic acid',
+          strength: { value: 125, units: 'mg' },
+        },
       ],
       dosage_units: 'tablet',
+      strength_per: null,
       per_time: null,
     })
 
@@ -241,5 +256,40 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
 
   itParallel('gives nothing for a concept with no clinical drugs', async () => {
     assertEquals(await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_id: '49727002' }), [])
+  })
+
+  describeParallel('for a brand', () => {
+    itParallel('gives only the clinical drugs the brand was found to be', async () => {
+      const brand = await db.selectFrom('medications')
+        .where('trade_name', '=', 'ADCO-AMOXYCILLIN 125 mg/5 ml')
+        .select('id')
+        .executeTakeFirstOrThrow()
+
+      const options = await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_id: ONLY_AMOXICILLIN, medication_id: brand.id })
+
+      assertEquals(
+        options.map((option) => option.clinical_drug.name),
+        ['Product containing precisely amoxicillin 25 milligram/1 milliliter conventional release oral suspension'],
+      )
+    })
+
+    itParallel('gives all the clinical drugs of its medicinal product when the brand was found to be none of them', async () => {
+      const brand = await db.insertInto('medications')
+        .values({
+          trade_name: 'UNMATCHED AMOXICILLIN',
+          applicant_name: 'Test',
+          manufacturer_name: 'Test',
+          form: 'TABLET',
+          routes: ['ORAL'],
+          snomed_concept_id: ONLY_AMOXICILLIN,
+        })
+        .returning('id')
+        .executeTakeFirstOrThrow()
+
+      const for_brand = await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_id: ONLY_AMOXICILLIN, medication_id: brand.id })
+      const for_product = await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_id: ONLY_AMOXICILLIN })
+
+      assertEquals(for_brand, for_product)
+    })
   })
 })

@@ -49,8 +49,24 @@ describeParallel('/app/snomed/medicinal-product', () => {
           route: { name: 'Oral', category: 'intended site' },
           ingredients: [{ name: 'Amoxicillin', strength: { value: 500, units: 'mg' } }],
           dosage_units: 'tablet',
+          strength_per: null,
         },
       )
+    })
+
+    itParallel('gives only the options of the brand picked', async () => {
+      const { fetchJSON } = await nurse()
+      const brand = await db.selectFrom('medications').where('trade_name', '=', 'ADCO-AMOXYCILLIN 125 mg/5 ml').select('id').executeTakeFirstOrThrow()
+      const { options } = await fetchJSON(
+        `/app/snomed/medicinal-product-options?${new URLSearchParams({ name: 'Product containing only amoxicillin', medication_id: brand.id })}`,
+      )
+      assertMatches(options, [{
+        form: { name: 'Suspension' },
+        route: { name: 'Oral' },
+        ingredients: [{ name: 'Amoxicillin', strength: { value: 25, units: 'mg' } }],
+        dosage_units: 'mL',
+        strength_per: 'mL',
+      }])
     })
 
     itParallel('responds 400 without a medicinal product', async () => {

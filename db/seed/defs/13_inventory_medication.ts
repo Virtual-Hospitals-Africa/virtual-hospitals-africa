@@ -8,4 +8,5 @@ export default define([
   'medication_dose_ingredients',
   'medication_dose_ingredient_strengths',
   'medication_availabilities',
+  'medication_ingredients',
 ], addMedicationSeedDataFromJSON)

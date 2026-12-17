@@ -2624,6 +2624,8 @@ export type RenderedSnomedConcept = {
 }
 
 export type MedicinalProductOptionIngredient = RenderedSnomedConcept & {
+  // The substance the strength is of, as "Clavulanic acid" for "Clavulanate potassium"
+  strength_of: string
   strength: { value: number; units: string }
 }
 
@@ -2638,6 +2640,8 @@ export type MedicinalProductOption = {
   ingredients: MedicinalProductOptionIngredient[]
   // What a single dose is counted in, e.g. "tablet" or "mL"
   dosage_units: string | null
+  // What the ingredients' strengths are per ("mL", "24 h"), or null when per unit of presentation (a tablet)
+  strength_per: string | null
   per_time?: ExactTimeSpecification | null
 }
 

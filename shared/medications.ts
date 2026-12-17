@@ -51,6 +51,33 @@ export function activeIngredientsDisplay(medicinal_product_name: string): string
     .replaceAll(', ', ' + ')
 }
 
+// Units a dose is measured out in, any amount of them, rather than counted in (tablets, capsules, puffs)
+const MEASURED_DOSAGE_UNITS = new Set(['ml', 'l', 'µl', 'ul', 'g', 'mg', 'mcg', 'µg', 'ng', 'iu', 'unit', 'units', 'mu'])
+
+export function isMeasuredDosage(dosage_units: string): boolean {
+  return MEASURED_DOSAGE_UNITS.has(dosage_units.trim().toLowerCase())
+}
+
+// "Clavulanic acid" -> "clavulanic acid", leaving an acronym ("DNA") as it is
+function lowerFirst(name: string): string {
+  return /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name
+}
+
+/*
+  Each ingredient with its strength, and what that strength is per when it is not per unit of presentation:
+    "Amoxicillin 500 mg", "Amoxicillin 25 mg/mL",
+    "Amoxicillin 400 mg + clavulanic acid 57 mg per mL"
+*/
+export function ingredientStrengthsDisplay(
+  ingredients: { name: string; strength: MedicationMeasurement }[],
+  // "mL", "24 h", or null for a strength per tablet, capsule...
+  per: string | null,
+): string {
+  const each = ingredients.map(({ name, strength }) => `${lowerFirst(name)} ${measurementDisplay(strength, ' ')}`)
+  const display = each.length > 1 ? compact([each.join(' + '), per && `per ${per}`]).join(' ') : compact([each[0], per]).join('/')
+  return display[0].toUpperCase() + display.slice(1)
+}
+
 // "Product containing only amoxicillin in oral dose form" -> "oral"
 function doseFormDisplay(medicinal_product_form_name: string): string | null {
   return medicinal_product_form_name.match(/ in (.*) dose form$/i)?.[1].toLowerCase() ?? null

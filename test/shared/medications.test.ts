@@ -4,7 +4,7 @@ import { assertThrows } from 'std/assert/assert_throws.ts'
 import { parseExpressionExpectingAtom, sExpressionZodValidator } from '../../shared/s_expression.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { Lang, taking_medication } from '../../shared/s_expression_schemas.ts'
-import { activeIngredientsDisplay, medicationDisplay } from '../../shared/medications.ts'
+import { activeIngredientsDisplay, isMeasuredDosage, medicationDisplay } from '../../shared/medications.ts'
 
 const CETIRIZINE = '(snomed_concept "Product containing only cetirizine" "medicinal product")'
 
@@ -127,6 +127,16 @@ describe('(taking_medication ...)', () => {
 })
 
 describe('shared/medications.ts', () => {
+  describe('isMeasuredDosage', () => {
+    it('is measured in mL, g, mg, IU, whatever the case', () => {
+      for (const units of ['mL', 'ml', ' g ', 'mg', 'IU']) assertEquals(isMeasuredDosage(units), true, units)
+    })
+
+    it('is counted in tablets, capsules, puffs and doses', () => {
+      for (const units of ['tablet', 'capsule', 'actuation', 'dose', 'patch']) assertEquals(isMeasuredDosage(units), false, units)
+    })
+  })
+
   describe('activeIngredientsDisplay', () => {
     it('names the active ingredients of a medicinal product or medicinal product form', () => {
       assertEquals(activeIngredientsDisplay('Product containing only amoxicillin and clavulanic acid'), 'amoxicillin + clavulanic acid')

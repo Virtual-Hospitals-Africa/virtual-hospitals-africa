@@ -4,7 +4,7 @@ import type { MedicinalProductOption } from '../../types.ts'
 import type { Lang } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { parseExpressionExpectingAtom } from '../../shared/s_expression.ts'
-import { enteredSchedule, medicationChoices, mostSpecificMedication, withImplied } from '../../shared/medication_options.ts'
+import { enteredSchedule, medicationChoices, mostSpecificMedication, strengthDisplay, withImplied } from '../../shared/medication_options.ts'
 
 const TABLET = { name: 'Tablet', category: 'basic dose form' as const }
 const CAPSULE = { name: 'Capsule', category: 'basic dose form' as const }
@@ -28,8 +28,15 @@ function option(
     medicinal_product_form: { snomed_concept_id: '3', name: medicinal_product_form, category: 'medicinal product form' },
     form,
     route,
-    ingredients: [{ snomed_concept_id: '2', name: 'amoxicillin', category: 'substance', strength: { value: strength, units: 'mg' } }],
+    ingredients: [{
+      snomed_concept_id: '2',
+      name: 'Amoxicillin',
+      category: 'substance',
+      strength_of: 'Amoxicillin',
+      strength: { value: strength, units: 'mg' },
+    }],
     dosage_units,
+    strength_per: null,
   }
 }
 
@@ -113,6 +120,16 @@ describe('shared/medication_options.ts', () => {
       assertEquals(choices.dosage_units, 'vial')
     })
 
+    it('narrows the strengths to those of the chosen route', () => {
+      const parenteral = medicationChoices(SEVERAL_FORMS, { ...NOTHING_CHOSEN, route: 'Parenteral' })
+      assertEquals(parenteral.strength, [{ value: 250, units: 'mg' }], 'Amoxicillin is only injected at 250mg, so the strength is implied')
+      assertEquals(parenteral.dosage_units, 'vial')
+
+      const oral = medicationChoices(SEVERAL_FORMS, { ...NOTHING_CHOSEN, route: 'Oral' })
+      assertEquals(oral.strengths.map(([strength]) => strength.value), [500, 875, 250])
+      assertEquals(oral.strength, null)
+    })
+
     it('ignores a chosen strength the chosen form does not come in', () => {
       const choices = medicationChoices(SEVERAL_FORMS, { form: 'Tablet', strength: '250mg', route: null })
       assertEquals(choices.strength, null)
@@ -128,6 +145,35 @@ describe('shared/medication_options.ts', () => {
         route: null,
         dosage_units: null,
       })
+    })
+  })
+
+  describe('strengthDisplay', () => {
+    const SUSPENSION = { name: 'Suspension', category: 'basic dose form' as const }
+    const AMOXICLAV_SUSPENSION: MedicinalProductOption = {
+      ...option(SUSPENSION, ORAL, 120, 'mL'),
+      ingredients: [
+        { snomed_concept_id: '2', name: 'Amoxicillin', category: 'substance', strength_of: 'Amoxicillin', strength: { value: 120, units: 'mg' } },
+        {
+          snomed_concept_id: '4',
+          name: 'Clavulanate potassium',
+          category: 'substance',
+          strength_of: 'Clavulanic acid',
+          strength: { value: 8.58, units: 'mg' },
+        },
+      ],
+      strength_per: 'mL',
+    }
+
+    it('names each substance a strength is of with that strength, and what the strengths are per', () => {
+      assertEquals(
+        strengthDisplay([AMOXICLAV_SUSPENSION], [{ value: 120, units: 'mg' }, { value: 8.58, units: 'mg' }]),
+        'Amoxicillin 120 mg + clavulanic acid 8.58 mg per mL',
+      )
+    })
+
+    it('gives a single ingredient per unit of presentation without a denominator', () => {
+      assertEquals(strengthDisplay(SEVERAL_FORMS, [{ value: 875, units: 'mg' }]), 'Amoxicillin 875 mg')
     })
   })
 

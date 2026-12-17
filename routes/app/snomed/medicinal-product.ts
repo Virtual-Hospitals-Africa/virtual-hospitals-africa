@@ -11,7 +11,7 @@ export type MedicationSearchOption = {
   id: string
   // "Cetirizine", or the brand's trade name
   name: string
-  // For a brand, the medicinal product it is ("Cetirizine")
+  // For a brand, the medicinal product it is, with its strength, and its form ("Cetirizine 10 mg tablet")
   description: string | null
   // The medicinal product, even for a brand
   snomed_concept: RenderedSnomedConcept
@@ -26,7 +26,7 @@ function searchOptions(result: MedicinalProductSearchResult): MedicationSearchOp
     ...result.brands.map((brand) => ({
       id: brand.medication_id,
       name: brand.name,
-      description: result.display,
+      description: brand.detail,
       snomed_concept,
       medication_id: brand.medication_id,
       brand_name: brand.name,

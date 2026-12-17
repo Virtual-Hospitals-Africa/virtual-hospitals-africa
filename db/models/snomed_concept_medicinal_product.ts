@@ -5,7 +5,11 @@ import { base } from './_base.ts'
 import { asText, isSimilarWord, jsonArrayFrom, wordSimilarity } from '../helpers.ts'
 import { SERVER_COUNTRY } from './countries.ts'
 import { assertOr400 } from '../../util/assertOr.ts'
-import { HAS_ACTIVE_INGREDIENT } from '../../shared/snomed_concepts.ts'
+import { HAS_ACTIVE_INGREDIENT, HAS_BASIC_DOSE_FORM, HAS_MANUFACTURED_DOSE_FORM } from '../../shared/snomed_concepts.ts'
+import { unitDisplay } from './snomed_concept_medicinal_product_options.ts'
+import { ingredientStrengthsDisplay } from '../../shared/medications.ts'
+import sortBy from '../../util/sortBy.ts'
+import { uniqBy } from '../../util/uniqBy.ts'
 
 type SearchTerms = {
   search?: string
@@ -26,6 +30,8 @@ export type MedicinalProductSearchResult = {
   brands: {
     medication_id: string
     name: string
+    // What it is, with each ingredient's strength, and its form, as in "Amoxicillin 50 mg + clavulanic acid 12.5 mg per mL suspension"
+    detail: string
   }[]
 }
 
@@ -41,7 +47,7 @@ export type MedicinalProductSearchResult = {
   Its brands[] are then:
     - all of its brands, when the medicine itself matched
     - only the brands that matched, when the medicine did not (the search was only for a brand)
-  A trade name registered in several forms is listed once.
+  A trade name is listed once for each form and strength it is registered in.
 
   Unless all_countries is set, only brands with a medication_availabilities row in SERVER_COUNTRY
   count, both for matching a product by its trade name and for listing its brands[].
@@ -120,8 +126,47 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, { search, all_countries }: Search
           .whereRef('medications.snomed_concept_id', '=', 'generic.id')
           .where(brandIsAvailable)
           .where((eb_brand) => eb_brand.or([ingredient_matched, tradeNameMatches(eb_brand)]))
-          .distinctOn('medications.trade_name')
-          .select(['medications.id as medication_id', 'medications.trade_name as name'])
+          .select((eb_brand) => [
+            'medications.id as medication_id',
+            'medications.trade_name as name',
+            'medications.form',
+            jsonArrayFrom(
+              eb_brand.selectFrom('medication_ingredients')
+                .innerJoin('snomed_inferred_canonical_name_and_category as basis', 'basis.id', 'medication_ingredients.basis_of_strength_substance_id')
+                .leftJoin('snomed_inferred_canonical_name_and_category as numerator_unit', 'numerator_unit.id', 'medication_ingredients.numerator_unit_id')
+                .leftJoin(
+                  'snomed_inferred_canonical_name_and_category as denominator_unit',
+                  'denominator_unit.id',
+                  'medication_ingredients.denominator_unit_id',
+                )
+                .whereRef('medication_ingredients.medication_id', '=', 'medications.id')
+                .select([
+                  'basis.name as substance',
+                  'medication_ingredients.numerator_value',
+                  'numerator_unit.name as numerator_unit',
+                  'medication_ingredients.denominator_value',
+                  'denominator_unit.name as denominator_unit',
+                ])
+                .orderBy('basis.name'),
+            ).as('strengths'),
+            eb_brand('medications.clinical_drug_id', 'is not', null).as('clinical_drug_known'),
+            // The basic dose form of the clinical drug it is
+            eb_brand.selectFrom('snomed_relationship as manufactured_dose_form')
+              .innerJoin(
+                'snomed_relationship as basic_dose_form',
+                (join) =>
+                  join.onRef('basic_dose_form.source_id', '=', 'manufactured_dose_form.destination_id')
+                    .on('basic_dose_form.type_id', '=', HAS_BASIC_DOSE_FORM.id)
+                    .on('basic_dose_form.active', '=', true),
+              )
+              .innerJoin('snomed_inferred_canonical_name_and_category as form', 'form.id', 'basic_dose_form.destination_id')
+              .whereRef('manufactured_dose_form.source_id', '=', 'medications.clinical_drug_id')
+              .where('manufactured_dose_form.type_id', '=', HAS_MANUFACTURED_DOSE_FORM.id)
+              .where('manufactured_dose_form.active', '=', true)
+              .select('form.name')
+              .limit(1)
+              .as('basic_dose_form'),
+          ])
           .orderBy('medications.trade_name')
           .orderBy('medications.id'),
       ).as('brands'),
@@ -135,8 +180,51 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, { search, all_countries }: Search
 
 type SearchRow = Awaited<ReturnType<ReturnType<typeof baseQuery>['executeTakeFirstOrThrow']>>
 
-function formatResult(row: SearchRow): MedicinalProductSearchResult {
-  return row
+type BrandRow = SearchRow['brands'][number]
+
+// Units a strength is per, rather than per unit of presentation ("Tablet")
+const MEASURES = new Set(['milliliter', 'gram', 'milligram', 'liter'])
+
+/*
+  What a brand's registration is, telling them apart: "Amlodipine 5 mg tablet",
+  "Amoxicillin 25 mg/mL suspension", "Amoxicillin 875 mg + clavulanic acid 125 mg tablet",
+  "Amoxicillin 400 mg + clavulanic acid 57 mg per mL suspension". Without a strength for every
+  ingredient, just the medicinal product and form ("Amoxicillin + clavulanic acid suspension").
+  The form is the clinical drug's when it is known, otherwise the form the brand is registered in.
+*/
+function brandDetail(display: string, { form, strengths, basic_dose_form }: BrandRow): string {
+  const stated = strengths.flatMap(({ substance, numerator_value, numerator_unit, denominator_value, denominator_unit }) =>
+    numerator_value != null && numerator_unit && denominator_value != null && denominator_unit
+      ? [{
+        name: substance,
+        strength: { value: Number(numerator_value), units: unitDisplay(numerator_unit) },
+        denominator_value: Number(denominator_value),
+        denominator_unit,
+      }]
+      : []
+  )
+  const [first] = stated
+  const per = first && (MEASURES.has(first.denominator_unit.toLowerCase()) || first.denominator_value !== 1)
+    ? `${first.denominator_value === 1 ? '' : `${first.denominator_value} `}${unitDisplay(first.denominator_unit)}`
+    : null
+  const strength = first && stated.length === strengths.length ? ingredientStrengthsDisplay(stated, per) : display
+  return `${strength} ${(basic_dose_form ?? form).toLowerCase()}`
+}
+
+/*
+  A brand is listed once for each form and strength it is registered in. Of its registrations
+  alike in those, the one known most precisely is the one listed.
+*/
+function formatResult({ brands, ...row }: SearchRow): MedicinalProductSearchResult {
+  const precision = ({ clinical_drug_known }: BrandRow) => clinical_drug_known ? 0 : 1
+  const described = sortBy(brands, precision).map((brand) => ({ ...brand, detail: brandDetail(row.display, brand) }))
+  return {
+    ...row,
+    brands: sortBy(
+      uniqBy(described, ({ name, detail }) => `${name}|${detail}`),
+      ({ name, detail }) => `${name}|${detail}`,
+    ).map(({ medication_id, name, detail }) => ({ medication_id, name, detail })),
+  }
 }
 
 export const snomed_concept_medicinal_product = base({
