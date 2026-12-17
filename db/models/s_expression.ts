@@ -16,7 +16,6 @@ import {
   OBSOLETE,
   QUALIFIER_VALUE,
   RELATIONSHIP,
-  RESOLVED,
   SELF_REPORTED_QUALIFIER,
   STATUS_ATTRIBUTE,
 } from '../../shared/snomed_concepts.ts'
@@ -24,6 +23,7 @@ import isKeyOf from '../../util/isKeyOf.ts'
 import isObjectLike from '../../util/isObjectLike.ts'
 import { CONDITION_DIAGNOSIS_CERTAINTIES, diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import { humanReadableJson } from '../../util/humanReadableJson.ts'
+import { resolutionsOf } from './record_resolutions.ts'
 
 type PatientIdentifiers = {
   patient_id: string | IdSelection
@@ -220,8 +220,8 @@ function baseQuery(
     )
     /*
       As patient_record_satisfying_due_tos reads tags: a record still-validly marked OBSOLETE (a No
-      since contradicted) counts for no history; one marked RESOLVED (a Yes since resolved) still
-      counts for its history, but is no longer active.
+      since contradicted) counts for no history; a resolved one (see record_resolutions) still counts
+      for its history, but is no longer active.
     */
     .where((eb) =>
       eb.not(
@@ -230,11 +230,12 @@ function baseQuery(
             .innerJoin('patient_records as marker_records', 'marker_records.id', 'patient_evaluations.id')
             .innerJoin('patient_records_still_valid as marker_still_valid', 'marker_still_valid.id', 'patient_evaluations.id')
             .where('patient_evaluations.evaluates_record_id', '=', eb.ref('patient_records_aggregated.id'))
-            .where('marker_records.specific_snomed_concept_id', 'in', history === 'active' ? [RESOLVED.id, OBSOLETE.id] : [OBSOLETE.id])
+            .where('marker_records.specific_snomed_concept_id', '=', OBSOLETE.id)
             .select('patient_evaluations.id'),
         ),
       )
     )
+    .$if(history === 'active', (qb) => qb.where((eb) => eb.not(eb.exists(resolutionsOf(trx, eb.ref('patient_records_aggregated.id'))))))
     .select('patient_records_aggregated.id')
 
   /*
@@ -597,7 +598,7 @@ function condition(
   const existence: Existence = node.negative ? 'No' : 'Yes'
 
   /*
-    Only an explicit answer resolves a Yes (RESOLVED, see patient_findings.recordResolved), so a No can stand
+    Only an explicit answer resolves a Yes (see record_resolutions), so a No can stand
     beside a Yes still active. While one is, the condition is active: no No denies it.
   */
   const still_active = node.negative && node.history === 'active'
