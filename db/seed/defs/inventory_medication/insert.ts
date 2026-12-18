@@ -13,6 +13,7 @@ export async function insertMedications(
   const insert_medication_dose_ingredients: InsertRows<'medication_dose_ingredients'> = []
   const insert_medication_dose_ingredient_strengths: InsertRows<'medication_dose_ingredient_strengths'> = []
   const insert_medication_availabilities: InsertRows<'medication_availabilities'> = []
+  const insert_medication_ingredients: InsertRows<'medication_ingredients'> = []
 
   for (const medication of medications_with_medicinal_products) {
     const medication_id = generateUUID()
@@ -25,6 +26,7 @@ export async function insertMedications(
       form: medication.form,
       routes: medication.routes,
       snomed_concept_id: medication.snomed_concept_id,
+      clinical_drug_id: medication.clinical_drug_id,
     })
 
     for (const dose of medication.doses) {
@@ -56,6 +58,10 @@ export async function insertMedications(
     }
 
     insert_medication_availabilities.push({ medication_id, country: medication.country, registration_number: medication.registration_no })
+
+    for (const { substance_id, basis_of_strength_substance_id, strength } of medication.ingredients) {
+      insert_medication_ingredients.push({ medication_id, substance_id, basis_of_strength_substance_id, ...strength })
+    }
   }
 
   await insertChunks(trx, 'consumables', insert_consumables)
@@ -64,4 +70,5 @@ export async function insertMedications(
   await insertChunks(trx, 'medication_dose_ingredients', insert_medication_dose_ingredients)
   await insertChunks(trx, 'medication_dose_ingredient_strengths', insert_medication_dose_ingredient_strengths)
   await insertChunks(trx, 'medication_availabilities', insert_medication_availabilities)
+  await insertChunks(trx, 'medication_ingredients', insert_medication_ingredients)
 }

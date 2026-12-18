@@ -825,6 +825,19 @@ export interface MedicationDoses {
   value: Numeric
 }
 
+export interface MedicationIngredients {
+  basis_of_strength_substance_id: Int8
+  created_at: Generated<Timestamp>
+  denominator_unit_id: Int8 | null
+  denominator_value: Numeric | null
+  id: Generated<string>
+  medication_id: string
+  numerator_unit_id: Int8 | null
+  numerator_value: Numeric | null
+  substance_id: Int8
+  updated_at: Generated<Timestamp>
+}
+
 export interface MedicationRecalls {
   created_at: Generated<Timestamp>
   id: Generated<string>
@@ -836,6 +849,7 @@ export interface MedicationRecalls {
 
 export interface Medications {
   applicant_name: string
+  clinical_drug_id: Int8 | null
   created_at: Generated<Timestamp>
   form: string
   form_route: Generated<string>
@@ -2017,6 +2031,7 @@ export interface DB {
   medication_dose_ingredient_strengths: MedicationDoseIngredientStrengths
   medication_dose_ingredients: MedicationDoseIngredients
   medication_doses: MedicationDoses
+  medication_ingredients: MedicationIngredients
   medication_recalls: MedicationRecalls
   medications: Medications
   message_draft_concerning: MessageDraftConcerning

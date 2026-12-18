@@ -1,37 +1,13 @@
 import { sql } from 'kysely'
-import { SnomedConcept, TrxOrDb } from '../../../../types.ts'
+import { TrxOrDb } from '../../../../types.ts'
 import { pMap } from '../../../../util/inParallel.ts'
 import { asText } from '../../../helpers.ts'
-import {
-  administration_methods_to_routes,
-  AdministrationMethod,
-  ParsedMedication,
-  ParsedMedicationWhoseIngredientsAreSnomedConcepts,
-  ParsedMedicationWithSnomedConceptMedicinalProduct,
-} from './shared.ts'
+import { ParsedMedication, ParsedMedicationWhoseIngredientsAreSnomedConcepts, ParsedMedicationWithSnomedConceptMedicinalProduct } from './shared.ts'
 import { assert } from 'std/assert/assert.ts'
 import { humanReadableJson } from '../../../../util/humanReadableJson.ts'
-import {
-  GRAM,
-  HAS_ACTIVE_INGREDIENT,
-  HAS_CONCENTRATION_STRENGTH_DENOMINATOR_UNIT,
-  HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE,
-  HAS_CONCENTRATION_STRENGTH_NUMERATOR_UNIT,
-  HAS_CONCENTRATION_STRENGTH_NUMERATOR_VALUE,
-  HAS_MANUFACTURED_DOSE_FORM,
-  HAS_PRECISE_ACTIVE_INGREDIENT,
-  INTERNATIONAL_UNIT,
-  IS_A,
-  IS_MODIFICATION_OF,
-  LITER,
-  MICROGRAM,
-  MILLIGRAM,
-  MILLILITER,
-} from '../../../../shared/snomed_concepts.ts'
-import { jsonObjectFrom } from '../../../helpers.ts'
-import { rendered_snomed_concepts } from '../../../models/rendered_snomed_concepts.ts'
-import matching from '../../../../util/matching.ts'
-import { SnomedCategory } from '../../../../db.d.ts'
+import { HAS_ACTIVE_INGREDIENT, IS_A, IS_MODIFICATION_OF } from '../../../../shared/snomed_concepts.ts'
+import { loadClinicalDrugIndex, matchClinicalDrugs } from './clinical_drugs.ts'
+import sortBy from '../../../../util/sortBy.ts'
 
 export async function lookupDrugIngredientSnomedConceptIds(
   trx: TrxOrDb,
@@ -116,110 +92,30 @@ export async function lookupDrugIngredientSnomedConceptIds(
   return result
 }
 
-// Maps medication unit abbreviations to SNOMED concept IDs for units of measure
-const TO_SNOMED_UNIT_CONCEPT_IDS: Record<string, SnomedConcept> = {
-  'MG': MILLIGRAM,
-  'G': GRAM,
-  'ML': MILLILITER,
-  'L': LITER,
-  'MCG': MICROGRAM,
-  'UG': MICROGRAM,
-  'IU': INTERNATIONAL_UNIT,
+// The medicinal product named for exactly the clinical drug's active ingredients, as in "Product containing only amoxicillin"
+function medicinalProductOf(trx: TrxOrDb, clinical_drug_id: string) {
+  return trx
+    .selectFrom('snomed_concept_active_descendants_realized as descendants')
+    .innerJoin('snomed_inferred_canonical_name_and_category as medicinal_product', 'medicinal_product.id', 'descendants.ancestor_id')
+    .where('descendants.descendant_id', '=', clinical_drug_id)
+    .where('medicinal_product.category', '=', 'medicinal product')
+    .where('medicinal_product.name', 'like', 'Product containing only %')
+    .select((eb) => asText(eb, 'medicinal_product.id').as('id'))
+    .orderBy('medicinal_product.name')
+    .executeTakeFirst()
 }
 
-// deno-lint-ignore require-await
-async function attemptToFindPreciseMedication(
-  trx: TrxOrDb,
-  medication: ParsedMedicationWhoseIngredientsAreSnomedConcepts,
-) {
-  if (medication.doses.length !== 1) return
-  const [dose] = medication.doses
-  if (dose.ingredients.length !== 1) return
-  const [ingredient] = dose.ingredients
-  if (!ingredient.strength) return
-  const description_is_units = !!dose.units && new Set(['MG', 'G', 'ML', 'L', 'MCG', 'UG', 'IU']).has(dose.units)
-  if (!description_is_units) return
-
-  const denominator_unit_concept = TO_SNOMED_UNIT_CONCEPT_IDS[dose.units!]
-  const numerator_unit_concept = TO_SNOMED_UNIT_CONCEPT_IDS[ingredient.strength.units]
-  if (!denominator_unit_concept || !numerator_unit_concept) return
-
-  const numerator_value = parseFloat(ingredient.strength.value)
-  const denominator_value = parseFloat(dose.value)
-  if (isNaN(numerator_value) || isNaN(denominator_value)) return
-
-  const ingredient_snomed_concept_id = ingredient.snomed_concept_id
-
-  const qb = trx
-    .selectFrom('snomed_inferred_canonical_name_and_category as precise_medication')
-    // HAS_PRECISE_ACTIVE_INGREDIENT → ingredient concept (or its modification)
-    .innerJoin('snomed_relationship as pai', (join) =>
-      join
-        .onRef('pai.source_id', '=', 'precise_medication.id')
-        .on('pai.type_id', '=', HAS_PRECISE_ACTIVE_INGREDIENT.id)
-        .on((eb) =>
-          eb.or([
-            eb('pai.destination_id', '=', ingredient_snomed_concept_id),
-            eb(
-              'pai.destination_id',
-              'in',
-              eb.selectFrom('snomed_relationship as modification')
-                .where('modification.type_id', '=', IS_MODIFICATION_OF.id)
-                .select('modification.destination_id')
-                .where('modification.source_id', '=', ingredient_snomed_concept_id),
-            ),
-          ])
-        ))
-    // Has concentration strength numerator value
-    .innerJoin('snomed_relationship_concrete_values as nv', (join) =>
-      join
-        .onRef('nv.source_id', '=', 'precise_medication.id')
-        .on('nv.type_id', '=', HAS_CONCENTRATION_STRENGTH_NUMERATOR_VALUE.id)
-        .on('nv.value', '=', `#${numerator_value}`)
-        .on('nv.active', '=', true))
-    // Has concentration strength numerator unit
-    .innerJoin('snomed_relationship as nu', (join) =>
-      join
-        .onRef('nu.source_id', '=', 'precise_medication.id')
-        .on('nu.type_id', '=', HAS_CONCENTRATION_STRENGTH_NUMERATOR_UNIT.id)
-        .on('nu.destination_id', '=', numerator_unit_concept.id)
-        .on('nu.active', '=', true))
-    // Has concentration strength denominator value
-    .innerJoin('snomed_relationship_concrete_values as dv', (join) =>
-      join
-        .onRef('dv.source_id', '=', 'precise_medication.id')
-        .on('dv.type_id', '=', HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE.id)
-        .on('dv.value', '=', `#${denominator_value}`)
-        .on('dv.active', '=', true))
-    // Has concentration strength denominator unit
-    .innerJoin('snomed_relationship as du', (join) =>
-      join
-        .onRef('du.source_id', '=', 'precise_medication.id')
-        .on('du.type_id', '=', HAS_CONCENTRATION_STRENGTH_DENOMINATOR_UNIT.id)
-        .on('du.destination_id', '=', denominator_unit_concept.id)
-        .on('du.active', '=', true))
-    .select((eb) => [
-      asText(eb, 'precise_medication.id').as('id'),
-      'precise_medication.name',
-      jsonObjectFrom(
-        rendered_snomed_concepts.baseQuery(trx, {})
-          .innerJoin('snomed_relationship as manufactured_dose_form', (join) =>
-            join
-              .onRef('manufactured_dose_form.source_id', '=', eb.ref('precise_medication.id'))
-              .on('manufactured_dose_form.type_id', '=', HAS_MANUFACTURED_DOSE_FORM.id)
-              .on('manufactured_dose_form.active', '=', true)
-              .onRef('manufactured_dose_form.destination_id', '=', 'snomed_concept.id')),
-      ).as('manufactured_dose_form'),
-    ])
-    .where('precise_medication.category', '=', 'clinical drug')
-
-  return qb.executeTakeFirst()
-}
-
+/*
+  Each medication is recorded as the medicinal product of its active ingredients, which is what a
+  patient may be searched for as taking, and as the clinical drug it is when that can be told
+  precisely, see ./clinical_drugs.ts
+*/
 export async function lookupMedicationSnomedConceptIds(
   trx: TrxOrDb,
   medications: ParsedMedicationWhoseIngredientsAreSnomedConcepts[],
 ) {
+  console.log('  Indexing SNOMED clinical drugs...')
+  const clinical_drug_index = await loadClinicalDrugIndex(trx)
   console.log(`  Looking up SNOMED products for ${medications.length} medications via HAS_ACTIVE_INGREDIENT relationships...`)
 
   // Cache promises by ingredient combination string so identical queries are only fired once
@@ -233,10 +129,7 @@ export async function lookupMedicationSnomedConceptIds(
       console.log(`  SNOMED lookup ${i}/${total}`)
     }
 
-    const precise_medication = await attemptToFindPreciseMedication(trx, medication)
-    if (precise_medication) {
-      return { type: 'precise', medication, precise_medication } as const
-    }
+    const clinical_drug_match = matchClinicalDrugs(clinical_drug_index, medication)
 
     const ingredient_concept_ids = new Set<string>()
     for (const dose of medication.doses) {
@@ -291,50 +184,72 @@ export async function lookupMedicationSnomedConceptIds(
       ingredient_combination_queries.set(ingredient_combination, qb.executeTakeFirst())
     }
 
-    const medicinal_product = await ingredient_combination_queries.get(ingredient_combination)!
-    return { type: 'ingredient', medication, medicinal_product } as const
+    const by_ingredients = await ingredient_combination_queries.get(ingredient_combination)!
+    // Some ingredients are only found to be one of the medicinal product's through the clinical drug they matched
+    const [clinical_drug_id] = clinical_drug_match.clinical_drug_ids
+    const medicinal_product = by_ingredients ?? (clinical_drug_id ? await medicinalProductOf(trx, clinical_drug_id) : undefined)
+    return { medication, medicinal_product, clinical_drug_match }
   })
 
   const medications_with_medicinal_products: ParsedMedicationWithSnomedConceptMedicinalProduct[] = []
   const failures: ParsedMedicationWhoseIngredientsAreSnomedConcepts[] = []
+  const clinical_drug_misses: ClinicalDrugMiss[] = []
+  const clinical_drug_names = new Map(clinical_drug_index.clinical_drugs.map(({ id, name }) => [id, name]))
 
-  for (const result of results) {
-    if (result.type === 'precise') {
-      const { medication, precise_medication } = result
-      let { form, routes } = medication
-      if (precise_medication.manufactured_dose_form) {
-        const basic_dose_form = precise_medication.manufactured_dose_form.relationships.find(matching({ type_name: 'Has basic dose form' }))
-        if (basic_dose_form) {
-          form = basic_dose_form.destination_name.toUpperCase()
-        }
-        const administration_method = precise_medication.manufactured_dose_form.relationships.find(matching({
-          destination_category: 'administration method' as SnomedCategory,
-        }))
-        if (administration_method) {
-          routes = administration_methods_to_routes[administration_method.destination_name as unknown as AdministrationMethod]
-        }
-      }
-      medications_with_medicinal_products.push({
-        ...medication,
-        form,
-        routes,
-        snomed_concept_id: precise_medication.id,
+  for (const { medication, medicinal_product, clinical_drug_match } of results) {
+    if (!medicinal_product) {
+      failures.push(medication)
+      continue
+    }
+    const { clinical_drug_ids, unmatched_because, ingredients } = clinical_drug_match
+    medications_with_medicinal_products.push({
+      ...medication,
+      snomed_concept_id: medicinal_product.id,
+      clinical_drug_id: unmatched_because ? null : clinical_drug_ids[0],
+      ingredients,
+    })
+    if (unmatched_because) {
+      clinical_drug_misses.push({
+        medication,
+        unmatched_because,
+        candidates: clinical_drug_ids.map((id) => clinical_drug_names.get(id) ?? id),
       })
-    } else {
-      const { medication, medicinal_product } = result
-      if (medicinal_product) {
-        medications_with_medicinal_products.push({
-          ...medication,
-          snomed_concept_id: medicinal_product.id,
-        })
-      } else {
-        failures.push(medication)
-      }
     }
   }
 
+  const precisely = medications_with_medicinal_products.filter(({ clinical_drug_id }) => clinical_drug_id).length
   console.log(`  Medication SNOMED lookups: ${medications_with_medicinal_products.length}/${medications.length} matched, ${failures.length} failures`)
-  return { medications_with_medicinal_products, failures }
+  console.log(`  Clinical drugs: ${precisely} known precisely, ${clinical_drug_misses.length} not`)
+  return { medications_with_medicinal_products, failures, clinical_drug_misses }
+}
+
+type ClinicalDrugMiss = {
+  medication: ParsedMedicationWhoseIngredientsAreSnomedConcepts
+  unmatched_because: string
+  // The clinical drugs it could be, when several fit
+  candidates: string[]
+}
+
+// One line per medication not known to be precisely one clinical drug, to see what is to be done about them
+function clinicalDrugMissesTsv(misses: ClinicalDrugMiss[]): string {
+  const cell = (value: string) => value.replace(/\s+/g, ' ').trim()
+  const header = ['country', 'registration_no', 'trade_name', 'applicant_name', 'form', 'doses', 'unmatched_because', 'candidates']
+  const rows = misses.map(({ medication, unmatched_because, candidates }) =>
+    [
+      medication.country,
+      medication.registration_no,
+      medication.trade_name,
+      medication.applicant_name,
+      medication.form,
+      medication.doses.map(({ value, units, form, ingredients }) =>
+        `${value} ${units ?? form}: ${ingredients.map(({ name, strength }) => strength ? `${name} ${strength.value} ${strength.units}` : name).join(' + ')}`
+      ).join('; '),
+      unmatched_because,
+      candidates.join(' | '),
+    ].map(cell)
+  )
+  const sorted = sortBy(rows, (row) => row.join('\t'))
+  return [header, ...sorted].map((row) => row.join('\t')).join('\n') + '\n'
 }
 
 export async function performLookups(trx: TrxOrDb, medications: ParsedMedication[], opts: { write_failure_files: boolean }) {
@@ -397,7 +312,17 @@ export async function performLookups(trx: TrxOrDb, medications: ParsedMedication
 
   // Look up SNOMED concepts for each medication as a whole product
   console.log('Looking up SNOMED concepts for medications...')
-  const { medications_with_medicinal_products, failures: medication_snomed_failures } = await lookupMedicationSnomedConceptIds(trx, valid_medications)
+  const { medications_with_medicinal_products, failures: medication_snomed_failures, clinical_drug_misses } = await lookupMedicationSnomedConceptIds(
+    trx,
+    valid_medications,
+  )
+
+  if (opts.write_failure_files) {
+    Deno.writeTextFileSync(
+      './db/resources/12_inventory_medication_clinical_drug_failed_matches.tsv',
+      clinicalDrugMissesTsv(clinical_drug_misses),
+    )
+  }
 
   if (medication_snomed_failures.length) {
     const failed_lookups_json = humanReadableJson(medication_snomed_failures)

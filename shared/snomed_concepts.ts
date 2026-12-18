@@ -576,6 +576,11 @@ export const HAS_PRECISE_ACTIVE_INGREDIENT = asConcept({
   name: 'Has precise active ingredient',
   category: 'attribute' as const,
 })
+export const HAS_BASIS_OF_STRENGTH_SUBSTANCE = asConcept({
+  id: '732943007',
+  name: 'Has basis of strength substance',
+  category: 'attribute' as const,
+})
 export const HAS_CONCENTRATION_STRENGTH_NUMERATOR_VALUE = asConcept({
   id: '1142138002',
   name: 'Has concentration strength numerator value',
