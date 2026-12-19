@@ -1,25 +1,46 @@
+# Everything needed to migrate and seed a VHA database: migrations, seed definitions, their TSV
+# dumps and source resources, and the SNOMED/ICD-10 base dump. Nothing that serves traffic.
+#
+# The default command (used by PR previews) restores the SNOMED dump into an empty database, then
+# runs migrations and loads seeds. For prod, push the image with scripts/deploy/push_migrator.sh
+# and open a shell in it on the box with scripts/deploy/migrator_shell.sh.
 FROM denoland/deno:2.8.0
 WORKDIR /app
+
+# psql loads the TSV seed dumps; pg_restore restores db/dumps/snomed, whose archive format needs
+# pg_restore 16 or later (this Debian ships 17)
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates postgresql-client && rm -rf /var/lib/apt/lists/*
 RUN touch .env
 
-# .git is excluded from the build context (see .dockerignore), so the commit
-# must be passed in explicitly, e.g. --build-arg GIT_COMMIT=$(git rev-parse HEAD)
-ARG GIT_COMMIT
-ENV GIT_COMMIT=${GIT_COMMIT}
-
+# Only the packages migrations and seeds import, at the app's versions (deno task hygiene checks they
+# match deno.json), and no node_modules. Copied in as deno.json, so every deno process here uses it.
 COPY deno.lock ./
-COPY deno.json ./
-RUN deno install --allow-scripts
+COPY migrator_deno.json ./deno.json
 
 COPY db.d.ts ./
 COPY types.ts ./
-COPY db/ ./db/
+COPY types/ ./types/
 COPY util/ ./util/
 COPY shared/ ./shared/
 COPY s_expression/ ./s_expression/
 COPY test/_helpers/organizations.ts ./test/_helpers/
 COPY external-clients/google-maps.ts ./external-clients/
 COPY backend/predefinedAvatarMediaUUID.ts ./backend/
+COPY backend/recommended_doses/shared.ts ./backend/recommended_doses/
+COPY static/images/avatars/ ./static/images/avatars/
 
-CMD ["sh", "-c", "deno task db:restore snomed && deno task db:migrate all"]
+# Migrations, seeds and their TSV dumps, the resources seeds are generated from, and the SNOMED
+# dump. Dockerfile.migrator.dockerignore leaves out the raw SNOMED release and local-only dumps.
+COPY db/ ./db/
+
+# Fetches only the packages migrations and seeds import, so nothing is downloaded at runtime.
+# Fails the build if a migration or seed imports a file that wasn't copied above, or a package
+# missing from migrator_deno.json.
+RUN deno install --entrypoint db/migrate.ts db/restore.ts db/seed/run.ts db/seed/run_one.ts db/migrations/*.ts db/seed/defs/*.ts
+
+# .git is excluded from the build context, so the commit recorded against migration runs is passed
+# in, e.g. --build-arg GIT_COMMIT=$(git rev-parse HEAD). Last, so a new commit reuses the layers above.
+ARG GIT_COMMIT
+ENV GIT_COMMIT=${GIT_COMMIT}
+
+CMD ["./db/migrator.sh"]
