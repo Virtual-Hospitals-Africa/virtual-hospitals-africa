@@ -9,6 +9,7 @@ declare -A rules=(
   [rule_no_db_imports_in_frontend]="components/ and islands/ should never import from db/:"
   [rule_no_only_in_tests]="Found .only( in test files (remove before committing):"
   [rule_imports_at_the_start]="Found import statement later in the file"
+  [rule_migrator_deno_json_matches_deno_json]="migrator_deno.json differs from deno.json (copy the entry from deno.json):"
 )
 
 rule_no_camel_case() {
@@ -90,7 +91,19 @@ rule_imports_at_the_start() {
     --glob '!repl.ts' \
     --glob '!scripts/dev-environment/generate_repl.ts' \
     --glob '!db/migrate.ts' \
-    --glob '!db/seed/run.ts'
+    --glob '!db/seed/run.ts' \
+    --glob '!db/seed/run_one.ts'
+}
+
+rule_migrator_deno_json_matches_deno_json() {
+  # The migrator image (Dockerfile.migrator) runs with migrator_deno.json, a subset of deno.json.
+  # Each import and task in it must be identical to deno.json's, so the migrator runs the app's versions.
+  ! jq -rn --slurpfile app deno.json --slurpfile migrator migrator_deno.json '
+    ["imports", "tasks"][] as $section
+    | $migrator[0][$section] | to_entries[]
+    | select(.value != $app[0][$section][.key])
+    | "\($section).\(.key): \(.value) in migrator_deno.json, \($app[0][$section][.key] // "missing") in deno.json"
+  ' | grep .
 }
 
 rule_no_only_in_tests() {
@@ -104,6 +117,13 @@ main() {
   which rg > /dev/null || {
     echo "Install ripgrep"
     echo "$ brew install ripgrep"
+    exit 1
+  }
+
+  # Ensure jq installed
+  which jq > /dev/null || {
+    echo "Install jq"
+    echo "$ brew install jq"
     exit 1
   }
 

@@ -131,17 +131,14 @@ export const migrate = {
       success: 'Ran VHA migrations',
     })
 
+    // Each seed runs in its own process and shows its own progress
     const seeds = await import('./seed/run.ts')
     if (opts.recreate === true) {
-      await spinner('Recreating seeds', seeds.recreate())
+      await seeds.recreate()
     } else if (opts.recreate) {
-      const { recreate } = opts
-      await spinner(
-        `Loading seeds, recreating ${recreate.join(', ')}`,
-        () => seeds.loadRecreating(recreate),
-      )
+      await seeds.loadRecreating(opts.recreate)
     } else {
-      await spinner('Loading seeds', seeds.load())
+      await seeds.load()
     }
   },
   create(migration_name: string) {
