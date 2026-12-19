@@ -195,14 +195,14 @@ export async function up(db: Kysely<DB>) {
 }
 
 export async function down(db: Kysely<DB>) {
-  await db.schema.dropIndex('idx_medication_ingredients_medication_id').execute()
+  await db.schema.dropIndex('idx_medication_ingredients_medication_id').ifExists().execute()
   await db.schema.dropIndex('idx_medication_availabilities_country').execute()
   await db.schema.dropIndex('idx_medication_availabilities_medication_id').execute()
   await db.schema.dropIndex('idx_medication_dose_ingredients_medication_dose_id').execute()
   await db.schema.dropIndex('idx_medication_doses_medication_id').execute()
   await db.schema.dropIndex('idx_medications_trade_name_gin').execute()
 
-  await db.schema.dropTable('medication_ingredients').execute()
+  await db.schema.dropTable('medication_ingredients').ifExists().execute()
   await db.schema.dropTable('medication_availabilities').execute()
   await db.schema.dropTable('medication_dose_ingredient_strength_equivalences').execute()
   await db.schema.dropTable('medication_dose_ingredient_strengths').execute()
