@@ -17,10 +17,11 @@ import {
   RELATIONSHIP,
   ROUTE_OF_ADMINISTRATION,
   TAKING_MEDICATION,
+  TEMPORALLY_FOLLOWS,
 } from '../../shared/snomed_concepts.ts'
 import { Lang, MedicationMeasurement } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
-import { asMedicationCategory, MedicationDisplay, medicationDisplay, MedicationScheduleRow, scheduleFromRow } from '../../shared/medications.ts'
+import { asMedicationCategory, MedicationDisplay, medicationDisplay, MedicationScheduleRow, schedulesFromRows } from '../../shared/medications.ts'
 
 /*
   A (taking_medication ...) is a finding: the patient told us they take a medication. It is a
@@ -42,8 +43,10 @@ import { asMedicationCategory, MedicationDisplay, medicationDisplay, MedicationS
     - "Duration", an attribute with a measurement (5 "day")
     - "Date treatment started", an event
 
-  A Dosage record is also a patient_medication_schedules row, which says where it comes among the
-  medication's schedules. patient_findings.insertTakingMedication and
+  Schedules are taken one after another, as with a tapering dose. Each after the first is the
+  source of a "Temporally follows" patient_record_relations row whose destination is the schedule
+  before it, and shared/medications.ts schedulesFromRows reads them back in that order.
+  patient_findings.insertTakingMedication and
   patient_findings.findAllTakingMedication are the way in and out.
 */
 
@@ -77,18 +80,34 @@ function schedulePart(trx: TrxOrDbOrQueryCreator, schedule_id: Expression<string
     .where('part_records.specific_snomed_concept_id', '=', attribute.id)
 }
 
-// The schedules of the medication record_id still on record, in order, as MedicationScheduleRows
+/*
+  Every schedule of the medication record_id as a MedicationScheduleRow, each with the schedule it
+  follows. Those no longer on record are among them, marked, as the ones after them are still
+  placed by them: schedulesFromRows puts the rows in order and leaves those out.
+*/
 export function medicationSchedules(trx: TrxOrDbOrQueryCreator, record_id: Expression<string>): RawBuilder<MedicationScheduleRow[]> {
   return jsonArrayFrom(
-    trx.selectFrom('patient_medication_schedules')
-      .innerJoin('patient_record_qualifiers as schedule_links', 'schedule_links.id', 'patient_medication_schedules.id')
-      .innerJoin('patient_records_still_valid as schedules_still_valid', 'schedules_still_valid.id', 'patient_medication_schedules.id')
-      .leftJoin('patient_measurements as dosages', 'dosages.id', 'patient_medication_schedules.id')
+    trx.selectFrom('patient_record_qualifiers as schedule_links')
+      .innerJoin('patient_records as schedule_records', 'schedule_records.id', 'schedule_links.id')
+      .leftJoin('patient_records_still_valid as schedules_still_valid', 'schedules_still_valid.id', 'schedule_links.id')
+      .leftJoin('patient_measurements as dosages', 'dosages.id', 'schedule_links.id')
       .where('schedule_links.qualifies_record_id', '=', record_id)
-      .orderBy('patient_medication_schedules.order', 'asc')
+      .where('schedule_records.specific_snomed_concept_id', '=', DOSAGE.id)
+      // Schedules that follow no other, or the same one, are in the order they were given
+      .orderBy('schedule_records.created_at', 'asc')
       .select((eb_schedule) => {
-        const schedule_id = eb_schedule.ref('patient_medication_schedules.id')
+        const schedule_id = eb_schedule.ref('schedule_links.id')
         return [
+          'schedule_links.id',
+          eb_schedule('schedules_still_valid.id', 'is not', null).as('still_valid'),
+          eb_schedule.selectFrom('patient_record_relations as follows')
+            .innerJoin('patient_records as follows_records', 'follows_records.id', 'follows.id')
+            .innerJoin('patient_records_still_valid as follows_still_valid', 'follows_still_valid.id', 'follows.id')
+            .whereRef('follows.source_id', '=', 'schedule_links.id')
+            .where('follows_records.specific_snomed_concept_id', '=', TEMPORALLY_FOLLOWS.id)
+            .select('follows.destination_id')
+            .limit(1)
+            .as('follows_id'),
           jsonBuildNullableObject(eb_schedule.ref('dosages.id'), {
             value: eb_schedule.ref('dosages.value'),
             units: eb_schedule.ref('dosages.units'),
@@ -224,7 +243,7 @@ export function asTakingMedication(row: TakingMedicationRow): Lang['taking_medic
       possible: false,
       negative: false,
     },
-    schedules: row.schedules.map(scheduleFromRow),
+    schedules: schedulesFromRows(row.schedules),
     notes: row.notes,
   }
 }
@@ -321,19 +340,20 @@ export async function insertTakingMedication(
   const attribute_links: InsertRows<'patient_record_qualifiers'> = []
   const measurement_rows: InsertRows<'patient_measurements'> = []
   const event_rows: InsertRows<'patient_events'> = []
-  const schedule_rows: InsertRows<'patient_medication_schedules'> = []
 
-  if (taken_for_record) {
+  function addRelation(relationship: { id: string }, { source_id, destination_id }: { source_id: string; destination_id: string }) {
     const relation_id = generateUUID()
     record_rows.push({
       id: relation_id,
       patient_id,
       patient_encounter_id,
       root_snomed_concept_id: RELATIONSHIP.id,
-      specific_snomed_concept_id: DUE_TO.id,
+      specific_snomed_concept_id: relationship.id,
     })
-    relation_rows.push({ id: relation_id, source_id: id, destination_id: taken_for_record.id })
+    relation_rows.push({ id: relation_id, source_id, destination_id })
   }
+
+  if (taken_for_record) addRelation(DUE_TO, { source_id: id, destination_id: taken_for_record.id })
 
   // A record qualifying the medication, or one of its schedules
   function addAttribute(
@@ -362,24 +382,23 @@ export async function insertTakingMedication(
     measurement_rows.push({ id: addAttribute(id, HAS_STRENGTH), value, units })
   }
 
-  schedules.forEach(({ dosage, frequency, duration, start }, order) => {
+  // The schedules are given in the order they are taken, so each temporally follows the one before
+  let previous_schedule_id: string | null = null
+  for (const { dosage, frequency, duration, start } of schedules) {
     // The amount taken each time is the schedule's own value, when it was given
     const schedule_id = addAttribute(id, DOSAGE)
-    schedule_rows.push({ id: schedule_id, order })
+    if (previous_schedule_id) addRelation(TEMPORALLY_FOLLOWS, { source_id: schedule_id, destination_id: previous_schedule_id })
+    previous_schedule_id = schedule_id
     if (dosage) measurement_rows.push({ id: schedule_id, ...dosage })
     if (frequency) addAttribute(schedule_id, FREQUENCY, { value: frequency })
     if (duration) measurement_rows.push({ id: addAttribute(schedule_id, DURATION), ...duration })
     if (start) event_rows.push({ id: addAttribute(schedule_id, DATE_TREATMENT_STARTED, { root: EVENT }), datetime: `${start}T00:00:00Z` })
-  })
+  }
 
   return trx
     .with('inserting_records', (qb) => qb.insertInto('patient_records').values(record_rows).returning('id'))
     .with('inserting_finding', (qb) => qb.insertInto('patient_findings').values({ id, patient_encounter_employee_id, procedure_id }))
     .with('inserting_medication', (qb) => qb.insertInto('patient_medications').values({ id, medication_id: medication.medication_id }))
-    .with(
-      'inserting_schedules',
-      (qb) => schedule_rows.length ? qb.insertInto('patient_medication_schedules').values(schedule_rows) : blankSelection(qb),
-    )
     .with('inserting_relation', (qb) => relation_rows.length ? qb.insertInto('patient_record_relations').values(relation_rows) : blankSelection(qb))
     .with('inserting_attribute_links', (qb) => attribute_links.length ? qb.insertInto('patient_record_qualifiers').values(attribute_links) : blankSelection(qb))
     .with('inserting_measurements', (qb) => measurement_rows.length ? qb.insertInto('patient_measurements').values(measurement_rows) : blankSelection(qb))

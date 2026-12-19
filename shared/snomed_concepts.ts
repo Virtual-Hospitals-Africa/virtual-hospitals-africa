@@ -796,6 +796,11 @@ export const HAS_STRENGTH = asConcept({
   name: 'Has strength',
   category: 'attribute' as const,
 })
+export const TEMPORALLY_FOLLOWS = asConcept({
+  id: '363708005',
+  name: 'Temporally follows',
+  category: 'attribute' as const,
+})
 export const DATE_TREATMENT_STARTED = asConcept({
   id: '413946009',
   name: 'Date treatment started',

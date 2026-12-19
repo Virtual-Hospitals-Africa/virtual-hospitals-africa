@@ -4,7 +4,7 @@ import { assertThrows } from 'std/assert/assert_throws.ts'
 import { parseExpressionExpectingAtom, sExpressionZodValidator } from '../../shared/s_expression.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { Lang, taking_medication } from '../../shared/s_expression_schemas.ts'
-import { activeIngredientsDisplay, ingredientStrengthsDisplay, isMeasuredDosage, medicationDisplay } from '../../shared/medications.ts'
+import { activeIngredientsDisplay, ingredientStrengthsDisplay, isMeasuredDosage, medicationDisplay, schedulesInOrder } from '../../shared/medications.ts'
 
 const CETIRIZINE = '(snomed_concept "Product containing only cetirizine" "medicinal product")'
 
@@ -127,6 +127,27 @@ describe('(taking_medication ...)', () => {
 })
 
 describe('shared/medications.ts', () => {
+  describe('schedulesInOrder', () => {
+    const ids = (rows: { id: string; follows_id: string | null }[]) => schedulesInOrder(rows).map((row) => row.id)
+
+    it('puts each schedule after the one it follows, however the rows come', () => {
+      assertEquals(ids([{ id: 'c', follows_id: 'b' }, { id: 'a', follows_id: null }, { id: 'b', follows_id: 'a' }]), ['a', 'b', 'c'])
+      assertEquals(ids([]), [])
+    })
+
+    it('keeps schedules that follow none, or the same one, in the order given, each with what follows it', () => {
+      assertEquals(
+        ids([{ id: 'a', follows_id: null }, { id: 'x', follows_id: null }, { id: 'b', follows_id: 'a' }, { id: 'b2', follows_id: 'a' }]),
+        ['a', 'b', 'b2', 'x'],
+      )
+    })
+
+    it('starts from a schedule following one that is not among them, and leaves none out when they only follow each other', () => {
+      assertEquals(ids([{ id: 'b', follows_id: 'gone' }, { id: 'c', follows_id: 'b' }]), ['b', 'c'])
+      assertEquals(ids([{ id: 'a', follows_id: 'b' }, { id: 'b', follows_id: 'a' }, { id: 'c', follows_id: null }]), ['c', 'a', 'b'])
+    })
+  })
+
   describe('isMeasuredDosage', () => {
     it('is measured in mL, g, mg, IU, whatever the case', () => {
       for (const units of ['mL', 'ml', ' g ', 'mg', 'IU']) assertEquals(isMeasuredDosage(units), true, units)

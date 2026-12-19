@@ -34,7 +34,7 @@ import {
   ROUTE_OF_ADMINISTRATION,
   TAKING_MEDICATION,
 } from './snomed_concepts.ts'
-import { asMedicationCategory, medicationDisplay, MedicationScheduleRow, scheduleFromRow } from './medications.ts'
+import { asMedicationCategory, medicationDisplay, MedicationScheduleRow, schedulesFromRows } from './medications.ts'
 import { SnomedCategory } from '../db.d.ts'
 import last from '../util/last.ts'
 import words from '../util/words.ts'
@@ -370,7 +370,7 @@ function medicationRecordDisplay(
       medication_id: null,
     },
     taken_for: null,
-    schedules: (record.medication_schedules || []).map(scheduleFromRow),
+    schedules: schedulesFromRows(record.medication_schedules || []),
     notes: null,
   }).full
 }

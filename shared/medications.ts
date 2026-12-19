@@ -18,6 +18,11 @@ export const DURATION_UNITS = ['day', 'week', 'month', 'year'] as const satisfie
 
 // One schedule of a medication as read back as JSON from its records, see db/models/patient_findings_taking_medication.ts
 export type MedicationScheduleRow = {
+  id: string
+  // The schedule this one temporally follows: the one taken before it
+  follows_id: string | null
+  // Whether the schedule is still on record. One that is not still places those that follow it
+  still_valid: boolean
   dosage: { value: string | number; units: string } | null
   frequency: { name: string; category: SnomedCategory } | null
   duration: { value: string | number; units: string } | null
@@ -27,7 +32,36 @@ export type MedicationScheduleRow = {
 
 const TIME_UNITS: readonly TimeUnit[] = ['second', 'minute', 'hour', 'day', 'week', 'month', 'year']
 
-export function scheduleFromRow({ dosage, frequency, duration, start_date }: MedicationScheduleRow): TakingMedicationSchedule {
+/*
+  The rows with each after the one it follows: a schedule that follows none (or one that is not
+  among the rows) comes first, then whatever follows it, and so on down the chain. Rows that
+  follow the same schedule, or none, keep the order they were given in, as do any left over
+  because they only follow each other.
+*/
+export function schedulesInOrder<Row extends { id: string; follows_id: string | null }>(rows: Row[]): Row[] {
+  const ids = new Set(rows.map((row) => row.id))
+  const followsOneOfThese = (row: Row) => row.follows_id !== null && ids.has(row.follows_id)
+  const in_order: Row[] = []
+  const placed = new Set<string>()
+
+  function place(row: Row) {
+    if (placed.has(row.id)) return
+    placed.add(row.id)
+    in_order.push(row)
+    rows.filter((other) => other.follows_id === row.id).forEach(place)
+  }
+
+  rows.filter((row) => !followsOneOfThese(row)).forEach(place)
+  rows.forEach(place)
+  return in_order
+}
+
+// The schedules still on record, in the order they are taken
+export function schedulesFromRows(rows: MedicationScheduleRow[]): TakingMedicationSchedule[] {
+  return schedulesInOrder(rows).filter((row) => row.still_valid).map(scheduleFromRow)
+}
+
+function scheduleFromRow({ dosage, frequency, duration, start_date }: MedicationScheduleRow): TakingMedicationSchedule {
   const duration_units = duration && TIME_UNITS.find((units) => units === duration.units)
   assert(!duration || duration_units, `A duration is in ${TIME_UNITS.join(', ')}, not ${duration?.units}`)
   return {
