@@ -53,6 +53,11 @@ jobs:
       - name: Build
         run: ${{ inputs.build }}
 
+      - name: Disk space before tests
+        run: |
+          df -h /
+          docker system df || true
+
       - name: ${{ inputs.run-step-name }}
         env:
           TEST_PARALLEL: 1
