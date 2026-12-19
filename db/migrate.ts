@@ -1,4 +1,4 @@
-import { Migration, MigrationResult, MigrationResultSet, Migrator, sql } from 'kysely'
+import { Migration, MigrationResult, MigrationResultSet, Migrator } from 'kysely'
 import db from './db.ts'
 import last from '../util/last.ts'
 import { assert } from 'std/assert/assert.ts'
@@ -6,7 +6,7 @@ import createMigration from './createMigration.ts'
 import { spinner } from '../util/spinner.ts'
 import { Maybe } from '../types.ts'
 import { exists } from '../util/exists.ts'
-import { getCurrentCommit } from './getCurrentCommit.ts'
+import { isProduction } from './onLocalhost.ts'
 
 const migrations: Record<
   string,
@@ -20,6 +20,13 @@ for (const migration_file of Deno.readDirSync('./db/migrations')) {
 }
 
 const migration_targets = Object.keys(migrations).sort()
+
+// db.d.ts is generated from a local database, so there's nothing to regenerate after migrating
+// anywhere else (the migrator image doesn't have the task)
+function suggestCodegen() {
+  if (isProduction()) return
+  console.log(`Run shell command deno task db:codegen`)
+}
 
 const migrator = new Migrator({
   db,
@@ -70,7 +77,7 @@ export const migrate = {
     await spinner('Migrating to latest', async () => {
       logMigrationResults(await migrator.migrateToLatest())
     })
-    console.log(`Run shell command deno task db:codegen`)
+    suggestCodegen()
   },
   up() {
     return spinner(
@@ -111,7 +118,7 @@ export const migrate = {
     const last_result = result?.results && last(result.results)
     const last_migration = exists(last([...migrations]))
     if (last_result?.migrationName === last_migration.name) {
-      console.log(`Run shell command deno task db:codegen`)
+      suggestCodegen()
     }
   },
   async 'redo:from'(target: string) {
@@ -124,7 +131,7 @@ export const migrate = {
     })
     logMigrationResults(results)
     await spinner('Migrating up to latest', migrator.migrateToLatest())
-    console.log(`Run shell command deno task db:codegen`)
+    suggestCodegen()
   },
   async all(opts: { recreate?: boolean | string[] } = {}) {
     await spinner('Running VHA migrations', migrate.latest, {
@@ -174,23 +181,6 @@ export async function migrateCommand(
   const command = migrate[cmd]
   assert(command, `Unknown migration command: ${cmd}`)
   logMigrationResults(await command(target!))
-
-  if (cmd !== 'create') {
-    await recordMigrationCommit()
-  }
-}
-
-// Stores the commit that last ran migrations as a database-level GUC (a
-// Postgres global variable), rather than a table, so it's readable with
-// `SHOW vha.migration_commit` / `current_setting('vha.migration_commit')`
-// without a schema migration of its own.
-async function recordMigrationCommit() {
-  const commit_sha = await getCurrentCommit()
-  const { rows } = await sql<
-    { current_database: string }
-  >`select current_database()`.execute(db)
-  const database_name = rows[0].current_database
-  await sql`alter database ${sql.id(database_name)} set vha.migration_commit = ${sql.lit(commit_sha)}`.execute(db)
 }
 
 if (import.meta.main) {

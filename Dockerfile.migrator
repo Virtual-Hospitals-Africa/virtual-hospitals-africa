@@ -12,6 +12,9 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates postgresql-client && rm -rf /var/lib/apt/lists/*
 RUN touch .env
 
+# Every shell opened in the container says which commit's migrations it runs
+RUN echo 'echo "Migrator built from commit ${GIT_COMMIT:-unknown}"' >> /root/.bashrc
+
 # Only the packages migrations and seeds import, at the app's versions (deno task hygiene checks they
 # match deno.json), and no node_modules. Copied in as deno.json, so every deno process here uses it.
 COPY deno.lock ./
@@ -38,8 +41,8 @@ COPY db/ ./db/
 # missing from migrator_deno.json.
 RUN deno install --entrypoint db/migrate.ts db/restore.ts db/seed/run.ts db/seed/run_one.ts db/migrations/*.ts db/seed/defs/*.ts
 
-# .git is excluded from the build context, so the commit recorded against migration runs is passed
-# in, e.g. --build-arg GIT_COMMIT=$(git rev-parse HEAD). Last, so a new commit reuses the layers above.
+# .git is excluded from the build context, so the commit the image is built from is passed in,
+# e.g. --build-arg GIT_COMMIT=$(git rev-parse HEAD). Last, so a new commit reuses the layers above.
 ARG GIT_COMMIT
 ENV GIT_COMMIT=${GIT_COMMIT}
 

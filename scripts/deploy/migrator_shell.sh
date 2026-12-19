@@ -86,6 +86,8 @@ exec ssh -t -i "$SSH_KEY" "ec2-user@$VHA_AWS_IP" "
   trap 'rm -f $REMOTE_ENV_FILE' EXIT
   aws ecr get-login-password --region $REGION | docker login --username AWS --password-stdin $ECR_REGISTRY >/dev/null
   docker pull $IMAGE
+  # Keep only this migrator image on the box (docker rmi leaves any image a container still uses)
+  docker images --format '{{.Repository}}:{{.Tag}}' | grep -- '-migrator\$' | grep -vxF $IMAGE | xargs -r docker rmi >/dev/null 2>&1 || true
   docker rm $CONTAINER >/dev/null 2>&1 || true
   docker create -it --rm --name $CONTAINER --memory $MEMORY_LIMIT --env-file $REMOTE_ENV_FILE $IMAGE bash >/dev/null
   rm -f $REMOTE_ENV_FILE

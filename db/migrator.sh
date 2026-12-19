@@ -4,6 +4,8 @@
 # safe to run against a populated database.
 set -euo pipefail
 
+echo "Migrator built from commit ${GIT_COMMIT:-unknown}"
+
 has_snomed=$(psql "$DATABASE_URL" -tAc "select to_regclass('public.snomed_concept') is not null")
 
 if [ "$has_snomed" = "t" ]; then
