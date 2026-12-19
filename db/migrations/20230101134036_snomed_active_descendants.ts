@@ -12,8 +12,9 @@ export async function up(db: Kysely<DB>) {
         -- Base case: the parent concept itself
         select parent_concept_id as id
     
-          union all
-    
+          -- union, not union all: a concept reachable by several paths is visited once, not once per path
+          union
+
         -- Recursive case: children whose IS-A relationship points to a current node
         select sr.source_id
           from descendant_tree dt
@@ -23,7 +24,7 @@ export async function up(db: Kysely<DB>) {
             and sc.active
             and sr.type_id = 116680003 -- "is a"
       )
-      select distinct(id) as id from descendant_tree
+      select id from descendant_tree
     $$
   `.execute(db)
 }
