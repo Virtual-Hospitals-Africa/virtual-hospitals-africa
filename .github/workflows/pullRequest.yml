@@ -30,11 +30,10 @@ jobs:
     uses: ./.github/workflows/test-with-db.yml
     with:
       setup-lfs: true
+      migrator: true
       artifact-name: test-web-logs
       build: |
         deno task compile:s_expressions
-        deno task db:restore snomed
-        deno task db:migrate all
         deno task build
         test -f _fresh/client/.vite/manifest.json
       run: |
@@ -44,11 +43,9 @@ jobs:
     uses: ./.github/workflows/test-with-db.yml
     with:
       setup-lfs: true
+      migrator: true
       artifact-name: test-non-web-logs
-      build: |
-        deno task compile:s_expressions
-        deno task db:restore snomed
-        deno task db:migrate all
+      build: deno task compile:s_expressions
       run: |
         deno task test --ignore=test/web
 

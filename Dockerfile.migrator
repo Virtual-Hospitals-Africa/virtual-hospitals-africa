@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Everything needed to migrate and seed a VHA database: migrations, seed definitions, their TSV
 # dumps and source resources, and the SNOMED/ICD-10 base dump. Nothing that serves traffic.
 #
@@ -11,6 +12,10 @@ WORKDIR /app
 # pg_restore 16 or later (this Debian ships 17)
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates postgresql-client && rm -rf /var/lib/apt/lists/*
 RUN touch .env
+
+# The SNOMED dump is most of the image and rarely changes, so it gets a layer of its own, early, that
+# stays cached (and already pulled onto the prod box) when the code changes
+COPY db/dumps/snomed ./db/dumps/snomed
 
 # Only the packages migrations and seeds import, at the app's versions (deno task hygiene checks they
 # match deno.json), and no node_modules. Copied in as deno.json, so every deno process here uses it.
@@ -29,9 +34,9 @@ COPY backend/predefinedAvatarMediaUUID.ts ./backend/
 COPY backend/recommended_doses/shared.ts ./backend/recommended_doses/
 COPY static/images/avatars/ ./static/images/avatars/
 
-# Migrations, seeds and their TSV dumps, the resources seeds are generated from, and the SNOMED
-# dump. Dockerfile.migrator.dockerignore leaves out the raw SNOMED release and local-only dumps.
-COPY db/ ./db/
+# Migrations, seeds and their TSV dumps, and the resources seeds are generated from.
+# Dockerfile.migrator.dockerignore leaves out the raw SNOMED release and local-only dumps.
+COPY --exclude=dumps/snomed db/ ./db/
 
 # Fetches only the packages migrations and seeds import, so nothing is downloaded at runtime.
 # Fails the build if a migration or seed imports a file that wasn't copied above, or a package

@@ -19,6 +19,10 @@ on:
       run-step-name:
         type: string
         default: Test
+      migrator:
+        type: boolean
+        default: false
+        description: 'Migrate and seed the database with the migrator image (Dockerfile.migrator), after the build step'
 
 jobs:
   test:
@@ -42,8 +46,9 @@ jobs:
 
       - uses: ./.github/actions/setup-deno
 
+      # The migrator image needs the SNOMED dump itself, not its LFS pointer
       - uses: ./.github/actions/setup-lfs
-        if: ${{ inputs.setup-lfs }}
+        if: ${{ inputs.setup-lfs || inputs.migrator }}
 
       - uses: ./.github/actions/write-test-env
 
@@ -52,6 +57,16 @@ jobs:
 
       - name: Build
         run: ${{ inputs.build }}
+
+      # After Build, so the image gets the s-expressions it compiles
+      - name: Build migrator image
+        if: ${{ inputs.migrator }}
+        run: docker build -f Dockerfile.migrator --build-arg GIT_COMMIT=${{ github.sha }} -t vha-migrator .
+
+      # Host networking reaches the Postgres service on localhost, as .env's DATABASE_URL expects
+      - name: Migrate and seed
+        if: ${{ inputs.migrator }}
+        run: docker run --rm --network host --env-file .env -e CI vha-migrator
 
       - name: ${{ inputs.run-step-name }}
         run: ${{ inputs.run }}
