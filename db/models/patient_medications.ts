@@ -1,9 +1,14 @@
 import { assert } from 'std/assert/assert.ts'
 import type { RenderedPatientMedication, TrxOrDbOrQueryCreator } from '../../types.ts'
-import { jsonBuildNullableObject, jsonObjectFrom, literalString } from '../helpers.ts'
+import { jsonArrayFrom, jsonBuildNullableObject, jsonObjectFrom, literalString } from '../helpers.ts'
 import { formatRecord } from '../../shared/patient_records.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
-import { medicationDisplay } from '../../shared/medications.ts'
+import { medicationLines } from '../../shared/medications.ts'
+import { AttributeGroup, medicationInFull } from '../../shared/medication_in_full.ts'
+import { parseWithSchema } from '../../shared/s_expression.ts'
+import { attribute } from '../../shared/s_expression_schemas.ts'
+import { HAS_MANUFACTURED_DOSE_FORM } from '../../shared/snomed_concepts.ts'
+import { PredefinedAttributeGroup, snomed_predefined_attributes } from './snomed_predefined_attributes.ts'
 import { base } from './_base.ts'
 import { patient_records } from './patient_records.ts'
 import { patient_encounter_employees } from './patient_encounter_employees.ts'
@@ -34,6 +39,14 @@ export const patient_medications = base({
       .leftJoin('patient_findings', 'patient_findings.id', 'patient_medications.id')
       .leftJoin('patient_records_aggregated as procedures_aggregated', 'procedures_aggregated.id', 'patient_findings.procedure_id')
       .leftJoin('medications', 'medications.id', 'patient_medications.medication_id')
+      // The dose form says the basic form and route of a clinical drug, or the route of a medicinal product form
+      .leftJoin(
+        'snomed_relationship as manufactured_dose_form',
+        (join) =>
+          join.onRef('manufactured_dose_form.source_id', '=', 'patient_records_aggregated.specific_snomed_concept_id')
+            .on('manufactured_dose_form.type_id', '=', HAS_MANUFACTURED_DOSE_FORM.id)
+            .on('manufactured_dose_form.active', '=', true),
+      )
       .select((eb) => [
         literalString('finding').$castTo<'finding'>().as('type'),
         'patient_findings.id as finding_id',
@@ -49,6 +62,13 @@ export const patient_medications = base({
             .select((eb_employee) => eb_employee('health_workers.id', '=', health_worker_id).as('is_me')),
         ).as('provider'),
         jsonBuildNullableObject(eb.ref('procedures_aggregated.id'), asPartOfProcedureFields(eb)).as('as_part_of_procedure'),
+        jsonArrayFrom(
+          snomed_predefined_attributes.baseQuery(trx, { snomed_concept: eb.ref('patient_records_aggregated.specific_snomed_concept_id') }),
+        ).as('predefined_attributes'),
+        // Without a manufactured dose form there is no id to match, so no groups
+        jsonArrayFrom(
+          snomed_predefined_attributes.baseQuery(trx, { snomed_concept: eb.ref('manufactured_dose_form.destination_id').$notNull() }),
+        ).as('dose_form_attributes'),
       ])
       .orderBy('patient_records_aggregated.created_at', 'asc')
       .orderBy('patient_records_aggregated.id', 'asc')
@@ -64,6 +84,8 @@ export const patient_medications = base({
       notes,
       schedule_ids,
       taken_for,
+      predefined_attributes,
+      dose_form_attributes,
       ...record
     } = row
     assert(
@@ -71,6 +93,12 @@ export const patient_medications = base({
       'A medication that is not a finding, as a prescription will be, is not read yet',
     )
     const taking_medication = takingMedicationFromRecord({ ...record, notes }, { medication_id, schedule_ids, taken_for })
+    // A dose form is in one relationship group, and a concept has at most one manufactured dose form
+    assert(dose_form_attributes.length <= 1, 'A dose form has one relationship group')
+    const in_full = medicationInFull(taking_medication.medication, {
+      concept: predefined_attributes.map(asAttributeGroup),
+      dose_form: dose_form_attributes.length ? asAttributeGroup(dose_form_attributes[0]) : null,
+    }, brand_name)
     return {
       ...formatRecord(record),
       patient_encounter_employee_id,
@@ -81,7 +109,12 @@ export const patient_medications = base({
       s_expression: inverseSExpression(taking_medication),
       brand_name,
       taken_for_record_id: taken_for?.record_id ?? null,
-      display: medicationDisplay(taking_medication),
+      in_full,
+      lines: medicationLines(in_full, taking_medication.schedules),
     }
   },
 })
+
+function asAttributeGroup({ relationship_group, s_expressions }: PredefinedAttributeGroup): AttributeGroup {
+  return { relationship_group, attributes: s_expressions.map((s_expression) => parseWithSchema(s_expression, attribute)) }
+}

@@ -615,7 +615,7 @@ describeParallel('triage/brief_history', () => {
 
         const medications = sortBy(
           await patient_medications.findAll(db, { patient_id, health_worker_id: nurse.health_worker.id }),
-          (medication) => medication.display.name,
+          (medication) => medication.lines.title,
         )
         assertMatches(medications, [
           { s_expression: cetirizine, taken_for_record_id: null },

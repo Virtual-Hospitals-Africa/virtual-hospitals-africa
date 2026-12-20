@@ -103,7 +103,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     assertEquals(medication.id, id)
     assertEquals(medication.s_expression, JUST_CETIRIZINE)
     assertEquals(medication.taking_medication, parseTakingMedication(JUST_CETIRIZINE))
-    assertEquals(medication.display.full, 'cetirizine')
+    assertEquals(medication.lines, { title: 'Cetirizine', detail: null, schedule: null })
     assertEquals(medication.brand_name, null)
     assertEquals(medication.taken_for_record_id, null)
   })
@@ -124,8 +124,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
 
     const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(medication.s_expression, FULL_CETIRIZINE)
-    assertEquals(medication.display.short, '10mg cetirizine tablet')
-    assertEquals(medication.display.full, '10mg cetirizine tablet, 1 tablet once a day for 5 days')
+    assertEquals(medication.lines, { title: 'Cetirizine', detail: '10 mg tablet', schedule: '1 tablet once a day for 5 days' })
   })
 
   itParallel('keeps several schedules, each in one piece and in order', async () => {
@@ -134,7 +133,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
 
     const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(medication.s_expression, TAPERING_CETIRIZINE)
-    assertEquals(medication.display.schedule, '2 tablets for 3 days, then 1 tablet once a day')
+    assertEquals(medication.lines.schedule, '2 tablets for 3 days, then 1 tablet once a day')
   })
 
   itParallel('keeps every frequency as a concept that is in SNOMED under that name', async () => {
@@ -170,7 +169,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
 
     const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(medication.s_expression, every_8_hours)
-    assertEquals(medication.display.schedule, '1 tablet every 8 hours')
+    assertEquals(medication.lines.schedule, '1 tablet every 8 hours')
 
     const frequency = await db.selectFrom('patient_records_aggregated')
       .where('patient_encounter_id', '=', patient_encounter_id)
@@ -260,7 +259,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
 
     const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })
     assertEquals(medication.id, id)
-    assertEquals(medication.display.schedule, '1 tablet once a day')
+    assertEquals(medication.lines.schedule, '1 tablet once a day')
   })
 
   itParallel('keeps each strength with its ingredient, in order, and what they are per', async () => {
@@ -270,7 +269,8 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     assertEquals(medication.s_expression, AMOXICILLIN_CLAVULANIC_ACID)
     assertEquals(medication.taking_medication.medication.strengths?.map(({ ingredient }) => ingredient.name), ['Amoxicillin', 'Clavulanic acid'])
     assertEquals(medication.taking_medication.medication.per, { type: 'amount', amount: { value: 5, units: 'mL' } })
-    assertEquals(medication.display.short, '400mg/57mg amoxicillin + clavulanic acid')
+    assertEquals(medication.lines.title, 'Amoxicillin + clavulanic acid')
+    assertEquals(medication.lines.detail, 'Amoxicillin 400 mg + clavulanic acid 57 mg per 5 mL')
   })
 
   itParallel('relates a medication to the record of the condition it is taken for', async () => {

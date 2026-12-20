@@ -35,7 +35,7 @@ import type { VitalAssessment, VitalMeasurement } from './shared/vitals.ts'
 import type { WarningSignKey } from './shared/warning_signs.ts'
 import type { Decimal } from './util/decimal.ts'
 import type { FindingOrConditionHistory, Lang, MedicationPer, QueryableEvidenceNode } from './shared/s_expression_schemas.ts'
-import type { MedicationDisplay } from './shared/medications.ts'
+import type { MedicationInFull, MedicationLines } from './shared/medications.ts'
 import type { PrescriptionFrequency } from './shared/prescription.ts'
 import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
 import { TriageRoutePatientNextStep } from './shared/triage_route_patient.ts'
@@ -2840,7 +2840,10 @@ export type RenderedPatientMedication =
     brand_name: string | null
     // The record of the condition the patient takes it for, when they said and it still stands
     taken_for_record_id: string | null
-    display: MedicationDisplay
+    // With what SNOMED says of its concept filled in
+    in_full: MedicationInFull
+    // As shown in a list of medications: its title, then its strength and form, then how it is taken
+    lines: MedicationLines
   }
 
 export type RenderedBriefHistoryRelativeToHealthWorker =
