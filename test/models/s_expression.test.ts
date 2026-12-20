@@ -16,6 +16,7 @@ import { PROCEDURE } from '../../shared/snomed_concepts.ts'
 import { describeParallel, itParallel } from 'test/_helpers/testParallel.ts'
 import assertLength from '../../util/assertLength.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
+import { assertThrows } from 'std/assert/assert_throws.ts'
 import { check_for } from '../../db/models/check_for.ts'
 import { createTestOrganization } from 'test/_helpers/organizations.ts'
 import { TrxOrDbOrQueryCreator } from '../../types.ts'
@@ -60,6 +61,14 @@ async function insertFindingForTest(
 
 describeParallel('db/models/s_expression.ts', () => {
   afterAll(() => db.destroy())
+
+  itParallel('refuses to query records by an attribute with a number value', () => {
+    const node = parseExpressionExpectingAtom(
+      '(clinical_finding (snomed_concept "Cough" "finding") (attribute (snomed_concept "Has presentation strength numerator value" "attribute") 25))',
+      'finding',
+    )
+    assertThrows(() => buildExpression(db, { patient_id: generateUUID() }, node), Error, 'not queryable')
+  })
 
   itParallel(
     "can insert a Burn Circumferential finding which isn't later then considered a Burn Other finding",

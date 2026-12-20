@@ -6,7 +6,7 @@ import isString from '../../util/isString.ts'
 import { isAtom, parseWithSchema } from '../../shared/s_expression.ts'
 import { deduplicate, isExpression } from '../helpers.ts'
 import { any_query_single, EventTimeComparison, FindingOrConditionHistory, Lang, QueryableSingleNode } from '../../shared/s_expression_schemas.ts'
-import { inverseSExpressions } from '../../shared/s_expression_inverse.ts'
+import { inverseSExpressions, isSnomedConceptValue } from '../../shared/s_expression_inverse.ts'
 import {
   CLINICAL_FINDING,
   DIAGNOSIS,
@@ -274,7 +274,7 @@ function baseQuery(
                 ])
               ),
               ...attributes.flatMap((attribute) =>
-                attribute.value.atom === 'snomed_concept'
+                isSnomedConceptValue(attribute.value)
                   ? [on.and([
                     on('on_no_record.specific_snomed_concept_id', '=', snomedConceptBase(trx, attribute.specific_snomed_concept)),
                     covers('value_snomed_concept_id', attribute.value),
@@ -317,6 +317,8 @@ function baseQuery(
       .select('patient_record_qualifiers.qualifies_record_id')
 
     const { value } = attribute
+    // attribute() above has refused a number
+    assert(typeof value !== 'number')
 
     if (value.atom === 'event') {
       return qb.where(
@@ -544,6 +546,10 @@ function attribute(
     }
   },
 ) {
+  assert(
+    typeof value !== 'number',
+    `${specific_snomed_concept.name} has a number as its value, and attributes with numbers are not queryable`,
+  )
   const matches_attr = baseQuery(trx, {
     patient_id,
     patient_encounter_id,

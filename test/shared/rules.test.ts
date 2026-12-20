@@ -1,5 +1,6 @@
 import { describe, it } from 'std/testing/bdd.ts'
 import { parseWithSchema } from '../../shared/s_expression.ts'
+import { isSnomedConceptValue } from '../../shared/s_expression_inverse.ts'
 import { any_query_evidence, comparator, task } from '../../shared/s_expression_schemas.ts'
 import { dueToInsert, getRuleByDescription } from '../../shared/rules.ts'
 import assertLength from '../../util/assertLength.ts'
@@ -56,7 +57,7 @@ describe('shared/rules.ts', () => {
     assertLength(inserts, 1)
     assert(inserts[0].type === 'event_time_comparison')
     assertEquals(inserts[0].qualifiers.map((q) => q.specific_snomed_concept.name), ['Recurrent'])
-    assertEquals(inserts[0].attributes.map((a) => [a.specific_snomed_concept.name, a.value.atom === 'snomed_concept' && a.value.name]), [
+    assertEquals(inserts[0].attributes.map((a) => [a.specific_snomed_concept.name, isSnomedConceptValue(a.value) && a.value.name]), [
       ['Finding site', 'Nasal structure'],
     ])
   })

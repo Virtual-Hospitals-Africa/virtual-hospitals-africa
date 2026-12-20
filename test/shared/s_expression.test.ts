@@ -17,6 +17,14 @@ describe('shared/s_expression.ts', () => {
     }
   })
 
+  it('takes a number as the value of an attribute, and writes it back bare', () => {
+    const s = '(attribute (snomed_concept "Has presentation strength numerator value" "attribute") 28.5)'
+    const node = parseExpressionExpectingAtom(s, 'attribute')
+    assertEquals(node.value, 28.5)
+    assertEquals(node.root_snomed_concept.name, 'Attribute')
+    assertEquals(inverseSExpression(node), s)
+  })
+
   it('can parse a clinical_finding expression with attributes & snomed concepts; its normal form is a (finding)', () => {
     const parsed = parseExpressionExpectingAtom(
       `(clinical_finding

@@ -191,9 +191,16 @@ function prepareFinding(
     patient_encounter_id,
     record_id,
     ...finding_node,
+    attributes: finding_node.attributes.map(attributeToInsert),
     priority,
     score,
   }
+}
+
+// A number is SNOMED's concrete value; what a health worker gives as a number is a measurement
+function attributeToInsert({ value, ...attribute }: Lang['attribute']): AttributeToInsert {
+  assert(typeof value !== 'number', `${attribute.specific_snomed_concept.name} has a number as its value, which is not recorded`)
+  return { ...attribute, value }
 }
 
 function prepareMeasurement(

@@ -190,7 +190,8 @@ type QueryableSingleBaseLang =
     attribute: {
       root_snomed_concept: Lang['snomed_concept']
       specific_snomed_concept: Lang['snomed_concept']
-      value: Lang['snomed_concept'] | EventValue
+      // A number is a concrete value, as SNOMED gives the 25 of a 25 mg strength
+      value: Lang['snomed_concept'] | EventValue | number
     }
     qualifier: {
       specific_snomed_concept: Lang['snomed_concept']
@@ -291,7 +292,7 @@ export type ToBeDoneProcedureProcedure = ToBeDone & { value: Lang['snomed_concep
 export type ToBeDoneProcedureCheckFor = ToBeDone & { value: Lang['finding'][] }
 export type ToBeDoneProcedureMeasurements = ToBeDone & { value: Lang['measurement'][] }
 
-export type SnomedConceptAttribute = Lang['attribute'] & { value: { atom: 'snomed_concept' } }
+export type SnomedConceptAttribute = Omit<Lang['attribute'], 'value'> & { value: Lang['snomed_concept'] }
 
 const snomed_concept: z.ZodType<Lang['snomed_concept']> = z
   .object({
@@ -712,15 +713,23 @@ export const evaluation: z.ZodType<Lang['evaluation']> = z.lazy(() =>
   )
 ).describe('evaluation')
 
+// A concrete value, as SNOMED gives the 25 of a 25 mg strength. The parser gives numbers as text.
+const concrete_value = z.union([
+  z.number(),
+  z.string().regex(/^-?(\d+(\.\d+)?|\.\d+)$/).transform(Number),
+])
+
 const attribute_base: z.ZodType<Lang['attribute']> = z.lazy(() =>
   z.object({
     atom: z.literal('attribute'),
-    args: z.tuple([snomed_concept, snomed_concept, snomed_concept.optional()]),
-  }).transform((
-    { atom, args: [root_snomed_concept, specific_snomed_concept, value] },
-  ) => {
-    // If only 2 concepts are provided these are the specific/value snomed concepts so we shift
-    if (!value) {
+    args: z.union([
+      z.tuple([snomed_concept, z.union([snomed_concept, concrete_value])]),
+      z.tuple([snomed_concept, snomed_concept, z.union([snomed_concept, concrete_value])]),
+    ]),
+  }).transform(({ atom, args }) => {
+    // If only 2 arguments are provided these are the specific concept and the value so we shift
+    if (args.length === 2) {
+      const [specific_snomed_concept, value] = args
       return {
         atom,
         root_snomed_concept: {
@@ -728,10 +737,11 @@ const attribute_base: z.ZodType<Lang['attribute']> = z.lazy(() =>
           name: ATTRIBUTE.name,
           category: ATTRIBUTE.category,
         },
-        specific_snomed_concept: root_snomed_concept,
-        value: specific_snomed_concept,
+        specific_snomed_concept,
+        value,
       }
     }
+    const [root_snomed_concept, specific_snomed_concept, value] = args
     return {
       atom,
       root_snomed_concept,

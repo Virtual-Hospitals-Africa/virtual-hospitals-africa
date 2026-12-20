@@ -4,7 +4,7 @@ import { TASKS } from '../../../shared/tasks.ts'
 import { assert } from 'std/assert/assert.ts'
 import { sql } from 'kysely'
 import { snomedConceptId } from '../../models/s_expression_snomed_concepts.ts'
-import { inverseSExpression } from '../../../shared/s_expression_inverse.ts'
+import { inverseSExpression, isSnomedConceptValue } from '../../../shared/s_expression_inverse.ts'
 import { InsertRows, TrxOrDb } from '../../../types.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import { ALL_RULES, DueToEntry, DueToInsert, dueToInsert } from '../../../shared/rules.ts'
@@ -123,7 +123,7 @@ export default define([
         due_to_id,
         root_snomed_concept_id: snomedConceptId(attribute.root_snomed_concept),
         specific_snomed_concept_id: snomedConceptId(attribute.specific_snomed_concept),
-        value_snomed_concept_id: attribute.value.atom === 'snomed_concept' ? snomedConceptId(attribute.value) : null,
+        value_snomed_concept_id: isSnomedConceptValue(attribute.value) ? snomedConceptId(attribute.value) : null,
       })),
     ]
   })

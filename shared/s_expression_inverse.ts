@@ -10,6 +10,11 @@ import assertLength from '../util/assertLength.ts'
 // but if one uses id and the other uses name/category they won't match exactly
 // function lookupSnomedConceptById(node: Lang['snomed_concept'])
 
+// An attribute's value that is a concept, rather than an event or a number (a concrete value)
+export function isSnomedConceptValue(value: Lang['attribute']['value']): value is Lang['snomed_concept'] {
+  return typeof value === 'object' && value.atom === 'snomed_concept'
+}
+
 function isEventValue(
   value: Lang['snomed_concept'] | EventValue,
 ): value is EventValue {
@@ -69,8 +74,9 @@ export function inverseSExpression(node: AnyNode): string {
       if (node.specific_snomed_concept && node.specific_snomed_concept.name === ALLERGIC_CONDITION.name) {
         if (node.attributes.length) {
           assertLength(node.attributes, 1)
-          assert(node.attributes[0].value.atom === 'snomed_concept')
-          return `(allergy ${inverseSExpression(node.attributes[0].value)})`
+          const allergen = node.attributes[0].value
+          assert(isSnomedConceptValue(allergen))
+          return `(allergy ${inverseSExpression(allergen)})`
         }
         return `(allergy)`
       }
@@ -94,9 +100,9 @@ export function inverseSExpression(node: AnyNode): string {
 
     case 'attribute': {
       const { value } = node
-      assert(value)
+      assert(value != null)
       // Event-type attribute
-      if (isEventValue(value)) {
+      if (typeof value !== 'number' && isEventValue(value)) {
         return `(event ${snomedConceptToString(node.specific_snomed_concept)} "${value.datetime}")`
       }
       // Regular attribute
@@ -105,7 +111,8 @@ export function inverseSExpression(node: AnyNode): string {
         parts.push(snomedConceptToString(node.root_snomed_concept))
       }
       parts.push(snomedConceptToString(node.specific_snomed_concept))
-      parts.push(snomedConceptToString(value))
+      // A concrete value, as SNOMED gives a strength, is a bare number
+      parts.push(typeof value === 'number' ? String(value) : snomedConceptToString(value))
       return `(${parts.join(' ')})`
     }
 

@@ -136,7 +136,10 @@ function attributeToDisplayableRecord(
     specific_snomed_concept_id: '',
     specific_snomed_concept_name: attribute.specific_snomed_concept.name,
     specific_snomed_concept_category: attribute.specific_snomed_concept.category,
-    value: attribute.value.atom === 'snomed_concept'
+    value: typeof attribute.value === 'number'
+      // A concrete value, as SNOMED gives a strength, has no units of its own
+      ? { type: 'measurement', value: String(attribute.value), units: '' }
+      : attribute.value.atom === 'snomed_concept'
       ? {
         type: 'snomed_concept',
         ...toRenderedSnomedConcept(attribute.value),

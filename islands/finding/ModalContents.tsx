@@ -8,7 +8,7 @@ import { QualifierSearch } from './QualifierSearch.tsx'
 import { asConceptSExpression, ATTRIBUTE, EVENT, FINDING_SITE, PAIN_LEVEL, RESOLVED, TIME_OF_ONSET } from '../../shared/snomed_concepts.ts'
 import { attribute, finding_site as finding_site_schema, Lang, SnomedConceptAttribute } from '../../shared/s_expression_schemas.ts'
 import { assert } from 'std/assert/assert.ts'
-import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
+import { inverseSExpression, isSnomedConceptValue } from '../../shared/s_expression_inverse.ts'
 import { OnsetRow } from './Onset.tsx'
 import compact from '../../util/compact.ts'
 import { PAIN_LEVELS, PainLevel } from '../../shared/pain_levels.ts'
@@ -21,11 +21,11 @@ import { findingFullDisplay } from '../../shared/patient_records.ts'
 import { StandardModalForm } from '../StandardModal.tsx'
 
 function isFindingSite(attribute: Lang['attribute']): attribute is SnomedConceptAttribute {
-  return attribute.specific_snomed_concept.name === FINDING_SITE.name
+  return attribute.specific_snomed_concept.name === FINDING_SITE.name && isSnomedConceptValue(attribute.value)
 }
 
 function isPainLevel(attribute: Lang['attribute']): attribute is SnomedConceptAttribute {
-  return attribute.specific_snomed_concept.name === PAIN_LEVEL.name
+  return attribute.specific_snomed_concept.name === PAIN_LEVEL.name && isSnomedConceptValue(attribute.value)
 }
 
 export function FindingModalContents(
