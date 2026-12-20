@@ -4,7 +4,16 @@ import { assertThrows } from 'std/assert/assert_throws.ts'
 import { parseExpressionExpectingAtom, sExpressionZodValidator } from '../../shared/s_expression.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { Lang, taking_medication } from '../../shared/s_expression_schemas.ts'
-import { activeIngredientsDisplay, ingredientStrengthsDisplay, isMeasuredDosage, medicationDisplay, perDisplay } from '../../shared/medications.ts'
+import {
+  activeIngredientsDisplay,
+  ingredientStrengthsDisplay,
+  isMeasuredDosage,
+  medicationDisplay,
+  MedicationInFull,
+  medicationLines,
+  perDisplay,
+  scheduleDisplay,
+} from '../../shared/medications.ts'
 
 const CETIRIZINE = '(snomed_concept "Product containing only cetirizine" "medicinal product")'
 
@@ -226,6 +235,87 @@ describe('shared/medications.ts', () => {
         ], per_ml),
         'Amoxicillin 400 mg + clavulanic acid 57 mg per mL',
       )
+    })
+  })
+
+  describe('medicationLines', () => {
+    const AMOXICILLIN = { atom: 'snomed_concept', name: 'Amoxicillin', category: 'substance' } as const
+    const CLAVULANIC_ACID = { atom: 'snomed_concept', name: 'Clavulanic acid', category: 'substance' } as const
+    const BARE: MedicationInFull = {
+      ingredients: [],
+      strengths: null,
+      per: null,
+      form: null,
+      basic_dose_form: null,
+      intended_site: null,
+      brand_name: null,
+    }
+    const AMOXICLAV_TABLET: MedicationInFull = {
+      ...BARE,
+      ingredients: ['Amoxicillin', 'Clavulanic acid'],
+      strengths: [{ value: 200, units: 'mg', ingredient: AMOXICILLIN }, { value: 28.5, units: 'mg', ingredient: CLAVULANIC_ACID }],
+      form: 'Conventional release oral tablet',
+    }
+
+    it('names the medication, then its strength and form, then how it is taken', () => {
+      assertEquals(
+        medicationLines({
+          ...BARE,
+          ingredients: ['Amoxicillin'],
+          strengths: [{ value: 25, units: 'mg', ingredient: AMOXICILLIN }],
+          per: { type: 'amount', amount: { value: 1, units: 'mL' } },
+          form: 'Conventional release oral suspension',
+        }, [{ dosage: { value: 10, units: 'mL' }, frequency: 'qd', duration: null, start: null }]),
+        { title: 'Amoxicillin', detail: '25 mg/mL conventional release oral suspension', schedule: '10 mL every day' },
+      )
+    })
+
+    it('leaves a strength per tablet to the form', () => {
+      assertEquals(
+        medicationLines({
+          ...BARE,
+          ingredients: ['Amoxicillin'],
+          strengths: [{ value: 500, units: 'mg', ingredient: AMOXICILLIN }],
+          form: 'Conventional release oral tablet',
+        }, []).detail,
+        '500 mg conventional release oral tablet',
+      )
+    })
+
+    it('names each ingredient of a combination with its strength', () => {
+      assertEquals(medicationLines(AMOXICLAV_TABLET, []), {
+        title: 'Amoxicillin + clavulanic acid',
+        detail: 'Amoxicillin 200 mg + clavulanic acid 28.5 mg conventional release oral tablet',
+        schedule: null,
+      })
+    })
+
+    it('gives a release rate per time', () => {
+      assertEquals(
+        medicationLines({
+          ...BARE,
+          ingredients: ['Estradiol'],
+          strengths: [{ value: 100, units: 'mcg', ingredient: { atom: 'snomed_concept', name: 'Estradiol', category: 'substance' } }],
+          per: { type: 'time', time: { value: 24, units: 'hour' } },
+          form: 'Prolonged-release transdermal patch',
+        }, []).detail,
+        '100 mcg/24 h prolonged-release transdermal patch',
+      )
+    })
+
+    it('puts the brand after the medication', () => {
+      assertEquals(medicationLines({ ...AMOXICLAV_TABLET, brand_name: 'Augmentin' }, []).title, 'Amoxicillin + clavulanic acid (Augmentin)')
+    })
+
+    it('is just the title when nothing else is known', () => {
+      assertEquals(medicationLines({ ...BARE, ingredients: ['Cetirizine'] }, []), { title: 'Cetirizine', detail: null, schedule: null })
+    })
+  })
+
+  describe('scheduleDisplay', () => {
+    it('does not pluralise measured units', () => {
+      assertEquals(scheduleDisplay({ dosage: { value: 10, units: 'mL' }, frequency: 'qd', duration: null, start: null }), '10 mL every day')
+      assertEquals(scheduleDisplay({ dosage: { value: 2, units: 'tablet' }, frequency: 'bd', duration: null, start: null }), '2 tablets 2 times daily')
     })
   })
 
