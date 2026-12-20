@@ -1,6 +1,6 @@
 import { assert } from 'std/assert/assert.ts'
 import compact from '../util/compact.ts'
-import { AnyNode, EventValue, Lang, TakingMedicationSchedule } from './s_expression_schemas.ts'
+import { AnyNode, EventValue, Lang, MedicationPer, TakingMedicationSchedule } from './s_expression_schemas.ts'
 import { AgeDetermination } from '../types.ts'
 import { ALLERGIC_CONDITION, ATTRIBUTE, PATIENT_MANAGEMENT_PROCEDURE, PROCEDURE, TIME_OF_ONSET } from './snomed_concepts.ts'
 import assertLength from '../util/assertLength.ts'
@@ -40,10 +40,16 @@ function medicationToString(node: Lang['medication']): string {
     snomedConceptToString(node.snomed_concept),
     node.form && `(form ${snomedConceptToString(node.form)})`,
     node.route && `(route ${snomedConceptToString(node.route)})`,
-    ...node.strengths.map(({ value, units }) => `(strength ${value} ${quotedText(units)})`),
+    ...(node.strengths ?? []).map(({ ingredient, value, units }) => `(strength ${snomedConceptToString(ingredient)} ${value} ${quotedText(units)})`),
+    node.per && perToString(node.per),
     node.medication_id && `(medication_id ${quotedText(node.medication_id)})`,
   ])
   return `(medication ${parts.join(' ')})`
+}
+
+function perToString(per: NonNullable<MedicationPer>): string {
+  const { value, units } = per.type === 'amount' ? per.amount : per.time
+  return `(per ${value} ${quotedText(units)})`
 }
 
 function scheduleToString({ dosage, frequency, duration, start }: TakingMedicationSchedule): string {

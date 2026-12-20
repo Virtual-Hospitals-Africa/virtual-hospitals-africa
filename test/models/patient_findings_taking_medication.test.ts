@@ -24,7 +24,7 @@ const JUST_CETIRIZINE = `(taking_medication (medication ${CETIRIZINE}))`
 const FULL_CETIRIZINE = `(taking_medication (medication ${CETIRIZINE} ` +
   '(form (snomed_concept "Tablet" "basic dose form")) ' +
   '(route (snomed_concept "Oral" "intended site")) ' +
-  '(strength 10 "mg")) ' +
+  '(strength (snomed_concept "Cetirizine" "substance") 10 "mg")) ' +
   '(schedule (dosage 1 "tablet") (frequency od) (duration 5 "day") (start "2026-11-01")) ' +
   '(notes "Taken at night, says \\"it helps\\""))'
 const TAPERING_CETIRIZINE = `(taking_medication (medication ${CETIRIZINE}) ` +
@@ -34,7 +34,8 @@ const CETIRIZINE_ORAL_TABLET = '(taking_medication (medication (snomed_concept '
   '"Product containing precisely cetirizine hydrochloride 10 milligram/1 each conventional release oral tablet" "clinical drug")))'
 const METFORMIN_FOR_DIABETES = `(taking_medication (medication ${METFORMIN}) (taken_for (snomed_concept "Diabetes mellitus" "disorder")))`
 const AMOXICILLIN_CLAVULANIC_ACID = '(taking_medication (medication ' +
-  '(snomed_concept "Product containing only amoxicillin and clavulanic acid" "medicinal product") (strength 500 "mg") (strength 125 "mg")))'
+  '(snomed_concept "Product containing only amoxicillin and clavulanic acid" "medicinal product") ' +
+  '(strength (snomed_concept "Amoxicillin" "substance") 400 "mg") (strength (snomed_concept "Clavulanic acid" "substance") 57 "mg") (per 5 "mL")))'
 
 async function newPatient() {
   const clinic = await createTestOrganization(db)
@@ -262,12 +263,14 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     assertEquals(medication.display.schedule, '1 tablet once a day')
   })
 
-  itParallel('keeps the order of repeated strengths', async () => {
+  itParallel('keeps each strength with its ingredient, in order, and what they are per', async () => {
     const { nurse, patient_encounter_id, insertTakingMedication } = await setup()
     await insertTakingMedication(AMOXICILLIN_CLAVULANIC_ACID)
     const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(medication.s_expression, AMOXICILLIN_CLAVULANIC_ACID)
-    assertEquals(medication.display.short, '500mg/125mg amoxicillin + clavulanic acid')
+    assertEquals(medication.taking_medication.medication.strengths?.map(({ ingredient }) => ingredient.name), ['Amoxicillin', 'Clavulanic acid'])
+    assertEquals(medication.taking_medication.medication.per, { type: 'amount', amount: { value: 5, units: 'mL' } })
+    assertEquals(medication.display.short, '400mg/57mg amoxicillin + clavulanic acid')
   })
 
   itParallel('relates a medication to the record of the condition it is taken for', async () => {

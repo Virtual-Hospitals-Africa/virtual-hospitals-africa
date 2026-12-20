@@ -4,7 +4,7 @@ import { assertThrows } from 'std/assert/assert_throws.ts'
 import { parseExpressionExpectingAtom, sExpressionZodValidator } from '../../shared/s_expression.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { Lang, taking_medication } from '../../shared/s_expression_schemas.ts'
-import { activeIngredientsDisplay, ingredientStrengthsDisplay, isMeasuredDosage, medicationDisplay } from '../../shared/medications.ts'
+import { activeIngredientsDisplay, ingredientStrengthsDisplay, isMeasuredDosage, medicationDisplay, perDisplay } from '../../shared/medications.ts'
 
 const CETIRIZINE = '(snomed_concept "Product containing only cetirizine" "medicinal product")'
 
@@ -12,7 +12,7 @@ const CETIRIZINE = '(snomed_concept "Product containing only cetirizine" "medici
 const FULL = `(taking_medication (medication ${CETIRIZINE} ` +
   '(form (snomed_concept "Tablet" "basic dose form")) ' +
   '(route (snomed_concept "Oral" "intended site")) ' +
-  '(strength 10 "mg") ' +
+  '(strength (snomed_concept "Cetirizine" "substance") 10 "mg") ' +
   '(medication_id "0b9e4f0e-7c1b-4d0f-9d0a-1f2e3d4c5b6a")) ' +
   '(taken_for (snomed_concept "Seasonal allergic rhinitis" "disorder")) ' +
   '(schedule (dosage 1 "tablet") (frequency od) (duration 5 "day") (start "2026-11-01")) ' +
@@ -35,7 +35,8 @@ describe('(taking_medication ...)', () => {
         snomed_concept: { atom: 'snomed_concept', name: 'Product containing only cetirizine', category: 'medicinal product' },
         form: null,
         route: null,
-        strengths: [],
+        strengths: null,
+        per: null,
         medication_id: null,
       },
       taken_for: null,
@@ -48,7 +49,8 @@ describe('(taking_medication ...)', () => {
     const { medication, taken_for, schedules, notes } = parsed(FULL)
     assertEquals(medication.form, { atom: 'snomed_concept', name: 'Tablet', category: 'basic dose form' })
     assertEquals(medication.route, { atom: 'snomed_concept', name: 'Oral', category: 'intended site' })
-    assertEquals(medication.strengths, [{ value: 10, units: 'mg' }])
+    assertEquals(medication.strengths, [{ value: 10, units: 'mg', ingredient: { atom: 'snomed_concept', name: 'Cetirizine', category: 'substance' } }])
+    assertEquals(medication.per, null)
     assertEquals(medication.medication_id, '0b9e4f0e-7c1b-4d0f-9d0a-1f2e3d4c5b6a')
     assertEquals(taken_for, {
       atom: 'condition',
@@ -87,12 +89,52 @@ describe('(taking_medication ...)', () => {
   it('takes the parts after the medication in any order, a strength per active ingredient, several schedules and fractional values', () => {
     const { medication, schedules } = parsed(
       '(taking_medication (medication (snomed_concept "Product containing only amoxicillin and clavulanic acid" "medicinal product") ' +
-        '(strength 500 "mg") (strength 125 "mg")) ' +
+        '(strength (snomed_concept "Amoxicillin" "substance") 500 "mg") (strength (snomed_concept "Clavulanic acid" "substance") 125 "mg")) ' +
         '(schedule (dosage 2 "tablet") (duration 3 "day")) (notes "a") ' +
         '(schedule (dosage 0.5 "tablet")))',
     )
-    assertEquals(medication.strengths, [{ value: 500, units: 'mg' }, { value: 125, units: 'mg' }])
+    assertEquals(medication.strengths?.map(({ value, units }) => ({ value, units })), [{ value: 500, units: 'mg' }, { value: 125, units: 'mg' }])
     assertEquals(schedules.map((schedule) => schedule.dosage), [{ value: 2, units: 'tablet' }, { value: 0.5, units: 'tablet' }])
+  })
+
+  it('takes a strength per active ingredient, naming it, and what they are per', () => {
+    const node = parseExpressionExpectingAtom(
+      '(medication (snomed_concept "Product containing only amoxicillin and clavulanic acid" "medicinal product") ' +
+        '(strength (snomed_concept "Amoxicillin" "substance") 400 "mg") (strength (snomed_concept "Clavulanic acid" "substance") 57 "mg") (per 5 "mL"))',
+      'medication',
+    )
+    assertEquals(node.strengths, [
+      { value: 400, units: 'mg', ingredient: { atom: 'snomed_concept', name: 'Amoxicillin', category: 'substance' } },
+      { value: 57, units: 'mg', ingredient: { atom: 'snomed_concept', name: 'Clavulanic acid', category: 'substance' } },
+    ])
+    assertEquals(node.per, { type: 'amount', amount: { value: 5, units: 'mL' } })
+    assertEquals(
+      inverseSExpression(node),
+      '(medication (snomed_concept "Product containing only amoxicillin and clavulanic acid" "medicinal product") ' +
+        '(strength (snomed_concept "Amoxicillin" "substance") 400 "mg") (strength (snomed_concept "Clavulanic acid" "substance") 57 "mg") (per 5 "mL"))',
+    )
+  })
+
+  it('takes a per of hours as a time', () => {
+    const expression = '(medication (snomed_concept "Product containing only estradiol" "medicinal product") ' +
+      '(strength (snomed_concept "Estradiol" "substance") 100 "mcg") (per 24 "hour"))'
+    const node = parseExpressionExpectingAtom(expression, 'medication')
+    assertEquals(node.per, { type: 'time', time: { value: 24, units: 'hour' } })
+    assertEquals(inverseSExpression(node), expression)
+  })
+
+  it('has no strengths, rather than none, when none are given', () => {
+    const node = parseExpressionExpectingAtom(`(medication ${CETIRIZINE})`, 'medication')
+    assertEquals(node.strengths, null)
+    assertEquals(node.per, null)
+  })
+
+  it('rejects a strength without its ingredient, and per without strength', () => {
+    rejects(`(taking_medication (medication ${CETIRIZINE} (strength 10 "mg")))`)
+    rejects(`(taking_medication (medication ${CETIRIZINE} (per 1 "mL")))`)
+    rejects(
+      `(taking_medication (medication ${CETIRIZINE} (strength (snomed_concept "Cetirizine" "substance") 10 "mg") (per 1 "mL") (per 1 "mL")))`,
+    )
   })
 
   it('rejects what is not a medication the patient takes', () => {
@@ -120,8 +162,12 @@ describe('(taking_medication ...)', () => {
 
   it('writes parts in one order however they were given', () => {
     assertEquals(
-      inverseSExpression(parsed(`(taking_medication (medication ${CETIRIZINE} (strength 10 "mg")) (notes "Taken at night") (schedule (dosage 1 "tablet")))`)),
-      `(taking_medication (medication ${CETIRIZINE} (strength 10 "mg")) (schedule (dosage 1 "tablet")) (notes "Taken at night"))`,
+      inverseSExpression(
+        parsed(
+          `(taking_medication (medication ${CETIRIZINE} (strength (snomed_concept "Cetirizine" "substance") 10 "mg")) (notes "Taken at night") (schedule (dosage 1 "tablet")))`,
+        ),
+      ),
+      `(taking_medication (medication ${CETIRIZINE} (strength (snomed_concept "Cetirizine" "substance") 10 "mg")) (schedule (dosage 1 "tablet")) (notes "Taken at night"))`,
     )
   })
 
@@ -155,10 +201,21 @@ describe('shared/medications.ts', () => {
     })
   })
 
+  describe('perDisplay', () => {
+    it('says what a strength is per, leaving out a 1', () => {
+      assertEquals(perDisplay({ type: 'amount', amount: { value: 1, units: 'mL' } }), 'mL')
+      assertEquals(perDisplay({ type: 'amount', amount: { value: 5, units: 'mL' } }), '5 mL')
+      assertEquals(perDisplay({ type: 'time', time: { value: 24, units: 'hour' } }), '24 h')
+      assertEquals(perDisplay(null), null)
+    })
+  })
+
   describe('ingredientStrengthsDisplay', () => {
+    const per_ml = { type: 'amount', amount: { value: 1, units: 'mL' } } as const
+
     it('gives a single ingredient its strength, per what it is measured in when not a unit of presentation', () => {
       assertEquals(ingredientStrengthsDisplay([{ name: 'Amoxicillin', strength: { value: 500, units: 'mg' } }], null), 'Amoxicillin 500 mg')
-      assertEquals(ingredientStrengthsDisplay([{ name: 'Amoxicillin', strength: { value: 25, units: 'mg' } }], 'mL'), 'Amoxicillin 25 mg/mL')
+      assertEquals(ingredientStrengthsDisplay([{ name: 'Amoxicillin', strength: { value: 25, units: 'mg' } }], per_ml), 'Amoxicillin 25 mg/mL')
     })
 
     it('joins the ingredients of a combination, lowercasing all but the first', () => {
@@ -166,7 +223,7 @@ describe('shared/medications.ts', () => {
         ingredientStrengthsDisplay([
           { name: 'Amoxicillin', strength: { value: 400, units: 'mg' } },
           { name: 'Clavulanic acid', strength: { value: 57, units: 'mg' } },
-        ], 'mL'),
+        ], per_ml),
         'Amoxicillin 400 mg + clavulanic acid 57 mg per mL',
       )
     })
@@ -187,7 +244,7 @@ describe('shared/medications.ts', () => {
     it('names every active ingredient and strength of a combination, pluralizes, and joins schedules', () => {
       const node = parsed(
         '(taking_medication (medication (snomed_concept "Product containing only amoxicillin and clavulanic acid" "medicinal product") ' +
-          '(strength 500 "mg") (strength 125 "mg")) (schedule (dosage 2 "tablet") (duration 1 "week")) (schedule (dosage 1 "tablet")))',
+          '(strength (snomed_concept "Amoxicillin" "substance") 500 "mg") (strength (snomed_concept "Clavulanic acid" "substance") 125 "mg")) (schedule (dosage 2 "tablet") (duration 1 "week")) (schedule (dosage 1 "tablet")))',
       )
       assertEquals(medicationDisplay(node).full, '500mg/125mg amoxicillin + clavulanic acid, 2 tablets for 1 week, then 1 tablet')
     })

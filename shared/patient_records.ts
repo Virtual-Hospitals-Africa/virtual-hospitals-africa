@@ -369,12 +369,10 @@ function medicationRecordDisplay(
       snomed_concept: { atom: 'snomed_concept', name, category },
       form: concept(HAS_MANUFACTURED_DOSE_FORM.name),
       route: concept(ROUTE_OF_ADMINISTRATION.name),
-      strengths,
+      strengths: strengths.length ? strengths : null,
       medication_id: null,
     },
-    taken_for: null,
     schedules: (record.medication_schedules || []).map(scheduleFromRow),
-    notes: null,
   }).full
 }
 

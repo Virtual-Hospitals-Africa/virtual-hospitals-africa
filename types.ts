@@ -34,7 +34,7 @@ import type { CommonConditionKey } from './shared/brief_history.ts'
 import type { VitalAssessment, VitalMeasurement } from './shared/vitals.ts'
 import type { WarningSignKey } from './shared/warning_signs.ts'
 import type { Decimal } from './util/decimal.ts'
-import type { FindingOrConditionHistory, Lang, QueryableEvidenceNode } from './shared/s_expression_schemas.ts'
+import type { FindingOrConditionHistory, Lang, MedicationPer, QueryableEvidenceNode } from './shared/s_expression_schemas.ts'
 import type { MedicationDisplay } from './shared/medications.ts'
 import type { PrescriptionFrequency } from './shared/prescription.ts'
 import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
@@ -2626,7 +2626,7 @@ export type RenderedSnomedConcept = {
 
 export type MedicinalProductOptionIngredient = RenderedSnomedConcept & {
   // The substance the strength is of, as "Clavulanic acid" for "Clavulanate potassium"
-  strength_of: string
+  strength_of: { name: string; category: SnomedCategory }
   strength: { value: number; units: string }
 }
 
@@ -2641,9 +2641,8 @@ export type MedicinalProductOption = {
   ingredients: MedicinalProductOptionIngredient[]
   // What a single dose is counted in, e.g. "tablet" or "mL"
   dosage_units: string | null
-  // What the ingredients' strengths are per ("mL", "24 h"), or null when per unit of presentation (a tablet)
-  strength_per: string | null
-  per_time?: ExactTimeSpecification | null
+  // What the ingredients' strengths are per (1 mL, 24 hour), or null when per unit of presentation (a tablet)
+  per: MedicationPer
 }
 
 export type RenderedFullSnomedConcept = {

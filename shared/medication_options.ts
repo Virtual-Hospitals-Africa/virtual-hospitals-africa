@@ -1,7 +1,7 @@
 import type { MedicinalProductOption } from '../types.ts'
 import { DURATION_UNITS, FREQUENCY_UNITS, ingredientStrengthsDisplay } from './medications.ts'
 import { isPrescriptionFrequency } from './prescription.ts'
-import type { Lang, MedicationMeasurement, SnomedConcept, TakingMedicationSchedule } from './s_expression_schemas.ts'
+import type { Lang, MedicationMeasurement, MedicationPer, MedicationStrength, SnomedConcept, TakingMedicationSchedule } from './s_expression_schemas.ts'
 
 export type DurationUnit = typeof DURATION_UNITS[number]
 export type FrequencyUnit = typeof FREQUENCY_UNITS[number]
@@ -9,13 +9,21 @@ export type FrequencyUnit = typeof FREQUENCY_UNITS[number]
 // The frequency chosen when it is none a prescription is written for, but every so many units
 export const CUSTOM_FREQUENCY = 'custom'
 
-export function strengthsKey(strengths: MedicationMeasurement[]): string {
-  return strengths.map(({ value, units }) => `${value}${units}`).join('/')
+export function strengthsKey(strengths: MedicationMeasurement[] | null): string {
+  return (strengths ?? []).map(({ value, units }) => `${value}${units}`).join('/')
 }
 
-// What a medication records as its strength: that of each ingredient, in the options' ingredient order
-function strengthsOf(option: MedicinalProductOption): MedicationMeasurement[] {
-  return option.ingredients.map((ingredient) => ingredient.strength)
+function perKey(per: MedicationPer): string {
+  return per ? JSON.stringify(per) : ''
+}
+
+/*
+  What a medication records as its strength: that of each ingredient, in the options' ingredient
+  order, each named as the substance it is the strength of. Null when the option has no ingredients.
+*/
+function strengthsOf(option: MedicinalProductOption): MedicationStrength[] | null {
+  if (!option.ingredients.length) return null
+  return option.ingredients.map(({ strength, strength_of }) => ({ ...strength, ingredient: asConcept(strength_of) }))
 }
 
 /*
@@ -25,9 +33,7 @@ function strengthsOf(option: MedicinalProductOption): MedicationMeasurement[] {
 export function strengthDisplay(options: MedicinalProductOption[], strengths: MedicationMeasurement[]): string {
   const key = strengthsKey(strengths)
   const option = options.find((candidate) => strengthsKey(strengthsOf(candidate)) === key)
-  return option
-    ? ingredientStrengthsDisplay(option.ingredients.map(({ strength_of, strength }) => ({ name: strength_of, strength })), option.strength_per)
-    : key
+  return option ? ingredientStrengthsDisplay(option.ingredients.map(({ strength_of, strength }) => ({ name: strength_of.name, strength })), option.per) : key
 }
 
 function distinct<T>(items: T[], key: (item: T) => string): T[] {
@@ -56,11 +62,11 @@ export type MedicationChoices = {
   // What there is to choose between. A list of one is no choice: it is implied.
   forms: SnomedConcept[]
   routes: SnomedConcept[]
-  strengths: MedicationMeasurement[][]
+  strengths: MedicationStrength[][]
   // What is in effect: the one implied, else the one chosen, else null
   form: SnomedConcept | null
   route: SnomedConcept | null
-  strength: MedicationMeasurement[] | null
+  strength: MedicationStrength[] | null
   // What a dose is counted in ("tablet", "mL"), when what is in effect settles it
   dosage_units: string | null
 }
@@ -87,7 +93,7 @@ export function medicationChoices(options: MedicinalProductOption[], chosen: Cho
   const route = only(routes) ?? routes.find((candidate) => candidate.name === chosen.route) ?? null
   const of_route = route ? of_form.filter((option) => option.route?.name === route.name) : of_form
 
-  const strengths = distinct(of_route.map(strengthsOf).filter((option_strengths) => option_strengths.length), strengthsKey)
+  const strengths = distinct(of_route.map(strengthsOf).filter(present), strengthsKey)
   const strength = only(strengths) ?? strengths.find((candidate) => strengthsKey(candidate) === chosen.strength) ?? null
   const of_strength = strength ? of_route.filter((option) => strengthsKey(strengthsOf(option)) === strengthsKey(strength)) : of_route
 
@@ -106,26 +112,28 @@ export function medicationChoices(options: MedicinalProductOption[], chosen: Cho
 type Specifics = {
   form: SnomedConcept | null
   route: SnomedConcept | null
-  strengths: MedicationMeasurement[]
+  strengths: MedicationStrength[] | null
 }
 
 function matching(options: MedicinalProductOption[], { form, route, strengths }: Specifics): MedicinalProductOption[] {
   return options.filter((option) =>
     (!form || option.form?.name === form.name) &&
     (!route || option.route?.name === route.name) &&
-    (!strengths.length || strengthsKey(strengthsOf(option)) === strengthsKey(strengths))
+    (!strengths || strengthsKey(strengthsOf(option)) === strengthsKey(strengths))
   )
 }
 
-// The form, route and strengths every option agrees on, each null (or empty) where they differ or there are no options
-function agreed(options: MedicinalProductOption[]): Specifics {
+// The form, route, strengths and what they are per that every option agrees on, each null where they differ or there are no options
+function agreed(options: MedicinalProductOption[]): Specifics & { per: MedicationPer } {
   const forms = distinct(options.map((option) => option.form), (form) => form?.name ?? '')
   const routes = distinct(options.map((option) => option.route), (route) => route?.name ?? '')
   const strengths = distinct(options.map(strengthsOf), strengthsKey)
+  const pers = distinct(options.map((option) => option.per), perKey)
   return {
     form: only(forms) ?? null,
     route: only(routes) ?? null,
-    strengths: only(strengths) ?? [],
+    strengths: only(strengths) ?? null,
+    per: only(pers) ?? null,
   }
 }
 
@@ -167,12 +175,15 @@ export function mostSpecificMedication(
     : { atom: 'snomed_concept', name: medicinal_product_name, category: 'medicinal product' }
 
   const implied = agreed(optionsUnder(snomed_concept, options))
+  const strengths = implied.strengths ? null : in_effect.strengths
   return {
     atom: 'medication',
     snomed_concept,
     form: in_effect.form && !implied.form ? asConcept(in_effect.form) : null,
     route: in_effect.route && !implied.route ? asConcept(in_effect.route) : null,
-    strengths: implied.strengths.length ? [] : in_effect.strengths,
+    strengths,
+    // Recorded with the strengths it is of, as the options with them say
+    per: strengths ? agreed(remaining).per : null,
     medication_id,
   }
 }
@@ -197,7 +208,8 @@ export function withImplied(
     snomed_concept: { atom: 'snomed_concept', name: medicinal_product_name, category: 'medicinal product' },
     form: form && asConcept(form),
     route: route && asConcept(route),
-    strengths: medication.strengths.length ? medication.strengths : implied.strengths,
+    strengths: medication.strengths ?? implied.strengths,
+    per: medication.strengths ? medication.per : implied.per,
   }
 }
 

@@ -1,7 +1,7 @@
 import { describe, it } from 'std/testing/bdd.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import type { MedicinalProductOption } from '../../types.ts'
-import type { Lang } from '../../shared/s_expression_schemas.ts'
+import type { Lang, MedicationStrength } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { parseExpressionExpectingAtom } from '../../shared/s_expression.ts'
 import {
@@ -17,12 +17,21 @@ import {
 const TABLET = { name: 'Tablet', category: 'basic dose form' as const }
 const CAPSULE = { name: 'Capsule', category: 'basic dose form' as const }
 const POWDER = { name: 'Powder', category: 'basic dose form' as const }
+const SUSPENSION = { name: 'Suspension', category: 'basic dose form' as const }
+const SOLUTION = { name: 'Solution', category: 'basic dose form' as const }
 const ORAL = { name: 'Oral', category: 'intended site' as const }
 const PARENTERAL = { name: 'Parenteral', category: 'intended site' as const }
 
 const AMOXICILLIN = 'Product containing only amoxicillin'
 const ORAL_AMOXICILLIN = 'Product containing only amoxicillin in oral dose form'
 const PARENTERAL_AMOXICILLIN = 'Product containing only amoxicillin in parenteral dose form'
+
+const PER_ML = { type: 'amount', amount: { value: 1, units: 'mL' } } as const
+
+// A strength of amoxicillin, as a medication records it
+function mg(value: number): MedicationStrength {
+  return { value, units: 'mg', ingredient: { atom: 'snomed_concept', name: 'Amoxicillin', category: 'substance' } }
+}
 
 function option(
   form: MedicinalProductOption['form'],
@@ -40,11 +49,11 @@ function option(
       snomed_concept_id: '2',
       name: 'Amoxicillin',
       category: 'substance',
-      strength_of: 'Amoxicillin',
+      strength_of: { name: 'Amoxicillin', category: 'substance' },
       strength: { value: strength, units: 'mg' },
     }],
     dosage_units,
-    strength_per: null,
+    per: null,
   }
 }
 
@@ -72,7 +81,8 @@ function medication(overrides: Partial<Lang['medication']> = {}): Lang['medicati
     snomed_concept: { atom: 'snomed_concept', name: AMOXICILLIN, category: 'medicinal product' },
     form: null,
     route: null,
-    strengths: [],
+    strengths: null,
+    per: null,
     medication_id: null,
     ...overrides,
   }
@@ -86,7 +96,7 @@ function mostSpecific(options: MedicinalProductOption[], chosen: { form?: string
     medication_id,
     form: choices.form,
     route: choices.route,
-    strengths: choices.strength ?? [],
+    strengths: choices.strength,
   })
 }
 
@@ -95,10 +105,10 @@ describe('shared/medication_options.ts', () => {
     it('implies everything when the medicinal product comes only one way', () => {
       assertEquals(medicationChoices(ONE_OPTION, NOTHING_CHOSEN), {
         forms: [TABLET],
-        strengths: [[{ value: 10, units: 'mg' }]],
+        strengths: [[mg(10)]],
         routes: [ORAL],
         form: TABLET,
-        strength: [{ value: 10, units: 'mg' }],
+        strength: [mg(10)],
         route: ORAL,
         dosage_units: 'tablet',
       })
@@ -123,14 +133,14 @@ describe('shared/medication_options.ts', () => {
 
     it('implies the strength and route of a form that comes in one strength', () => {
       const choices = medicationChoices(SEVERAL_FORMS, { ...NOTHING_CHOSEN, form: 'Powder' })
-      assertEquals(choices.strength, [{ value: 250, units: 'mg' }])
+      assertEquals(choices.strength, [mg(250)])
       assertEquals(choices.route, PARENTERAL)
       assertEquals(choices.dosage_units, 'vial')
     })
 
     it('narrows the strengths to those of the chosen route', () => {
       const parenteral = medicationChoices(SEVERAL_FORMS, { ...NOTHING_CHOSEN, route: 'Parenteral' })
-      assertEquals(parenteral.strength, [{ value: 250, units: 'mg' }], 'Amoxicillin is only injected at 250mg, so the strength is implied')
+      assertEquals(parenteral.strength, [mg(250)], 'Amoxicillin is only injected at 250mg, so the strength is implied')
       assertEquals(parenteral.dosage_units, 'vial')
 
       const oral = medicationChoices(SEVERAL_FORMS, { ...NOTHING_CHOSEN, route: 'Oral' })
@@ -157,20 +167,25 @@ describe('shared/medication_options.ts', () => {
   })
 
   describe('strengthDisplay', () => {
-    const SUSPENSION = { name: 'Suspension', category: 'basic dose form' as const }
     const AMOXICLAV_SUSPENSION: MedicinalProductOption = {
       ...option(SUSPENSION, ORAL, 120, 'mL'),
       ingredients: [
-        { snomed_concept_id: '2', name: 'Amoxicillin', category: 'substance', strength_of: 'Amoxicillin', strength: { value: 120, units: 'mg' } },
+        {
+          snomed_concept_id: '2',
+          name: 'Amoxicillin',
+          category: 'substance',
+          strength_of: { name: 'Amoxicillin', category: 'substance' },
+          strength: { value: 120, units: 'mg' },
+        },
         {
           snomed_concept_id: '4',
           name: 'Clavulanate potassium',
           category: 'substance',
-          strength_of: 'Clavulanic acid',
+          strength_of: { name: 'Clavulanic acid', category: 'substance' },
           strength: { value: 8.58, units: 'mg' },
         },
       ],
-      strength_per: 'mL',
+      per: PER_ML,
     }
 
     it('names each substance a strength is of with that strength, and what the strengths are per', () => {
@@ -215,7 +230,7 @@ describe('shared/medication_options.ts', () => {
         mostSpecific(SEVERAL_FORMS, { route: 'Oral', strength: '500mg' }),
         medication({
           snomed_concept: { atom: 'snomed_concept', name: ORAL_AMOXICILLIN, category: 'medicinal product form' },
-          strengths: [{ value: 500, units: 'mg' }],
+          strengths: [mg(500)],
         }),
         'Both a 500mg tablet and a 500mg capsule remain',
       )
@@ -225,7 +240,7 @@ describe('shared/medication_options.ts', () => {
       assertEquals(mostSpecific(SEVERAL_FORMS, {}), medication())
       assertEquals(
         mostSpecific(SEVERAL_FORMS, { strength: '250mg' }),
-        medication({ strengths: [{ value: 250, units: 'mg' }] }),
+        medication({ strengths: [mg(250)] }),
         'A 250mg capsule is oral and a 250mg powder parenteral',
       )
     })
@@ -236,9 +251,22 @@ describe('shared/medication_options.ts', () => {
         medication_id: null,
         form: TABLET,
         route: null,
-        strengths: [],
+        strengths: null,
       })
       assertEquals(without_options, medication({ form: concept(TABLET) }))
+    })
+
+    it('records what the strengths are per with them', () => {
+      const liquids = [{ ...option(SUSPENSION, ORAL, 50, 'mL'), per: PER_ML }, { ...option(SOLUTION, ORAL, 50, 'mL'), per: PER_ML }]
+      assertEquals(
+        mostSpecific([...SEVERAL_FORMS, ...liquids], { route: 'Oral', strength: '50mg' }),
+        medication({
+          snomed_concept: { atom: 'snomed_concept', name: ORAL_AMOXICILLIN, category: 'medicinal product form' },
+          strengths: [mg(50)],
+          per: PER_ML,
+        }),
+        'Both a 50 mg/mL suspension and a 50 mg/mL solution remain',
+      )
     })
 
     it('keeps the brand picked', () => {
@@ -252,7 +280,7 @@ describe('shared/medication_options.ts', () => {
       const recorded = mostSpecific(SEVERAL_FORMS, { form: 'Tablet', strength: '875mg' })
       assertEquals(
         withImplied(recorded, SEVERAL_FORMS, AMOXICILLIN),
-        medication({ form: concept(TABLET), route: concept(ORAL), strengths: [{ value: 875, units: 'mg' }] }),
+        medication({ form: concept(TABLET), route: concept(ORAL), strengths: [mg(875)] }),
       )
     })
 
@@ -268,7 +296,15 @@ describe('shared/medication_options.ts', () => {
       const recorded = medication({ form: concept(POWDER) })
       assertEquals(
         withImplied(recorded, SEVERAL_FORMS, AMOXICILLIN),
-        medication({ form: concept(POWDER), route: concept(PARENTERAL), strengths: [{ value: 250, units: 'mg' }] }),
+        medication({ form: concept(POWDER), route: concept(PARENTERAL), strengths: [mg(250)] }),
+      )
+    })
+
+    it('fills in what the strengths are per', () => {
+      const suspension = { ...option(SUSPENSION, ORAL, 50, 'mL'), per: PER_ML }
+      assertEquals(
+        withImplied(medication({ form: concept(SUSPENSION) }), [...SEVERAL_FORMS, suspension], AMOXICILLIN),
+        medication({ form: concept(SUSPENSION), route: concept(ORAL), strengths: [mg(50)], per: PER_ML }),
       )
     })
 

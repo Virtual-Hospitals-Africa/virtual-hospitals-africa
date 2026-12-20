@@ -417,7 +417,7 @@ function MedicationModalContents({ picked, existing_conditions, common_condition
         medication_id: picked.medication_id,
         form: choices.value.form,
         route: choices.value.route,
-        strengths: choices.value.strength ?? [],
+        strengths: choices.value.strength,
       }),
       taken_for: condition
         ? {

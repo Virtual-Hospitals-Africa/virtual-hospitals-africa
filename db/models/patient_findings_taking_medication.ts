@@ -14,14 +14,17 @@ import {
   DURATION,
   EVENT,
   FREQUENCY,
+  HAS_BASIS_OF_STRENGTH_SUBSTANCE,
+  HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE,
   HAS_MANUFACTURED_DOSE_FORM,
+  HAS_PRESENTATION_STRENGTH_DENOMINATOR_VALUE,
   HAS_STRENGTH,
   ROUTE_OF_ADMINISTRATION,
   TAKING_MEDICATION,
 } from '../../shared/snomed_concepts.ts'
-import { Lang, SnomedConcept, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
+import { Lang, MedicationStrength, SnomedConcept, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
 import { PRESCRIPTION_FREQUENCY_CONCEPTS } from '../../shared/prescription.ts'
-import { asMedicationCategory, MedicationScheduleRow, scheduleFromRow } from '../../shared/medications.ts'
+import { asMedicationCategory, exactTime, MedicationScheduleRow, scheduleFromRow } from '../../shared/medications.ts'
 import { buildExpression } from './s_expression.ts'
 import type { AttributeToInsert, FindingToInsert } from './patient_findings.ts'
 
@@ -161,6 +164,13 @@ function measurementOf({ specific_snomed_concept_name, value }: QualifierRow): {
   return { value: Number(value.value), units: value.units }
 }
 
+// A strength, with the ingredient it is of qualifying it
+function strengthOf(strength: QualifierRow): MedicationStrength {
+  const ingredient = onlyQualifierAs(strength, HAS_BASIS_OF_STRENGTH_SUBSTANCE)
+  assert(ingredient, 'A strength says what ingredient it is of')
+  return { ...measurementOf(strength), ingredient: conceptOf(ingredient) }
+}
+
 // A date, kept as the event of that day beginning in UTC
 function dateOf({ specific_snomed_concept_name, value }: QualifierRow): string {
   assert(value?.type === 'event', `${specific_snomed_concept_name} is an event`)
@@ -211,7 +221,10 @@ export function takingMedicationFromRecord(
   const route = onlyQualifierAs(record, ROUTE_OF_ADMINISTRATION)
   const strengths = qualifiersAs(record, HAS_STRENGTH)
     .sort(byCreatedAt)
-    .map(measurementOf)
+    .map(strengthOf)
+  const per_amount = onlyQualifierAs(record, HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE)
+  const per_time = onlyQualifierAs(record, HAS_PRESENTATION_STRENGTH_DENOMINATOR_VALUE)
+  assert(!(per_amount && per_time), 'A medication is per an amount or a time, not both')
   const dosages = qualifiersAs(record, DOSAGE)
     .sort((a, b) => schedule_ids.indexOf(a.id) - schedule_ids.indexOf(b.id))
 
@@ -225,7 +238,8 @@ export function takingMedicationFromRecord(
       snomed_concept: { atom: 'snomed_concept', name, category },
       form: form && conceptOf(form),
       route: route && conceptOf(route),
-      strengths,
+      strengths: strengths.length ? strengths : null,
+      per: per_amount ? { type: 'amount', amount: measurementOf(per_amount) } : per_time ? { type: 'time', time: exactTime(measurementOf(per_time)) } : null,
       medication_id,
     },
     taken_for: taken_for && {
@@ -310,7 +324,18 @@ export function takingMedicationAsFinding(
           medication.form && attribute(HAS_MANUFACTURED_DOSE_FORM, { value: medication.form }),
           medication.route && attribute(ROUTE_OF_ADMINISTRATION, { value: medication.route }),
         ]),
-        ...medication.strengths.map((measurement) => attribute(HAS_STRENGTH, { measurement })),
+        // Each strength is qualified by the ingredient it is of, as SNOMED groups them
+        ...(medication.strengths ?? []).map(({ ingredient, value, units }) =>
+          attribute(HAS_STRENGTH, {
+            measurement: { value, units },
+            attributes: [attribute(HAS_BASIS_OF_STRENGTH_SUBSTANCE, { value: ingredient })],
+          })
+        ),
+        // What the strengths are per, under SNOMED's attribute for an amount (concentration) or a time (presentation)
+        ...compact<AttributeToInsert>([
+          medication.per?.type === 'amount' && attribute(HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE, { measurement: medication.per.amount }),
+          medication.per?.type === 'time' && attribute(HAS_PRESENTATION_STRENGTH_DENOMINATOR_VALUE, { measurement: medication.per.time }),
+        ]),
         // The amount taken each time is the schedule's own measurement, when it was given
         ...schedules.map((schedule, order) =>
           attribute(DOSAGE, { id: schedule_ids[order], measurement: schedule.dosage ?? undefined, attributes: scheduleParts(schedule) })

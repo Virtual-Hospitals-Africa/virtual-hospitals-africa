@@ -3,7 +3,7 @@ import type { SnomedCategory } from '../db.d.ts'
 import type { ExactTimeSpecification, TimeUnit } from '../types.ts'
 import { assert } from 'std/assert/assert.ts'
 import { PrescriptionFrequencies, prescriptionFrequencyOfConcept } from './prescription.ts'
-import type { Lang, MedicationCategory, MedicationMeasurement, TakingMedicationSchedule } from './s_expression_schemas.ts'
+import type { Lang, MedicationCategory, MedicationMeasurement, MedicationPer, TakingMedicationSchedule } from './s_expression_schemas.ts'
 
 // The SNOMED categories a (medication) may name, from least to most specific
 export const MEDICATION_CATEGORIES = ['medicinal product', 'medicinal product form', 'clinical drug'] as const
@@ -35,7 +35,7 @@ export type MedicationScheduleRow = {
 const TIME_UNITS: readonly TimeUnit[] = ['second', 'minute', 'hour', 'day', 'week', 'month', 'year']
 
 // A span of time read back from a measurement, whose units are free text on record
-function exactTime(measurement: { value: string | number; units: string }): ExactTimeSpecification {
+export function exactTime(measurement: { value: string | number; units: string }): ExactTimeSpecification {
   const units = TIME_UNITS.find((units) => units === measurement.units)
   assert(units, `A span of time is in ${TIME_UNITS.join(', ')}, not ${measurement.units}`)
   return { value: Number(measurement.value), units }
@@ -75,6 +75,33 @@ function lowerFirst(name: string): string {
   return /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name
 }
 
+// Abbreviations for the units SNOMED measures strength in. Anything else is used as named.
+const UNIT_ABBREVIATIONS: Record<string, string> = {
+  'milligram': 'mg',
+  'gram': 'g',
+  'microgram': 'mcg',
+  'nanogram': 'ng',
+  'milliliter': 'mL',
+  'microliter': 'µL',
+  'international unit': 'IU',
+  'unit': 'unit',
+  'million unit': 'MU',
+  'hour': 'h',
+}
+
+// "milligram" -> "mg", as a strength is shown
+export function unitDisplay(snomed_unit_name: string): string {
+  const lower = snomed_unit_name.toLowerCase()
+  return UNIT_ABBREVIATIONS[lower] ?? lower.replaceAll(' ', '-')
+}
+
+// What a strength is per, leaving out a 1: "mL", "5 mL", "24 h". Null when per unit of presentation (a tablet).
+export function perDisplay(per: MedicationPer): string | null {
+  if (!per) return null
+  const { value, units } = per.type === 'amount' ? per.amount : { value: per.time.value, units: unitDisplay(per.time.units) }
+  return value === 1 ? units : `${value} ${units}`
+}
+
 /*
   Each ingredient with its strength, and what that strength is per when it is not per unit of presentation:
     "Amoxicillin 500 mg", "Amoxicillin 25 mg/mL",
@@ -82,11 +109,11 @@ function lowerFirst(name: string): string {
 */
 export function ingredientStrengthsDisplay(
   ingredients: { name: string; strength: MedicationMeasurement }[],
-  // "mL", "24 h", or null for a strength per tablet, capsule...
-  per: string | null,
+  per: MedicationPer,
 ): string {
+  const per_display = perDisplay(per)
   const each = ingredients.map(({ name, strength }) => `${lowerFirst(name)} ${measurementDisplay(strength, ' ')}`)
-  const display = each.length > 1 ? compact([each.join(' + '), per && `per ${per}`]).join(' ') : compact([each[0], per]).join('/')
+  const display = each.length > 1 ? compact([each.join(' + '), per_display && `per ${per_display}`]).join(' ') : compact([each[0], per_display]).join('/')
   return display[0].toUpperCase() + display.slice(1)
 }
 
@@ -135,12 +162,17 @@ export type MedicationDisplay = {
   full: string
 }
 
-export function medicationDisplay(node: Lang['medication'] | Lang['taking_medication']): MedicationDisplay {
+// A medication as medicationDisplay needs it. Its strengths need not name their ingredients.
+type MedicationForDisplay = Omit<Lang['medication'], 'strengths' | 'per'> & { strengths: MedicationMeasurement[] | null }
+
+export function medicationDisplay(
+  node: MedicationForDisplay | { atom: 'taking_medication'; medication: MedicationForDisplay; schedules: TakingMedicationSchedule[] },
+): MedicationDisplay {
   const medication = node.atom === 'taking_medication' ? node.medication : node
   const schedules = node.atom === 'taking_medication' ? node.schedules : []
   const { snomed_concept } = medication
 
-  const strength = medication.strengths.length ? medication.strengths.map((s) => measurementDisplay(s)).join('/') : null
+  const strength = medication.strengths?.length ? medication.strengths.map((s) => measurementDisplay(s)).join('/') : null
   // A clinical drug's name says everything about it, so it is shown as named
   const name = snomed_concept.category === 'clinical drug'
     ? snomed_concept.name.replace(/^Product containing (only |precisely )?/i, '')

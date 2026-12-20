@@ -42,6 +42,17 @@ export type MedicationMeasurement = {
   units: string
 }
 
+// The strength of one active ingredient, named as the substance the strength is of (its basis of strength)
+export type MedicationStrength = MedicationMeasurement & {
+  ingredient: Lang['snomed_concept']
+}
+
+// What a medication's strengths are per: an amount, as in 25 mg/mL, or a time, as a patch's 100 mcg/24 hour
+export type MedicationPer =
+  | { type: 'amount'; amount: MedicationMeasurement }
+  | { type: 'time'; time: ExactTimeSpecification }
+  | null
+
 // The SNOMED categories a (medication) may name, see MEDICATION_CATEGORIES
 export type MedicationCategory = typeof MEDICATION_CATEGORIES[number]
 
@@ -123,8 +134,10 @@ type NonQueryableBaseLang = {
     snomed_concept: Lang['snomed_concept'] & { category: MedicationCategory }
     form: Lang['snomed_concept'] | null
     route: Lang['snomed_concept'] | null
-    // One per active ingredient, in the order the product names them
-    strengths: MedicationMeasurement[]
+    // One per active ingredient, in the order the product names them, or null when none are given
+    strengths: MedicationStrength[] | null
+    // What every strength is per, or null when per unit of presentation (a tablet) or no strengths are given
+    per: MedicationPer
     medication_id: string | null // medications UUID, the manufactured (brand) medication
   }
 }
@@ -1357,7 +1370,7 @@ export const diagnosis: z.ZodType<Lang['diagnosis']> = z.lazy(() =>
   (taking_medication
     (medication (snomed_concept "Product containing only cetirizine" "medicinal product")
       (form (snomed_concept "Tablet" "basic dose form"))
-      (strength 10 "mg")
+      (strength (snomed_concept "Cetirizine" "substance") 10 "mg")
       (medication_id "0b9e4f0e-..."))
     (taken_for (snomed_concept "Seasonal allergic rhinitis" "disorder"))
     (schedule (dosage 1 "tablet") (frequency od) (duration 5 "day") (start "2026-11-01"))
@@ -1366,6 +1379,9 @@ export const diagnosis: z.ZodType<Lang['diagnosis']> = z.lazy(() =>
   Only the medication's concept is required. Each part after it may be given in any order, and
   once, except strength (once per active ingredient) and schedule (once per way it is taken).
   The normal form, written by inverseSExpression, gives them in the order above.
+
+  What the strengths are per follows them when they are not per unit of presentation (a tablet):
+  (per 1 "mL") for 25 mg/mL, or (per 24 "hour") for a patch's 100 mcg/24 hour.
 */
 
 // Read as a number rather than a Decimal: a strength or dosage is only ever stored and displayed
@@ -1420,10 +1436,29 @@ function repeatedPart(parts: { part: string }[], repeatable: string[]): string |
   }
 }
 
+// (strength (snomed_concept "Amoxicillin" "substance") 25 "mg")
+const strength_part = z.object({
+  atom: z.literal('strength'),
+  args: z.tuple([snomed_concept, positive_number, medication_units]),
+}).transform(({ args: [ingredient, value, units] }) => ({ part: 'strength' as const, strength: { value, units, ingredient } }))
+
+// (per 1 "mL") is an amount, (per 24 "hour") a time
+const per_part = z.object({
+  atom: z.literal('per'),
+  args: z.tuple([positive_number, medication_units]),
+}).transform(({ args: [value, units] }): { part: 'per'; per: NonNullable<MedicationPer> } => {
+  const time_units = time_unit.safeParse(units)
+  return {
+    part: 'per',
+    per: time_units.success ? { type: 'time', time: { value, units: time_units.data } } : { type: 'amount', amount: { value, units } },
+  }
+})
+
 const medication_part = z.union([
   conceptPart('form'),
   conceptPart('route'),
-  measurementPart('strength'),
+  strength_part,
+  per_part,
   textPart('medication_id', z.string().uuid()),
 ])
 
@@ -1447,7 +1482,8 @@ export const medication: z.ZodType<Lang['medication']> = z.lazy(() =>
       snomed_concept: { ...snomed_concept, category },
       form: null,
       route: null,
-      strengths: [],
+      strengths: null,
+      per: null,
       medication_id: null,
     }
     for (const part of parts) {
@@ -1457,12 +1493,19 @@ export const medication: z.ZodType<Lang['medication']> = z.lazy(() =>
           node[part.part] = part.concept
           break
         case 'strength':
-          node.strengths.push(part.measurement)
+          node.strengths = [...(node.strengths ?? []), part.strength]
+          break
+        case 'per':
+          node.per = part.per
           break
         case 'medication_id':
           node.medication_id = part.text
           break
       }
+    }
+    if (node.per && !node.strengths) {
+      ctx.addIssue({ code: 'custom', message: `A medication says what its strengths are per only when it gives them` })
+      return z.NEVER
     }
     return node
   })
