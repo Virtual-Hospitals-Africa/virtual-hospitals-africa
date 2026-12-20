@@ -210,10 +210,34 @@ export type EnteredSchedule = {
   // How many of its units a custom frequency is every
   frequency_every: string
   frequency_every_units: FrequencyUnit
-  duration: string
-  duration_units: DurationUnit
   // YYYY-MM-DD
   start: string
+  // The last day it is taken, YYYY-MM-DD, blank when it is taken indefinitely
+  end: string
+}
+
+const YYYY_MM_DD = /^\d{4}-\d{2}-\d{2}$/
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/*
+  How long a medication is taken from its start to its end, both days included, in the largest
+  units it is a whole number of: from 1 to 7 December is 1 week, from 15 January to 14 April is
+  3 months, from 1 to 10 December is 10 days. Null unless the end is on or after the start.
+*/
+export function durationBetween(start: string, end: string): { value: number; units: DurationUnit } | null {
+  if (!YYYY_MM_DD.test(start) || !YYYY_MM_DD.test(end)) return null
+  const from = new Date(`${start}T00:00:00Z`)
+  // The day after the last, so that the last is included
+  const until = new Date(`${end}T00:00:00Z`)
+  until.setUTCDate(until.getUTCDate() + 1)
+  const days = Math.round((until.getTime() - from.getTime()) / DAY_MS)
+  if (!(days > 0)) return null
+  if (until.getUTCDate() === from.getUTCDate()) {
+    const months = (until.getUTCFullYear() - from.getUTCFullYear()) * 12 + until.getUTCMonth() - from.getUTCMonth()
+    return months % 12 ? { value: months, units: 'month' } : { value: months / 12, units: 'year' }
+  }
+  return days % 7 ? { value: days, units: 'day' } : { value: days / 7, units: 'week' }
 }
 
 // Units are words separated by single spaces, as in "tablet" or "oral drop"
@@ -237,12 +261,11 @@ function enteredFrequency({ frequency, frequency_every, frequency_every_units }:
 export function enteredSchedule(entered: EnteredSchedule): TakingMedicationSchedule | null {
   const dosage_value = parseFloat(entered.dosage)
   const dosage_units = asUnits(entered.dosage_units)
-  const duration = positiveWholeNumber(entered.duration)
   const schedule: TakingMedicationSchedule = {
     dosage: dosage_value > 0 && dosage_units ? { value: dosage_value, units: dosage_units } : null,
     frequency: enteredFrequency(entered),
-    duration: duration ? { value: duration, units: entered.duration_units } : null,
-    start: /^\d{4}-\d{2}-\d{2}$/.test(entered.start) ? entered.start : null,
+    duration: durationBetween(entered.start, entered.end),
+    start: YYYY_MM_DD.test(entered.start) ? entered.start : null,
   }
   return schedule.dosage || schedule.frequency || schedule.duration || schedule.start ? schedule : null
 }

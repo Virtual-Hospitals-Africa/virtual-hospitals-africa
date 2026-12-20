@@ -20,12 +20,9 @@ import {
 } from '../../shared/s_expression_schemas.ts'
 import { asNode, parseExpressionExpectingAtom, parseWithSchema } from '../../shared/s_expression.ts'
 import {
-  formatTakingMedication,
   medicationSchedules,
   takenForRecord,
   takingMedicationAsFinding,
-  TakingMedicationSearch,
-  takingMedicationsQuery,
 } from './patient_findings_taking_medication.ts'
 import { asExistence } from '../../shared/existence.ts'
 import { formatRecord } from '../../shared/patient_records.ts'
@@ -961,12 +958,6 @@ export const patient_findings = base({
     })
 
     return { procedure_id, records: [insertedRecord(prepared)] }
-  },
-
-  // The medications patients say they take, each as the (taking_medication ...) it was inserted as
-  async findAllTakingMedication(trx: TrxOrDbOrQueryCreator, search: TakingMedicationSearch) {
-    const rows = await takingMedicationsQuery(trx, search).execute()
-    return rows.map(formatTakingMedication)
   },
 
   /*

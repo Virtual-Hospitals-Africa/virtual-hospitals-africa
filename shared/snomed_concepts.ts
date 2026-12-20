@@ -826,6 +826,11 @@ export const EVERY_MORNING = asConcept({
   name: 'Every morning',
   category: 'qualifier value' as const,
 })
+export const EVENING = asConcept({
+  id: '3157002',
+  name: 'Evening',
+  category: 'qualifier value' as const,
+})
 export const EVERY_EVENING = asConcept({
   id: '307473006',
   name: 'Every evening',

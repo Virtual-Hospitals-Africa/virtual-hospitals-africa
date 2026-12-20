@@ -12,15 +12,16 @@ import { medicationFormIcon } from '../../components/library/icons/medication_fo
 import { Select } from '../form/inputs/select.tsx'
 import { TextInput } from '../form/inputs/text.tsx'
 import { DateInput } from '../form/inputs/date.tsx'
+import { CheckboxInput } from '../form/inputs/checkbox.tsx'
 import { TextArea } from '../form/inputs/textarea.tsx'
+import { Reveal } from '../../components/library/Reveal.tsx'
 import type { MedicinalProductOption, RenderedFindingRelativeToHealthWorker } from '../../types.ts'
 import type { MedicationSearchOption } from '../../routes/app/snomed/medicinal-product.ts'
 import type { Lang, SnomedConcept } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
-import { DURATION_UNITS, FREQUENCY_UNITS, isMeasuredDosage, medicationDisplay } from '../../shared/medications.ts'
+import { FREQUENCY_UNITS, isMeasuredDosage, medicationDisplay } from '../../shared/medications.ts'
 import {
   CUSTOM_FREQUENCY,
-  DurationUnit,
   enteredSchedule,
   FrequencyUnit,
   medicationChoices,
@@ -221,9 +222,10 @@ type ScheduleEntry = {
   // When the frequency is custom, every so many of these units
   frequency_every: Signal<string | number>
   frequency_every_units: Signal<FrequencyUnit>
-  duration: Signal<string | number>
-  duration_units: Signal<DurationUnit>
   start: Signal<string>
+  // Otherwise it is taken until its end, the last day it is taken
+  indefinitely: Signal<boolean>
+  end: Signal<string>
 }
 
 function newScheduleEntry(): ScheduleEntry {
@@ -234,9 +236,9 @@ function newScheduleEntry(): ScheduleEntry {
     frequency: signal(''),
     frequency_every: signal(''),
     frequency_every_units: signal('hour'),
-    duration: signal(''),
-    duration_units: signal('day'),
     start: signal(''),
+    indefinitely: signal(true),
+    end: signal(''),
   }
 }
 
@@ -334,21 +336,38 @@ function ScheduleFields({ entry, index, default_dosage_units, onRemove }: {
           </Select>
         </div>
       )}
-      <div className='flex items-end gap-3'>
-        <TextInput id={`${id}-duration`} name={null} label='Duration' signal={entry.duration} inputmode='numeric' min={1} />
-        <Select
-          id={`${id}-duration-units`}
+      {/* As a finding's onset and resolved: the end only applies once it isn't taken indefinitely, so it slides out below the checkbox */}
+      <div className='flex flex-col'>
+        <DateInput
+          id={`${id}-start`}
           name={null}
-          label={null}
-          onChange={(event) => entry.duration_units.value = event.currentTarget.value as DurationUnit}
-        >
-          {DURATION_UNITS.map((units) => (
-            <option key={units} value={units} selected={entry.duration_units.value === units}>
-              {capitalize(String(entry.duration.value).trim() === '1' ? units : `${units}s`)}
-            </option>
-          ))}
-        </Select>
-        <DateInput id={`${id}-start`} name={null} label='Start date' signal={entry.start} max={new Date().toISOString().slice(0, 10)} />
+          label='Start date'
+          signal={entry.start}
+          max={new Date().toISOString().slice(0, 10)}
+          required={!entry.indefinitely.value}
+        />
+        <CheckboxInput
+          name={null}
+          className='h-min pt-3'
+          label_className='text-sm font-semibold text-gray-600'
+          label='Indefinitely'
+          checked={entry.indefinitely.value}
+          onInput={(event) => entry.indefinitely.value = event.currentTarget.checked}
+        />
+        <Reveal id={`${id}-end-field`} shown={!entry.indefinitely.value}>
+          <div className='pt-3'>
+            <DateInput
+              id={`${id}-end`}
+              name={null}
+              label='End date'
+              signal={entry.end}
+              // No max: a course still under way ends in the future
+              min={entry.start.value || null}
+              disabled={entry.indefinitely.value}
+              required={!entry.indefinitely.value}
+            />
+          </div>
+        </Reveal>
       </div>
     </div>
   )
@@ -416,9 +435,8 @@ function MedicationModalContents({ picked, existing_conditions, common_condition
           frequency: entry.frequency.value,
           frequency_every: String(entry.frequency_every.value),
           frequency_every_units: entry.frequency_every_units.value,
-          duration: String(entry.duration.value),
-          duration_units: entry.duration_units.value,
           start: entry.start.value,
+          end: entry.indefinitely.value ? '' : entry.end.value,
         })
       )),
       notes: notes.value.trim() || null,

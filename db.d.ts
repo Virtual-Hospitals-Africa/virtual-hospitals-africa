@@ -75,7 +75,6 @@ export type MedicationFrequency =
   | 'bm'
   | 'bw'
   | 'hs'
-  | 'mane'
   | 'nocte'
   | 'od'
   | 'pm'

@@ -1,4 +1,5 @@
 import { assert } from 'std/assert/assert.ts'
+import { assertEquals } from 'std/assert/assert_equals.ts'
 import memoize from '../util/memoize.ts'
 import { Decimal } from '../util/decimal.ts'
 import entries from '../util/entries.ts'
@@ -9,6 +10,7 @@ import {
   BEDTIME,
   BEFORE_MEAL,
   DAILY,
+  EVENING,
   EVERY_EIGHT_HOURS,
   EVERY_EVENING,
   EVERY_FIFTEEN_MINUTES,
@@ -81,9 +83,8 @@ export const PrescriptionFrequencies = {
   tds: '3 times a day',
   qid: '4 times a day',
   qod: 'alternate days',
-  mane: 'morning',
   qmane: 'every morning',
-  qn: 'every night',
+  qn: 'every evening',
   q12h: 'every 12 hours',
   q24h: 'every 24 hours',
   q48h: 'every 48 hours',
@@ -118,7 +119,7 @@ export const PRESCRIPTION_FREQUENCY_CONCEPTS: Record<
   am: MORNING,
   nocte: NIGHT_TIME,
   od: ONCE_DAILY,
-  pm: EVERY_EVENING,
+  pm: EVENING,
   q15: EVERY_FIFTEEN_MINUTES,
   q30: EVERY_THIRTY_MINUTES,
   q1h: HOURLY,
@@ -132,9 +133,8 @@ export const PRESCRIPTION_FREQUENCY_CONCEPTS: Record<
   tds: THREE_TIMES_DAILY,
   qid: FOUR_TIMES_DAILY,
   qod: ALTERNATE_DAYS,
-  mane: MORNING,
   qmane: EVERY_MORNING,
-  qn: NIGHT_TIME,
+  qn: EVERY_EVENING,
   q12h: EVERY_TWELVE_HOURS,
   q24h: EVERY_TWENTY_FOUR_HOURS,
   q48h: EVERY_FORTY_EIGHT_HOURS,
@@ -153,13 +153,11 @@ export const PRESCRIPTION_FREQUENCY_CONCEPTS: Record<
   at: SPECIFIED_TIME,
 }
 
-/*
-  Read back from the record. Frequencies that mean the same share a concept ("am" and "mane",
-  "nocte" and "qn"), and read back as the first of them.
-*/
+// Read back from the record. Each frequency has a concept of its own.
 const CONCEPT_ID_TO_PRESCRIPTION_FREQUENCY = new Map(
-  entries(PRESCRIPTION_FREQUENCY_CONCEPTS).toReversed().map(([frequency, concept]) => [concept.id, frequency]),
+  entries(PRESCRIPTION_FREQUENCY_CONCEPTS).map(([frequency, concept]) => [concept.id, frequency]),
 )
+assertEquals(CONCEPT_ID_TO_PRESCRIPTION_FREQUENCY.size, Object.keys(PRESCRIPTION_FREQUENCY_CONCEPTS).length)
 
 export function prescriptionFrequencyOfConcept(concept: { id: string; name: string }): PrescriptionFrequency {
   const frequency = CONCEPT_ID_TO_PRESCRIPTION_FREQUENCY.get(concept.id)
@@ -196,7 +194,6 @@ export const MEDICATION_DOSES_PER_DAY = {
   qd: 1,
   qid: 4,
   qod: 0.5,
-  mane: 1,
   qmane: 1,
   qn: 1,
   tds: 3,

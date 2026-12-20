@@ -137,17 +137,17 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     }
   })
 
-  itParallel('reads back each frequency as it was given, or as the first of those meaning the same', async () => {
+  itParallel('reads back each frequency as it was given', async () => {
     const { patient_encounter_id, insertTakingMedication } = await setup()
     for (const frequency of ['bd', 'q8h', 'qmane', 'prn']) {
       await insertTakingMedication(`(taking_medication (medication ${CETIRIZINE}) (schedule (frequency ${frequency})))`)
     }
-    await insertTakingMedication(`(taking_medication (medication ${CETIRIZINE}) (schedule (frequency mane)) (schedule (frequency qn)))`)
+    await insertTakingMedication(`(taking_medication (medication ${CETIRIZINE}) (schedule (frequency am)) (schedule (frequency qn)))`)
 
     const medications = await patient_findings.findAllTakingMedication(db, { patient_encounter_id })
     assertEquals(
       medications.flatMap((medication) => medication.taking_medication.schedules.map((schedule) => schedule.frequency)).sort(),
-      ['am', 'bd', 'nocte', 'prn', 'q8h', 'qmane'],
+      ['am', 'bd', 'prn', 'q8h', 'qmane', 'qn'],
     )
   })
 

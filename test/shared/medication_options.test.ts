@@ -4,7 +4,15 @@ import type { MedicinalProductOption } from '../../types.ts'
 import type { Lang } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { parseExpressionExpectingAtom } from '../../shared/s_expression.ts'
-import { CUSTOM_FREQUENCY, enteredSchedule, medicationChoices, mostSpecificMedication, strengthDisplay, withImplied } from '../../shared/medication_options.ts'
+import {
+  CUSTOM_FREQUENCY,
+  durationBetween,
+  enteredSchedule,
+  medicationChoices,
+  mostSpecificMedication,
+  strengthDisplay,
+  withImplied,
+} from '../../shared/medication_options.ts'
 
 const TABLET = { name: 'Tablet', category: 'basic dose form' as const }
 const CAPSULE = { name: 'Capsule', category: 'basic dose form' as const }
@@ -277,9 +285,8 @@ describe('shared/medication_options.ts', () => {
       frequency: '',
       frequency_every: '',
       frequency_every_units: 'hour' as const,
-      duration: '',
-      duration_units: 'day' as const,
       start: '',
+      end: '',
     }
 
     it('is null when nothing was entered', () => {
@@ -287,21 +294,33 @@ describe('shared/medication_options.ts', () => {
     })
 
     it('gives only what was entered', () => {
-      assertEquals(enteredSchedule({ ...BLANK, dosage: '0.5', duration: '5' }), {
+      assertEquals(enteredSchedule({ ...BLANK, dosage: '0.5', start: '2026-11-01' }), {
         dosage: { value: 0.5, units: 'tablet' },
         frequency: null,
-        duration: { value: 5, units: 'day' },
-        start: null,
+        duration: null,
+        start: '2026-11-01',
       })
     })
 
-    it('ignores a duration that is not a positive whole number, and tidies the spaces in units', () => {
-      assertEquals(enteredSchedule({ ...BLANK, dosage: '2', dosage_units: ' oral   drop ', duration: '1.5' }), {
-        dosage: { value: 2, units: 'oral drop' },
+    it('takes the duration from the start to the end', () => {
+      assertEquals(enteredSchedule({ ...BLANK, start: '2026-11-01', end: '2026-11-05' }), {
+        dosage: null,
         frequency: null,
-        duration: null,
-        start: null,
+        duration: { value: 5, units: 'day' },
+        start: '2026-11-01',
       })
+    })
+
+    it('has no duration when it is taken indefinitely, or the end is not on or after the start, and tidies the spaces in units', () => {
+      for (const end of ['', '2026-10-31']) {
+        assertEquals(enteredSchedule({ ...BLANK, dosage: '2', dosage_units: ' oral   drop ', start: '2026-11-01', end }), {
+          dosage: { value: 2, units: 'oral drop' },
+          frequency: null,
+          duration: null,
+          start: '2026-11-01',
+        })
+      }
+      assertEquals(enteredSchedule({ ...BLANK, end: '2026-11-05' }), null)
     })
 
     it('takes a custom frequency as every so many of its units', () => {
@@ -322,7 +341,7 @@ describe('shared/medication_options.ts', () => {
     })
 
     it('is written into a taking_medication s-expression', () => {
-      const schedule = enteredSchedule({ ...BLANK, dosage: '1', frequency: 'od', duration: '5', start: '2026-11-01' })!
+      const schedule = enteredSchedule({ ...BLANK, dosage: '1', frequency: 'od', start: '2026-11-01', end: '2026-11-05' })!
       const taking: Lang['taking_medication'] = {
         atom: 'taking_medication',
         medication: mostSpecific(SEVERAL_FORMS, { form: 'Tablet' }),
@@ -337,6 +356,33 @@ describe('shared/medication_options.ts', () => {
           `(schedule (dosage 1 "tablet") (frequency od) (duration 5 "day") (start "2026-11-01")))`,
       )
       assertEquals(parseExpressionExpectingAtom(s_expression, 'taking_medication'), taking)
+    })
+  })
+
+  describe('durationBetween', () => {
+    it('includes both the start and the end', () => {
+      assertEquals(durationBetween('2026-12-01', '2026-12-01'), { value: 1, units: 'day' })
+      assertEquals(durationBetween('2026-12-01', '2026-12-10'), { value: 10, units: 'day' })
+    })
+
+    it('is in the largest units it is a whole number of', () => {
+      assertEquals(durationBetween('2026-12-01', '2026-12-07'), { value: 1, units: 'week' })
+      assertEquals(durationBetween('2026-12-01', '2026-12-28'), { value: 4, units: 'week' })
+      assertEquals(durationBetween('2026-01-15', '2026-04-14'), { value: 3, units: 'month' })
+      assertEquals(durationBetween('2026-01-01', '2026-01-31'), { value: 1, units: 'month' })
+      assertEquals(durationBetween('2026-02-01', '2026-02-28'), { value: 1, units: 'month' })
+      assertEquals(durationBetween('2025-03-01', '2027-02-28'), { value: 2, units: 'year' })
+      assertEquals(durationBetween('2026-01-15', '2027-04-14'), { value: 15, units: 'month' })
+    })
+
+    it('counts days across a change of month or year', () => {
+      assertEquals(durationBetween('2026-12-30', '2027-01-02'), { value: 4, units: 'day' })
+    })
+
+    it('is null unless both are dates and the end is on or after the start', () => {
+      assertEquals(durationBetween('2026-12-02', '2026-12-01'), null)
+      assertEquals(durationBetween('', '2026-12-01'), null)
+      assertEquals(durationBetween('2026-12-01', ''), null)
     })
   })
 })

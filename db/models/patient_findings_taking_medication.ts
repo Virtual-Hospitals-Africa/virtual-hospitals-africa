@@ -23,6 +23,7 @@ import { PRESCRIPTION_FREQUENCY_CONCEPTS } from '../../shared/prescription.ts'
 import { asMedicationCategory, MedicationDisplay, medicationDisplay, MedicationScheduleRow, scheduleFromRow } from '../../shared/medications.ts'
 import { buildExpression } from './s_expression.ts'
 import type { AttributeToInsert, FindingToInsert } from './patient_findings.ts'
+import { base } from './_base.ts'
 
 /*
   A (taking_medication ...) is a finding: the patient told us they take a medication. It is a
@@ -334,3 +335,10 @@ export function takingMedicationAsFinding(
     schedule_ids,
   }
 }
+
+export const patient_findings_taking_medication = base({
+  top_level_table: 'patient_medications',
+  baseQuery() {
+    
+  }
+})
