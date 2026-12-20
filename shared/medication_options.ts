@@ -1,7 +1,7 @@
 import type { MedicinalProductOption } from '../types.ts'
 import { DURATION_UNITS, FREQUENCY_UNITS, ingredientStrengthsDisplay } from './medications.ts'
 import { isPrescriptionFrequency } from './prescription.ts'
-import type { Lang, MedicationMeasurement, MedicationPer, MedicationStrength, SnomedConcept, TakingMedicationSchedule } from './s_expression_schemas.ts'
+import type { Lang, MedicationPer, MedicationStrength, SnomedConcept, TakingMedicationSchedule } from './s_expression_schemas.ts'
 
 export type DurationUnit = typeof DURATION_UNITS[number]
 export type FrequencyUnit = typeof FREQUENCY_UNITS[number]
@@ -9,8 +9,12 @@ export type FrequencyUnit = typeof FREQUENCY_UNITS[number]
 // The frequency chosen when it is none a prescription is written for, but every so many units
 export const CUSTOM_FREQUENCY = 'custom'
 
-export function strengthsKey(strengths: MedicationMeasurement[] | null): string {
-  return (strengths ?? []).map(({ value, units }) => `${value}${units}`).join('/')
+/*
+  Strengths as one string, each with the substance it is the strength of: "Amoxicillin 120mg + Clavulanic acid 8.58mg".
+  Conventional and liposomal amphotericin B both come as 50mg, and are not the same choice.
+*/
+export function strengthsKey(strengths: MedicationStrength[] | null): string {
+  return (strengths ?? []).map(({ ingredient, value, units }) => `${ingredient.name} ${value}${units}`).join(' + ')
 }
 
 function perKey(per: MedicationPer): string {
@@ -28,9 +32,9 @@ function strengthsOf(option: MedicinalProductOption): MedicationStrength[] | nul
 
 /*
   A strength the options come in, with each ingredient named and what it is per:
-  "Amoxicillin 120 mg + clavulanic acid 8.58 mg per mL", as strengthsKey's "120mg/8.58mg" doesn't say
+  "Amoxicillin 120 mg + clavulanic acid 8.58 mg per mL", as strengthsKey doesn't say what it is per
 */
-export function strengthDisplay(options: MedicinalProductOption[], strengths: MedicationMeasurement[]): string {
+export function strengthDisplay(options: MedicinalProductOption[], strengths: MedicationStrength[]): string {
   const key = strengthsKey(strengths)
   const option = options.find((candidate) => strengthsKey(strengthsOf(candidate)) === key)
   return option ? ingredientStrengthsDisplay(option.ingredients.map(({ strength_of, strength }) => ({ name: strength_of.name, strength })), option.per) : key

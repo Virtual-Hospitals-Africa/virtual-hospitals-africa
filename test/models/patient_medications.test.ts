@@ -62,10 +62,31 @@ describeParallel('db/models/patient_medications.ts', () => {
     assertEquals(medication.in_full.per, null)
   })
 
+  itParallel('names the ingredients of a combination in the order its name does', async () => {
+    const tablet = await readBack(clinicalDrug(
+      'Product containing precisely artemether 20 milligram and lumefantrine 120 milligram/1 each conventional release oral tablet',
+    ))
+    assertEquals(tablet.lines.title, 'Artemether + lumefantrine')
+    assertEquals(tablet.lines.detail, 'Artemether 20 mg + lumefantrine 120 mg conventional release oral tablet')
+
+    const medicinal_product = await readBack(
+      '(taking_medication (medication (snomed_concept "Product containing only artemether and lumefantrine" "medicinal product")))',
+    )
+    assertEquals(medicinal_product.lines.title, 'Artemether + lumefantrine')
+  })
+
   itParallel('gives a patch its release rate', async () => {
     const medication = await readBack(clinicalDrug('Product containing precisely estradiol 100 microgram/24 hour prolonged-release transdermal patch'))
     assertEquals(medication.in_full.per, { type: 'time', time: { value: 24, units: 'hour' } })
     assertEquals(medication.lines.detail, '100 mcg/24 h prolonged-release transdermal patch')
+  })
+
+  itParallel('reads a drug whose dose form is for more than one site, as ear and eye drops are', async () => {
+    const medication = await readBack(clinicalDrug(
+      'Product containing precisely chloramphenicol 10 milligram/1 milliliter and dexamethasone sodium phosphate 1 milligram/1 milliliter conventional release ear and eye drops',
+    ))
+    assertEquals(medication.lines.title, 'Chloramphenicol + dexamethasone sodium phosphate')
+    assertEquals(medication.in_full.intended_site, null)
   })
 
   itParallel("takes a medicinal product form's route from its dose form", async () => {

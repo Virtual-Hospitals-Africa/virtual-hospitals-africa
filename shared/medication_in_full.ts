@@ -40,6 +40,15 @@ function conceptOf(group: AttributeGroup, attribute: Named): Lang['snomed_concep
   return found.value
 }
 
+/*
+  The concept the attribute names, when it names exactly one. A dose form may be for several sites
+  ("Conventional release ear and eye drops" is for Ocular and Otic), and then none is the site.
+*/
+function soleConceptOf(group: AttributeGroup, attribute: Named): Lang['snomed_concept'] | null {
+  const found = attributesNamed(group, attribute)
+  return found.length === 1 && isSnomedConceptValue(found[0].value) ? found[0].value : null
+}
+
 function numberOf(group: AttributeGroup, attribute: Named): number | null {
   const [found, ...others] = attributesNamed(group, attribute)
   assert(!others.length, `A relationship group has one ${attribute.name}`)
@@ -106,6 +115,20 @@ function strengthsFromSnomed(groups: AttributeGroup[]): { strengths: MedicationS
   }
 }
 
+/*
+  Items in the order the product's name gives their ingredients: "artemether and lumefantrine",
+  though SNOMED's groups number lumefantrine first. One the name does not mention keeps its place
+  after those it does.
+*/
+function inNameOrder<T>(product_name: string, items: T[], ingredientName: (item: T) => string): T[] {
+  const name = product_name.toLowerCase()
+  const position = (item: T) => {
+    const index = name.indexOf(ingredientName(item).toLowerCase())
+    return index === -1 ? Infinity : index
+  }
+  return [...items].sort((a, b) => position(a) - position(b))
+}
+
 // "Oral dose form", the dose form of a medicinal product form, says only the route: "oral"
 function formDisplay(form: Lang['snomed_concept']): string {
   const route = form.name.match(/^(.*) dose form$/i)?.[1]
@@ -126,20 +149,26 @@ export function medicationInFull(
   },
   brand_name: string | null,
 ): MedicationInFull {
+  const product_name = medication.snomed_concept.name
   const from_snomed = medication.strengths ? null : strengthsFromSnomed(snomed.concept)
-  const strengths = medication.strengths ?? from_snomed?.strengths ?? null
+  const unordered_strengths = medication.strengths ?? from_snomed?.strengths ?? null
+  const strengths = unordered_strengths && inNameOrder(product_name, unordered_strengths, ({ ingredient }) => ingredient.name)
   const per = medication.strengths ? medication.per : from_snomed?.per ?? null
 
-  const active_ingredients = snomed.concept
-    .filter((group) => group.relationship_group > 0)
-    .sort((a, b) => a.relationship_group - b.relationship_group)
-    .map((group) => conceptOf(group, HAS_ACTIVE_INGREDIENT))
-    .filter((ingredient) => ingredient !== null)
+  const active_ingredients = inNameOrder(
+    product_name,
+    snomed.concept
+      .filter((group) => group.relationship_group > 0)
+      .sort((a, b) => a.relationship_group - b.relationship_group)
+      .map((group) => conceptOf(group, HAS_ACTIVE_INGREDIENT))
+      .filter((ingredient) => ingredient !== null),
+    ({ name }) => name,
+  )
   const ingredients = strengths?.map(({ ingredient }) => ingredient.name) ??
     (active_ingredients.length
       ? active_ingredients.map(({ name }) => name)
       // Without SNOMED's ingredients, the medication's own name says them
-      : [activeIngredientsDisplay(medication.snomed_concept.name)])
+      : [activeIngredientsDisplay(product_name)])
 
   const manufactured_dose_form = conceptInAnyGroup(snomed.concept, HAS_MANUFACTURED_DOSE_FORM)
   const form = medication.form?.name ?? (manufactured_dose_form && formDisplay(manufactured_dose_form))
@@ -151,8 +180,9 @@ export function medicationInFull(
     form,
     basic_dose_form: medication.form?.category === 'basic dose form'
       ? medication.form.name
-      : (snomed.dose_form && conceptOf(snomed.dose_form, HAS_BASIC_DOSE_FORM)?.name) ?? null,
-    intended_site: medication.route?.name ?? (snomed.dose_form && conceptOf(snomed.dose_form, HAS_DOSE_FORM_INTENDED_SITE)?.name) ?? null,
+      : (snomed.dose_form && soleConceptOf(snomed.dose_form, HAS_BASIC_DOSE_FORM)?.name) ?? null,
+    intended_site: medication.route?.name ?? (snomed.dose_form && soleConceptOf(snomed.dose_form, HAS_DOSE_FORM_INTENDED_SITE)?.name) ??
+      null,
     brand_name,
   }
 }

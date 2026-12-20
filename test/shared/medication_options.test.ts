@@ -11,6 +11,7 @@ import {
   medicationChoices,
   mostSpecificMedication,
   strengthDisplay,
+  strengthsKey,
   withImplied,
 } from '../../shared/medication_options.ts'
 
@@ -149,7 +150,7 @@ describe('shared/medication_options.ts', () => {
     })
 
     it('ignores a chosen strength the chosen form does not come in', () => {
-      const choices = medicationChoices(SEVERAL_FORMS, { form: 'Tablet', strength: '250mg', route: null })
+      const choices = medicationChoices(SEVERAL_FORMS, { form: 'Tablet', strength: strengthsKey([mg(250)]), route: null })
       assertEquals(choices.strength, null)
     })
 
@@ -190,20 +191,43 @@ describe('shared/medication_options.ts', () => {
 
     it('names each substance a strength is of with that strength, and what the strengths are per', () => {
       assertEquals(
-        strengthDisplay([AMOXICLAV_SUSPENSION], [{ value: 120, units: 'mg' }, { value: 8.58, units: 'mg' }]),
+        strengthDisplay([AMOXICLAV_SUSPENSION], [mg(120), {
+          value: 8.58,
+          units: 'mg',
+          ingredient: { atom: 'snomed_concept', name: 'Clavulanic acid', category: 'substance' },
+        }]),
         'Amoxicillin 120 mg + clavulanic acid 8.58 mg per mL',
       )
     })
 
     it('gives a single ingredient per unit of presentation without a denominator', () => {
-      assertEquals(strengthDisplay(SEVERAL_FORMS, [{ value: 875, units: 'mg' }]), 'Amoxicillin 875 mg')
+      assertEquals(strengthDisplay(SEVERAL_FORMS, [mg(875)]), 'Amoxicillin 875 mg')
+    })
+
+    it('offers strengths that differ only in what they are the strength of, as conventional and liposomal amphotericin B do', () => {
+      const amphotericin = (strength_of: string): MedicinalProductOption => {
+        const powder = option(POWDER, PARENTERAL, 50, 'vial')
+        return {
+          ...powder,
+          clinical_drug: { ...powder.clinical_drug, name: `${strength_of} 50mg powder` },
+          ingredients: [{ ...powder.ingredients[0], strength_of: { name: strength_of, category: 'substance' } }],
+        }
+      }
+      const options = [amphotericin('Amphotericin B'), amphotericin('Amphotericin B liposome')]
+
+      const choices = medicationChoices(options, NOTHING_CHOSEN)
+      assertEquals(choices.strengths.map((strengths) => strengthDisplay(options, strengths)), ['Amphotericin B 50 mg', 'Amphotericin B liposome 50 mg'])
+      assertEquals(choices.strength, null, 'Neither is implied')
+
+      const liposomal = medicationChoices(options, { ...NOTHING_CHOSEN, strength: strengthsKey(choices.strengths[1]) })
+      assertEquals(liposomal.strength?.map(({ ingredient }) => ingredient.name), ['Amphotericin B liposome'])
     })
   })
 
   describe('mostSpecificMedication', () => {
     it('is the clinical drug when the choices leave one option, which says everything else', () => {
       assertEquals(
-        mostSpecific(SEVERAL_FORMS, { form: 'Tablet', strength: '875mg' }),
+        mostSpecific(SEVERAL_FORMS, { form: 'Tablet', strength: strengthsKey([mg(875)]) }),
         medication({ snomed_concept: { atom: 'snomed_concept', name: 'amoxicillin 875mg Tablet', category: 'clinical drug' } }),
       )
     })
@@ -227,7 +251,7 @@ describe('shared/medication_options.ts', () => {
 
     it('keeps the strength a medicinal product form does not imply', () => {
       assertEquals(
-        mostSpecific(SEVERAL_FORMS, { route: 'Oral', strength: '500mg' }),
+        mostSpecific(SEVERAL_FORMS, { route: 'Oral', strength: strengthsKey([mg(500)]) }),
         medication({
           snomed_concept: { atom: 'snomed_concept', name: ORAL_AMOXICILLIN, category: 'medicinal product form' },
           strengths: [mg(500)],
@@ -239,7 +263,7 @@ describe('shared/medication_options.ts', () => {
     it('is the medicinal product when the options left span several medicinal product forms', () => {
       assertEquals(mostSpecific(SEVERAL_FORMS, {}), medication())
       assertEquals(
-        mostSpecific(SEVERAL_FORMS, { strength: '250mg' }),
+        mostSpecific(SEVERAL_FORMS, { strength: strengthsKey([mg(250)]) }),
         medication({ strengths: [mg(250)] }),
         'A 250mg capsule is oral and a 250mg powder parenteral',
       )
@@ -259,7 +283,7 @@ describe('shared/medication_options.ts', () => {
     it('records what the strengths are per with them', () => {
       const liquids = [{ ...option(SUSPENSION, ORAL, 50, 'mL'), per: PER_ML }, { ...option(SOLUTION, ORAL, 50, 'mL'), per: PER_ML }]
       assertEquals(
-        mostSpecific([...SEVERAL_FORMS, ...liquids], { route: 'Oral', strength: '50mg' }),
+        mostSpecific([...SEVERAL_FORMS, ...liquids], { route: 'Oral', strength: strengthsKey([mg(50)]) }),
         medication({
           snomed_concept: { atom: 'snomed_concept', name: ORAL_AMOXICILLIN, category: 'medicinal product form' },
           strengths: [mg(50)],
@@ -277,7 +301,7 @@ describe('shared/medication_options.ts', () => {
 
   describe('withImplied', () => {
     it('describes a clinical drug in full, as the medicinal product', () => {
-      const recorded = mostSpecific(SEVERAL_FORMS, { form: 'Tablet', strength: '875mg' })
+      const recorded = mostSpecific(SEVERAL_FORMS, { form: 'Tablet', strength: strengthsKey([mg(875)]) })
       assertEquals(
         withImplied(recorded, SEVERAL_FORMS, AMOXICILLIN),
         medication({ form: concept(TABLET), route: concept(ORAL), strengths: [mg(875)] }),

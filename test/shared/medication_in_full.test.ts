@@ -124,6 +124,40 @@ describe('shared/medication_in_full.ts', () => {
     assertEquals(in_full.brand_name, 'Augmentin')
   })
 
+  it('names the ingredients, with their strengths, in the order the product does, whatever their groups', () => {
+    const tablet = concept(
+      'Product containing precisely artemether 20 milligram and lumefantrine 120 milligram/1 each conventional release oral tablet',
+      'clinical drug',
+    ) as Lang['medication']['snomed_concept']
+    const strength = (relationship_group: number, substance: string, value: number) =>
+      group(
+        relationship_group,
+        a('Has basis of strength substance', [substance, 'substance']),
+        a('Has presentation strength denominator unit', ['Tablet', 'unit of presentation']),
+        a('Has presentation strength denominator value', 1),
+        a('Has presentation strength numerator unit', ['milligram', 'qualifier value']),
+        a('Has presentation strength numerator value', value),
+      )
+    const in_full = medicationInFull(medication(tablet), {
+      concept: [strength(1, 'Lumefantrine', 120), strength(2, 'Artemether', 20)],
+      dose_form: null,
+    }, null)
+    assertEquals(in_full.ingredients, ['Artemether', 'Lumefantrine'])
+    assertEquals(in_full.strengths, [
+      { value: 20, units: 'mg', ingredient: concept('Artemether', 'substance') },
+      { value: 120, units: 'mg', ingredient: concept('Lumefantrine', 'substance') },
+    ])
+
+    const medicinal_product = concept('Product containing only artemether and lumefantrine', 'medicinal product') as Lang[
+      'medication'
+    ]['snomed_concept']
+    const named = medicationInFull(medication(medicinal_product), {
+      concept: [group(1, a('Has active ingredient', ['Lumefantrine', 'substance'])), group(2, a('Has active ingredient', ['Artemether', 'substance']))],
+      dose_form: null,
+    }, null)
+    assertEquals(named.ingredients, ['Artemether', 'Lumefantrine'])
+  })
+
   it('gives a release rate per time', () => {
     const patch = concept(
       'Product containing precisely estradiol 100 microgram/24 hour prolonged-release transdermal patch',
@@ -167,6 +201,29 @@ describe('shared/medication_in_full.ts', () => {
       intended_site: 'Oral',
       brand_name: null,
     })
+  })
+
+  it('names no intended site when the dose form is for more than one, as ear and eye drops are', () => {
+    const drops = concept(
+      'Product containing precisely chloramphenicol 10 milligram/1 milliliter and dexamethasone sodium phosphate 1 milligram/1 milliliter conventional release ear and eye drops',
+      'clinical drug',
+    ) as Lang['medication']['snomed_concept']
+    const ear_and_eye_drops = group(
+      0,
+      a('Has dose form administration method', ['Instill', 'administration method']),
+      a('Has dose form intended site', ['Ocular', 'intended site']),
+      a('Has dose form intended site', ['Otic', 'intended site']),
+    )
+    const concept_groups = [group(0, a('Has manufactured dose form', ['Conventional release ear and eye drops', 'dose form']))]
+
+    const in_full = medicationInFull(medication(drops), { concept: concept_groups, dose_form: ear_and_eye_drops }, null)
+    assertEquals([in_full.form, in_full.basic_dose_form, in_full.intended_site], ['Conventional release ear and eye drops', null, null])
+
+    const for_the_eye = medicationInFull(medication(drops, { route: concept('Ocular', 'intended site') }), {
+      concept: concept_groups,
+      dose_form: ear_and_eye_drops,
+    }, null)
+    assertEquals(for_the_eye.intended_site, 'Ocular')
   })
 
   it('uses what was recorded over what SNOMED says', () => {
