@@ -1,7 +1,8 @@
 import compact from '../util/compact.ts'
 import type { SnomedCategory } from '../db.d.ts'
-import type { TimeUnit } from '../types.ts'
+import type { ExactTimeSpecification, TimeUnit } from '../types.ts'
 import { assert } from 'std/assert/assert.ts'
+import { PrescriptionFrequencies, prescriptionFrequencyOfConcept } from './prescription.ts'
 import type { Lang, MedicationCategory, MedicationMeasurement, TakingMedicationSchedule } from './s_expression_schemas.ts'
 
 // The SNOMED categories a (medication) may name, from least to most specific
@@ -16,10 +17,16 @@ export function asMedicationCategory({ name, category }: { name: string; categor
 // The units a schedule's duration may be given in
 export const DURATION_UNITS = ['day', 'week', 'month', 'year'] as const satisfies readonly TimeUnit[]
 
+// The units a custom frequency, every so many of them, may be given in
+export const FREQUENCY_UNITS = ['hour', 'day', 'week', 'month'] as const satisfies readonly TimeUnit[]
+
 // One schedule of a medication as read back as JSON from its records, see db/models/patient_findings_taking_medication.ts
 export type MedicationScheduleRow = {
   dosage: { value: string | number; units: string } | null
-  frequency: { name: string; category: SnomedCategory } | null
+  // The concept the frequency is on record as, see PRESCRIPTION_FREQUENCY_CONCEPTS
+  frequency: { id: string; name: string } | null
+  // Or the frequency as every so many units, a measurement (8 "hour")
+  frequency_every: { value: string | number; units: string } | null
   duration: { value: string | number; units: string } | null
   // YYYY-MM-DD
   start_date: string | null
@@ -27,13 +34,18 @@ export type MedicationScheduleRow = {
 
 const TIME_UNITS: readonly TimeUnit[] = ['second', 'minute', 'hour', 'day', 'week', 'month', 'year']
 
-export function scheduleFromRow({ dosage, frequency, duration, start_date }: MedicationScheduleRow): TakingMedicationSchedule {
-  const duration_units = duration && TIME_UNITS.find((units) => units === duration.units)
-  assert(!duration || duration_units, `A duration is in ${TIME_UNITS.join(', ')}, not ${duration?.units}`)
+// A span of time read back from a measurement, whose units are free text on record
+function exactTime(measurement: { value: string | number; units: string }): ExactTimeSpecification {
+  const units = TIME_UNITS.find((units) => units === measurement.units)
+  assert(units, `A span of time is in ${TIME_UNITS.join(', ')}, not ${measurement.units}`)
+  return { value: Number(measurement.value), units }
+}
+
+export function scheduleFromRow({ dosage, frequency, frequency_every, duration, start_date }: MedicationScheduleRow): TakingMedicationSchedule {
   return {
     dosage: dosage && { value: Number(dosage.value), units: dosage.units },
-    frequency: frequency && { atom: 'snomed_concept', ...frequency },
-    duration: duration && duration_units ? { value: Number(duration.value), units: duration_units } : null,
+    frequency: frequency ? prescriptionFrequencyOfConcept(frequency) : frequency_every && { every: exactTime(frequency_every) },
+    duration: duration && exactTime(duration),
     start: start_date,
   }
 }
@@ -92,11 +104,18 @@ function pluralized(value: number, units: string): string {
   return `${value} ${value === 1 ? singular : singular + 's'}`
 }
 
-// "1 tablet once daily for 5 days"
+// "once a day", or "every 8 hours" and "every day", as PrescriptionFrequencies says q8h and qd
+function frequencyDisplay(frequency: NonNullable<TakingMedicationSchedule['frequency']>): string {
+  if (typeof frequency === 'string') return PrescriptionFrequencies[frequency]
+  const { value, units } = frequency.every
+  return value === 1 ? `every ${units}` : `every ${pluralized(value, units)}`
+}
+
+// "1 tablet once a day for 5 days"
 export function scheduleDisplay({ dosage, frequency, duration }: TakingMedicationSchedule): string | null {
   return compact([
     dosage && pluralized(dosage.value, dosage.units),
-    frequency && frequency.name.toLowerCase(),
+    frequency && frequencyDisplay(frequency),
     duration && `for ${pluralized(duration.value, duration.units)}`,
   ]).join(' ') || null
 }
@@ -108,11 +127,11 @@ export type MedicationDisplay = {
   name: string
   // "tablet", or "oral" for a medicinal product form
   form: string | null
-  // "1 tablet once daily for 5 days", with each later schedule after ", then "
+  // "1 tablet once a day for 5 days", with each later schedule after ", then "
   schedule: string | null
   // "10mg cetirizine tablet"
   short: string
-  // "10mg cetirizine tablet, 1 tablet once daily for 5 days"
+  // "10mg cetirizine tablet, 1 tablet once a day for 5 days"
   full: string
 }
 

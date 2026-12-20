@@ -15,7 +15,7 @@ const FULL = `(taking_medication (medication ${CETIRIZINE} ` +
   '(strength 10 "mg") ' +
   '(medication_id "0b9e4f0e-7c1b-4d0f-9d0a-1f2e3d4c5b6a")) ' +
   '(taken_for (snomed_concept "Seasonal allergic rhinitis" "disorder")) ' +
-  '(schedule (dosage 1 "tablet") (frequency (snomed_concept "Once daily" "qualifier value")) (duration 5 "day") (start "2026-11-01")) ' +
+  '(schedule (dosage 1 "tablet") (frequency od) (duration 5 "day") (start "2026-11-01")) ' +
   '(notes "Taken at night"))'
 
 function parsed(expression: string): Lang['taking_medication'] {
@@ -59,11 +59,22 @@ describe('(taking_medication ...)', () => {
     })
     assertEquals(schedules, [{
       dosage: { value: 1, units: 'tablet' },
-      frequency: { atom: 'snomed_concept', name: 'Once daily', category: 'qualifier value' },
+      frequency: 'od',
       duration: { value: 5, units: 'day' },
       start: '2026-11-01',
     }])
     assertEquals(notes, 'Taken at night')
+  })
+
+  it('takes a frequency of every so many units, writing it back as it was given', () => {
+    const expression = `(taking_medication (medication ${CETIRIZINE}) (schedule (dosage 1 "tablet") (frequency (every 8 "hour"))))`
+    assertEquals(parsed(expression).schedules, [{
+      dosage: { value: 1, units: 'tablet' },
+      frequency: { every: { value: 8, units: 'hour' } },
+      duration: null,
+      start: null,
+    }])
+    assertEquals(inverseSExpression(parsed(expression)), expression)
   })
 
   it('takes the more specific levels of a medication', () => {
@@ -167,9 +178,9 @@ describe('shared/medications.ts', () => {
         strength: '10mg',
         name: 'cetirizine',
         form: 'tablet',
-        schedule: '1 tablet once daily for 5 days',
+        schedule: '1 tablet once a day for 5 days',
         short: '10mg cetirizine tablet',
-        full: '10mg cetirizine tablet, 1 tablet once daily for 5 days',
+        full: '10mg cetirizine tablet, 1 tablet once a day for 5 days',
       })
     })
 
@@ -179,6 +190,15 @@ describe('shared/medications.ts', () => {
           '(strength 500 "mg") (strength 125 "mg")) (schedule (dosage 2 "tablet") (duration 1 "week")) (schedule (dosage 1 "tablet")))',
       )
       assertEquals(medicationDisplay(node).full, '500mg/125mg amoxicillin + clavulanic acid, 2 tablets for 1 week, then 1 tablet')
+    })
+
+    it('says a frequency of every so many units as the frequencies a prescription is written for are said', () => {
+      const display = (every: string) =>
+        medicationDisplay(parsed(`(taking_medication (medication ${CETIRIZINE}) (schedule (dosage 1 "tablet") (frequency (every ${every}))))`))
+          .schedule
+      assertEquals(display('8 "hour"'), '1 tablet every 8 hours')
+      assertEquals(display('1 "day"'), '1 tablet every day')
+      assertEquals(display('2 "week"'), '1 tablet every 2 weeks')
     })
 
     it('shows the route of a medicinal product form as its form', () => {

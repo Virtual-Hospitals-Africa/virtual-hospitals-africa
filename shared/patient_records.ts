@@ -331,7 +331,7 @@ const ROOT_ATTRIBUTE_SNOMED_CONCEPT_NAMES = new Set([
 
 /*
   A medication the patient is taking reads as the medication does everywhere else, e.g.
-  "10mg cetirizine tablet, 1 tablet once daily for 5 days", rather than as its medicinal
+  "10mg cetirizine tablet, 1 tablet once a day for 5 days", rather than as its medicinal
   product followed by "Taking medication". Form, route and strengths are its attributes; how
   it is taken comes with the record as medication_schedules when the query selected them
   (patient_findings.findAll with self_reported_medications: 'only').

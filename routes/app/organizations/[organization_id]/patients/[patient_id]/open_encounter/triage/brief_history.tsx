@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { assertAllPriorStepsCompleted, completeAndProceedToNextStep, completedProcedure } from '../_middleware.tsx'
 import type { TriageContext } from '../../../../../../../../types.ts'
-import { patient_findings } from '../../../../../../../../db/models/patient_findings.ts'
+import { InsertedRecord, patient_findings, TakingMedicationNodeToInsert } from '../../../../../../../../db/models/patient_findings.ts'
+import { patient_procedures } from '../../../../../../../../db/models/patient_procedures.ts'
 import { postHandler } from '../../../../../../../../backend/postHandler.ts'
 import { snomed_category, snomed_concept_id, yes_no_unknown } from '../../../../../../../../util/validators.ts'
 import { brief_history } from '../../../../../../../../db/models/brief_history.ts'
@@ -20,7 +21,7 @@ import { assertOr400 } from '../../../../../../../../util/assertOr.ts'
 import { redirectToRoutePatientIfEmergency, TriagePage } from './_middleware.tsx'
 import { events } from '../../../../../../../../db/models/events.ts'
 import { parseWithSchema, sExpressionZodValidator } from '../../../../../../../../shared/s_expression.ts'
-import { insertable_finding_base, InsertableFindingBase, Lang, taking_medication } from '../../../../../../../../shared/s_expression_schemas.ts'
+import { insertable_finding_base, InsertableFindingBase, taking_medication } from '../../../../../../../../shared/s_expression_schemas.ts'
 import { snomed_concept_finding_like } from '../../../../../../../../db/models/snomed_concept_finding_like.ts'
 import { patient_records_any_top_level } from '../../../../../../../../db/models/patient_records_any_top_level.ts'
 import { SearchResult } from '../../../../../../../../db/models/_base.ts'
@@ -65,8 +66,12 @@ export const TriageBriefHistorySchema = z.object({
   common_conditions: CommonConditionSchema,
   additional_chronic_conditions: AllergiesSchema.optional(),
   allergies: AllergiesSchema.optional(),
-  // The medications the patient says they are taking, each a (taking_medication ...)
-  taking_medications: sExpressionZodValidator(taking_medication).array().optional(),
+  // The medications the patient says they are taking, each a (taking_medication ...) with the
+  // record of the condition it is taken for, when that condition was on record before
+  taking_medications: z.object({
+    s_expression: sExpressionZodValidator(taking_medication),
+    taken_for_record_id: z.string().uuid().optional(),
+  }).array().optional(),
 })
 
 function mostRecentRecords({ state }: TriageContext) {
@@ -166,9 +171,10 @@ export const handler = postHandler(
       active_records: activeRecords(ctx),
     })
 
-    // patient_findings.insertMany puts the medications in after the rest, so one taken for a
-    // condition reported alongside it is related to that condition's record
-    const findings_to_insert: Array<InsertableFindingBase | Lang['taking_medication']> = [...form_values.taking_medications || []]
+    const findings_to_insert: InsertableFindingBase[] = []
+    const taking_medications: TakingMedicationNodeToInsert[] = (form_values.taking_medications || []).map((
+      { s_expression, taken_for_record_id },
+    ) => ({ ...s_expression, taken_for_record_id }))
     const altered_records: { record_id: string; condition_key: CommonConditionKey }[] = []
 
     for (const [condition_key, condition] of entries(form_values.common_conditions)) {
@@ -243,33 +249,49 @@ export const handler = postHandler(
           patient_encounter_id,
           patient_age_determination,
           procedure_id: insert_result.procedure_id,
-          records: insert_result.findings,
+          records: insert_result.records,
         },
       })
     }
 
     return response
 
-    function insertFindings() {
-      if (!findings_to_insert.length) {
+    async function insertFindings() {
+      if (!findings_to_insert.length && !taking_medications.length) {
         assertOr400(
           completed_procedure,
           'Your first time submitting brief history there must be findings to insert',
         )
-        return Promise.resolve(undefined)
+        return undefined
       }
 
-      return patient_findings.insertMany(trx, {
+      const { procedure_id } = await patient_procedures.ensureForWorkflowStep(trx, {
+        patient_id,
+        patient_encounter_id,
+        employment_id,
+        procedure: completed_procedure || {
+          create_with_specific_snomed_concept_id: exists(workflow_step_snomed_concept?.id),
+        },
+      })
+      const insert_with = {
         patient_id,
         employment_id,
         patient_encounter_id,
         patient_encounter_employee_id,
         patient_age_determination,
-        findings: findings_to_insert,
-        procedure: completed_procedure || {
-          create_with_specific_snomed_concept_id: exists(workflow_step_snomed_concept?.id),
-        },
-      })
+        procedure: { procedure_id },
+      }
+
+      const findings_result = findings_to_insert.length ? await patient_findings.insertMany(trx, { ...insert_with, findings: findings_to_insert }) : null
+
+      // After the conditions, so a medication taken for one answered on this page finds its record
+      const medication_records: InsertedRecord[] = []
+      for (const taking_medication of taking_medications) {
+        const { records } = await patient_findings.insertTakingMedication(trx, { ...insert_with, taking_medication })
+        medication_records.push(...records)
+      }
+
+      return { procedure_id, records: [...findings_result?.findings ?? [], ...medication_records] }
     }
   },
 )

@@ -1,6 +1,45 @@
 import { assert } from 'std/assert/assert.ts'
 import memoize from '../util/memoize.ts'
 import { Decimal } from '../util/decimal.ts'
+import entries from '../util/entries.ts'
+import type { SnomedConcept } from '../types.ts'
+import {
+  ALTERNATE_DAYS,
+  AS_REQUIRED,
+  BEDTIME,
+  BEFORE_MEAL,
+  DAILY,
+  EVERY_EIGHT_HOURS,
+  EVERY_EVENING,
+  EVERY_FIFTEEN_MINUTES,
+  EVERY_FORTY_EIGHT_HOURS,
+  EVERY_FOUR_HOURS,
+  EVERY_MORNING,
+  EVERY_SEVENTY_TWO_HOURS,
+  EVERY_SIX_HOURS,
+  EVERY_THIRTY_MINUTES,
+  EVERY_THREE_HOURS,
+  EVERY_TWELVE_HOURS,
+  EVERY_TWENTY_FOUR_HOURS,
+  EVERY_TWO_HOURS,
+  FOUR_TIMES_DAILY,
+  HOURLY,
+  MORNING,
+  NIGHT_TIME,
+  ONCE_A_DAY_AT_BEDTIME,
+  ONCE_A_WEEK,
+  ONCE_DAILY,
+  ONCE_MONTHLY,
+  SPECIFIED_TIME,
+  STAT,
+  SUFFICIENT_DOSE_AMOUNT,
+  THREE_TIMES_DAILY,
+  THREE_TIMES_MONTHLY,
+  THREE_TIMES_WEEKLY,
+  TWICE_A_DAY,
+  TWICE_MONTHLY,
+  TWICE_WEEKLY,
+} from './snomed_concepts.ts'
 
 export const DOSAGES: [string, string][] = [
   ['¼', '0.25'],
@@ -47,7 +86,6 @@ export const PrescriptionFrequencies = {
   qn: 'every night',
   q12h: 'every 12 hours',
   q24h: 'every 24 hours',
-  q30h: 'every 30 hours',
   q48h: 'every 48 hours',
   q72h: 'every 72 hours',
   hs: 'at bedtime',
@@ -71,10 +109,68 @@ export function prescriptionFrequencyText(frequency: string): string {
 
 export type PrescriptionFrequency = keyof typeof PrescriptionFrequencies
 
+// The SNOMED concept a frequency is kept on record as
+export const PRESCRIPTION_FREQUENCY_CONCEPTS: Record<
+  PrescriptionFrequency,
+  SnomedConcept
+> = {
+  ac: BEFORE_MEAL,
+  am: MORNING,
+  nocte: NIGHT_TIME,
+  od: ONCE_DAILY,
+  pm: EVERY_EVENING,
+  q15: EVERY_FIFTEEN_MINUTES,
+  q30: EVERY_THIRTY_MINUTES,
+  q1h: HOURLY,
+  q2h: EVERY_TWO_HOURS,
+  q3h: EVERY_THREE_HOURS,
+  q4h: EVERY_FOUR_HOURS,
+  q6h: EVERY_SIX_HOURS,
+  q8h: EVERY_EIGHT_HOURS,
+  qd: DAILY,
+  bd: TWICE_A_DAY,
+  tds: THREE_TIMES_DAILY,
+  qid: FOUR_TIMES_DAILY,
+  qod: ALTERNATE_DAYS,
+  mane: MORNING,
+  qmane: EVERY_MORNING,
+  qn: NIGHT_TIME,
+  q12h: EVERY_TWELVE_HOURS,
+  q24h: EVERY_TWENTY_FOUR_HOURS,
+  q48h: EVERY_FORTY_EIGHT_HOURS,
+  q72h: EVERY_SEVENTY_TWO_HOURS,
+  hs: BEDTIME,
+  qhs: ONCE_A_DAY_AT_BEDTIME,
+  qw: ONCE_A_WEEK,
+  bw: TWICE_WEEKLY,
+  tw: THREE_TIMES_WEEKLY,
+  qm: ONCE_MONTHLY,
+  bm: TWICE_MONTHLY,
+  tm: THREE_TIMES_MONTHLY,
+  qs: SUFFICIENT_DOSE_AMOUNT,
+  stat: STAT,
+  prn: AS_REQUIRED,
+  at: SPECIFIED_TIME,
+}
+
+/*
+  Read back from the record. Frequencies that mean the same share a concept ("am" and "mane",
+  "nocte" and "qn"), and read back as the first of them.
+*/
+const CONCEPT_ID_TO_PRESCRIPTION_FREQUENCY = new Map(
+  entries(PRESCRIPTION_FREQUENCY_CONCEPTS).toReversed().map(([frequency, concept]) => [concept.id, frequency]),
+)
+
+export function prescriptionFrequencyOfConcept(concept: { id: string; name: string }): PrescriptionFrequency {
+  const frequency = CONCEPT_ID_TO_PRESCRIPTION_FREQUENCY.get(concept.id)
+  assert(frequency, `${concept.name} is not a frequency a medication is taken at`)
+  return frequency
+}
+
 export function isPrescriptionFrequency(
   frequency: string,
 ): frequency is PrescriptionFrequency {
-  return frequency in PrescriptionFrequencies
+  return Object.hasOwn(PrescriptionFrequencies, frequency)
 }
 
 export function assertPrescriptionFrequency(
@@ -105,7 +201,6 @@ export const MEDICATION_DOSES_PER_DAY = {
   qn: 1,
   tds: 3,
   q24h: 1,
-  q30h: 0.8,
   q48h: 0.5,
   q72h: 1 / 3,
   hs: 1,

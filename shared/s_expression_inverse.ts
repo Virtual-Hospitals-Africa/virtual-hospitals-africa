@@ -44,7 +44,7 @@ function medicationToString(node: Lang['medication']): string {
 function scheduleToString({ dosage, frequency, duration, start }: TakingMedicationSchedule): string {
   const parts = compact([
     dosage && `(dosage ${dosage.value} ${quotedText(dosage.units)})`,
-    frequency && `(frequency ${snomedConceptToString(frequency)})`,
+    frequency && `(frequency ${typeof frequency === 'string' ? frequency : `(every ${frequency.every.value} ${quotedText(frequency.every.units)})`})`,
     duration && `(duration ${duration.value} ${quotedText(duration.units)})`,
     start && `(start ${quotedText(start)})`,
   ])

@@ -589,7 +589,7 @@ function timeAgoCutoff({ value, units }: EventTimeComparison['duration']) {
 
 function condition(
   trx: TrxOrDbOrQueryCreator,
-  { patient_id, patient_encounter_id }: PatientIdentifiers,
+  { patient_id, patient_encounter_id, record_id }: PatientIdentifiers,
   node: QueryableSingleNode & { atom: 'condition' },
 ): SelectQueryBuilder<DB, 'patient_records_aggregated', { id: string }> {
   const certainties = [
@@ -609,6 +609,7 @@ function condition(
   return baseQuery(trx, {
     patient_id,
     patient_encounter_id,
+    record_id,
     specific_snomed_concept: node.snomed_concept,
     history: node.history,
   })

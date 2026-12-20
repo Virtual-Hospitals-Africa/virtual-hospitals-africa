@@ -24,6 +24,8 @@ import {
   PROCEDURE,
   TIME_OF_ONSET,
 } from './snomed_concepts.ts'
+import { PrescriptionFrequencies, type PrescriptionFrequency } from './prescription.ts'
+import keys from '../util/keys.ts'
 
 export type Comparisons = '>' | '<' | '>=' | '<=' | '='
 
@@ -46,7 +48,7 @@ export type MedicationCategory = typeof MEDICATION_CATEGORIES[number]
 // One way the patient takes a medication. Several when it changed, as with a tapering dose.
 export type TakingMedicationSchedule = {
   dosage: MedicationMeasurement | null
-  frequency: Lang['snomed_concept'] | null
+  frequency: PrescriptionFrequency | { every: ExactTimeSpecification } | null
   duration: Duration | null
   // YYYY-MM-DD
   start: string | null
@@ -1348,7 +1350,7 @@ export const diagnosis: z.ZodType<Lang['diagnosis']> = z.lazy(() =>
       (strength 10 "mg")
       (medication_id "0b9e4f0e-..."))
     (taken_for (snomed_concept "Seasonal allergic rhinitis" "disorder"))
-    (schedule (dosage 1 "tablet") (frequency (snomed_concept "Once daily" "qualifier value")) (duration 5 "day") (start "2026-11-01"))
+    (schedule (dosage 1 "tablet") (frequency od) (duration 5 "day") (start "2026-11-01"))
     (notes "Taken at night"))
 
   Only the medication's concept is required. Each part after it may be given in any order, and
@@ -1364,6 +1366,19 @@ const positive_number = z.union([
 
 // Words separated by single spaces, as in "mg" or "oral drop"
 const medication_units = z.string().max(32).regex(/^[^\s"\\]+( [^\s"\\]+)*$/, 'Expected units, as in "mg" or "tablet"')
+
+const frequency = z.enum(keys(PrescriptionFrequencies))
+
+const every_duration: z.ZodType<{ every: ExactTimeSpecification }> = z.object({
+  atom: z.literal('every'),
+  args: z.tuple([validators.positive_integer, time_unit]),
+}).transform(({ args: [value, units] }) => ({ every: { value, units } }))
+
+// (frequency bd), one of the frequencies a prescription may be written for
+const frequency_part = z.object({
+  atom: z.literal('frequency'),
+  args: z.tuple([frequency.or(every_duration)]),
+}).transform(({ args: [frequency] }) => ({ part: 'frequency' as const, frequency }))
 
 function conceptPart<Part extends string>(part: Part) {
   return z.object({
@@ -1445,7 +1460,7 @@ export const medication: z.ZodType<Lang['medication']> = z.lazy(() =>
 
 const schedule_part = z.union([
   measurementPart('dosage'),
-  conceptPart('frequency'),
+  frequency_part,
   z.object({
     atom: z.literal('duration'),
     args: z.tuple([validators.positive_integer, time_unit]),
@@ -1469,7 +1484,7 @@ const schedule = z.object({
         taking_schedule.dosage = part.measurement
         break
       case 'frequency':
-        taking_schedule.frequency = part.concept
+        taking_schedule.frequency = part.frequency
         break
       case 'duration':
         taking_schedule.duration = part.duration

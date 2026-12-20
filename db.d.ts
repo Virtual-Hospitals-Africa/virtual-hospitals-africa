@@ -86,7 +86,6 @@ export type MedicationFrequency =
   | 'q24h'
   | 'q2h'
   | 'q30'
-  | 'q30h'
   | 'q3h'
   | 'q48h'
   | 'q4h'

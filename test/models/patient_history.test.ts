@@ -182,12 +182,20 @@ describeParallel('db/models/patient_history.ts', () => {
 
     itParallel('pulls in the medications the patient said they are taking', async () => {
       const ctx = await setup()
-      const { findings: [{ id }] } = await insertHistoryFinding(
-        ctx,
-        '(taking_medication (medication (snomed_concept "Product containing only cetirizine" "medicinal product") ' +
+      const { nurse, encounter } = ctx
+      const { records: [{ id }] } = await patient_findings.insertTakingMedication(db, {
+        patient_id: encounter.patient.id,
+        patient_encounter_id: encounter.patient_encounter_id,
+        patient_encounter_employee_id: encounter.employee.patient_encounter_employee_id,
+        employment_id: nurse.employee_id,
+        patient_age_determination: 'adult',
+        procedure: {
+          create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.brief_history.snomed_concept_id,
+        },
+        taking_medication: '(taking_medication (medication (snomed_concept "Product containing only cetirizine" "medicinal product") ' +
           '(form (snomed_concept "Tablet" "basic dose form")) (strength 10 "mg")) ' +
-          '(schedule (dosage 1 "tablet") (frequency (snomed_concept "Once daily" "qualifier value")) (duration 5 "day")))',
-      )
+          '(schedule (dosage 1 "tablet") (frequency od) (duration 5 "day")))',
+      })
 
       const history = await getHistory(ctx)
 
@@ -195,7 +203,7 @@ describeParallel('db/models/patient_history.ts', () => {
       const [medication] = history.medications
       assertEquals(medication.id, id)
       assertEquals(medication.type, 'finding')
-      assertEquals(medication.displays.full, '10mg cetirizine tablet, 1 tablet once daily for 5 days')
+      assertEquals(medication.displays.full, '10mg cetirizine tablet, 1 tablet once a day for 5 days')
     })
 
     itParallel('pulls in prescriptions as procedures', async () => {

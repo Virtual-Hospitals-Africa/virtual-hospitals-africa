@@ -417,6 +417,9 @@ export function fastNormalize([atom, ...rest]: Exclude<SExpressionSimpleNode, st
     if (atom === 'diagnosis' && index === 1) {
       return item
     }
+    if (atom === 'frequency' && index === 0) {
+      return item
+    }
     if (atom === 'time_ago' && index === 1) {
       return item
     }

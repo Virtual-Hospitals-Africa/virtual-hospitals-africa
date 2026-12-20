@@ -4,7 +4,7 @@ import type { MedicinalProductOption } from '../../types.ts'
 import type { Lang } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { parseExpressionExpectingAtom } from '../../shared/s_expression.ts'
-import { enteredSchedule, medicationChoices, mostSpecificMedication, strengthDisplay, withImplied } from '../../shared/medication_options.ts'
+import { CUSTOM_FREQUENCY, enteredSchedule, medicationChoices, mostSpecificMedication, strengthDisplay, withImplied } from '../../shared/medication_options.ts'
 
 const TABLET = { name: 'Tablet', category: 'basic dose form' as const }
 const CAPSULE = { name: 'Capsule', category: 'basic dose form' as const }
@@ -271,7 +271,16 @@ describe('shared/medication_options.ts', () => {
   })
 
   describe('enteredSchedule', () => {
-    const BLANK = { dosage: '', dosage_units: 'tablet', frequency: '', duration: '', duration_units: 'day' as const, start: '' }
+    const BLANK = {
+      dosage: '',
+      dosage_units: 'tablet',
+      frequency: '',
+      frequency_every: '',
+      frequency_every_units: 'hour' as const,
+      duration: '',
+      duration_units: 'day' as const,
+      start: '',
+    }
 
     it('is null when nothing was entered', () => {
       assertEquals(enteredSchedule(BLANK), null)
@@ -295,8 +304,25 @@ describe('shared/medication_options.ts', () => {
       })
     })
 
+    it('takes a custom frequency as every so many of its units', () => {
+      assertEquals(enteredSchedule({ ...BLANK, frequency: CUSTOM_FREQUENCY, frequency_every: '8', frequency_every_units: 'hour' }), {
+        dosage: null,
+        frequency: { every: { value: 8, units: 'hour' } },
+        duration: null,
+        start: null,
+      })
+    })
+
+    it('ignores a custom frequency that is not a positive whole number, and how often unless the frequency is custom', () => {
+      for (const frequency_every of ['', '0', '1.5', 'x']) {
+        assertEquals(enteredSchedule({ ...BLANK, frequency: CUSTOM_FREQUENCY, frequency_every }), null)
+      }
+      assertEquals(enteredSchedule({ ...BLANK, frequency: 'bd', frequency_every: '8' })?.frequency, 'bd')
+      assertEquals(enteredSchedule({ ...BLANK, frequency_every: '8' }), null)
+    })
+
     it('is written into a taking_medication s-expression', () => {
-      const schedule = enteredSchedule({ ...BLANK, dosage: '1', frequency: 'Once daily', duration: '5', start: '2026-11-01' })!
+      const schedule = enteredSchedule({ ...BLANK, dosage: '1', frequency: 'od', duration: '5', start: '2026-11-01' })!
       const taking: Lang['taking_medication'] = {
         atom: 'taking_medication',
         medication: mostSpecific(SEVERAL_FORMS, { form: 'Tablet' }),
@@ -308,7 +334,7 @@ describe('shared/medication_options.ts', () => {
       assertEquals(
         s_expression,
         `(taking_medication (medication (snomed_concept "${ORAL_AMOXICILLIN}" "medicinal product form") (form (snomed_concept "Tablet" "basic dose form"))) ` +
-          `(schedule (dosage 1 "tablet") (frequency (snomed_concept "Once daily" "qualifier value")) (duration 5 "day") (start "2026-11-01")))`,
+          `(schedule (dosage 1 "tablet") (frequency od) (duration 5 "day") (start "2026-11-01")))`,
       )
       assertEquals(parseExpressionExpectingAtom(s_expression, 'taking_medication'), taking)
     })

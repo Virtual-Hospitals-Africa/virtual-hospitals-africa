@@ -1,34 +1,13 @@
 import type { MedicinalProductOption } from '../types.ts'
-import {
-  AS_REQUIRED,
-  EVERY_EVENING,
-  EVERY_MORNING,
-  FOUR_TIMES_DAILY,
-  ONCE_A_DAY_AT_BEDTIME,
-  ONCE_A_WEEK,
-  ONCE_DAILY,
-  ONCE_MONTHLY,
-  THREE_TIMES_DAILY,
-  TWICE_A_DAY,
-} from './snomed_concepts.ts'
-import { DURATION_UNITS, ingredientStrengthsDisplay } from './medications.ts'
+import { DURATION_UNITS, FREQUENCY_UNITS, ingredientStrengthsDisplay } from './medications.ts'
+import { isPrescriptionFrequency } from './prescription.ts'
 import type { Lang, MedicationMeasurement, SnomedConcept, TakingMedicationSchedule } from './s_expression_schemas.ts'
 
-// How often a medication is taken, as the SNOMED concepts a medication's frequency may be
-export const MEDICATION_FREQUENCIES = [
-  ONCE_DAILY,
-  TWICE_A_DAY,
-  THREE_TIMES_DAILY,
-  FOUR_TIMES_DAILY,
-  EVERY_MORNING,
-  EVERY_EVENING,
-  ONCE_A_DAY_AT_BEDTIME,
-  ONCE_A_WEEK,
-  ONCE_MONTHLY,
-  AS_REQUIRED,
-]
-
 export type DurationUnit = typeof DURATION_UNITS[number]
+export type FrequencyUnit = typeof FREQUENCY_UNITS[number]
+
+// The frequency chosen when it is none a prescription is written for, but every so many units
+export const CUSTOM_FREQUENCY = 'custom'
 
 export function strengthsKey(strengths: MedicationMeasurement[]): string {
   return strengths.map(({ value, units }) => `${value}${units}`).join('/')
@@ -226,8 +205,11 @@ export function withImplied(
 export type EnteredSchedule = {
   dosage: string
   dosage_units: string
-  // The name of one of MEDICATION_FREQUENCIES
+  // A PrescriptionFrequency, as in "bd", or CUSTOM_FREQUENCY
   frequency: string
+  // How many of its units a custom frequency is every
+  frequency_every: string
+  frequency_every_units: FrequencyUnit
   duration: string
   duration_units: DurationUnit
   // YYYY-MM-DD
@@ -239,16 +221,27 @@ function asUnits(units: string): string | null {
   return units.replaceAll(/["\\]/g, '').trim().replaceAll(/\s+/g, ' ').slice(0, 32).trim() || null
 }
 
+// A positive whole number entered, or null
+function positiveWholeNumber(entered: string): number | null {
+  const trimmed = entered.trim()
+  return /^\d+$/.test(trimmed) && parseInt(trimmed) > 0 ? parseInt(trimmed) : null
+}
+
+function enteredFrequency({ frequency, frequency_every, frequency_every_units }: EnteredSchedule): TakingMedicationSchedule['frequency'] {
+  if (isPrescriptionFrequency(frequency)) return frequency
+  const every = frequency === CUSTOM_FREQUENCY ? positiveWholeNumber(frequency_every) : null
+  return every ? { every: { value: every, units: frequency_every_units } } : null
+}
+
 // The schedule entered, or null when nothing was
 export function enteredSchedule(entered: EnteredSchedule): TakingMedicationSchedule | null {
   const dosage_value = parseFloat(entered.dosage)
   const dosage_units = asUnits(entered.dosage_units)
-  const frequency = MEDICATION_FREQUENCIES.find((concept) => concept.name === entered.frequency)
-  const duration = entered.duration.trim()
+  const duration = positiveWholeNumber(entered.duration)
   const schedule: TakingMedicationSchedule = {
     dosage: dosage_value > 0 && dosage_units ? { value: dosage_value, units: dosage_units } : null,
-    frequency: frequency ? asConcept(frequency) : null,
-    duration: /^\d+$/.test(duration) && parseInt(duration) > 0 ? { value: parseInt(duration), units: entered.duration_units } : null,
+    frequency: enteredFrequency(entered),
+    duration: duration ? { value: duration, units: entered.duration_units } : null,
     start: /^\d{4}-\d{2}-\d{2}$/.test(entered.start) ? entered.start : null,
   }
   return schedule.dosage || schedule.frequency || schedule.duration || schedule.start ? schedule : null

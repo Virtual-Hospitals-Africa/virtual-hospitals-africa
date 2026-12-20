@@ -851,6 +851,131 @@ export const AS_REQUIRED = asConcept({
   name: 'As required',
   category: 'qualifier value' as const,
 })
+export const BEFORE_MEAL = asConcept({
+  id: '307165006',
+  name: 'Before meal',
+  category: 'qualifier value' as const,
+})
+export const MORNING = asConcept({
+  id: '73775008',
+  name: 'Morning',
+  category: 'qualifier value' as const,
+})
+export const NIGHT_TIME = asConcept({
+  id: '2546009',
+  name: 'Night time',
+  category: 'qualifier value' as const,
+})
+export const BEDTIME = asConcept({
+  id: '21029003',
+  name: 'Bedtime',
+  category: 'qualifier value' as const,
+})
+export const DAILY = asConcept({
+  id: '69620002',
+  name: 'Daily',
+  category: 'qualifier value' as const,
+})
+export const EVERY_FIFTEEN_MINUTES = asConcept({
+  id: '225765009',
+  name: 'Every fifteen minutes',
+  category: 'qualifier value' as const,
+})
+export const EVERY_THIRTY_MINUTES = asConcept({
+  id: '225767001',
+  name: 'Every thirty minutes',
+  category: 'qualifier value' as const,
+})
+export const HOURLY = asConcept({
+  id: '225768006',
+  name: 'Hourly',
+  category: 'qualifier value' as const,
+})
+export const EVERY_TWO_HOURS = asConcept({
+  id: '225750008',
+  name: 'Every two hours',
+  category: 'qualifier value' as const,
+})
+export const EVERY_THREE_HOURS = asConcept({
+  id: '225753005',
+  name: 'Every three hours',
+  category: 'qualifier value' as const,
+})
+export const EVERY_FOUR_HOURS = asConcept({
+  id: '225756002',
+  name: 'Every four hours',
+  category: 'qualifier value' as const,
+})
+export const EVERY_SIX_HOURS = asConcept({
+  id: '307468000',
+  name: 'Every six hours',
+  category: 'qualifier value' as const,
+})
+export const EVERY_EIGHT_HOURS = asConcept({
+  id: '307469008',
+  name: 'Every eight hours',
+  category: 'qualifier value' as const,
+})
+export const EVERY_TWELVE_HOURS = asConcept({
+  id: '307470009',
+  name: 'Every twelve hours',
+  category: 'qualifier value' as const,
+})
+export const EVERY_TWENTY_FOUR_HOURS = asConcept({
+  id: '396125000',
+  name: 'Every twenty four hours',
+  category: 'qualifier value' as const,
+})
+export const EVERY_FORTY_EIGHT_HOURS = asConcept({
+  id: '396131002',
+  name: 'Every forty eight hours',
+  category: 'qualifier value' as const,
+})
+export const EVERY_SEVENTY_TWO_HOURS = asConcept({
+  id: '396143001',
+  name: 'Every seventy two hours',
+  category: 'qualifier value' as const,
+})
+export const ALTERNATE_DAYS = asConcept({
+  id: '225760004',
+  name: 'Alternate days',
+  category: 'qualifier value' as const,
+})
+export const TWICE_WEEKLY = asConcept({
+  id: '229800002',
+  name: 'Twice weekly',
+  category: 'qualifier value' as const,
+})
+export const THREE_TIMES_WEEKLY = asConcept({
+  id: '229804006',
+  name: 'Three times weekly',
+  category: 'qualifier value' as const,
+})
+export const TWICE_MONTHLY = asConcept({
+  id: '307451004',
+  name: 'Twice monthly',
+  category: 'qualifier value' as const,
+})
+export const THREE_TIMES_MONTHLY = asConcept({
+  id: '307452006',
+  name: 'Three times monthly',
+  category: 'qualifier value' as const,
+})
+export const SUFFICIENT_DOSE_AMOUNT = asConcept({
+  id: '769397007',
+  name: 'Sufficient dose amount',
+  category: 'qualifier value' as const,
+})
+export const STAT = asConcept({
+  id: '49499008',
+  name: 'Stat',
+  category: 'qualifier value' as const,
+})
+export const SPECIFIED_TIME = asConcept({
+  id: '410586007',
+  name: 'Specified time',
+  category: 'qualifier value' as const,
+})
 export const HAS_BASIC_DOSE_FORM = asConcept({
   id: '736476002',
   name: 'Has basic dose form',

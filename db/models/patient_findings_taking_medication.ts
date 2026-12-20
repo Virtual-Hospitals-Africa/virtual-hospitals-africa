@@ -1,9 +1,9 @@
 import { Expression, RawBuilder, sql } from 'kysely'
 import { assert } from 'std/assert/assert.ts'
-import type { InsertRows, TrxOrDbOrQueryCreator } from '../../types.ts'
+import type { TrxOrDbOrQueryCreator } from '../../types.ts'
 import generateUUID from '../../util/uuid.ts'
-import { assertOr400 } from '../../util/assertOr.ts'
-import { asText, blankSelection, jsonArrayFrom, jsonBuildNullableObject, jsonObjectFrom } from '../helpers.ts'
+import compact from '../../util/compact.ts'
+import { asText, jsonArrayFrom, jsonBuildNullableObject, jsonObjectFrom } from '../helpers.ts'
 import {
   ATTRIBUTE,
   DATE_TREATMENT_STARTED,
@@ -14,13 +14,15 @@ import {
   FREQUENCY,
   HAS_MANUFACTURED_DOSE_FORM,
   HAS_STRENGTH,
-  RELATIONSHIP,
   ROUTE_OF_ADMINISTRATION,
   TAKING_MEDICATION,
 } from '../../shared/snomed_concepts.ts'
-import { Lang, MedicationMeasurement } from '../../shared/s_expression_schemas.ts'
+import { Lang, MedicationMeasurement, SnomedConcept, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
+import { PRESCRIPTION_FREQUENCY_CONCEPTS } from '../../shared/prescription.ts'
 import { asMedicationCategory, MedicationDisplay, medicationDisplay, MedicationScheduleRow, scheduleFromRow } from '../../shared/medications.ts'
+import { buildExpression } from './s_expression.ts'
+import type { AttributeToInsert, FindingToInsert } from './patient_findings.ts'
 
 /*
   A (taking_medication ...) is a finding: the patient told us they take a medication. It is a
@@ -38,13 +40,15 @@ import { asMedicationCategory, MedicationDisplay, medicationDisplay, MedicationS
   measurement is the amount taken each time. What else was said of that schedule qualifies the
   Dosage record in turn, so the parts of one schedule stay together:
 
-    - "Frequency", an attribute whose value is the concept ("Once daily")
+    - "Frequency", an attribute whose value is the concept of that frequency ("Once daily" for od),
+      or with a measurement when it is every so many units (8 "hour")
     - "Duration", an attribute with a measurement (5 "day")
     - "Date treatment started", an event
 
   A Dosage record is also a patient_medication_schedules row, which says where it comes among the
   medication's schedules. patient_findings.insertTakingMedication and
-  patient_findings.findAllTakingMedication are the way in and out.
+  patient_findings.findAllTakingMedication are the way in and out: takingMedicationAsFinding
+  turns the node into the finding that insert writes, as any other finding is written.
 */
 
 // A medication the patient told us they are taking, read back as the node it was inserted as
@@ -96,8 +100,14 @@ export function medicationSchedules(trx: TrxOrDbOrQueryCreator, record_id: Expre
           jsonObjectFrom(
             schedulePart(trx, schedule_id, FREQUENCY)
               .innerJoin('snomed_inferred_canonical_name_and_category as frequency', 'frequency.id', 'part_records.value_snomed_concept_id')
-              .select(['frequency.name', 'frequency.category']),
+              // As text, as JSON would otherwise make the bigint id a number
+              .select((eb_frequency) => [asText(eb_frequency, 'frequency.id').as('id'), 'frequency.name']),
           ).as('frequency'),
+          jsonObjectFrom(
+            schedulePart(trx, schedule_id, FREQUENCY)
+              .innerJoin('patient_measurements as every', 'every.id', 'part_links.id')
+              .select(['every.value', 'every.units']),
+          ).as('frequency_every'),
           jsonObjectFrom(
             schedulePart(trx, schedule_id, DURATION)
               .innerJoin('patient_measurements as durations', 'durations.id', 'part_links.id')
@@ -245,147 +255,82 @@ export function formatTakingMedication(row: TakingMedicationRow): RenderedTaking
 }
 
 /*
-  The record of the condition the patient takes a medication for: their most recent standing
-  finding or evaluation (a diagnosis, say) of that concept which says they have it.
+  The record of the condition the patient takes a medication for: their most recent record that
+  (condition ...) finds, a finding or a diagnosis saying they have it. When the page names the
+  record, only that one, so long as it is such a record of this patient.
 */
-function takenForRecord(
+export function takenForRecord(
   trx: TrxOrDbOrQueryCreator,
-  { patient_id, taken_for }: { patient_id: string; taken_for: Lang['condition'] },
+  { patient_id, taken_for, record_id }: { patient_id: string; taken_for: Lang['condition']; record_id?: string },
 ) {
-  return trx.selectFrom('patient_records_aggregated')
-    .innerJoin('patient_records_still_valid', 'patient_records_still_valid.id', 'patient_records_aggregated.id')
-    .where('patient_records_aggregated.patient_id', '=', patient_id)
-    .where('patient_records_aggregated.specific_snomed_concept_name', '=', taken_for.snomed_concept.name)
-    .where('patient_records_aggregated.specific_snomed_concept_category', '=', taken_for.snomed_concept.category)
-    .where('patient_records_aggregated.existence', '=', 'Yes')
-    .where((eb) =>
-      eb.or([
-        eb.exists(eb.selectFrom('patient_findings').whereRef('patient_findings.id', '=', 'patient_records_aggregated.id').select('patient_findings.id')),
-        eb.exists(
-          eb.selectFrom('patient_evaluations').whereRef('patient_evaluations.id', '=', 'patient_records_aggregated.id').select('patient_evaluations.id'),
-        ),
-      ])
-    )
+  return buildExpression(trx, { patient_id, record_id }, taken_for)
     .orderBy('patient_records_aggregated.created_at', 'desc')
-    .select('patient_records_aggregated.id')
     .limit(1)
     .executeTakeFirst()
 }
 
-export type TakingMedicationToInsert = {
-  patient_id: string
-  patient_encounter_id: string
-  // Who the medication was reported to, and the procedure during which it was
-  patient_encounter_employee_id: string
-  procedure_id: string
-  taking_medication: Lang['taking_medication']
-  id: string
+function conceptNode({ name, category }: SnomedConcept): Lang['snomed_concept'] {
+  return { atom: 'snomed_concept', name, category }
+}
+
+// An attribute record qualifying the medication, or one of its schedules
+function attribute(
+  specific: SnomedConcept,
+  rest: Partial<Pick<AttributeToInsert, 'id' | 'value' | 'measurement' | 'attributes'>> = {},
+): AttributeToInsert {
+  return { root_snomed_concept: conceptNode(ATTRIBUTE), specific_snomed_concept: conceptNode(specific), value: null, ...rest }
+}
+
+// What else was said of a schedule, each qualifying its Dosage record
+function scheduleParts({ frequency, duration, start }: TakingMedicationSchedule): AttributeToInsert[] {
+  return compact<AttributeToInsert>([
+    frequency && attribute(
+      FREQUENCY,
+      typeof frequency === 'string' ? { value: conceptNode(PRESCRIPTION_FREQUENCY_CONCEPTS[frequency]) } : { measurement: frequency.every },
+    ),
+    duration && attribute(DURATION, { measurement: duration }),
+    // A date, kept as the event of that day beginning in UTC
+    start && {
+      root_snomed_concept: conceptNode(EVENT),
+      specific_snomed_concept: conceptNode(DATE_TREATMENT_STARTED),
+      value: { atom: 'event', datetime: `${start}T00:00:00Z`, location: null },
+    },
+  ])
 }
 
 /*
-  Inserts everything about one medication the patient takes in a single statement, as the
-  trigger that fills patient_records_aggregated needs the measurement rows to exist in the same
-  statement as their patient_records row.
-
-  A medication said to be taken for a condition must be for one the patient is on record as
-  having: record the condition first. That is a 400 otherwise, rather than a medication quietly
-  related to nothing.
+  The finding a (taking_medication ...) is, as diagnosisToEvaluation gives the evaluation a
+  (diagnosis ...) is, with the ids of its schedules' Dosage records in order. What it is taken
+  for is not part of it, see patient_findings.insertTakingMedication.
 */
-export async function insertTakingMedication(
-  trx: TrxOrDbOrQueryCreator,
-  { patient_id, patient_encounter_id, patient_encounter_employee_id, procedure_id, taking_medication, id }: TakingMedicationToInsert,
-): Promise<{ id: string }> {
-  const { medication, taken_for, schedules, notes } = taking_medication
-
-  const taken_for_record = taken_for && await takenForRecord(trx, { patient_id, taken_for })
-  assertOr400(
-    !taken_for || taken_for_record,
-    `The patient has no record of ${taken_for?.snomed_concept.name} for a medication to be taken for`,
-  )
-
-  const snomedConceptId = ({ name, category }: Lang['snomed_concept']) =>
-    trx.selectFrom('snomed_inferred_canonical_name_and_category')
-      .where('name', '=', name)
-      .where('category', '=', category)
-      .select('id')
-
-  const record_rows: InsertRows<'patient_records'> = [{
-    id,
-    patient_id,
-    patient_encounter_id,
-    root_snomed_concept_id: TAKING_MEDICATION.id,
-    specific_snomed_concept_id: snomedConceptId(medication.snomed_concept),
-    notes,
-  }]
-  const relation_rows: InsertRows<'patient_record_relations'> = []
-  const attribute_links: InsertRows<'patient_record_qualifiers'> = []
-  const measurement_rows: InsertRows<'patient_measurements'> = []
-  const event_rows: InsertRows<'patient_events'> = []
-  const schedule_rows: InsertRows<'patient_medication_schedules'> = []
-
-  if (taken_for_record) {
-    const relation_id = generateUUID()
-    record_rows.push({
-      id: relation_id,
-      patient_id,
-      patient_encounter_id,
-      root_snomed_concept_id: RELATIONSHIP.id,
-      specific_snomed_concept_id: DUE_TO.id,
-    })
-    relation_rows.push({ id: relation_id, source_id: id, destination_id: taken_for_record.id })
+export function takingMedicationAsFinding(
+  { medication, schedules, notes }: Lang['taking_medication'],
+): { finding: FindingToInsert; schedule_ids: string[] } {
+  const schedule_ids = schedules.map(() => generateUUID())
+  return {
+    finding: {
+      atom: 'finding',
+      root_snomed_concept: conceptNode(TAKING_MEDICATION),
+      specific_snomed_concept: medication.snomed_concept,
+      value_snomed_concept: null,
+      existence: 'Yes',
+      qualifiers: [],
+      excluding: [],
+      exact: false,
+      history: 'ever',
+      notes,
+      attributes: [
+        ...compact<AttributeToInsert>([
+          medication.form && attribute(HAS_MANUFACTURED_DOSE_FORM, { value: medication.form }),
+          medication.route && attribute(ROUTE_OF_ADMINISTRATION, { value: medication.route }),
+        ]),
+        ...medication.strengths.map((measurement) => attribute(HAS_STRENGTH, { measurement })),
+        // The amount taken each time is the schedule's own measurement, when it was given
+        ...schedules.map((schedule, order) =>
+          attribute(DOSAGE, { id: schedule_ids[order], measurement: schedule.dosage ?? undefined, attributes: scheduleParts(schedule) })
+        ),
+      ],
+    },
+    schedule_ids,
   }
-
-  // A record qualifying the medication, or one of its schedules
-  function addAttribute(
-    qualifies_record_id: string,
-    attribute: { id: string },
-    { root = ATTRIBUTE, value }: { root?: { id: string }; value?: Lang['snomed_concept'] } = {},
-  ) {
-    const attribute_id = generateUUID()
-    record_rows.push({
-      id: attribute_id,
-      patient_id,
-      patient_encounter_id,
-      root_snomed_concept_id: root.id,
-      specific_snomed_concept_id: attribute.id,
-      value_snomed_concept_id: value ? snomedConceptId(value) : null,
-      // Increasing, so attributes read back in the order they were given. Kysely has no builder for interval arithmetic.
-      created_at: sql<Date>`now() + ${attribute_links.length + 1} * interval '1 microsecond'`,
-    })
-    attribute_links.push({ id: attribute_id, qualifies_record_id })
-    return attribute_id
-  }
-
-  if (medication.form) addAttribute(id, HAS_MANUFACTURED_DOSE_FORM, { value: medication.form })
-  if (medication.route) addAttribute(id, ROUTE_OF_ADMINISTRATION, { value: medication.route })
-  for (const { value, units } of medication.strengths) {
-    measurement_rows.push({ id: addAttribute(id, HAS_STRENGTH), value, units })
-  }
-
-  schedules.forEach(({ dosage, frequency, duration, start }, order) => {
-    // The amount taken each time is the schedule's own value, when it was given
-    const schedule_id = addAttribute(id, DOSAGE)
-    schedule_rows.push({ id: schedule_id, order })
-    if (dosage) measurement_rows.push({ id: schedule_id, ...dosage })
-    if (frequency) addAttribute(schedule_id, FREQUENCY, { value: frequency })
-    if (duration) measurement_rows.push({ id: addAttribute(schedule_id, DURATION), ...duration })
-    if (start) event_rows.push({ id: addAttribute(schedule_id, DATE_TREATMENT_STARTED, { root: EVENT }), datetime: `${start}T00:00:00Z` })
-  })
-
-  return trx
-    .with('inserting_records', (qb) => qb.insertInto('patient_records').values(record_rows).returning('id'))
-    .with('inserting_finding', (qb) => qb.insertInto('patient_findings').values({ id, patient_encounter_employee_id, procedure_id }))
-    .with('inserting_medication', (qb) => qb.insertInto('patient_medications').values({ id, medication_id: medication.medication_id }))
-    .with(
-      'inserting_schedules',
-      (qb) => schedule_rows.length ? qb.insertInto('patient_medication_schedules').values(schedule_rows) : blankSelection(qb),
-    )
-    .with('inserting_relation', (qb) => relation_rows.length ? qb.insertInto('patient_record_relations').values(relation_rows) : blankSelection(qb))
-    .with('inserting_attribute_links', (qb) => attribute_links.length ? qb.insertInto('patient_record_qualifiers').values(attribute_links) : blankSelection(qb))
-    .with('inserting_measurements', (qb) => measurement_rows.length ? qb.insertInto('patient_measurements').values(measurement_rows) : blankSelection(qb))
-    .with('inserting_events', (qb) => event_rows.length ? qb.insertInto('patient_events').values(event_rows) : blankSelection(qb))
-    .selectFrom('inserting_records')
-    .where('inserting_records.id', '=', id)
-    .select('inserting_records.id')
-    .executeTakeFirstOrThrow()
 }

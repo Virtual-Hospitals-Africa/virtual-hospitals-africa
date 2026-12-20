@@ -17,23 +17,25 @@ import type { MedicinalProductOption, RenderedFindingRelativeToHealthWorker } fr
 import type { MedicationSearchOption } from '../../routes/app/snomed/medicinal-product.ts'
 import type { Lang, SnomedConcept } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
-import { DURATION_UNITS, isMeasuredDosage, medicationDisplay } from '../../shared/medications.ts'
+import { DURATION_UNITS, FREQUENCY_UNITS, isMeasuredDosage, medicationDisplay } from '../../shared/medications.ts'
 import {
+  CUSTOM_FREQUENCY,
   DurationUnit,
   enteredSchedule,
-  MEDICATION_FREQUENCIES,
+  FrequencyUnit,
   medicationChoices,
   mostSpecificMedication,
   strengthDisplay,
   strengthsKey,
   withImplied,
 } from '../../shared/medication_options.ts'
-import { COMMON_CONDITIONS } from '../../shared/brief_history.ts'
-import { DOSAGES } from '../../shared/prescription.ts'
+import { COMMON_CONDITIONS, CommonConditionKey } from '../../shared/brief_history.ts'
+import { DOSAGES, PrescriptionFrequencies } from '../../shared/prescription.ts'
 import { snomed_category } from '../../util/validators.ts'
 import capitalize from '../../util/capitalize.ts'
 import cls from '../../util/cls.ts'
 import compact from '../../util/compact.ts'
+import entries from '../../util/entries.ts'
 
 const search_route = '/app/snomed/medicinal-product'
 const options_route = '/app/snomed/medicinal-product-options'
@@ -89,24 +91,38 @@ function useOptions(medicinal_product_name: string, medication_id: string | null
   for a condition on record, so these are the conditions the brief history page is recording:
   the common conditions answered Yes, and the additional chronic conditions, whether recorded
   before or selected just now. Those live in other inputs of the page's form, so they are read
-  from it.
+  from it. One recorded before comes with its record, which the medication is said to be taken
+  for. One answered just now has none yet, and is found by its concept once it is recorded.
 */
-type TakenForOption = SnomedConcept & { label: string }
+type TakenForOption = SnomedConcept & { label: string; record_id: string | null }
+
+// A condition already on record
+type ExistingCondition = SnomedConcept & { record_id: string }
 
 const SelectedConditions = z.array(z.object({ name: z.string(), category: snomed_category }))
 
-function conditionsOnPage(existing_conditions: SnomedConcept[]): TakenForOption[] {
+function conditionsOnPage(
+  existing_conditions: ExistingCondition[],
+  common_condition_record_ids: Partial<Record<CommonConditionKey, string>>,
+): TakenForOption[] {
   if (typeof document === 'undefined') return []
 
   const common: TakenForOption[] = COMMON_CONDITIONS
     .filter((condition) => document.querySelector<HTMLInputElement>(`input[name="common_conditions.${condition.key}.existence"][value="Yes"]`)?.checked)
-    .map((condition) => ({ name: condition.name, category: condition.category, label: condition.label }))
+    .map((condition) => ({
+      name: condition.name,
+      category: condition.category,
+      label: condition.label,
+      record_id: common_condition_record_ids[condition.key] ?? null,
+    }))
 
   // The multi select writes what is selected into one hidden input as a JSON array
   const selected_json = document.querySelector<HTMLInputElement>('input[type="hidden"][name="additional_chronic_conditions"]')?.value
   const selected = SelectedConditions.safeParse(selected_json?.startsWith('[') ? JSON.parse(selected_json) : [])
-  const additional = [...existing_conditions, ...(selected.success ? selected.data : [])]
-    .map(({ name, category }) => ({ name, category, label: name }))
+  const additional = [
+    ...existing_conditions,
+    ...(selected.success ? selected.data.map((condition) => ({ ...condition, record_id: null })) : []),
+  ].map(({ name, category, record_id }) => ({ name, category, label: name, record_id }))
 
   const seen = new Set<string>()
   return [...common, ...additional].filter(({ name, category }) => {
@@ -125,6 +141,8 @@ type AddedMedication = {
   id: string
   name: string
   taking: Lang['taking_medication']
+  // The record of the condition it is taken for, when that was on record before
+  taken_for_record_id: string | null
   // The medicinal product picked, whose options describe the medication in full
   medicinal_product_name: string
 }
@@ -198,7 +216,11 @@ type ScheduleEntry = {
   dosage: Signal<string>
   // Null until edited, the units the medication is dosed in standing in
   dosage_units: Signal<string | null>
+  // A PrescriptionFrequency, or CUSTOM_FREQUENCY
   frequency: Signal<string>
+  // When the frequency is custom, every so many of these units
+  frequency_every: Signal<string | number>
+  frequency_every_units: Signal<FrequencyUnit>
   duration: Signal<string | number>
   duration_units: Signal<DurationUnit>
   start: Signal<string>
@@ -210,6 +232,8 @@ function newScheduleEntry(): ScheduleEntry {
     dosage: signal(''),
     dosage_units: signal<string | null>(null),
     frequency: signal(''),
+    frequency_every: signal(''),
+    frequency_every_units: signal('hour'),
     duration: signal(''),
     duration_units: signal('day'),
     start: signal(''),
@@ -278,7 +302,7 @@ function ScheduleFields({ entry, index, default_dosage_units, onRemove }: {
           label={null}
           placeholder='Units'
           value={entry.dosage_units.value ?? default_dosage_units}
-          onInput={(event) => entry.dosage_units.value = event.currentTarget.value}
+          readonly
         />
         <Select
           id={`${id}-frequency`}
@@ -287,11 +311,29 @@ function ScheduleFields({ entry, index, default_dosage_units, onRemove }: {
           onChange={(event) => entry.frequency.value = event.currentTarget.value}
         >
           <option value=''>Select</option>
-          {MEDICATION_FREQUENCIES.map((concept) => (
-            <option key={concept.id} value={concept.name} selected={entry.frequency.value === concept.name}>{concept.name}</option>
+          {entries(PrescriptionFrequencies).map(([frequency, display]) => (
+            <option key={frequency} value={frequency} selected={entry.frequency.value === frequency}>{display}</option>
           ))}
+          <option value={CUSTOM_FREQUENCY} selected={entry.frequency.value === CUSTOM_FREQUENCY}>Custom frequency</option>
         </Select>
       </div>
+      {entry.frequency.value === CUSTOM_FREQUENCY && (
+        <div className='flex items-end gap-3'>
+          <TextInput id={`${id}-frequency-every`} name={null} label='Every' signal={entry.frequency_every} inputmode='numeric' min={1} />
+          <Select
+            id={`${id}-frequency-every-units`}
+            name={null}
+            label={null}
+            onChange={(event) => entry.frequency_every_units.value = event.currentTarget.value as FrequencyUnit}
+          >
+            {FREQUENCY_UNITS.map((units) => (
+              <option key={units} value={units} selected={entry.frequency_every_units.value === units}>
+                {capitalize(String(entry.frequency_every.value).trim() === '1' ? units : `${units}s`)}
+              </option>
+            ))}
+          </Select>
+        </div>
+      )}
       <div className='flex items-end gap-3'>
         <TextInput id={`${id}-duration`} name={null} label='Duration' signal={entry.duration} inputmode='numeric' min={1} />
         <Select
@@ -317,10 +359,11 @@ function ScheduleFields({ entry, index, default_dosage_units, onRemove }: {
   (its only form, say) is shown, not asked. Everything asked is optional. The medication is
   recorded as the most specific concept what is chosen pins down, see mostSpecificMedication.
 */
-function MedicationModalContents({ picked, existing_conditions, onAdd, onCancel }: {
+function MedicationModalContents({ picked, existing_conditions, common_condition_record_ids, onAdd, onCancel }: {
   picked: Picked
-  existing_conditions: SnomedConcept[]
-  onAdd(taking: Lang['taking_medication']): void
+  existing_conditions: ExistingCondition[]
+  common_condition_record_ids: Partial<Record<CommonConditionKey, string>>
+  onAdd(taking: Lang['taking_medication'], taken_for_record_id: string | null): void
   onCancel(): void
 }) {
   const options = useOptions(picked.medicinal_product_name, picked.medication_id)
@@ -333,7 +376,7 @@ function MedicationModalContents({ picked, existing_conditions, onAdd, onCancel 
 
   // The conditions are in other inputs of the form, so they are read again whenever one changes
   const conditions = useSignal<TakenForOption[]>([])
-  const readConditions = () => conditions.value = conditionsOnPage(existing_conditions)
+  const readConditions = () => conditions.value = conditionsOnPage(existing_conditions, common_condition_record_ids)
   useEffect(() => {
     readConditions()
     document.addEventListener('change', readConditions)
@@ -343,9 +386,11 @@ function MedicationModalContents({ picked, existing_conditions, onAdd, onCancel 
   const choices = useComputed(() => medicationChoices(options.value ?? [], { form: form.value, strength: strength.value, route: route.value }))
   const default_dosage_units = useComputed(() => choices.value.dosage_units ?? 'dose')
 
+  // A condition since answered No or removed is no longer one the medication can be taken for
+  const taken_for_condition = useComputed(() => conditions.value.find((condition) => condition.name === taken_for.value))
+
   const taking = useComputed((): Lang['taking_medication'] => {
-    // A condition since answered No or removed is no longer one the medication can be taken for
-    const taken_for_condition = conditions.value.find((condition) => condition.name === taken_for.value)
+    const condition = taken_for_condition.value
     return {
       atom: 'taking_medication',
       medication: mostSpecificMedication(options.value ?? [], {
@@ -355,10 +400,10 @@ function MedicationModalContents({ picked, existing_conditions, onAdd, onCancel 
         route: choices.value.route,
         strengths: choices.value.strength ?? [],
       }),
-      taken_for: taken_for_condition
+      taken_for: condition
         ? {
           atom: 'condition',
-          snomed_concept: { atom: 'snomed_concept', name: taken_for_condition.name, category: taken_for_condition.category },
+          snomed_concept: { atom: 'snomed_concept', name: condition.name, category: condition.category },
           history: 'active',
           possible: false,
           negative: false,
@@ -369,6 +414,8 @@ function MedicationModalContents({ picked, existing_conditions, onAdd, onCancel 
           dosage: entry.dosage.value,
           dosage_units: entry.dosage_units.value?.trim() || default_dosage_units.value,
           frequency: entry.frequency.value,
+          frequency_every: String(entry.frequency_every.value),
+          frequency_every_units: entry.frequency_every_units.value,
           duration: String(entry.duration.value),
           duration_units: entry.duration_units.value,
           start: entry.start.value,
@@ -385,7 +432,7 @@ function MedicationModalContents({ picked, existing_conditions, onAdd, onCancel 
       id='medication-modal'
       title={picked.name}
       subtitle={picked.description}
-      onSubmit={() => onAdd(taking.value)}
+      onSubmit={() => onAdd(taking.value, taken_for_condition.value?.record_id ?? null)}
       footer={
         <>
           <Button variant='tertiary' className='flex-1' type='button' onClick={onCancel}>
@@ -494,13 +541,16 @@ function MedicationModalContents({ picked, existing_conditions, onAdd, onCancel 
   product, or one of its brands), opening a modal for its details; adding it makes it a pill in
   the search box, where more can be searched for.
 
-  Submitted as taking_medications, a JSON array of (taking_medication ...) s-expressions, see
-  shared/s_expression_schemas.ts. Medications recorded before are listed, not resubmitted.
+  Submitted as taking_medications, a JSON array of each (taking_medication ...) s-expression (see
+  shared/s_expression_schemas.ts) with the record of the condition it is taken for, when that was
+  on record before. Medications recorded before are listed, not resubmitted.
 */
-export function MedicationsSelfReported({ existing_medications, existing_conditions, organization_id }: {
+export function MedicationsSelfReported({ existing_medications, existing_conditions, common_condition_record_ids, organization_id }: {
   existing_medications: RenderedFindingRelativeToHealthWorker[]
   // The additional chronic conditions already on record, which a medication may be taken for
-  existing_conditions: SnomedConcept[]
+  existing_conditions: ExistingCondition[]
+  // The record of each common condition whose most recent answer is Yes
+  common_condition_record_ids: Partial<Record<CommonConditionKey, string>>
   organization_id: string
 }) {
   const items = useSignal<SearchItem[]>([])
@@ -518,7 +568,12 @@ export function MedicationsSelfReported({ existing_medications, existing_conditi
     modal_open.value = true
   })
 
-  const taking_medications = useComputed(() => items.value.filter(isAdded).map((item) => inverseSExpression(item.taking)))
+  const taking_medications = useComputed(() =>
+    items.value.filter(isAdded).map(({ taking, taken_for_record_id }) => ({
+      s_expression: inverseSExpression(taking),
+      ...(taken_for_record_id ? { taken_for_record_id } : {}),
+    }))
+  )
 
   const placeholder = existing_medications.length ? 'No new medications selected' : 'No medications selected'
 
@@ -548,11 +603,12 @@ export function MedicationsSelfReported({ existing_medications, existing_conditi
             key={`${picked.value.medicinal_product_name}:${picked.value.medication_id}`}
             picked={picked.value}
             existing_conditions={existing_conditions}
-            onAdd={(taking) => {
+            common_condition_record_ids={common_condition_record_ids}
+            onAdd={(taking, taken_for_record_id) => {
               const medicinal_product_name = picked.value!.medicinal_product_name
               items.value = [
                 ...items.value,
-                { id: crypto.randomUUID(), name: medicationDisplay(taking).short, taking, medicinal_product_name },
+                { id: crypto.randomUUID(), name: medicationDisplay(taking).short, taking, taken_for_record_id, medicinal_product_name },
               ]
               modal_open.value = false
             }}

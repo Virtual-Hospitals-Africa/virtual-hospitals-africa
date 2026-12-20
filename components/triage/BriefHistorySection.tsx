@@ -97,7 +97,14 @@ export function BriefHistorySection(
         existing_conditions={additional_chronic_conditions.map((condition) => ({
           name: condition.specific_snomed_concept_name,
           category: condition.specific_snomed_concept_category,
+          record_id: condition.id,
         }))}
+        common_condition_record_ids={Object.fromEntries(
+          COMMON_CONDITIONS.flatMap(({ key }) => {
+            const finding = most_recent_findings[key]
+            return finding?.existence === 'Yes' ? [[key, finding.id]] : []
+          }),
+        )}
         organization_id={organization_id}
       />
     </div>
