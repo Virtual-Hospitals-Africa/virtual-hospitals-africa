@@ -19,6 +19,7 @@ import { assertMatches } from '../../../../../util/assertMatches.ts'
 import { z } from 'zod'
 import { brief_history } from '../../../../../db/models/brief_history.ts'
 import { patient_findings } from '../../../../../db/models/patient_findings.ts'
+import { patient_medications } from '../../../../../db/models/patient_medications.ts'
 import { satisfyingSExpression } from '../../../../../db/models/s_expression.ts'
 import { COMMON_CONDITIONS } from '../../../../../shared/brief_history.ts'
 import { patient_evaluations } from '../../../../../db/models/patient_evaluations.ts'
@@ -594,7 +595,7 @@ describeParallel('triage/brief_history', () => {
           '(schedule (dosage 1 "tablet") (frequency bd)))'
         const cetirizine = '(taking_medication (medication (snomed_concept "Product containing only cetirizine" "medicinal product")))'
 
-        const { patient_id, getStep } = await setupTriageNewPatient({
+        const { nurse, patient_id, getStep } = await setupTriageNewPatient({
           patient_demographics: randomDemographics('ZA', 'female'),
           warning_signs: asWarningSignsAdult([], { pregnant: false }),
           brief_history: {
@@ -612,7 +613,10 @@ describeParallel('triage/brief_history', () => {
         assertEquals(findings.filter((finding) => finding.specific_snomed_concept_category === 'medicinal product'), [])
         const diabetes = findings.find((finding) => finding.specific_snomed_concept_name === 'Diabetes mellitus')!
 
-        const medications = sortBy(await patient_findings.findAllTakingMedication(db, { patient_id }), (medication) => medication.display.name)
+        const medications = sortBy(
+          await patient_medications.findAll(db, { patient_id, health_worker_id: nurse.health_worker.id }),
+          (medication) => medication.display.name,
+        )
         assertMatches(medications, [
           { s_expression: cetirizine, taken_for_record_id: null },
           { s_expression: metformin_for_diabetes, taken_for_record_id: diabetes.id },
@@ -638,7 +642,7 @@ describeParallel('triage/brief_history', () => {
           '(taken_for (snomed_concept "Diabetes mellitus" "disorder")))'
         const common_conditions = { diabetes: { existence: 'Yes' as const }, pregnancy: { existence: 'No' as const } }
 
-        const { patient_id, postStep } = await setupTriageNewPatient({
+        const { nurse, patient_id, postStep } = await setupTriageNewPatient({
           patient_demographics: randomDemographics('ZA', 'female'),
           warning_signs: asWarningSignsAdult([], { pregnant: false }),
           brief_history: { common_conditions },
@@ -653,7 +657,7 @@ describeParallel('triage/brief_history', () => {
           },
         })
 
-        const [medication, ...no_more] = await patient_findings.findAllTakingMedication(db, { patient_id })
+        const [medication, ...no_more] = await patient_medications.findAll(db, { patient_id, health_worker_id: nurse.health_worker.id })
         assertEquals(no_more, [])
         assertEquals(medication.taken_for_record_id, diabetes.id)
         // Under the procedure the conditions were recorded under

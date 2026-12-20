@@ -124,10 +124,7 @@ type NonQueryableBaseLang = {
     form: Lang['snomed_concept'] | null
     route: Lang['snomed_concept'] | null
     // One per active ingredient, in the order the product names them
-    strengths: Array<MedicationMeasurement & {
-      ingredient: Lang['snomed_concept']
-    }> | null
-    per: null | { value, units },
+    strengths: MedicationMeasurement[]
     medication_id: string | null // medications UUID, the manufactured (brand) medication
   }
 }

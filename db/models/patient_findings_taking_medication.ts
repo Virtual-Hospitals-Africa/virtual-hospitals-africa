@@ -1,9 +1,11 @@
-import { Expression, RawBuilder, sql } from 'kysely'
+import { Expression, ExpressionBuilder, RawBuilder, sql } from 'kysely'
 import { assert } from 'std/assert/assert.ts'
 import type { TrxOrDbOrQueryCreator } from '../../types.ts'
+import type { DB, SnomedCategory } from '../../db.d.ts'
 import generateUUID from '../../util/uuid.ts'
 import compact from '../../util/compact.ts'
-import { asText, jsonArrayFrom, jsonBuildNullableObject, jsonObjectFrom } from '../helpers.ts'
+import { asText, jsonArrayFrom, jsonArrayFromColumn, jsonBuildNullableObject, jsonObjectFrom } from '../helpers.ts'
+import type { IntermediateBaseRecord } from './patient_records_base.ts'
 import {
   ATTRIBUTE,
   DATE_TREATMENT_STARTED,
@@ -17,13 +19,11 @@ import {
   ROUTE_OF_ADMINISTRATION,
   TAKING_MEDICATION,
 } from '../../shared/snomed_concepts.ts'
-import { Lang, MedicationMeasurement, SnomedConcept, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
-import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
+import { Lang, SnomedConcept, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
 import { PRESCRIPTION_FREQUENCY_CONCEPTS } from '../../shared/prescription.ts'
-import { asMedicationCategory, MedicationDisplay, medicationDisplay, MedicationScheduleRow, scheduleFromRow } from '../../shared/medications.ts'
+import { asMedicationCategory, MedicationScheduleRow, scheduleFromRow } from '../../shared/medications.ts'
 import { buildExpression } from './s_expression.ts'
 import type { AttributeToInsert, FindingToInsert } from './patient_findings.ts'
-import { base } from './_base.ts'
 
 /*
   A (taking_medication ...) is a finding: the patient told us they take a medication. It is a
@@ -47,32 +47,10 @@ import { base } from './_base.ts'
     - "Date treatment started", an event
 
   A Dosage record is also a patient_medication_schedules row, which says where it comes among the
-  medication's schedules. patient_findings.insertTakingMedication and
-  patient_findings.findAllTakingMedication are the way in and out: takingMedicationAsFinding
-  turns the node into the finding that insert writes, as any other finding is written.
+  medication's schedules. patient_findings.insertTakingMedication and patient_medications.findAll
+  are the way in and out: takingMedicationAsFinding turns the node into the finding that insert
+  writes, as any other finding is written, and takingMedicationFromRecord reads it back.
 */
-
-// A medication the patient told us they are taking, read back as the node it was inserted as
-export type RenderedTakingMedication = {
-  id: string
-  patient_id: string
-  patient_encounter_id: string
-  created_at: Date
-  taking_medication: Lang['taking_medication']
-  // The node in normal form
-  s_expression: string
-  display: MedicationDisplay
-  // The trade name of the manufactured medication, when one was picked
-  brand_name: string | null
-  // The record of the condition the patient takes it for, when they said and it still stands
-  taken_for_record_id: string | null
-}
-
-export type TakingMedicationSearch = {
-  patient_id?: string
-  patient_encounter_id?: string
-  include_invalid?: boolean
-}
 
 // The records qualifying the schedule schedule_id as the given attribute: its frequency, say
 function schedulePart(trx: TrxOrDbOrQueryCreator, schedule_id: Expression<string>, attribute: { id: string }) {
@@ -124,134 +102,141 @@ export function medicationSchedules(trx: TrxOrDbOrQueryCreator, record_id: Expre
   ).$castTo<MedicationScheduleRow[]>()
 }
 
-export function takingMedicationsQuery(
-  trx: TrxOrDbOrQueryCreator,
-  { patient_id, patient_encounter_id, include_invalid }: TakingMedicationSearch,
-) {
-  return trx.selectFrom('patient_medications')
-    .innerJoin('patient_findings as medication_findings', 'medication_findings.id', 'patient_medications.id')
-    .innerJoin('patient_records', 'patient_records.id', 'patient_medications.id')
-    .innerJoin('patient_records_aggregated as medication_records', 'medication_records.id', 'patient_medications.id')
-    .leftJoin('medications', 'medications.id', 'patient_medications.medication_id')
-    .$if(
-      !include_invalid,
-      (qb) => qb.innerJoin('patient_records_still_valid', 'patient_records_still_valid.id', 'patient_medications.id'),
-    )
-    .$if(!!patient_id, (qb) => qb.where('patient_records.patient_id', '=', patient_id!))
-    .$if(!!patient_encounter_id, (qb) => qb.where('patient_records.patient_encounter_id', '=', patient_encounter_id!))
-    .select((eb) => [
-      'patient_medications.id',
-      'patient_medications.medication_id',
-      'medications.trade_name as brand_name',
-      'patient_records.notes',
-      'patient_records.created_at',
-      'patient_records.patient_id',
-      'patient_records.patient_encounter_id',
-      'medication_records.specific_snomed_concept_name',
-      'medication_records.specific_snomed_concept_category',
-      // What the patient takes it for, so long as that record still stands
-      jsonObjectFrom(
-        eb.selectFrom('patient_record_relations')
-          .innerJoin(
-            'patient_records as relation_records',
-            (join) =>
-              join.onRef('relation_records.id', '=', 'patient_record_relations.id')
-                .on('relation_records.specific_snomed_concept_id', '=', DUE_TO.id),
-          )
-          .innerJoin('patient_records_still_valid as due_to_valid', 'due_to_valid.id', 'patient_record_relations.destination_id')
-          .innerJoin('patient_records_aggregated as due_to_records', 'due_to_records.id', 'patient_record_relations.destination_id')
-          .whereRef('patient_record_relations.source_id', '=', 'patient_medications.id')
-          .select([
-            'due_to_records.id as record_id',
-            'due_to_records.specific_snomed_concept_name as name',
-            'due_to_records.specific_snomed_concept_category as category',
-          ])
-          .limit(1),
-      ).as('taken_for'),
-      jsonArrayFrom(
-        eb.selectFrom('patient_record_qualifiers')
-          .innerJoin('patient_records_aggregated as attribute_records', 'attribute_records.id', 'patient_record_qualifiers.id')
-          .whereRef('patient_record_qualifiers.qualifies_record_id', '=', 'patient_medications.id')
-          // Its schedules qualify it too, and are read with what qualifies them, below
-          .where('attribute_records.specific_snomed_concept_id', '!=', DOSAGE.id)
-          .select((eb_attributes) => [
-            asText(eb_attributes, 'attribute_records.specific_snomed_concept_id').as('attribute_snomed_concept_id'),
-            'attribute_records.value',
-          ])
-          // Attributes are written with increasing created_at so that repeated ones (strength) keep their order
-          .orderBy('attribute_records.created_at', 'asc'),
-      ).as('attributes'),
-      medicationSchedules(trx, eb.ref('patient_medications.id')).as('schedules'),
-    ])
-    .orderBy('patient_records.created_at', 'asc')
-    .orderBy('patient_medications.id', 'asc')
+// What the patient takes a medication for, so long as that record still stands
+export function takenForSelection(eb: ExpressionBuilder<DB, 'patient_medications'>) {
+  return jsonObjectFrom(
+    eb.selectFrom('patient_record_relations')
+      .innerJoin(
+        'patient_records as relation_records',
+        (join) =>
+          join.onRef('relation_records.id', '=', 'patient_record_relations.id')
+            .on('relation_records.specific_snomed_concept_id', '=', DUE_TO.id),
+      )
+      .innerJoin('patient_records_still_valid as due_to_valid', 'due_to_valid.id', 'patient_record_relations.destination_id')
+      .innerJoin('patient_records_aggregated as due_to_records', 'due_to_records.id', 'patient_record_relations.destination_id')
+      .whereRef('patient_record_relations.source_id', '=', 'patient_medications.id')
+      .select([
+        'due_to_records.id as record_id',
+        'due_to_records.specific_snomed_concept_name as name',
+        'due_to_records.specific_snomed_concept_category as category',
+      ])
+      .limit(1),
+  )
 }
 
-type TakingMedicationRow = Awaited<ReturnType<ReturnType<typeof takingMedicationsQuery>['executeTakeFirstOrThrow']>>
-
-type AttributeValue =
-  | { type: 'snomed_concept'; name: string; category: Lang['snomed_concept']['category'] }
-  | { type: 'measurement'; value: string | number; units: string }
-
-function isAttributeValue(value: unknown): value is AttributeValue {
-  return !!value && typeof value === 'object' && 'type' in value && (value.type === 'snomed_concept' || value.type === 'measurement')
+// The ids of a medication's schedules (its Dosage records), in order
+export function scheduleIdsSelection(eb: ExpressionBuilder<DB, 'patient_medications'>) {
+  return jsonArrayFromColumn(
+    'id',
+    eb.selectFrom('patient_medication_schedules')
+      .innerJoin('patient_record_qualifiers as schedule_links', 'schedule_links.id', 'patient_medication_schedules.id')
+      .whereRef('schedule_links.qualifies_record_id', '=', 'patient_medications.id')
+      .orderBy('patient_medication_schedules.order', 'asc')
+      .select('patient_medication_schedules.id'),
+  )
 }
 
-export function asTakingMedication(row: TakingMedicationRow): Lang['taking_medication'] {
-  const attributes = row.attributes.map(({ attribute_snomed_concept_id, value }) => {
-    assert(isAttributeValue(value), `Unexpected medication attribute value ${JSON.stringify(value)}`)
-    return { attribute_snomed_concept_id, value }
+// A record that qualifies another, as patient_records.baseQuery reads it, with what qualifies it in turn
+export type QualifierRow = Pick<IntermediateBaseRecord, 'id' | 'created_at' | 'specific_snomed_concept_id' | 'specific_snomed_concept_name' | 'value'> & {
+  qualifiers?: QualifierRow[]
+}
+
+function qualifiersAs(record: { qualifiers?: QualifierRow[] }, attribute: { id: string }): QualifierRow[] {
+  return (record.qualifiers ?? []).filter((qualifier) => qualifier.specific_snomed_concept_id === attribute.id)
+}
+
+function onlyQualifierAs(record: { qualifiers?: QualifierRow[] }, attribute: { id: string; name: string }): QualifierRow | null {
+  const [qualifier, ...others] = qualifiersAs(record, attribute)
+  assert(!others.length, `A medication has at most one ${attribute.name}`)
+  return qualifier ?? null
+}
+
+function conceptOf({ specific_snomed_concept_name, value }: QualifierRow): Lang['snomed_concept'] {
+  assert(value?.type === 'snomed_concept', `${specific_snomed_concept_name} is a concept`)
+  return { atom: 'snomed_concept', name: value.name, category: value.category }
+}
+
+function measurementOf({ specific_snomed_concept_name, value }: QualifierRow): { value: number; units: string } {
+  assert(value?.type === 'measurement', `${specific_snomed_concept_name} is a measurement`)
+  return { value: Number(value.value), units: value.units }
+}
+
+// A date, kept as the event of that day beginning in UTC
+function dateOf({ specific_snomed_concept_name, value }: QualifierRow): string {
+  assert(value?.type === 'event', `${specific_snomed_concept_name} is an event`)
+  return new Date(value.datetime).toISOString().slice(0, 10)
+}
+
+function scheduleOf(dosage: QualifierRow): TakingMedicationSchedule {
+  const frequency = onlyQualifierAs(dosage, FREQUENCY)
+  const duration = onlyQualifierAs(dosage, DURATION)
+  const start = onlyQualifierAs(dosage, DATE_TREATMENT_STARTED)
+  return scheduleFromRow({
+    dosage: dosage.value && measurementOf(dosage),
+    frequency: frequency?.value?.type === 'snomed_concept' ? { id: String(frequency.value.snomed_concept_id), name: frequency.value.name } : null,
+    frequency_every: frequency?.value?.type === 'measurement' ? measurementOf(frequency) : null,
+    duration: duration && measurementOf(duration),
+    start_date: start && dateOf(start),
   })
+}
 
-  function concept(attribute: { id: string }): Lang['snomed_concept'] | null {
-    const found = attributes.find((a) => a.attribute_snomed_concept_id === attribute.id)
-    if (!found) return null
-    assert(found.value.type === 'snomed_concept')
-    return { atom: 'snomed_concept', name: found.value.name, category: found.value.category }
-  }
+/*
+  Earliest first. Nested records come back as JSON, their created_at an ISO string with the
+  microseconds Postgres keeps, in one offset, so the strings order as the times do. A Date would
+  drop the microseconds that tell apart attributes written in the same millisecond.
+*/
+function byCreatedAt(a: QualifierRow, b: QualifierRow): number {
+  return a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0
+}
 
-  const strengths = attributes.filter((a) => a.attribute_snomed_concept_id === HAS_STRENGTH.id).map(({ value }): MedicationMeasurement => {
-    assert(value.type === 'measurement')
-    return { value: Number(value.value), units: value.units }
-  })
+/*
+  The (taking_medication ...) a medication record was inserted as, read off the attribute records
+  qualifying it. Strengths are written with increasing created_at, so read in that order; schedules
+  in the order schedule_ids gives.
+*/
+export function takingMedicationFromRecord(
+  record: {
+    specific_snomed_concept_name: string
+    specific_snomed_concept_category: SnomedCategory
+    notes: string | null
+    qualifiers: QualifierRow[]
+  },
+  { medication_id, schedule_ids, taken_for }: {
+    medication_id: string | null
+    schedule_ids: string[]
+    taken_for: { name: string; category: SnomedCategory } | null
+  },
+): Lang['taking_medication'] {
+  const form = onlyQualifierAs(record, HAS_MANUFACTURED_DOSE_FORM)
+  const route = onlyQualifierAs(record, ROUTE_OF_ADMINISTRATION)
+  const strengths = qualifiersAs(record, HAS_STRENGTH)
+    .sort(byCreatedAt)
+    .map(measurementOf)
+  const dosages = qualifiersAs(record, DOSAGE)
+    .sort((a, b) => schedule_ids.indexOf(a.id) - schedule_ids.indexOf(b.id))
 
-  const name = row.specific_snomed_concept_name
-  const category = asMedicationCategory({ name, category: row.specific_snomed_concept_category })
+  const name = record.specific_snomed_concept_name
+  const category = asMedicationCategory({ name, category: record.specific_snomed_concept_category })
 
   return {
     atom: 'taking_medication',
     medication: {
       atom: 'medication',
       snomed_concept: { atom: 'snomed_concept', name, category },
-      form: concept(HAS_MANUFACTURED_DOSE_FORM),
-      route: concept(ROUTE_OF_ADMINISTRATION),
+      form: form && conceptOf(form),
+      route: route && conceptOf(route),
       strengths,
-      medication_id: row.medication_id,
+      medication_id,
     },
-    taken_for: row.taken_for && {
+    taken_for: taken_for && {
       atom: 'condition',
-      snomed_concept: { atom: 'snomed_concept', name: row.taken_for.name, category: row.taken_for.category },
+      snomed_concept: { atom: 'snomed_concept', name: taken_for.name, category: taken_for.category },
       history: 'active',
       possible: false,
       negative: false,
     },
-    schedules: row.schedules.map(scheduleFromRow),
-    notes: row.notes,
-  }
-}
-
-export function formatTakingMedication(row: TakingMedicationRow): RenderedTakingMedication {
-  const taking_medication = asTakingMedication(row)
-  return {
-    id: row.id,
-    patient_id: row.patient_id,
-    patient_encounter_id: row.patient_encounter_id,
-    created_at: row.created_at,
-    taking_medication,
-    s_expression: inverseSExpression(taking_medication),
-    display: medicationDisplay(taking_medication),
-    brand_name: row.brand_name,
-    taken_for_record_id: row.taken_for?.record_id ?? null,
+    schedules: dosages.map(scheduleOf),
+    notes: record.notes,
   }
 }
 
@@ -335,10 +320,3 @@ export function takingMedicationAsFinding(
     schedule_ids,
   }
 }
-
-export const patient_findings_taking_medication = base({
-  top_level_table: 'patient_medications',
-  baseQuery() {
-    
-  }
-})

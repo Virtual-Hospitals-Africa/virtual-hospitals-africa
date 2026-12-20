@@ -2,7 +2,8 @@ import { AgeDetermination, Existence, ExtantProcedureOrCreationIntent, IdSelecti
 import { asText, blankSelection, caseWhenMatching, jsonBuildObject, literalBoolean, literalJsonArray, literalString } from '../helpers.ts'
 import generateUUID from '../../util/uuid.ts'
 import { baseInsertMany, patient_records, PatientRecordsSearch } from './patient_records.ts'
-import { sql } from 'kysely'
+import { ExpressionBuilder, sql } from 'kysely'
+import type { DB } from '../../db.d.ts'
 import { base, QueryResult } from './_base.ts'
 
 import { buildExpression, maybeSnomedConceptBase, snomedConceptBase } from './s_expression.ts'
@@ -19,11 +20,7 @@ import {
   MedicationMeasurement,
 } from '../../shared/s_expression_schemas.ts'
 import { asNode, parseExpressionExpectingAtom, parseWithSchema } from '../../shared/s_expression.ts'
-import {
-  medicationSchedules,
-  takenForRecord,
-  takingMedicationAsFinding,
-} from './patient_findings_taking_medication.ts'
+import { medicationSchedules, takenForRecord, takingMedicationAsFinding } from './patient_findings_taking_medication.ts'
 import { asExistence } from '../../shared/existence.ts'
 import { formatRecord } from '../../shared/patient_records.ts'
 import {
@@ -587,6 +584,22 @@ function selectInsertResult(
     .executeTakeFirstOrThrow()
 }
 
+// The procedure a finding was recorded under, from its row joined as procedures_aggregated
+export function asPartOfProcedureFields(
+  eb: ExpressionBuilder<DB & { procedures_aggregated: DB['patient_records_aggregated'] }, 'procedures_aggregated'>,
+) {
+  return {
+    id: eb.ref('procedures_aggregated.id'),
+    root_snomed_concept_id: asText(eb, 'procedures_aggregated.root_snomed_concept_id'),
+    root_snomed_concept_name: eb.ref('procedures_aggregated.root_snomed_concept_name'),
+    root_snomed_concept_category: eb.ref('procedures_aggregated.root_snomed_concept_category'),
+    specific_snomed_concept_id: asText(eb, 'procedures_aggregated.specific_snomed_concept_id'),
+    specific_snomed_concept_name: eb.ref('procedures_aggregated.specific_snomed_concept_name'),
+    specific_snomed_concept_category: eb.ref('procedures_aggregated.specific_snomed_concept_category'),
+    workflow_step_name: caseWhenMatching(eb, eb.ref('procedures_aggregated.specific_snomed_concept_id'), SNOMED_CONCEPT_IDS_TO_WORKFLOW_NAMES),
+  }
+}
+
 export const patient_findings = base({
   top_level_table: 'patient_findings',
   baseQuery(
@@ -623,19 +636,7 @@ export const patient_findings = base({
         literalString('finding').$castTo<'finding'>().as('type'),
         'patient_findings.patient_encounter_employee_id',
 
-        jsonBuildObject({
-          id: eb.ref('procedures_aggregated.id'),
-          root_snomed_concept_id: asText(eb, 'procedures_aggregated.root_snomed_concept_id'),
-          root_snomed_concept_name: eb.ref('procedures_aggregated.root_snomed_concept_name'),
-          root_snomed_concept_category: eb.ref('procedures_aggregated.root_snomed_concept_category'),
-          specific_snomed_concept_id: asText(
-            eb,
-            'procedures_aggregated.specific_snomed_concept_id',
-          ),
-          specific_snomed_concept_name: eb.ref('procedures_aggregated.specific_snomed_concept_name'),
-          specific_snomed_concept_category: eb.ref('procedures_aggregated.specific_snomed_concept_category'),
-          workflow_step_name: caseWhenMatching(eb, eb.ref('procedures_aggregated.specific_snomed_concept_id'), SNOMED_CONCEPT_IDS_TO_WORKFLOW_NAMES),
-        }).as('as_part_of_procedure'),
+        jsonBuildObject(asPartOfProcedureFields(eb)).as('as_part_of_procedure'),
 
         eb.selectFrom('patient_evaluation_scores')
           .innerJoin(

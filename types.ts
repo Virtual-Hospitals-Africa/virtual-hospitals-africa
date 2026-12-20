@@ -35,6 +35,7 @@ import type { VitalAssessment, VitalMeasurement } from './shared/vitals.ts'
 import type { WarningSignKey } from './shared/warning_signs.ts'
 import type { Decimal } from './util/decimal.ts'
 import type { FindingOrConditionHistory, Lang, QueryableEvidenceNode } from './shared/s_expression_schemas.ts'
+import type { MedicationDisplay } from './shared/medications.ts'
 import type { PrescriptionFrequency } from './shared/prescription.ts'
 import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
 import { TriageRoutePatientNextStep } from './shared/triage_route_patient.ts'
@@ -2826,6 +2827,21 @@ export type RenderedMeasurementRelativeToHealthWorker =
   & RenderedFindingRelativeToHealthWorker
   & {
     value: RecordValueMeasurement
+  }
+
+// A medication on the patient's record, read back as the (taking_medication ...) it was inserted as
+export type RenderedPatientMedication =
+  & RenderedFindingRelativeToHealthWorker
+  & {
+    patient_encounter_employee_id: string
+    taking_medication: Lang['taking_medication']
+    // The node in normal form
+    s_expression: string
+    // The trade name of the manufactured medication, when one was picked
+    brand_name: string | null
+    // The record of the condition the patient takes it for, when they said and it still stands
+    taken_for_record_id: string | null
+    display: MedicationDisplay
   }
 
 export type RenderedBriefHistoryRelativeToHealthWorker =

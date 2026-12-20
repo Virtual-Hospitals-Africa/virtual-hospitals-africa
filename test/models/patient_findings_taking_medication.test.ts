@@ -8,6 +8,7 @@ import { addTestEmployee } from '../_helpers/employees.ts'
 import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
 import { createTestOrganization } from 'test/_helpers/organizations.ts'
 import { patient_findings } from '../../db/models/patient_findings.ts'
+import { patient_medications } from '../../db/models/patient_medications.ts'
 import { satisfyingSExpression } from '../../db/models/s_expression.ts'
 import { parseExpressionExpectingAtom } from '../../shared/s_expression.ts'
 import { markAltered } from '../../db/models/patient_records_base.ts'
@@ -91,11 +92,11 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
   afterAll(() => db.destroy())
 
   itParallel('inserts a medication that is only a medicinal product, taken for nothing in particular', async () => {
-    const { patient_id, insertTakingMedication } = await setup()
+    const { nurse, patient_id, insertTakingMedication } = await setup()
     const { records: [{ id, existence }] } = await insertTakingMedication(JUST_CETIRIZINE)
     assertEquals(existence, 'Yes')
 
-    const medications = await patient_findings.findAllTakingMedication(db, { patient_id })
+    const medications = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })
     assertEquals(medications.length, 1)
     const [medication] = medications
     assertEquals(medication.id, id)
@@ -106,21 +107,31 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     assertEquals(medication.taken_for_record_id, null)
   })
 
+  itParallel('says who recorded it and under which procedure, for the record popover', async () => {
+    const { nurse, patient_id, procedure_id, insertTakingMedication } = await setup()
+    await insertTakingMedication(JUST_CETIRIZINE)
+    const [medication] = await patient_medications.findAll(db, { patient_id, health_worker_id: nurse.id })
+    assertEquals(medication.type, 'finding')
+    assertEquals(medication.provider.is_me, true)
+    assertEquals(medication.provider.name, nurse.name)
+    assertEquals(medication.as_part_of_procedure?.id, procedure_id)
+  })
+
   itParallel('round trips the medication, its schedule and the notes', async () => {
-    const { patient_encounter_id, insertTakingMedication } = await setup()
+    const { nurse, patient_encounter_id, insertTakingMedication } = await setup()
     await insertTakingMedication(FULL_CETIRIZINE)
 
-    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_encounter_id })
+    const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(medication.s_expression, FULL_CETIRIZINE)
     assertEquals(medication.display.short, '10mg cetirizine tablet')
     assertEquals(medication.display.full, '10mg cetirizine tablet, 1 tablet once a day for 5 days')
   })
 
   itParallel('keeps several schedules, each in one piece and in order', async () => {
-    const { patient_encounter_id, insertTakingMedication } = await setup()
+    const { nurse, patient_encounter_id, insertTakingMedication } = await setup()
     await insertTakingMedication(TAPERING_CETIRIZINE)
 
-    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_encounter_id })
+    const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(medication.s_expression, TAPERING_CETIRIZINE)
     assertEquals(medication.display.schedule, '2 tablets for 3 days, then 1 tablet once a day')
   })
@@ -138,13 +149,13 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
   })
 
   itParallel('reads back each frequency as it was given', async () => {
-    const { patient_encounter_id, insertTakingMedication } = await setup()
+    const { nurse, patient_encounter_id, insertTakingMedication } = await setup()
     for (const frequency of ['bd', 'q8h', 'qmane', 'prn']) {
       await insertTakingMedication(`(taking_medication (medication ${CETIRIZINE}) (schedule (frequency ${frequency})))`)
     }
     await insertTakingMedication(`(taking_medication (medication ${CETIRIZINE}) (schedule (frequency am)) (schedule (frequency qn)))`)
 
-    const medications = await patient_findings.findAllTakingMedication(db, { patient_encounter_id })
+    const medications = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(
       medications.flatMap((medication) => medication.taking_medication.schedules.map((schedule) => schedule.frequency)).sort(),
       ['am', 'bd', 'prn', 'q8h', 'qmane', 'qn'],
@@ -152,11 +163,11 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
   })
 
   itParallel('round trips a frequency of every so many units, kept as a measurement of the Frequency', async () => {
-    const { patient_encounter_id, insertTakingMedication } = await setup()
+    const { nurse, patient_encounter_id, insertTakingMedication } = await setup()
     const every_8_hours = `(taking_medication (medication ${CETIRIZINE}) (schedule (dosage 1 "tablet") (frequency (every 8 "hour"))))`
     await insertTakingMedication(every_8_hours)
 
-    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_encounter_id })
+    const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(medication.s_expression, every_8_hours)
     assertEquals(medication.display.schedule, '1 tablet every 8 hours')
 
@@ -246,41 +257,41 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
       altered_record_ids: [first_schedule.id],
     })
 
-    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_id })
+    const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })
     assertEquals(medication.id, id)
     assertEquals(medication.display.schedule, '1 tablet once a day')
   })
 
   itParallel('keeps the order of repeated strengths', async () => {
-    const { patient_encounter_id, insertTakingMedication } = await setup()
+    const { nurse, patient_encounter_id, insertTakingMedication } = await setup()
     await insertTakingMedication(AMOXICILLIN_CLAVULANIC_ACID)
-    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_encounter_id })
+    const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(medication.s_expression, AMOXICILLIN_CLAVULANIC_ACID)
     assertEquals(medication.display.short, '500mg/125mg amoxicillin + clavulanic acid')
   })
 
   itParallel('relates a medication to the record of the condition it is taken for', async () => {
-    const { patient_id, diabetes_id, insertTakingMedication } = await setup()
+    const { nurse, patient_id, diabetes_id, insertTakingMedication } = await setup()
     await insertTakingMedication(METFORMIN_FOR_DIABETES)
 
-    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_id })
+    const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })
     assertEquals(medication.taken_for_record_id, diabetes_id)
     assertEquals(medication.s_expression, METFORMIN_FOR_DIABETES)
   })
 
   itParallel('relates a medication to the record of the condition the page names, rather than the most recent', async () => {
-    const { patient_id, diabetes_id, insertTakingMedication, insertMany } = await setup()
+    const { nurse, patient_id, diabetes_id, insertTakingMedication, insertMany } = await setup()
     const { findings: [later_diabetes] } = await insertMany([DIABETES])
 
     await insertTakingMedication(METFORMIN_FOR_DIABETES, { taken_for_record_id: diabetes_id })
     await insertTakingMedication(METFORMIN_FOR_DIABETES)
 
-    const medications = await patient_findings.findAllTakingMedication(db, { patient_id })
+    const medications = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })
     assertEquals(medications.map((medication) => medication.taken_for_record_id), [diabetes_id, later_diabetes.id])
   })
 
   itParallel('cannot be taken for a record of another patient, or a record of another condition', async () => {
-    const [{ patient_id, diabetes_id, finding_ids, insertTakingMedication }, other] = await Promise.all([setup(), setup()])
+    const [{ nurse, patient_id, diabetes_id, finding_ids, insertTakingMedication }, other] = await Promise.all([setup(), setup()])
     const no_asthma_id = finding_ids.find((id) => id !== diabetes_id)
 
     for (const taken_for_record_id of [other.diabetes_id, no_asthma_id]) {
@@ -290,17 +301,17 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
         'The patient has no record of Diabetes mellitus',
       )
     }
-    assertEquals(await patient_findings.findAllTakingMedication(db, { patient_id }), [])
+    assertEquals(await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id }), [])
   })
 
   itParallel('cannot name the record of a condition without saying what it is taken for', async () => {
-    const { patient_id, diabetes_id, insertTakingMedication } = await setup()
+    const { nurse, patient_id, diabetes_id, insertTakingMedication } = await setup()
     await assertRejects(
       () => insertTakingMedication(JUST_CETIRIZINE, { taken_for_record_id: diabetes_id }),
       Error,
       'without saying what the medication is taken for',
     )
-    assertEquals(await patient_findings.findAllTakingMedication(db, { patient_id }), [])
+    assertEquals(await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id }), [])
   })
 
   itParallel('creates the procedure it is recorded under when given one to create', async () => {
@@ -335,7 +346,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
   })
 
   itParallel('cannot be taken for a condition the patient is not on record as having', async () => {
-    const [{ patient_id, insertTakingMedication }, other] = await Promise.all([setup(), setup()])
+    const [{ nurse, patient_id, insertTakingMedication }, other] = await Promise.all([setup(), setup()])
 
     // Recorded as not having asthma
     await assertRejects(
@@ -349,8 +360,8 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
       Error,
       'The patient has no record of Epilepsy',
     )
-    assertEquals(await patient_findings.findAllTakingMedication(db, { patient_id }), [])
-    assertEquals(await patient_findings.findAllTakingMedication(db, { patient_id: other.patient_id }), [])
+    assertEquals(await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id }), [])
+    assertEquals(await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id: other.patient_id }), [])
   })
 
   itParallel('no longer says what it is taken for once that record is altered, but stays a medication', async () => {
@@ -365,7 +376,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
       altered_record_ids: [diabetes_id],
     })
 
-    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_id })
+    const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })
     assertEquals(medication.taken_for_record_id, null)
     assertEquals(medication.s_expression, `(taking_medication (medication ${METFORMIN}))`)
   })
@@ -398,9 +409,9 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
       altered_record_ids: [altered.records[0].id],
     })
 
-    const medications = await patient_findings.findAllTakingMedication(db, { patient_id })
+    const medications = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })
     assertEquals(medications.map((medication) => medication.id), [kept.records[0].id])
-    const every_medication = await patient_findings.findAllTakingMedication(db, { patient_id, include_invalid: true })
+    const every_medication = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id, include_invalid: true })
     assertEquals(every_medication.length, 2)
   })
 
