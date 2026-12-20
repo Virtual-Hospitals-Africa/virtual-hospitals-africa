@@ -1,10 +1,10 @@
-import { Expression, ExpressionBuilder, RawBuilder, sql } from 'kysely'
+import { ExpressionBuilder } from 'kysely'
 import { assert } from 'std/assert/assert.ts'
 import type { TrxOrDbOrQueryCreator } from '../../types.ts'
 import type { DB, SnomedCategory } from '../../db.d.ts'
 import generateUUID from '../../util/uuid.ts'
 import compact from '../../util/compact.ts'
-import { asText, jsonArrayFrom, jsonArrayFromColumn, jsonBuildNullableObject, jsonObjectFrom } from '../helpers.ts'
+import { jsonArrayFromColumn, jsonObjectFrom } from '../helpers.ts'
 import type { IntermediateBaseRecord } from './patient_records_base.ts'
 import {
   ATTRIBUTE,
@@ -24,7 +24,7 @@ import {
 } from '../../shared/snomed_concepts.ts'
 import { Lang, MedicationStrength, SnomedConcept, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
 import { PRESCRIPTION_FREQUENCY_CONCEPTS } from '../../shared/prescription.ts'
-import { asMedicationCategory, exactTime, MedicationScheduleRow, scheduleFromRow } from '../../shared/medications.ts'
+import { asMedicationCategory, exactTime, scheduleFromRow } from '../../shared/medications.ts'
 import { buildExpression } from './s_expression.ts'
 import type { AttributeToInsert, FindingToInsert } from './patient_findings.ts'
 
@@ -54,56 +54,6 @@ import type { AttributeToInsert, FindingToInsert } from './patient_findings.ts'
   are the way in and out: takingMedicationAsFinding turns the node into the finding that insert
   writes, as any other finding is written, and takingMedicationFromRecord reads it back.
 */
-
-// The records qualifying the schedule schedule_id as the given attribute: its frequency, say
-function schedulePart(trx: TrxOrDbOrQueryCreator, schedule_id: Expression<string>, attribute: { id: string }) {
-  return trx.selectFrom('patient_record_qualifiers as part_links')
-    .innerJoin('patient_records as part_records', 'part_records.id', 'part_links.id')
-    .where('part_links.qualifies_record_id', '=', schedule_id)
-    .where('part_records.specific_snomed_concept_id', '=', attribute.id)
-}
-
-// The schedules of the medication record_id still on record, in order, as MedicationScheduleRows
-export function medicationSchedules(trx: TrxOrDbOrQueryCreator, record_id: Expression<string>): RawBuilder<MedicationScheduleRow[]> {
-  return jsonArrayFrom(
-    trx.selectFrom('patient_medication_schedules')
-      .innerJoin('patient_record_qualifiers as schedule_links', 'schedule_links.id', 'patient_medication_schedules.id')
-      .innerJoin('patient_records_still_valid as schedules_still_valid', 'schedules_still_valid.id', 'patient_medication_schedules.id')
-      .leftJoin('patient_measurements as dosages', 'dosages.id', 'patient_medication_schedules.id')
-      .where('schedule_links.qualifies_record_id', '=', record_id)
-      .orderBy('patient_medication_schedules.order', 'asc')
-      .select((eb_schedule) => {
-        const schedule_id = eb_schedule.ref('patient_medication_schedules.id')
-        return [
-          jsonBuildNullableObject(eb_schedule.ref('dosages.id'), {
-            value: eb_schedule.ref('dosages.value'),
-            units: eb_schedule.ref('dosages.units'),
-          }).as('dosage'),
-          jsonObjectFrom(
-            schedulePart(trx, schedule_id, FREQUENCY)
-              .innerJoin('snomed_inferred_canonical_name_and_category as frequency', 'frequency.id', 'part_records.value_snomed_concept_id')
-              // As text, as JSON would otherwise make the bigint id a number
-              .select((eb_frequency) => [asText(eb_frequency, 'frequency.id').as('id'), 'frequency.name']),
-          ).as('frequency'),
-          jsonObjectFrom(
-            schedulePart(trx, schedule_id, FREQUENCY)
-              .innerJoin('patient_measurements as every', 'every.id', 'part_links.id')
-              .select(['every.value', 'every.units']),
-          ).as('frequency_every'),
-          jsonObjectFrom(
-            schedulePart(trx, schedule_id, DURATION)
-              .innerJoin('patient_measurements as durations', 'durations.id', 'part_links.id')
-              .select(['durations.value', 'durations.units']),
-          ).as('duration'),
-          // A start is a date, kept as the event of that day beginning in UTC. Kysely has no builder for AT TIME ZONE.
-          schedulePart(trx, schedule_id, DATE_TREATMENT_STARTED)
-            .innerJoin('patient_events as starts', 'starts.id', 'part_links.id')
-            .select(sql<string>`to_char(${sql.ref('starts.datetime')} at time zone 'UTC', 'YYYY-MM-DD')`.as('start_date'))
-            .as('start_date'),
-        ]
-      }),
-  ).$castTo<MedicationScheduleRow[]>()
-}
 
 // What the patient takes a medication for, so long as that record still stands
 export function takenForSelection(eb: ExpressionBuilder<DB, 'patient_medications'>) {

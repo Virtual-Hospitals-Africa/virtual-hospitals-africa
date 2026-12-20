@@ -31,10 +31,9 @@ import {
   HAS_MANUFACTURED_DOSE_FORM,
   HAS_STRENGTH,
   MEASUREMENT_FINDING,
-  ROUTE_OF_ADMINISTRATION,
   TAKING_MEDICATION,
 } from './snomed_concepts.ts'
-import { asMedicationCategory, medicationDisplay, MedicationScheduleRow, scheduleFromRow } from './medications.ts'
+import { asMedicationCategory, medicationShortDisplay } from './medications.ts'
 import { SnomedCategory } from '../db.d.ts'
 import last from '../util/last.ts'
 import words from '../util/words.ts'
@@ -333,16 +332,14 @@ const ROOT_ATTRIBUTE_SNOMED_CONCEPT_NAMES = new Set([
 ])
 
 /*
-  A medication the patient is taking reads as the medication does everywhere else, e.g.
-  "10mg cetirizine tablet, 1 tablet once a day for 5 days", rather than as its medicinal
-  product followed by "Taking medication". Form, route and strengths are its attributes; how
-  it is taken comes with the record as medication_schedules when the query selected them
-  (patient_findings.findAll with self_reported_medications: 'only').
+  A medication the patient is taking reads in one line as the medication itself, e.g. "10mg
+  cetirizine tablet", rather than as its medicinal product followed by "Taking medication".
+  Form and strengths are its attributes. How it is taken is left to the medication's own lines
+  (see patient_medications), so the one line reads the same wherever the record is shown.
 */
 function medicationRecordDisplay(
   record: WithProperRecordValue<DisplayableRecord> & {
     attributes?: Array<WithProperRecordValue<DisplayableRecord>>
-    medication_schedules?: MedicationScheduleRow[]
   },
 ): string {
   const attributes = record.attributes || []
@@ -362,18 +359,11 @@ function medicationRecordDisplay(
   const name = record.specific_snomed_concept_name
   const category = asMedicationCategory({ name, category: record.specific_snomed_concept_category })
 
-  return medicationDisplay({
-    atom: 'taking_medication',
-    medication: {
-      atom: 'medication',
-      snomed_concept: { atom: 'snomed_concept', name, category },
-      form: concept(HAS_MANUFACTURED_DOSE_FORM.name),
-      route: concept(ROUTE_OF_ADMINISTRATION.name),
-      strengths: strengths.length ? strengths : null,
-      medication_id: null,
-    },
-    schedules: (record.medication_schedules || []).map(scheduleFromRow),
-  }).full
+  return medicationShortDisplay({
+    snomed_concept: { atom: 'snomed_concept', name, category },
+    form: concept(HAS_MANUFACTURED_DOSE_FORM.name),
+    strengths: strengths.length ? strengths : null,
+  })
 }
 
 function buildDisplays(

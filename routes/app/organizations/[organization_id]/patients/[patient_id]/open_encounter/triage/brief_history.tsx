@@ -3,6 +3,7 @@ import { assertAllPriorStepsCompleted, completeAndProceedToNextStep, completedPr
 import type { TriageContext } from '../../../../../../../../types.ts'
 import { InsertedRecord, patient_findings, TakingMedicationNodeToInsert } from '../../../../../../../../db/models/patient_findings.ts'
 import { patient_procedures } from '../../../../../../../../db/models/patient_procedures.ts'
+import { patient_medications } from '../../../../../../../../db/models/patient_medications.ts'
 import { postHandler } from '../../../../../../../../backend/postHandler.ts'
 import { snomed_category, snomed_concept_id, yes_no_unknown } from '../../../../../../../../util/validators.ts'
 import { brief_history } from '../../../../../../../../db/models/brief_history.ts'
@@ -123,17 +124,8 @@ function existingAllergies({ state }: TriageContext) {
 }
 
 function existingMedications({ state }: TriageContext) {
-  const { trx, encounter, patient_id, health_worker_id } = state
-  return patient_findings.findAll(trx, {
-    patient_id,
-    self_reported_medications: 'only',
-  }).then((records) =>
-    patient_record_providers.hydrateIntermediateRecords(trx, {
-      records,
-      encounter,
-      health_worker_id,
-    })
-  )
+  const { trx, patient_id, health_worker_id } = state
+  return patient_medications.findAll(trx, { patient_id, health_worker_id })
 }
 
 function selfReportedStatusSExpression(

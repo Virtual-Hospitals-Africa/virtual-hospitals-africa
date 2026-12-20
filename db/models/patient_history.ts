@@ -1,17 +1,12 @@
 import type { RenderedPatientHistory, RenderedPatientOpenEncounter, TrxOrDbOrQueryCreator } from '../../types.ts'
 import { promiseProps } from '../../util/promiseProps.ts'
 import { patient_findings } from './patient_findings.ts'
-import { patient_prescriptions } from './patient_prescriptions.ts'
+import { patient_medications } from './patient_medications.ts'
 import { patient_records_any_top_level } from './patient_records_any_top_level.ts'
 import { snomed_concept_finding_like } from './snomed_concept_finding_like.ts'
 import { patient_record_providers } from './patient_record_providers.ts'
 import { SearchResult } from './_base.ts'
-import {
-  FAMILY_HISTORY_WITH_EXPLICIT_CONTEXT,
-  HEALTH_RELATED_BEHAVIOR_FINDING,
-  HISTORY_OF_DRUG_THERAPY,
-  HISTORY_OF_SURGERY,
-} from '../../shared/snomed_concepts.ts'
+import { FAMILY_HISTORY_WITH_EXPLICIT_CONTEXT, HEALTH_RELATED_BEHAVIOR_FINDING, HISTORY_OF_SURGERY } from '../../shared/snomed_concepts.ts'
 
 export const patient_history = {
   get(
@@ -62,24 +57,6 @@ export const patient_history = {
       }).then((records) => hydrateFindings(records as SearchResult<typeof patient_findings>[]))
     }
 
-    // Medications the patient reports taking (history findings, and the medications they said
-    // they are taking due to some finding) plus medications we've prescribed (rendered as
-    // procedures) — see RenderedMedicationHistoryItem.
-    async function medications() {
-      const [reported, self_reported, prescribed] = await Promise.all([
-        findingsUnder(HISTORY_OF_DRUG_THERAPY.id),
-        patient_findings.findAll(trx, { patient_id, self_reported_medications: 'only' }).then(hydrateFindings),
-        patient_prescriptions.findAll(trx, { patient_id }).then((records) =>
-          patient_record_providers.hydrateIntermediateRecords(trx, {
-            records,
-            encounter,
-            health_worker_id,
-          })
-        ),
-      ])
-      return [...reported, ...self_reported, ...prescribed]
-    }
-
     return promiseProps({
       allergies: patient_findings.findAll(trx, {
         patient_id,
@@ -88,7 +65,7 @@ export const patient_history = {
       pre_existing_conditions: preExistingConditions(),
       family_history: findingsUnder(FAMILY_HISTORY_WITH_EXPLICIT_CONTEXT.id),
       major_surgeries: findingsUnder(HISTORY_OF_SURGERY.id),
-      medications: medications(),
+      medications: patient_medications.findAll(trx, { patient_id, health_worker_id }),
       lifestyle: findingsUnder(HEALTH_RELATED_BEHAVIOR_FINDING.id),
     })
   },

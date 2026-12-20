@@ -623,13 +623,16 @@ describeParallel('triage/brief_history', () => {
         ])
 
         // Recorded under the same procedure as the conditions
-        const as_findings = await patient_findings.findAll(db, { patient_id, self_reported_medications: 'only' })
-        assertEquals(new Set(as_findings.map((finding) => finding.as_part_of_procedure?.id)), new Set([diabetes.as_part_of_procedure?.id]))
+        assertEquals(
+          new Set(medications.map((medication) => medication.as_part_of_procedure?.id)),
+          new Set([diabetes.as_part_of_procedure?.id]),
+        )
 
         const $ = await getStep('brief_history')
         const listed = $('#medications-self-reported').text()
-        assertIncludes(listed, 'metformin, 1 tablet 2 times daily')
-        assertIncludes(listed, 'cetirizine')
+        assertIncludes(listed, 'Metformin')
+        assertIncludes(listed, '1 tablet 2 times daily')
+        assertIncludes(listed, 'Cetirizine')
         // Listed, not resubmitted
         assertEquals($('input[name="taking_medications"]').length, 0)
       },
@@ -661,8 +664,7 @@ describeParallel('triage/brief_history', () => {
         assertEquals(no_more, [])
         assertEquals(medication.taken_for_record_id, diabetes.id)
         // Under the procedure the conditions were recorded under
-        const [as_finding] = await patient_findings.findAll(db, { patient_id, self_reported_medications: 'only' })
-        assertEquals(as_finding.as_part_of_procedure?.id, diabetes.as_part_of_procedure?.id)
+        assertEquals(medication.as_part_of_procedure?.id, diabetes.as_part_of_procedure?.id)
       },
     )
 

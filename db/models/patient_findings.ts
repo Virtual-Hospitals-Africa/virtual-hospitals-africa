@@ -20,7 +20,7 @@ import {
   MedicationMeasurement,
 } from '../../shared/s_expression_schemas.ts'
 import { asNode, parseExpressionExpectingAtom, parseWithSchema } from '../../shared/s_expression.ts'
-import { medicationSchedules, takenForRecord, takingMedicationAsFinding } from './patient_findings_taking_medication.ts'
+import { takenForRecord, takingMedicationAsFinding } from './patient_findings_taking_medication.ts'
 import { asExistence } from '../../shared/existence.ts'
 import { formatRecord } from '../../shared/patient_records.ts'
 import {
@@ -54,9 +54,6 @@ export type PatientFindingsSearch = PatientRecordsSearch & {
   // s_expression?: string | Lang['finding']
   not_measurements?: boolean
   include_negative?: boolean
-  // Medications the patient says they take (see patient_findings_taking_medication.ts) are left
-  // out unless this asks for only them
-  self_reported_medications?: 'only'
 }
 
 export type IntermediateFinding = QueryResult<typeof patient_findings.baseQuery>
@@ -624,21 +621,14 @@ export const patient_findings = base({
         'patient_findings.procedure_id',
         'procedures_aggregated.id',
       )
-      // A self-reported medication is also a patient_findings row, but it is not a (typical)
-      // finding, so it is only returned when asked for specifically
+      // A medication the patient says they take is also a patient_findings row, but it is not a
+      // (typical) finding: patient_medications reads it
       .leftJoin(
         'patient_medications as self_reported_medications',
         'self_reported_medications.id',
         'patient_findings.id',
       )
-      .$if(opts?.self_reported_medications !== 'only', (qb) => qb.where('self_reported_medications.id', 'is', null))
-      .$if(
-        opts?.self_reported_medications === 'only',
-        (qb) =>
-          qb.where('self_reported_medications.id', 'is not', null)
-            // How the patient takes each, for its display
-            .select((eb) => medicationSchedules(trx, eb.ref('patient_findings.id')).as('medication_schedules')),
-      )
+      .where('self_reported_medications.id', 'is', null)
       .select((eb) => [
         literalString('finding').$castTo<'finding'>().as('type'),
         'patient_findings.patient_encounter_employee_id',

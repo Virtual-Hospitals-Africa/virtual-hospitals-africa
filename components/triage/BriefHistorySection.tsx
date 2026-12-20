@@ -18,6 +18,7 @@ import type {
   MostRecentBriefHistoryFindings,
   RenderedBriefHistoryRelativeToHealthWorker,
   RenderedFindingRelativeToHealthWorker,
+  RenderedPatientMedication,
   Sex,
 } from '../../types.ts'
 
@@ -64,7 +65,7 @@ export function BriefHistorySection(
     most_recent_findings: MostRecentBriefHistoryFindings
     additional_chronic_conditions: RenderedFindingRelativeToHealthWorker[]
     existing_allergies: RenderedFindingRelativeToHealthWorker[]
-    existing_medications: RenderedFindingRelativeToHealthWorker[]
+    existing_medications: RenderedPatientMedication[]
     sex: Sex
     organization_id: string
     resolving?: BriefHistoryResolving

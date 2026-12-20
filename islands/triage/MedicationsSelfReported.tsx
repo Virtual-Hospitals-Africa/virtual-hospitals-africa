@@ -2,7 +2,7 @@ import { Signal, signal, useComputed, useSignal, useSignalEffect } from '@preact
 import { useEffect } from 'preact/hooks'
 import z from 'zod'
 import AsyncSearch from '../AsyncSearch.tsx'
-import { MostRecentRecord } from '../MostRecentRecord.tsx'
+import { MedicationListItem } from '../MedicationListItem.tsx'
 import { StandardModal, StandardModalForm } from '../StandardModal.tsx'
 import { Button } from '../../components/library/Button.tsx'
 import { HiddenInput } from '../../components/library/HiddenInput.tsx'
@@ -15,7 +15,7 @@ import { DateInput } from '../form/inputs/date.tsx'
 import { CheckboxInput } from '../form/inputs/checkbox.tsx'
 import { TextArea } from '../form/inputs/textarea.tsx'
 import { Reveal } from '../../components/library/Reveal.tsx'
-import type { MedicinalProductOption, RenderedFindingRelativeToHealthWorker } from '../../types.ts'
+import type { MedicinalProductOption, RenderedPatientMedication } from '../../types.ts'
 import type { MedicationSearchOption } from '../../routes/app/snomed/medicinal-product.ts'
 import type { Lang, SnomedConcept } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
@@ -564,7 +564,7 @@ function MedicationModalContents({ picked, existing_conditions, common_condition
   on record before. Medications recorded before are listed, not resubmitted.
 */
 export function MedicationsSelfReported({ existing_medications, existing_conditions, common_condition_record_ids, organization_id }: {
-  existing_medications: RenderedFindingRelativeToHealthWorker[]
+  existing_medications: RenderedPatientMedication[]
   // The additional chronic conditions already on record, which a medication may be taken for
   existing_conditions: ExistingCondition[]
   // The record of each common condition whose most recent answer is Yes
@@ -635,8 +635,8 @@ export function MedicationsSelfReported({ existing_medications, existing_conditi
         )}
       </StandardModal>
       {existing_medications.length > 0 && (
-        <div class='pl-1 pt-2 flex flex-col gap-2'>
-          {existing_medications.map((medication) => <MostRecentRecord key={medication.id} record={medication} organization_id={organization_id} />)}
+        <div class='pt-2 flex flex-col gap-1'>
+          {existing_medications.map((medication) => <MedicationListItem key={medication.id} medication={medication} organization_id={organization_id} />)}
         </div>
       )}
     </div>

@@ -2478,18 +2478,12 @@ export type RenderedChiefComplaint = {
   }
 }
 
-// Medications may be either self-reported/history findings or medications we've
-// prescribed (which are rendered as procedures), so the field is a union of both.
-export type RenderedMedicationHistoryItem =
-  | RenderedFindingRelativeToHealthWorker
-  | RenderedProcedureRelativeToHealthWorker
-
 export type RenderedPatientHistory = {
   pre_existing_conditions: RenderedFindingRelativeToHealthWorker[]
   allergies: RenderedFindingRelativeToHealthWorker[]
   family_history: RenderedFindingRelativeToHealthWorker[]
   major_surgeries: RenderedFindingRelativeToHealthWorker[]
-  medications: RenderedMedicationHistoryItem[]
+  medications: RenderedPatientMedication[]
   lifestyle: RenderedFindingRelativeToHealthWorker[]
   documents?: RenderedFindingRelativeToHealthWorker[]
   lab_results?: RenderedFindingRelativeToHealthWorker[]

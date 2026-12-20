@@ -12,9 +12,14 @@ import type {
   RenderedFindingRelativeToHealthWorker,
   RenderedPatientCompletedRegistration,
   RenderedPatientHistory,
+  RenderedPatientMedication,
   RenderedRecordProvider,
   RenderedSidebarWorkflow,
 } from '../../types.ts'
+import type { MedicationLines } from '../../shared/medications.ts'
+import type { Lang } from '../../shared/s_expression_schemas.ts'
+import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
+import compact from '../../util/compact.ts'
 
 // =============================================================================
 // HELPER: Mock providers for findings
@@ -267,6 +272,59 @@ function createFinding(
   }
 }
 
+/*
+  A medication the patient says they take, as patient_medications reads it: the lines it is shown
+  in, and the basic dose form and route its icon comes from (a tablet taken orally unless given).
+*/
+function createMedication(
+  id: string,
+  snomed_id: string,
+  { basic_dose_form = 'Tablet', intended_site = 'Oral', ...lines }: MedicationLines & {
+    basic_dose_form?: string
+    intended_site?: string
+  },
+  options: FindingOptions = {},
+): RenderedPatientMedication {
+  const finding = createFinding(id, snomed_id, lines.title, 'Yes', null, undefined, options)
+  const taking_medication: Lang['taking_medication'] = {
+    atom: 'taking_medication',
+    medication: {
+      atom: 'medication',
+      snomed_concept: { atom: 'snomed_concept', name: lines.title, category: 'medicinal product' },
+      form: null,
+      route: null,
+      strengths: null,
+      per: null,
+      medication_id: null,
+    },
+    taken_for: null,
+    schedules: [],
+    notes: null,
+  }
+  const full = compact([lines.title, lines.detail]).join(' ')
+  return {
+    ...finding,
+    root_snomed_concept_name: 'Taking medication',
+    specific_snomed_concept_category: 'medicinal product',
+    displays: { value: null, finding: full, full },
+    patient_encounter_employee_id: 'mock-patient-encounter-employee-001',
+    taking_medication,
+    s_expression: inverseSExpression(taking_medication),
+    brand_name: null,
+    taken_for_record_id: null,
+    in_full: {
+      ingredients: [lines.title],
+      strengths: null,
+      per: null,
+      form: basic_dose_form.toLowerCase(),
+      basic_dose_form,
+      intended_site,
+      brand_name: null,
+    },
+    lines,
+  }
+}
+
 function createDocument(
   id: string,
   title: string,
@@ -421,11 +479,11 @@ const BREAST_CANCER_PATIENT: MockPatientCase = {
       createFinding('bc-surgery-1', '392021009', 'Lumpectomy', 'Yes', null, undefined, { provider: NURSE_ONCOLOGY, created_at: monthsAgo(6) }),
     ],
     medications: [
-      createFinding('bc-med-1', '372756006', 'Tamoxifen', 'Yes', { type: 'measurement', value: '20', units: 'mg daily' }, undefined, {
+      createMedication('bc-med-1', '372756006', { title: 'Tamoxifen', detail: '20 mg tablet', schedule: '1 tablet once a day' }, {
         provider: NURSE_ONCOLOGY,
         created_at: monthsAgo(6),
       }),
-      createFinding('bc-med-2', '387458008', 'Aspirin', 'Yes', { type: 'measurement', value: '81', units: 'mg daily' }, undefined, {
+      createMedication('bc-med-2', '387458008', { title: 'Aspirin', detail: '81 mg tablet', schedule: '1 tablet once a day' }, {
         provider: NURSE_PRIMARY_CARE,
         created_at: monthsAgo(12),
       }),
@@ -516,11 +574,11 @@ const DIABETIC_FOOT_PATIENT: MockPatientCase = {
     ],
     major_surgeries: [],
     medications: [
-      createFinding('df-med-1', '109081006', 'Metformin', 'Yes', { type: 'measurement', value: '1000', units: 'mg twice daily' }, undefined, {
+      createMedication('df-med-1', '109081006', { title: 'Metformin', detail: '1000 mg tablet', schedule: '1 tablet 2 times daily' }, {
         provider: NURSE_COMMUNITY,
         created_at: monthsAgo(48),
       }),
-      createFinding('df-med-2', '96367001', 'Lisinopril', 'Yes', { type: 'measurement', value: '10', units: 'mg daily' }, undefined, {
+      createMedication('df-med-2', '96367001', { title: 'Lisinopril', detail: '10 mg tablet', schedule: '1 tablet once a day' }, {
         provider: NURSE_COMMUNITY,
         created_at: monthsAgo(36),
       }),
@@ -607,15 +665,21 @@ const HIGH_RISK_PREGNANCY_PATIENT: MockPatientCase = {
     ],
     major_surgeries: [],
     medications: [
-      createFinding('preg-med-1', '412246000', 'Insulin', 'Yes', { type: 'measurement', value: '10', units: 'units before meals' }, undefined, {
+      createMedication('preg-med-1', '412246000', {
+        title: 'Insulin',
+        detail: '100 units/mL solution for injection',
+        schedule: '10 units 3 times daily',
+        basic_dose_form: 'Solution',
+        intended_site: 'Subcutaneous',
+      }, {
         provider: NURSE_MATERNAL,
         created_at: weeksAgo(4),
       }),
-      createFinding('preg-med-2', '387174006', 'Methyldopa', 'Yes', { type: 'measurement', value: '250', units: 'mg three times daily' }, undefined, {
+      createMedication('preg-med-2', '387174006', { title: 'Methyldopa', detail: '250 mg tablet', schedule: '1 tablet 3 times daily' }, {
         provider: NURSE_MATERNAL,
         created_at: weeksAgo(2),
       }),
-      createFinding('preg-med-3', '63718003', 'Folic acid', 'Yes', { type: 'measurement', value: '5', units: 'mg daily' }, undefined, {
+      createMedication('preg-med-3', '63718003', { title: 'Folic acid', detail: '5 mg tablet', schedule: '1 tablet once a day' }, {
         provider: NURSE_MATERNAL,
         created_at: weeksAgo(28),
       }),
@@ -694,15 +758,11 @@ const HIV_ART_PATIENT: MockPatientCase = {
     family_history: [],
     major_surgeries: [],
     medications: [
-      createFinding(
-        'hiv-med-1',
-        '713464000',
-        'TLD (Tenofovir/Lamivudine/Dolutegravir)',
-        'Yes',
-        { type: 'measurement', value: '1', units: 'tablet daily' },
-        undefined,
-        { provider: NURSE_COMMUNITY, created_at: monthsAgo(24) },
-      ),
+      createMedication('hiv-med-1', '713464000', {
+        title: 'Dolutegravir + lamivudine + tenofovir disoproxil (TLD)',
+        detail: 'Dolutegravir 50 mg + lamivudine 300 mg + tenofovir disoproxil 300 mg tablet',
+        schedule: '1 tablet once a day',
+      }, { provider: NURSE_COMMUNITY, created_at: monthsAgo(24) }),
     ],
     lifestyle: [
       createFinding('hiv-lifestyle-1', '8392000', 'Non-smoker', 'Yes', null, undefined, { provider: NURSE_PRIMARY_CARE, created_at: monthsAgo(36) }),
@@ -792,15 +852,32 @@ const PEDIATRIC_ASTHMA_PATIENT: MockPatientCase = {
     ],
     major_surgeries: [],
     medications: [
-      createFinding('asthma-med-1', '372687004', 'Budesonide inhaler', 'Yes', { type: 'measurement', value: '200', units: 'mcg twice daily' }, undefined, {
+      createMedication('asthma-med-1', '372687004', {
+        title: 'Budesonide',
+        detail: '200 mcg/actuation pressurised inhalation suspension',
+        schedule: '1 puff 2 times daily',
+        basic_dose_form: 'Inhalation suspension',
+        intended_site: 'Pulmonary',
+      }, {
         provider: NURSE_PEDIATRIC,
         created_at: monthsAgo(12),
       }),
-      createFinding('asthma-med-2', '372580007', 'Salbutamol inhaler', 'Yes', { type: 'measurement', value: '100', units: 'mcg as needed' }, undefined, {
+      createMedication('asthma-med-2', '372580007', {
+        title: 'Salbutamol',
+        detail: '100 mcg/actuation pressurised inhalation suspension',
+        schedule: '2 puffs as needed',
+        basic_dose_form: 'Inhalation suspension',
+        intended_site: 'Pulmonary',
+      }, {
         provider: NURSE_PEDIATRIC,
         created_at: monthsAgo(18),
       }),
-      createFinding('asthma-med-3', '373492002', 'Cetirizine', 'Yes', { type: 'measurement', value: '5', units: 'mg daily' }, undefined, {
+      createMedication('asthma-med-3', '373492002', {
+        title: 'Cetirizine',
+        detail: '1 mg/mL oral solution',
+        schedule: '5 mL once a day',
+        basic_dose_form: 'Solution',
+      }, {
         provider: NURSE_PEDIATRIC,
         created_at: monthsAgo(24),
       }),
@@ -894,23 +971,29 @@ const ELDERLY_MULTIMORBID_PATIENT: MockPatientCase = {
       }),
     ],
     medications: [
-      createFinding('elderly-med-1', '318475005', 'Furosemide', 'Yes', { type: 'measurement', value: '40', units: 'mg daily' }, undefined, {
+      createMedication('elderly-med-1', '318475005', { title: 'Furosemide', detail: '40 mg tablet', schedule: '1 tablet once a day' }, {
         provider: NURSE_COMMUNITY,
         created_at: monthsAgo(36),
       }),
-      createFinding('elderly-med-2', '318475005', 'Carvedilol', 'Yes', { type: 'measurement', value: '12.5', units: 'mg twice daily' }, undefined, {
+      createMedication('elderly-med-2', '318475005', { title: 'Carvedilol', detail: '12.5 mg tablet', schedule: '1 tablet 2 times daily' }, {
         provider: NURSE_COMMUNITY,
         created_at: monthsAgo(36),
       }),
-      createFinding('elderly-med-3', '372756006', 'Warfarin', 'Yes', { type: 'measurement', value: '5', units: 'mg daily' }, undefined, {
+      createMedication('elderly-med-3', '372756006', { title: 'Warfarin', detail: '5 mg tablet', schedule: '1 tablet once a day' }, {
         provider: NURSE_COMMUNITY,
         created_at: monthsAgo(36),
       }),
-      createFinding('elderly-med-4', '387458008', 'Tiotropium inhaler', 'Yes', { type: 'measurement', value: '18', units: 'mcg daily' }, undefined, {
+      createMedication('elderly-med-4', '387458008', {
+        title: 'Tiotropium',
+        detail: '18 mcg inhalation powder capsule',
+        schedule: '1 capsule once a day',
+        basic_dose_form: 'Inhalation powder',
+        intended_site: 'Pulmonary',
+      }, {
         provider: NURSE_COMMUNITY,
         created_at: monthsAgo(48),
       }),
-      createFinding('elderly-med-5', '387458008', 'Atorvastatin', 'Yes', { type: 'measurement', value: '20', units: 'mg daily' }, undefined, {
+      createMedication('elderly-med-5', '387458008', { title: 'Atorvastatin', detail: '20 mg tablet', schedule: '1 tablet once a day' }, {
         provider: NURSE_PRIMARY_CARE,
         created_at: monthsAgo(60),
       }),
@@ -1000,8 +1083,13 @@ const MENTAL_HEALTH_PATIENT: MockPatientCase = {
     ],
     major_surgeries: [],
     medications: [
-      createFinding('mh-med-1', '387562000', 'Lithium', 'Yes', { type: 'measurement', value: '900', units: 'mg daily' }),
-      createFinding('mh-med-2', '372767007', 'Quetiapine', 'Yes', { type: 'measurement', value: '200', units: 'mg at bedtime' }),
+      createMedication('mh-med-1', '387562000', {
+        title: 'Lithium carbonate',
+        detail: '300 mg capsule',
+        schedule: '3 capsules once a day',
+        basic_dose_form: 'Capsule',
+      }),
+      createMedication('mh-med-2', '372767007', { title: 'Quetiapine', detail: '200 mg tablet', schedule: '1 tablet at bedtime' }),
     ],
     lifestyle: [
       createFinding('mh-lifestyle-1', '8392000', 'Non-smoker'),
@@ -1073,7 +1161,11 @@ const TUBERCULOSIS_PATIENT: MockPatientCase = {
     family_history: [],
     major_surgeries: [],
     medications: [
-      createFinding('tb-med-1', '387174006', 'RHZE (Fixed-dose combination)', 'Yes', { type: 'measurement', value: '4', units: 'tablets daily' }),
+      createMedication('tb-med-1', '387174006', {
+        title: 'Rifampicin + isoniazid + pyrazinamide + ethambutol',
+        detail: 'Rifampicin 150 mg + isoniazid 75 mg + pyrazinamide 400 mg + ethambutol 275 mg tablet',
+        schedule: '4 tablets once a day',
+      }),
     ],
     lifestyle: [
       createFinding('tb-lifestyle-1', '77176002', 'Former smoker'),
@@ -1148,7 +1240,7 @@ const POST_SURGICAL_PATIENT: MockPatientCase = {
       createFinding('surg-surgery-1', '45595009', 'Laparoscopic cholecystectomy'),
     ],
     medications: [
-      createFinding('surg-med-1', '387207008', 'Paracetamol', 'Yes', { type: 'measurement', value: '1000', units: 'mg as needed' }),
+      createMedication('surg-med-1', '387207008', { title: 'Paracetamol', detail: '500 mg tablet', schedule: '2 tablets as needed' }),
     ],
     lifestyle: [
       createFinding('surg-lifestyle-1', '8392000', 'Non-smoker'),

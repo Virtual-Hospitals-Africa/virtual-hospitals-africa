@@ -318,16 +318,16 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
   })
 
   itParallel('creates the procedure it is recorded under when given one to create', async () => {
-    const { common } = await newPatient()
+    const { nurse, common } = await newPatient()
     const { procedure_id, records: [{ id }] } = await patient_findings.insertTakingMedication(db, {
       ...common,
       procedure: { create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.brief_history.snomed_concept_id },
       taking_medication: JUST_CETIRIZINE,
     })
 
-    const [as_finding] = await patient_findings.findAll(db, { patient_id: common.patient_id, self_reported_medications: 'only' })
-    assertEquals(as_finding.id, id)
-    assertEquals(as_finding.as_part_of_procedure?.id, procedure_id)
+    const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id: common.patient_id })
+    assertEquals(medication.id, id)
+    assertEquals(medication.as_part_of_procedure?.id, procedure_id)
   })
 
   itParallel('is not inserted by insertMany, as a node or an s-expression', async () => {
@@ -384,18 +384,12 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     assertEquals(medication.s_expression, `(taking_medication (medication ${METFORMIN}))`)
   })
 
-  itParallel('is not returned by patient_findings.findAll unless asked for, though it is a finding', async () => {
-    const { patient_id, patient_encounter_id, procedure_id, finding_ids, insertTakingMedication } = await setup()
-    const { records: [{ id }] } = await insertTakingMedication(FULL_CETIRIZINE)
+  itParallel('is not returned by patient_findings.findAll, though it is a finding', async () => {
+    const { patient_id, patient_encounter_id, finding_ids, insertTakingMedication } = await setup()
+    await insertTakingMedication(FULL_CETIRIZINE)
 
     const findings = await patient_findings.findAll(db, { patient_id, patient_encounter_id, include_negative: true })
     assertEquals(new Set(findings.map((finding) => finding.id)), new Set(finding_ids))
-
-    const only_medications = await patient_findings.findAll(db, { patient_id, self_reported_medications: 'only' })
-    assertEquals(only_medications.map((finding) => finding.id), [id])
-    const [as_finding] = only_medications
-    assertEquals(as_finding.displays.full, '10mg cetirizine tablet, 1 tablet once a day for 5 days')
-    assertEquals(as_finding.as_part_of_procedure?.id, procedure_id)
   })
 
   itParallel('is no longer returned once altered', async () => {
