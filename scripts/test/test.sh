@@ -24,11 +24,11 @@ env_prefix_matches() {
   head -c "$bytes" .env | cmp --silent - "$source"
 }
 
-# On CI builds set MAX_PARALLEL_TESTS=2
+# On CI builds set MAX_PARALLEL_TESTS=4
 # On non-CI builds ensure the .env matches either .env.local or .env.docker
 if [[ "${CI:-}" == "true" ]]; then
-  MAX_PARALLEL_TESTS=2
-  parallel_opts=""
+  MAX_PARALLEL_TESTS=4
+  parallel_opts="${TEST_PARALLEL:+--parallel}"
 elif [ -f .env.local ] && [ -f .env.docker ]; then
   env_prefix_matches .env.local || env_prefix_matches .env.docker || fail $'.env differs from .env.local and .env.docker\nrun deno task switch:local before running tests'
 elif [ -f .env.local ]; then
