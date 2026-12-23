@@ -24,6 +24,7 @@ import { employeeDisplay } from '../../util/healthWorkerDisplay.ts'
 import { pMap } from '../../util/inParallel.ts'
 import zip from '../../util/zip.ts'
 import { patient_encounters } from './patient_encounters.ts'
+import { patients } from './patients.ts'
 import type { Priority } from '../../shared/priorities.ts'
 import type { MessageContents } from '../../shared/message_contents.ts'
 
@@ -288,8 +289,9 @@ export const message_threads = base({
 
     const threads = await message_threads.findAll(trx, { employee_ids })
     const thread_ids = threads.map((t) => t.id)
+    const patient_ids = [...new Set(threads.flatMap(({ patient_id }) => patient_id ? [patient_id] : []))]
 
-    const { most_recent_messages_raw, priorities, raw_employees } = await promiseProps({
+    const { most_recent_messages_raw, priorities, raw_employees, thread_patients } = await promiseProps({
       // TODO: do this via rank and get all of this down to one round trip
       most_recent_messages_raw: pMap(
         threads,
@@ -306,9 +308,11 @@ export const message_threads = base({
             .distinct(),
         )
         : Promise.resolve([]),
+      // Who each patient thread is about, named as anywhere else, even before their registration is complete
+      thread_patients: patient_ids.length ? patients.getByIds(trx, patient_ids, { include_incomplete_registration: true }) : Promise.resolve([]),
     })
 
-    return Array.from(
+    const inbox = Array.from(
       zip(zip(threads, most_recent_messages_raw), priorities).map(
         ([[thread, message], priority]): RenderedMessageThreadWithMostRecentMessage => {
           const my_participant = exists(thread.participants.find(
@@ -327,15 +331,20 @@ export const message_threads = base({
             rendered_participants_list,
           )
 
+          const patient = thread.patient_id ? thread_patients.find(({ id }) => id === thread.patient_id) : undefined
+
           return {
             ...thread,
             priority,
             participant_id: my_participant.participant_id,
             participants: rendered_participants_list,
             most_recent_message,
+            patient: patient ? { id: patient.id, name: patient.name } : null,
           }
         },
       ),
     )
+    // Newest conversation first, as in any inbox
+    return inbox.sort((a, b) => new Date(b.most_recent_message.created_at).getTime() - new Date(a.most_recent_message.created_at).getTime())
   },
 })

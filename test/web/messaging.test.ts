@@ -148,6 +148,55 @@ describeParallel('/app/messaging', () => {
   )
 
   itParallel(
+    'lists threads newest first, each named for the people you talk with and the patient it is about',
+    async () => {
+      const { id: organization_id } = await createTestOrganization(db)
+      const sender = await addTestEmployeeWithSession(db, { role: 'nurse', specialty: 'Primary care', organization_id })
+      const recipient = await addTestEmployee(db, { role: 'doctor', organization_id })
+      const { patient } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+      assert(patient.name)
+
+      const start = (subject: { patient_id: string } | { manual_priority: 'Urgent' }, text: string) =>
+        message_threads.create(db, {
+          sender: { table_name: 'employment', row_id: sender.health_worker.employee_id },
+          recipients: [{ table_name: 'employment', row_id: recipient.employee_id }],
+          subject,
+          initial_message: { contents: messageContentsFromText(text), body_text: text },
+        })
+      const about_patient = await start({ patient_id: patient.id }, 'Can you see this patient?')
+      const about_stock = await start({ manual_priority: 'Urgent' }, 'We are low on gloves')
+
+      // The recipient answers the older thread later, bringing it to the top
+      const [recipient_participant_id] = about_patient.recipient_participant_ids
+      await db.insertInto('messages').values({
+        thread_id: about_patient.thread_id,
+        sender_participant_id: recipient_participant_id,
+        body: JSON.stringify(messageContentsFromText('On my way')),
+        body_text: 'On my way',
+        created_at: new Date(Date.now() + 60_000),
+      }).execute()
+
+      const $ = await sender.fetchCheerio('/app/messaging')
+      const ours = [about_patient.thread_id, about_stock.thread_id]
+      const rows = $('a.thread-row').toArray()
+        .map((row) => $(row))
+        .filter((row) => ours.some((thread_id) => row.attr('href') === `/app/messaging/threads/${thread_id}`))
+        .map((row) => ({
+          with: row.find('.thread-with').text(),
+          patient: row.find('.thread-patient').text(),
+          preview: row.find('.thread-preview').text(),
+        }))
+
+      const recipient_name = `Dr. ${recipient.name}`
+      assertEquals(rows.map((row) => row.with), [recipient_name, recipient_name])
+      assertEquals(rows, [
+        { with: recipient_name, patient: `Patient:${patient.name}`, preview: 'On my way' },
+        { with: recipient_name, patient: '', preview: 'You: We are low on gloves' },
+      ])
+    },
+  )
+
+  itParallel(
     "shows a patient thread at the patient's live encounter priority, and none once the encounter closes",
     async () => {
       const { id: organization_id } = await createTestOrganization(db)

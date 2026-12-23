@@ -98,46 +98,62 @@ type SingleMessageProps = {
   toggleSelection(): void
 }
 
+// The people you're talking with. In a thread with only yourself, that's you.
+function otherParticipants({ participants }: RenderedMessageThreadWithMostRecentMessage): string {
+  const others = participants.filter((participant) => !participant.is_me)
+  return others.length ? others.map(({ display }) => display).join(', ') : 'You'
+}
+
+// The time for today's messages, the date for older ones
+function sentAt(at: Date): string {
+  const date = new Date(at)
+  return date.toDateString() === new Date().toDateString()
+    ? date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    : date.toLocaleDateString([], { day: 'numeric', month: 'short' })
+}
+
 function SingleThread({
   thread,
   isSelected,
   toggleSelection,
 }: SingleMessageProps): JSX.Element {
+  const { most_recent_message, patient, priority } = thread
   return (
-    <a href={`/app/messaging/threads/${thread.id}`}>
-      <summary
+    <a href={`/app/messaging/threads/${thread.id}`} className='thread-row block'>
+      <div
         className={cls(
-          'marker:content-[""] [&::-webkit-details-marker]:hidden',
-          thread.most_recent_message.read_by_me_at && 'bg-gray-100',
+          'flex items-center gap-3 border-b px-2 py-2.5 hover:bg-gray-100',
+          most_recent_message.read_by_me_at && 'bg-gray-50',
         )}
       >
-        <div className='flex items-center border-y hover:bg-gray-200 px-2'>
-          <input
-            onInput={toggleSelection}
-            checked={isSelected}
-            type='checkbox'
-            className='border-gray-300 text-indigo-600 focus:ring-indigo-600 w-4 h-4 border-1 rounded-sm'
-          />
-
-          <div className='w-full flex items-center justify-between p-1 my-1 cursor-pointer'>
-            <div className='flex items-center'>
-              <span className='w-56 ml-2 pr-2 truncate'>
-                {thread.most_recent_message.sender.display}
+        <input
+          onInput={toggleSelection}
+          checked={isSelected}
+          type='checkbox'
+          className='border-gray-300 text-indigo-600 focus:ring-indigo-600 w-4 h-4 border-1 rounded-sm'
+        />
+        <div className='min-w-0 flex-1'>
+          <div className='flex items-baseline justify-between gap-3'>
+            <span className='thread-with truncate font-medium text-gray-900'>{otherParticipants(thread)}</span>
+            <span className='shrink-0 text-xs text-gray-500'>{sentAt(most_recent_message.created_at)}</span>
+          </div>
+          <div className='mt-0.5 flex items-center gap-2'>
+            {patient && (
+              // Labelled, so the patient isn't mistaken for someone in the conversation
+              <span className='thread-patient inline-flex max-w-64 shrink-0 items-center gap-1 rounded-full bg-indigo-50 px-2 py-px text-xs text-indigo-700'>
+                <span className='text-indigo-500'>Patient:</span>
+                <span className='truncate font-medium'>{patient.name ?? 'Unnamed patient'}</span>
               </span>
-              <span className='w-96 text-gray-600 text-sm truncate'>
-                {thread.most_recent_message.body_text}
-              </span>
-            </div>
-            <div className='w-56 flex items-center justify-end gap-2'>
-              {thread.priority && <PriorityBadge priority={thread.priority} />}
-              <span x-show='!messageHover' className='text-sm text-gray-500'>
-                {new Date(thread.most_recent_message.created_at)
-                  .toLocaleDateString()}
-              </span>
-            </div>
+            )}
+            <span className='thread-preview min-w-0 flex-1 truncate text-sm text-gray-600'>
+              {most_recent_message.sender.is_me && <span className='text-gray-500'>You:</span>}
+              {most_recent_message.sender.is_me && ' '}
+              {most_recent_message.body_text}
+            </span>
+            {priority && <PriorityBadge priority={priority} />}
           </div>
         </div>
-      </summary>
+      </div>
     </a>
   )
 }

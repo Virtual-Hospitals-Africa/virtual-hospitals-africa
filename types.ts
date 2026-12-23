@@ -2261,6 +2261,8 @@ export type RenderedMessageThreadWithMostRecentMessage =
   & RenderedMessageThreadBase
   & {
     most_recent_message: RenderedMessage
+    // Who a patient thread is about. Their name is null until registration records it.
+    patient: { id: string; name: string | null } | null
   }
 
 export type RenderedMessageThreadWithAllMessages = RenderedMessageThreadBase & {
