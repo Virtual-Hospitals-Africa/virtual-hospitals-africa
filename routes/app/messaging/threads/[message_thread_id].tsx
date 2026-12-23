@@ -57,6 +57,11 @@ export default HealthWorkerHomePage(
       thread_id,
     )
 
+    // Opening a thread reads it
+    await message_threads.markRead(ctx.state.trx, {
+      thread_ids: [thread_id],
+      employee_ids: ctx.state.health_worker.organizations.map((e) => e.employment_id),
+    })
     const linked_records = await linkedRecords(ctx.state.trx, {
       contents_of_messages: thread.messages.map(({ body }) => body),
       employment_id: thread.my_employment_id,

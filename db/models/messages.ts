@@ -58,6 +58,13 @@ export const messages = base({
       .returningAll()
       .executeTakeFirstOrThrow()
 
+    // Whoever writes a message has read it
+    if (message.sender_participant_id) {
+      await trx.insertInto('message_reads')
+        .values({ message_id: message.id, participant_id: message.sender_participant_id })
+        .execute()
+    }
+
     await events.insert(trx, {
       type: 'MessageSend',
       data: {

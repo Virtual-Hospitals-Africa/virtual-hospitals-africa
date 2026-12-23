@@ -1,4 +1,5 @@
 import { assert } from 'std/assert/assert.ts'
+import { sql } from 'kysely'
 import type { MessagePriority } from '../../db.d.ts'
 import {
   IdSelection,
@@ -43,6 +44,7 @@ function baseQuery(
             'participants.id as participant_id',
             'participants.table_name',
             'participants.row_id',
+            'participants.archived_at',
           ]),
       ).as('participants')
     )
@@ -91,6 +93,15 @@ function baseQuery(
 }
 
 type IntermediateMessageThread = QueryResult<typeof baseQuery>
+
+// The viewer's own participants in the threads, so inbox actions only ever touch their own place in them
+function myParticipantIds(trx: TrxOrDbOrQueryCreator, { thread_ids, employee_ids }: { thread_ids: string[]; employee_ids: string[] }) {
+  return trx.selectFrom('message_thread_participants')
+    .where('message_thread_participants.thread_id', 'in', thread_ids)
+    .where('message_thread_participants.table_name', '=', 'employment')
+    .where('message_thread_participants.row_id', 'in', employee_ids)
+    .select('message_thread_participants.id')
+}
 
 function renderedParticipants(
   participants: IntermediateMessageThread['participants'],
@@ -204,7 +215,10 @@ export const message_threads = base({
             // pg would send an array as a Postgres array rather than JSON
             body: JSON.stringify(initial_message.contents),
             body_text: initial_message.body_text,
-          })).selectNoFrom([
+          })).with('reading_message', (qb) =>
+        // Whoever writes a message has read it
+        qb.insertInto('message_reads')
+          .values({ message_id: initial_message_id, participant_id: sender_participant_id })).selectNoFrom([
         success_true,
       ])
       .executeTakeFirstOrThrow()
@@ -279,9 +293,11 @@ export const message_threads = base({
         ?.id,
     }
   },
+  // The viewer's inbox, or the threads they archived
   async getForHealthWorker(
     trx: TrxOrDbOrQueryCreator,
     health_worker: RenderedHealthWorker,
+    { archived = false }: { archived?: boolean } = {},
   ): Promise<RenderedMessageThreadWithMostRecentMessage[]> {
     const employee_ids = health_worker.organizations.map((e) => e.employment_id)
 
@@ -313,11 +329,14 @@ export const message_threads = base({
     })
 
     const inbox = Array.from(
-      zip(zip(threads, most_recent_messages_raw), priorities).map(
-        ([[thread, message], priority]): RenderedMessageThreadWithMostRecentMessage => {
+      zip(zip(threads, most_recent_messages_raw), priorities).flatMap(
+        ([[thread, message], priority]): RenderedMessageThreadWithMostRecentMessage[] => {
           const my_participant = exists(thread.participants.find(
             (participant) => employee_ids.includes(participant.row_id),
           ))
+          // Archived threads stay out of the inbox until someone writes in them again
+          const is_archived = !!my_participant.archived_at && new Date(message.created_at) <= new Date(my_participant.archived_at)
+          if (is_archived !== archived) return []
 
           const rendered_participants_list = renderedParticipants(
             thread.participants,
@@ -333,18 +352,69 @@ export const message_threads = base({
 
           const patient = thread.patient_id ? thread_patients.find(({ id }) => id === thread.patient_id) : undefined
 
-          return {
+          return [{
             ...thread,
             priority,
             participant_id: my_participant.participant_id,
             participants: rendered_participants_list,
             most_recent_message,
             patient: patient ? { id: patient.id, name: patient.name } : null,
-          }
+          }]
         },
       ),
     )
     // Newest conversation first, as in any inbox
     return inbox.sort((a, b) => new Date(b.most_recent_message.created_at).getTime() - new Date(a.most_recent_message.created_at).getTime())
+  },
+  // Hides the threads from the viewer's inbox only. The others in them still see them.
+  async archive(trx: TrxOrDbOrQueryCreator, opts: { thread_ids: string[]; employee_ids: string[] }) {
+    await trx.updateTable('message_thread_participants')
+      // The database's clock, as messages' created_at is, so a later reply always brings the thread back
+      .set({ archived_at: sql`now()` })
+      .where('id', 'in', myParticipantIds(trx, opts))
+      .execute()
+  },
+  // Back into the viewer's inbox
+  async unarchive(trx: TrxOrDbOrQueryCreator, opts: { thread_ids: string[]; employee_ids: string[] }) {
+    await trx.updateTable('message_thread_participants')
+      .set({ archived_at: null })
+      .where('id', 'in', myParticipantIds(trx, opts))
+      .execute()
+  },
+  // Every message in the threads, as read by the viewer
+  async markRead(trx: TrxOrDbOrQueryCreator, opts: { thread_ids: string[]; employee_ids: string[] }) {
+    await trx.insertInto('message_reads')
+      .columns(['message_id', 'participant_id'])
+      .expression(
+        trx.selectFrom('messages')
+          .innerJoin('message_thread_participants as me', 'me.thread_id', 'messages.thread_id')
+          .where('me.id', 'in', myParticipantIds(trx, opts))
+          .where((eb) =>
+            eb.not(eb.exists(
+              eb.selectFrom('message_reads')
+                .whereRef('message_reads.message_id', '=', 'messages.id')
+                .whereRef('message_reads.participant_id', '=', 'me.id')
+                .select('message_reads.id'),
+            ))
+          )
+          .select(['messages.id as message_id', 'me.id as participant_id']),
+      )
+      .execute()
+  },
+  // The latest message in each thread, as not yet read by the viewer, so the thread shows as unread
+  async markUnread(trx: TrxOrDbOrQueryCreator, opts: { thread_ids: string[]; employee_ids: string[] }) {
+    await trx.deleteFrom('message_reads')
+      .where('participant_id', 'in', myParticipantIds(trx, opts))
+      .where(
+        'message_id',
+        'in',
+        trx.selectFrom('messages')
+          .where('messages.thread_id', 'in', opts.thread_ids)
+          .distinctOn('messages.thread_id')
+          .orderBy('messages.thread_id')
+          .orderBy('messages.created_at', 'desc')
+          .select('messages.id'),
+      )
+      .execute()
   },
 })
