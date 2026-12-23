@@ -88,7 +88,7 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
     await page.waitForSelector('#mention-suggestions li')
     // The menu opens under the line being typed rather than over it
     const { caret_bottom, menu_top } = await page.evaluate(() => ({
-      caret_bottom: window.getSelection()!.getRangeAt(0).getBoundingClientRect().bottom,
+      caret_bottom: globalThis.getSelection()!.getRangeAt(0).getBoundingClientRect().bottom,
       menu_top: document.querySelector('#mention-suggestions')!.getBoundingClientRect().top,
     }))
     assert(menu_top > caret_bottom, `expected the menu (top ${menu_top}) below the caret (bottom ${caret_bottom})`)
