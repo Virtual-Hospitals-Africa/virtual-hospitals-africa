@@ -3,6 +3,7 @@ import { jsonArrayFrom } from '../helpers.ts'
 import { events } from './events.ts'
 import { base, QueryResult } from './_base.ts'
 import isString from '../../util/isString.ts'
+import { assertOr400 } from '../../util/assertOr.ts'
 import { MessageContents, messageContentsFromText } from '../../shared/message_contents.ts'
 
 function baseQuery(
@@ -40,7 +41,9 @@ export const messages = base({
   formatResult: (x: IntermediateMessage): IntermediateMessage => x,
   async send(
     trx: TrxOrDbOrQueryCreator,
-    { thread_id, sender_participant_id, contents, body_text }: {
+    { id, thread_id, sender_participant_id, contents, body_text }: {
+      // Chosen by the browser, so the message it shows while sending is the one that arrives live
+      id?: string
       thread_id: string
       contents: MessageContents
       body_text: string
@@ -49,14 +52,23 @@ export const messages = base({
   ) {
     const message = await trx.insertInto('messages')
       .values({
+        id,
         thread_id,
         // pg would send an array as a Postgres array rather than JSON
         body: JSON.stringify(contents),
         body_text,
         sender_participant_id,
       })
+      .onConflict((oc) => oc.column('id').doNothing())
       .returningAll()
-      .executeTakeFirstOrThrow()
+      .executeTakeFirst()
+
+    // A retry of a message that was sent, though the browser never heard so, sends nothing more
+    if (!message) {
+      const sent = await trx.selectFrom('messages').where('id', '=', id!).selectAll().executeTakeFirstOrThrow()
+      assertOr400(sent.thread_id === thread_id, 'A message with this id was sent elsewhere')
+      return sent
+    }
 
     // Whoever writes a message has read it
     if (message.sender_participant_id) {

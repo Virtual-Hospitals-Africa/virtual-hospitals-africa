@@ -16,6 +16,7 @@ import { linkedRecords } from '../../../../backend/message_contents.ts'
 
 // The reply's document, which the form parser has already read from JSON
 const MessageSchema = z.object({
+  id: z.uuid().optional(),
   body: z.looseObject({ type: z.string() }).transform(parseMessageBody),
 })
 
@@ -31,6 +32,7 @@ export const handler = postHandler(
 
     const { contents, body_text } = form_values.body
     await messages.send(ctx.state.trx, {
+      id: form_values.id,
       thread_id,
       contents,
       body_text,

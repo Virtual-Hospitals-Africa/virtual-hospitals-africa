@@ -40,7 +40,7 @@ import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
 import { TriageRoutePatientNextStep } from './shared/triage_route_patient.ts'
 import { AppliedDose, Medicine, ParsedPatientCase } from './shared/recommended_doses.ts'
 import type { MessageBody } from './shared/message_body.ts'
-import type { MessageContents } from './shared/message_contents.ts'
+import type { LinkedRecord, MessageContents } from './shared/message_contents.ts'
 export { type Department } from './shared/departments.ts'
 export { type DietFrequency } from './shared/diet.ts'
 export { type Priority } from './shared/priorities.ts'
@@ -2264,6 +2264,13 @@ export type RenderedMessageThreadWithMostRecentMessage =
     // Who a patient thread is about. Their name is null until registration records it.
     patient: { id: string; name: string | null } | null
   }
+
+// A message sent in a thread open in the browser, as it arrives live
+export type ThreadEvent = {
+  message: RenderedMessage
+  // The records the message links to, as this reader sees them
+  linked_records: Record<string, LinkedRecord>
+}
 
 export type RenderedMessageThreadWithAllMessages = RenderedMessageThreadBase & {
   // The viewer's employment taking part in the thread, which decides the organization they see the patient from

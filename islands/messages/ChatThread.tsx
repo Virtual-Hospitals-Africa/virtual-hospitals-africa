@@ -1,6 +1,6 @@
 import { ComponentChildren, JSX } from 'preact'
 import Avatar from '../../components/library/Avatar.tsx'
-import { RenderedMessage, RenderedMessageThreadWithAllMessages } from '../../types.ts'
+import { RenderedMessage, RenderedMessageThreadWithAllMessages, ThreadEvent } from '../../types.ts'
 import { FlagIcon } from '../../components/library/icons/heroicons/outline.tsx'
 import cls from '../../util/cls.ts'
 import { initials } from '../../util/initials.ts'
@@ -116,8 +116,9 @@ function ThreadProperty({ icon, label, children }: {
   )
 }
 
-function postReply({ body }: SentReply): Promise<boolean> {
+function postReply(id: string, { body }: SentReply): Promise<boolean> {
   const form = new FormData()
+  form.set('id', id)
   form.set('body', JSON.stringify(body))
   return fetch(location.pathname, { method: 'POST', body: form }).then((response) => response.ok, () => false)
 }
@@ -131,14 +132,34 @@ export function ChatThread(
     linked_records?: Record<string, LinkedRecord>
   },
 ) {
+  // Records linked by messages that arrived live, as the server looked them up for this reader
+  const live_records = useSignal<Record<string, LinkedRecord>>({})
+
   // A reply sent from this page links records from the mention options, before the server has looked them up
   const shown_records: Record<string, LinkedRecord> = {
     ...Object.fromEntries(mention_options.map(({ id, label }): [string, LinkedRecord] => [id, { visible: true, label, invalid_reason: null }])),
     ...linked_records,
+    ...live_records.value,
   }
 
   // Oldest first, so the newest sits by the reply box as in a chat app
   const messages = useSignal<ShownMessage[]>([...thread.messages].reverse())
+
+  // Messages sent in the thread arrive as they're sent, from anyone, including this reader in another tab.
+  // One sent from this page arrives with the id it was shown with, and takes its place.
+  useEffect(() => {
+    const newest = thread.messages.at(0)?.id
+    const events = new EventSource(`${location.pathname}/events${newest ? `?after=${newest}` : ''}`)
+    events.onmessage = (event) => {
+      const { message, linked_records }: ThreadEvent = JSON.parse(event.data)
+      live_records.value = { ...live_records.value, ...linked_records }
+      const shown = messages.value.find(({ id }) => id === message.id)
+      messages.value = shown
+        ? messages.value.map((m) => m.id === message.id ? { ...message, status: 'sent', reply: m.reply } : m)
+        : [...messages.value, message]
+    }
+    return () => events.close()
+  }, [])
   const scroller = useRef<HTMLDivElement>(null)
   const has_scrolled = useRef(false)
 
@@ -155,7 +176,7 @@ export function ChatThread(
   }
 
   // Shown straight away while it sends, and marked if it couldn't be, so it can be tried again
-  async function send(reply: SentReply, id = `local-${crypto.randomUUID()}`) {
+  async function send(reply: SentReply, id: string = crypto.randomUUID()) {
     if (messages.value.some((message) => message.id === id)) {
       setStatus(id, 'sending')
     } else {
@@ -177,7 +198,9 @@ export function ChatThread(
         },
       ]
     }
-    setStatus(id, await postReply(reply) ? 'sent' : 'failed')
+    const sent = await postReply(id, reply)
+    // It may have arrived live while the response was on its way
+    if (messages.value.find((message) => message.id === id)?.status !== 'sent') setStatus(id, sent ? 'sent' : 'failed')
   }
 
   return (
