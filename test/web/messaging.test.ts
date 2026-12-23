@@ -185,13 +185,14 @@ describeParallel('/app/messaging', () => {
           with: row.find('.thread-with').text(),
           patient: row.find('.thread-patient').text(),
           preview: row.find('.thread-preview').text(),
+          avatars: row.find('.thread-avatar').length,
         }))
 
       const recipient_name = `Dr. ${recipient.name}`
       assertEquals(rows.map((row) => row.with), [recipient_name, recipient_name])
       assertEquals(rows, [
-        { with: recipient_name, patient: `Patient:${patient.name}`, preview: 'On my way' },
-        { with: recipient_name, patient: '', preview: 'You: We are low on gloves' },
+        { with: recipient_name, patient: `Patient:${patient.name}`, preview: 'On my way', avatars: 1 },
+        { with: recipient_name, patient: '', preview: 'You: We are low on gloves', avatars: 1 },
       ])
     },
   )

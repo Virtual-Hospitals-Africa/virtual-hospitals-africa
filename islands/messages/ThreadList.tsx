@@ -5,6 +5,8 @@ import { RenderedMessageThreadWithMostRecentMessage } from '../../types.ts'
 import { Button } from '../../components/library/Button.tsx'
 import { PlusIcon } from '../../components/library/icons/heroicons/outline.tsx'
 import PriorityBadge from '../../components/PriorityBadge.tsx'
+import Avatar from '../../components/library/Avatar.tsx'
+import { initials } from '../../util/initials.ts'
 
 type ThreadListProps = {
   threads: RenderedMessageThreadWithMostRecentMessage[]
@@ -99,9 +101,9 @@ type SingleMessageProps = {
 }
 
 // The people you're talking with. In a thread with only yourself, that's you.
-function otherParticipants({ participants }: RenderedMessageThreadWithMostRecentMessage): string {
+function otherParticipants({ participants }: RenderedMessageThreadWithMostRecentMessage) {
   const others = participants.filter((participant) => !participant.is_me)
-  return others.length ? others.map(({ display }) => display).join(', ') : 'You'
+  return others.length ? others : participants.filter((participant) => participant.is_me)
 }
 
 // The time for today's messages, the date for older ones
@@ -118,6 +120,10 @@ function SingleThread({
   toggleSelection,
 }: SingleMessageProps): JSX.Element {
   const { most_recent_message, patient, priority } = thread
+  const others = otherParticipants(thread)
+  // The first person you're talking with stands for the thread
+  const [first_other] = others
+  const with_name = others.every(({ is_me }) => is_me) ? 'You' : others.map(({ display }) => display).join(', ')
   return (
     <a href={`/app/messaging/threads/${thread.id}`} className='thread-row block'>
       <div
@@ -132,9 +138,12 @@ function SingleThread({
           type='checkbox'
           className='border-gray-300 text-indigo-600 focus:ring-indigo-600 w-4 h-4 border-1 rounded-sm'
         />
+        {first_other && <Avatar size='lg' src={first_other.avatar_url} initials={initials(first_other.display)} className='thread-avatar' />}
         <div className='min-w-0 flex-1'>
           <div className='flex items-baseline justify-between gap-3'>
-            <span className='thread-with truncate font-medium text-gray-900'>{otherParticipants(thread)}</span>
+            <span className='thread-with truncate font-medium text-gray-900'>
+              {with_name}
+            </span>
             <span className='shrink-0 text-xs text-gray-500'>{sentAt(most_recent_message.created_at)}</span>
           </div>
           <div className='mt-0.5 flex items-center gap-2'>
