@@ -12,6 +12,7 @@ import { drawerMentionOptions, patientDrawerProps } from '../../../../backend/pa
 import { PatientDrawerV4 } from '../../../../islands/Drawer.tsx'
 import { exists } from '../../../../util/exists.ts'
 import { parseMessageBody } from '../../../../backend/message_body.ts'
+import { linkedRecords } from '../../../../backend/message_contents.ts'
 
 // The reply's document, which the form parser has already read from JSON
 const MessageSchema = z.object({
@@ -28,9 +29,11 @@ export const handler = postHandler(
 
     assert(employee_ids.length, 'Must complete onboarding first')
 
+    const { contents, body_text } = form_values.body
     await messages.send(ctx.state.trx, {
       thread_id,
-      ...form_values.body,
+      contents,
+      body_text,
       sender_participant_id: message_thread_participants.distinctIds(
         ctx.state.trx,
         { thread_id, employee_ids },
@@ -54,11 +57,12 @@ export default HealthWorkerHomePage(
       thread_id,
     )
 
+    const linked_records = await linkedRecords(ctx.state.trx, thread.messages.map(({ body }) => body))
     const others = thread.participants.filter((participant) => !participant.is_me)
     const title = `Conversation with ${others.map((participant) => participant.display).join(', ')}`
 
     if (!thread.patient_id) {
-      return { title, fill_height: true, back: INBOX, children: <ChatThread thread={thread} /> }
+      return { title, fill_height: true, back: INBOX, children: <ChatThread thread={thread} linked_records={linked_records} /> }
     }
 
     const { health_worker } = ctx.state
@@ -78,6 +82,7 @@ export default HealthWorkerHomePage(
         <ChatThread
           thread={thread}
           mention_options={drawerMentionOptions(drawer_props)}
+          linked_records={linked_records}
         />
       ),
       drawer: <PatientDrawerV4 {...drawer_props} />,

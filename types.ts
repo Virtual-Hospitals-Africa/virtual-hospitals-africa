@@ -40,6 +40,7 @@ import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
 import { TriageRoutePatientNextStep } from './shared/triage_route_patient.ts'
 import { AppliedDose, Medicine, ParsedPatientCase } from './shared/recommended_doses.ts'
 import type { MessageBody } from './shared/message_body.ts'
+import type { MessageContents } from './shared/message_contents.ts'
 export { type Department } from './shared/departments.ts'
 export { type DietFrequency } from './shared/diet.ts'
 export { type Priority } from './shared/priorities.ts'
@@ -2247,7 +2248,7 @@ export type RenderedMessage = {
   id: string
   updated_at: Date
   thread_id: string
-  body: MessageBody
+  body: MessageContents
   body_text: string
   sender: RenderedMessageSender
   read_by_others: {

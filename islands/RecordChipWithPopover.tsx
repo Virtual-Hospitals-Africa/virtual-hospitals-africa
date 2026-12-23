@@ -13,6 +13,8 @@ export function RecordChipWithPopover({
   record: RenderedRecordRelativeToHealthWorker
   organization_id: string
 }) {
+  // Only findings can be mentioned in a message for now
+  const draggable = record.type === 'finding'
   return (
     <Popover
       className='relative record-chip'
@@ -22,10 +24,10 @@ export function RecordChipWithPopover({
       onMouseDownCapture={(event: MouseEvent) => event.stopPropagation()}
     >
       <PopoverButton
-        className={cls(recordChipClassName(record), 'cursor-grab active:cursor-grabbing')}
+        className={cls(recordChipClassName(record), draggable && 'cursor-grab active:cursor-grabbing')}
         // Dropped on a message being written, the record becomes a mention in it
-        draggable
-        onDragStart={(event: DragEvent) => event.dataTransfer?.setData(MENTION_DRAG_TYPE, JSON.stringify(recordMention(record)))}
+        draggable={draggable}
+        onDragStart={(event: DragEvent) => draggable && event.dataTransfer?.setData(MENTION_DRAG_TYPE, JSON.stringify(recordMention(record)))}
       >
         {record.displays.full}
       </PopoverButton>

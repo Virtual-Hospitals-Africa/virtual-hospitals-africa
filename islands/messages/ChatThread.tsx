@@ -9,6 +9,7 @@ import { useEffect, useRef } from 'preact/hooks'
 import PriorityBadge from '../../components/PriorityBadge.tsx'
 import { MessageBodyView } from '../../components/messaging/MessageBodyView.tsx'
 import type { MessageMentionAttrs } from '../../shared/message_body.ts'
+import { type LinkedRecord, messageContentsFromDocument } from '../../shared/message_contents.ts'
 import { ReplyEditor, type SentReply } from '../messaging/drafts/MessageEditor.tsx'
 
 // As in iMessage, a time is shown above a message that comes a while after the one before it,
@@ -16,8 +17,8 @@ import { ReplyEditor, type SentReply } from '../messaging/drafts/MessageEditor.t
 const TIME_LABEL_AFTER_MS = 60 * 60 * 1000
 const GROUP_WITHIN_MS = 5 * 60 * 1000
 
-// A message sent from this page shows straight away, before the server has it
-type ShownMessage = RenderedMessage & { status?: 'sending' | 'sent' | 'failed' }
+// A message sent from this page shows straight away, before the server has it, keeping what was written to retry with
+type ShownMessage = RenderedMessage & { status?: 'sending' | 'sent' | 'failed'; reply?: SentReply }
 
 type MessageRow = {
   message: ShownMessage
@@ -57,9 +58,10 @@ function messageRows(messages: ShownMessage[]): MessageRow[] {
 }
 
 // TODO support system messages
-function SingleMessage({ row: { message, time_label, starts_group, ends_group }, thread, retry }: {
+function SingleMessage({ row: { message, time_label, starts_group, ends_group }, thread, linked_records, retry }: {
   row: MessageRow
   thread: RenderedMessageThreadWithAllMessages
+  linked_records: Record<string, LinkedRecord>
   retry(): void
 }) {
   const { is_me } = message.sender
@@ -82,7 +84,7 @@ function SingleMessage({ row: { message, time_label, starts_group, ends_group },
               message.status === 'sending' && 'opacity-70',
             )}
           >
-            <MessageBodyView body={message.body} tone={is_me ? 'on_dark' : 'on_light'} />
+            <MessageBodyView contents={message.body} linked_records={linked_records} tone={is_me ? 'on_dark' : 'on_light'} />
           </div>
           {message.status === 'sending' && <div className='mt-1 text-xs text-gray-400'>Sending…</div>}
           {message.status === 'failed' && (
@@ -121,12 +123,20 @@ function postReply({ body }: SentReply): Promise<boolean> {
 }
 
 export function ChatThread(
-  { thread, mention_options = [] }: {
+  { thread, mention_options = [], linked_records = {} }: {
     thread: RenderedMessageThreadWithAllMessages
     // What a reply can @mention, from the patient's records
     mention_options?: MessageMentionAttrs[]
+    // The records the thread's messages link to, as they stand now
+    linked_records?: Record<string, LinkedRecord>
   },
 ) {
+  // A reply sent from this page links records from the mention options, before the server has looked them up
+  const shown_records: Record<string, LinkedRecord> = {
+    ...Object.fromEntries(mention_options.map(({ id, label }) => [id, { label, invalid_reason: null }])),
+    ...linked_records,
+  }
+
   // Oldest first, so the newest sits by the reply box as in a chat app
   const messages = useSignal<ShownMessage[]>([...thread.messages].reverse())
   const scroller = useRef<HTMLDivElement>(null)
@@ -158,7 +168,9 @@ export function ChatThread(
           updated_at: now,
           thread_id: thread.id,
           id,
-          ...reply,
+          body: messageContentsFromDocument(reply.body),
+          body_text: reply.body_text,
+          reply,
           read_by_others: [],
           sender: thread.participants.find((p) => p.is_me)!,
           status: 'sending',
@@ -189,7 +201,8 @@ export function ChatThread(
                 key={row.message.id}
                 row={row}
                 thread={thread}
-                retry={() => send(row.message, row.message.id)}
+                linked_records={shown_records}
+                retry={() => row.message.reply && send(row.message.reply, row.message.id)}
               />
             ))}
           </div>

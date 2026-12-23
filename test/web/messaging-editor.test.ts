@@ -156,6 +156,8 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
 
     // Enter sends, Shift+Enter breaks the line, and replies follow the first message, oldest first
     const reply_box = '#reply-editor .ProseMirror'
+    // The editor mounts once the island loads, after the page itself
+    await page.waitForSelector(reply_box)
     await page.click(reply_box)
     await page.keyboard.type('First reply')
     await page.keyboard.press('Enter')
@@ -191,7 +193,7 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
     const expected = [
       'Please look at @Muscle weakness and @Muscle weakness',
       'First reply',
-      'Second reply,on two lines',
+      'Second reply,\non two lines',
       'See @Muscle weakness and @Muscle weakness',
     ]
     assertEquals(await bubbles(), expected)

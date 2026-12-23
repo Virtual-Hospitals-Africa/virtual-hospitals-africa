@@ -19,6 +19,7 @@ import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
 import { TriageLevel } from '../../shared/priorities.ts'
 import assertLength from '../../util/assertLength.ts'
 import { messageBodyFromText } from '../../shared/message_body.ts'
+import { messageContentsFromText } from '../../shared/message_contents.ts'
 
 describeParallel('/app/messaging', () => {
   before(waitUntilTestServerUp)
@@ -192,7 +193,7 @@ describeParallel('/app/messaging', () => {
         sender: { table_name: 'employment', row_id: sender.health_worker.employee_id },
         recipients: [{ table_name: 'employment', row_id: recipient.employee_id }],
         subject: { patient_id },
-        initial_message: { body: messageBodyFromText('Thoughts on this patient?'), body_text: 'Thoughts on this patient?' },
+        initial_message: { contents: messageContentsFromText('Thoughts on this patient?'), body_text: 'Thoughts on this patient?' },
       })
 
       async function badges() {

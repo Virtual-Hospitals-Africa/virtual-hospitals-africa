@@ -147,7 +147,7 @@ export async function patientDrawerProps(
 
 /**
  * The patient's records a message about them can @mention: this visit's diagnoses and findings,
- * then their history, each once.
+ * then their history, each once. Only findings for now.
  */
 export function drawerMentionOptions(
   { this_visit_diagnoses, this_visit_findings, patient_history }: PatientDrawerV4Props,
@@ -164,5 +164,5 @@ export function drawerMentionOptions(
     ...patient_history.lab_results ?? [],
   ]
   const seen = new Set<string>()
-  return records.filter((record) => !seen.has(record.id) && !!seen.add(record.id)).map(recordMention)
+  return records.filter((record) => record.type === 'finding' && !seen.has(record.id) && !!seen.add(record.id)).map(recordMention)
 }

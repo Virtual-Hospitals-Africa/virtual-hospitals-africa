@@ -3,7 +3,7 @@ import { assertEquals } from 'std/assert/assert_equals.ts'
 import db from '../../db/db.ts'
 import { patient_access } from '../../db/models/patient_access.ts'
 import { message_threads } from '../../db/models/message_threads.ts'
-import { messageBodyFromText } from '../../shared/message_body.ts'
+import { messageContentsFromText } from '../../shared/message_contents.ts'
 import { addTestEmployee } from '../_helpers/employees.ts'
 import { createTestOrganization } from '../_helpers/organizations.ts'
 import { insertRegistrationWithEmployeeForTest } from '../_helpers/workflows.ts'
@@ -29,7 +29,7 @@ describeParallel('db/models/patient_access.ts', () => {
       sender: { table_name: 'employment', row_id: sender.employee_id },
       recipients: [{ table_name: 'employment', row_id: recipient.employee_id }],
       subject: { patient_id },
-      initial_message: { body: messageBodyFromText('Second opinion?'), body_text: 'Second opinion?' },
+      initial_message: { contents: messageContentsFromText('Second opinion?'), body_text: 'Second opinion?' },
     })
     return { patient_id, other_patient_id, on_encounter, sender, recipient, stranger }
   }

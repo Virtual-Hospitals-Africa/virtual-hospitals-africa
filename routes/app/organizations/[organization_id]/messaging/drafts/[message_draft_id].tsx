@@ -52,7 +52,7 @@ const MessageTargetsSchema = z.object(
 const MessageDraftSchema = z.object({
   // The editor's document as JSON. An empty message arrives as no field at all, which sending then rejects with a message
   body: z.looseObject({ type: z.string() }).optional().transform((posted) =>
-    posted ? parseMessageBody(posted) : { body: messageBodyFromText(''), body_text: '' }
+    posted ? parseMessageBody(posted) : { body: messageBodyFromText(''), body_text: '', contents: [] }
   ),
   // The patient the message is about. Absent for admin messages, which carry a priority instead.
   patient_id: z.string().uuid().optional(),
@@ -107,7 +107,7 @@ export const handler = postHandler(
       sender: { table_name: 'employment', row_id: employment_id },
       recipients: recipient_ids.map((row_id) => ({ table_name: 'employment', row_id })),
       subject: patient_id ? { patient_id } : { manual_priority: priority! },
-      initial_message: form_values.body,
+      initial_message: { contents: form_values.body.contents, body_text: form_values.body.body_text },
     })
     await message_drafts.removeById(ctx.state.trx, message_draft_id)
 
