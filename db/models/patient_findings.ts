@@ -6,7 +6,7 @@ import { sql } from 'kysely'
 import { base, QueryResult } from './_base.ts'
 
 import { buildExpression, maybeSnomedConceptBase, snomedConceptBase } from './s_expression.ts'
-import { markSuperseded } from './patient_records_base.ts'
+import { markSuperseded, type RecordInvalidReason } from './patient_records_base.ts'
 import { Priority, PRIORITY_SNOMED_CODES, TARGET_TIME_TO_TREATMENT_MINUTES } from '../../shared/priorities.ts'
 import { tews_component } from '../../util/validators.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
@@ -15,7 +15,9 @@ import { asNode, parseWithSchema } from '../../shared/s_expression.ts'
 import { asExistence } from '../../shared/existence.ts'
 import { formatRecord } from '../../shared/patient_records.ts'
 import {
+  ALTERED,
   DUE_TO,
+  ENTERED_IN_ERROR,
   EVALUATION_ACTION,
   EVENT,
   MEASUREMENT_FINDING,
@@ -590,6 +592,25 @@ export const patient_findings = base({
           .orderBy('score_patient_records.created_at', 'desc')
           .limit(1)
           .as('score'),
+
+        // invalid_reason: ENTERED_IN_ERROR or ALTERED once the finding is invalidated, null while it is valid.
+        // Only non-null with include_invalid, since invalid findings are filtered out otherwise.
+        eb.selectFrom('patient_evaluations as invalidating_evaluations')
+          .innerJoin('patient_records as invalidating_records', 'invalidating_records.id', 'invalidating_evaluations.id')
+          .whereRef('invalidating_evaluations.evaluates_record_id', '=', 'patient_records_aggregated.id')
+          .where('invalidating_records.specific_snomed_concept_id', 'in', [ALTERED.id, ENTERED_IN_ERROR.id])
+          .select((eb) =>
+            eb.case()
+              .when('invalidating_records.specific_snomed_concept_id', '=', ENTERED_IN_ERROR.id)
+              .then(literalString('ENTERED_IN_ERROR'))
+              .else(literalString('ALTERED'))
+              .end()
+              .$castTo<RecordInvalidReason>()
+              .as('invalid_reason')
+          )
+          .orderBy('invalidating_records.created_at', 'desc')
+          .limit(1)
+          .as('invalid_reason'),
       ])
 
     if (opts?.procedure_id) {

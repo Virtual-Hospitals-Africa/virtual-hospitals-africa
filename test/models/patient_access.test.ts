@@ -34,7 +34,7 @@ describeParallel('db/models/patient_access.ts', () => {
     return { patient_id, other_patient_id, on_encounter, sender, recipient, stranger }
   }
 
-  itParallel('grants access to an employee on one of the patient\'s encounters', async () => {
+  itParallel("grants access to an employee on one of the patient's encounters", async () => {
     const { patient_id, on_encounter } = await setup()
     const opts = { employment_id: on_encounter.employee_id, patient_id }
     assertEquals(await patient_access.sources(db, opts), ['on_encounter'])
