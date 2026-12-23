@@ -24,6 +24,7 @@ export const handler = postHandler(
     const employee_ids = ctx.state.health_worker.organizations.map((e) => e.employment_id)
     assertOr400(employee_ids.length, 'Must complete onboarding first')
     await ACTIONS[action](ctx.state.trx, { thread_ids, employee_ids })
-    return json({ success: true })
+    // For the Messaging link's bubble
+    return json({ success: true, unread_count: await message_threads.countUnread(ctx.state.trx, { employee_ids }) })
   },
 )

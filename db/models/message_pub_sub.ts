@@ -6,16 +6,18 @@ import { isUUID } from '../../util/uuid.ts'
 
 const CHANNEL = 'message_inserted'
 
+export type SentMessage = { id: string; thread_id: string }
+
 export type MessageSubscriber = {
-  // A message was sent in the thread, by anyone, from any app server
-  onMessage(message_id: string): void
+  // A message was sent in one of the subscriber's threads, by anyone, from any app server
+  onMessage(message: SentMessage): void
   // The connection listening for messages closed, so nothing more will arrive here
   onLost(): void
 }
 
 type MessagePubSub = {
-  subscribe(thread_id: string, subscriber: MessageSubscriber): void
-  unsubscribe(thread_id: string, subscriber: MessageSubscriber): void
+  subscribe(employment_ids: string[], subscriber: MessageSubscriber): void
+  unsubscribe(employment_ids: string[], subscriber: MessageSubscriber): void
   shutdown(): Promise<void>
 }
 
@@ -23,9 +25,9 @@ type MessagePubSub = {
 const GLOBAL_KEY = '__vha_messagePubSub__'
 const global_scope = globalThis as unknown as Record<typeof GLOBAL_KEY, Promise<MessagePubSub> | undefined>
 
-// One connection per app server LISTENs for every message, and hands each to the threads open on this server
+// One connection per app server LISTENs for every message, and hands each to the pages its participants have open here
 async function createMessagePubSub(): Promise<MessagePubSub> {
-  const by_thread_id = new Map<string, Set<MessageSubscriber>>()
+  const by_employment_id = new Map<string, Set<MessageSubscriber>>()
   const client = new Client(opts || {})
   await client.connect()
   await client.query(`LISTEN ${CHANNEL}`)
@@ -36,11 +38,15 @@ async function createMessagePubSub(): Promise<MessagePubSub> {
     const message = JSON.parse(event.payload)
     assertHasProperty(message, 'id')
     assertHasProperty(message, 'thread_id')
+    assertHasProperty(message, 'employment_ids')
     assert(isUUID(message.id))
     assert(isUUID(message.thread_id))
-    for (const subscriber of by_thread_id.get(message.thread_id) ?? []) {
+    assert(Array.isArray(message.employment_ids))
+    // A page open for someone with several employments in the thread hears of it once
+    const subscribers = new Set<MessageSubscriber>(message.employment_ids.flatMap((employment_id: string) => [...by_employment_id.get(employment_id) ?? []]))
+    for (const subscriber of subscribers) {
       try {
-        subscriber.onMessage(message.id)
+        subscriber.onMessage({ id: message.id, thread_id: message.thread_id })
       } catch (error) {
         console.error('message subscriber threw', { message, error })
       }
@@ -54,27 +60,31 @@ async function createMessagePubSub(): Promise<MessagePubSub> {
     lost = true
     if (error) console.error('message pub/sub connection lost', error)
     global_scope[GLOBAL_KEY] = undefined
-    const subscribers = [...by_thread_id.values()].flatMap((set) => [...set])
-    by_thread_id.clear()
+    const subscribers = [...by_employment_id.values()].flatMap((set) => [...set])
+    by_employment_id.clear()
     for (const subscriber of subscribers) subscriber.onLost()
   }
   client.on('error', onLost)
   client.on('end', () => onLost())
 
   return {
-    subscribe(thread_id, subscriber) {
-      assert(isUUID(thread_id))
-      if (!by_thread_id.has(thread_id)) by_thread_id.set(thread_id, new Set())
-      by_thread_id.get(thread_id)!.add(subscriber)
+    subscribe(employment_ids, subscriber) {
+      for (const employment_id of employment_ids) {
+        assert(isUUID(employment_id))
+        if (!by_employment_id.has(employment_id)) by_employment_id.set(employment_id, new Set())
+        by_employment_id.get(employment_id)!.add(subscriber)
+      }
     },
-    unsubscribe(thread_id, subscriber) {
-      const subscribers = by_thread_id.get(thread_id)
-      subscribers?.delete(subscriber)
-      if (!subscribers?.size) by_thread_id.delete(thread_id)
+    unsubscribe(employment_ids, subscriber) {
+      for (const employment_id of employment_ids) {
+        const subscribers = by_employment_id.get(employment_id)
+        subscribers?.delete(subscriber)
+        if (!subscribers?.size) by_employment_id.delete(employment_id)
+      }
     },
     async shutdown() {
       lost = true
-      by_thread_id.clear()
+      by_employment_id.clear()
       client.removeAllListeners()
       await client.end()
     },

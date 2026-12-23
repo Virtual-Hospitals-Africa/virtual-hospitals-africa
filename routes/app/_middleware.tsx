@@ -1,9 +1,10 @@
 import { Context } from 'fresh'
 import { deleteCookie, getCookies, setCookie } from 'std/http/cookie.ts'
-import { LoggedInHealthWorker, LoggedInHealthWorkerContext } from '../../types.ts'
+import { LoggedInHealthWorker, LoggedInHealthWorkerContext, UnreadMessages } from '../../types.ts'
 import { health_workers } from '../../db/models/health_workers.ts'
 import { employees } from '../../db/models/employees.ts'
 import { notifications } from '../../db/models/notifications.ts'
+import { message_threads } from '../../db/models/message_threads.ts'
 import { sessions } from '../../db/models/sessions.ts'
 import redirect from '../../util/redirect.ts'
 import { warning } from '../../util/alerts.ts'
@@ -186,6 +187,10 @@ export function HealthWorkerHomePage<
       title = undefined as any
     }
 
+    // Live updates pick up after the newest message before the page reads any, so none falls between the two
+    const employee_ids = health_worker.organizations.map((e: { employment_id: string }) => e.employment_id)
+    const messages_after = await message_threads.newestMessageId(trx, { employee_ids })
+
     let { rendered, health_worker_notification_count, health_worker_notification_priority } = await promiseProps({
       rendered: Promise.resolve(
         render!(ctx),
@@ -202,6 +207,11 @@ export function HealthWorkerHomePage<
         { health_worker_id: health_worker.id },
       ),
     })
+
+    // Counted once the page has rendered, as opening a thread reads it
+    const unread_messages: UnreadMessages | undefined = employee_ids.length && !(rendered instanceof Response)
+      ? { count: await message_threads.countUnread(trx, { employee_ids }), after: messages_after }
+      : undefined
 
     let drawer: JSX.Element | undefined
     let fill_height = false
@@ -243,6 +253,7 @@ export function HealthWorkerHomePage<
         params={params}
         health_worker_notification_count={health_worker_notification_count}
         health_worker_notification_priority={health_worker_notification_priority}
+        unread_messages={unread_messages}
         drawer={drawer}
         fill_height={fill_height}
         back={back}
@@ -254,6 +265,7 @@ export function HealthWorkerHomePage<
             employee={employee}
             health_worker_notification_count={health_worker_notification_count}
             health_worker_notification_priority={health_worker_notification_priority}
+            unread_messages={unread_messages}
           />
         }
       >

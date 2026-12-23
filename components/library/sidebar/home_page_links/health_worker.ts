@@ -15,14 +15,16 @@ import {
   UsersIcon,
 } from '../../icons/heroicons/outline.tsx'
 import type { Priority } from '../../../../shared/priorities.ts'
-import { LinkDef } from '../../../../types.ts'
+import { LinkDef, UnreadMessages } from '../../../../types.ts'
 
 export function practitionerHomePageNavLinks({
   health_worker_notification_count,
   health_worker_notification_priority,
+  unread_messages,
 }: {
   health_worker_notification_count: number
   health_worker_notification_priority: Priority | null
+  unread_messages?: UnreadMessages
 }): LinkDef[] {
   return [
     {
@@ -49,6 +51,7 @@ export function practitionerHomePageNavLinks({
       route: '/app/messaging',
       title: 'Messaging',
       Icon: ChatBubbleLeftRightIcon,
+      unread_messages,
     },
     {
       route: '/app/organizations/:organization_id/inventory',

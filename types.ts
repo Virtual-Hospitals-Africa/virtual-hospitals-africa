@@ -1616,12 +1616,16 @@ export type GoogleAddressComponentType =
   | 'administrative_area_level_1'
   | 'country'
 
+// The Messaging link's bubble: unread conversations, and where its live updates pick up from
+export type UnreadMessages = { count: number; after: string | null }
+
 export type LinkProps = {
   href: string
   title: string
   active: boolean
   count?: number
   notification_priority?: Priority | null
+  unread_messages?: UnreadMessages
   Icon?: (
     props: Omit<JSX.SVGAttributes<SVGSVGElement>, 'className'> & {
       active: boolean
@@ -1636,6 +1640,7 @@ export type LinkDef = {
   title: string
   count?: number
   notification_priority?: Priority | null
+  unread_messages?: UnreadMessages
   Icon?: (
     props: Omit<JSX.SVGAttributes<SVGSVGElement>, 'className'> & {
       active: boolean
@@ -2265,18 +2270,23 @@ export type RenderedMessageThreadWithMostRecentMessage =
     patient: { id: string; name: string | null } | null
   }
 
-// A message sent in a thread open in the browser, as it arrives live
-export type ThreadEvent = {
-  message: RenderedMessage
-  // The records the message links to, as this reader sees them
-  linked_records: Record<string, LinkedRecord>
-}
+// What a page hears live about the viewer's messages
+export type MessagingEvent =
+  // How many inbox threads have something the viewer hasn't read, for the Messaging link's bubble
+  | { type: 'unread'; unread_count: number }
+  | {
+    type: 'message'
+    unread_count: number
+    // The thread as the inbox lists it, with this or a later message as its most recent
+    thread: RenderedMessageThreadWithMostRecentMessage
+    // When the page is the thread's own: the message, and the records it links to as this reader sees them
+    in_open_thread?: { message: RenderedMessage; linked_records: Record<string, LinkedRecord> }
+  }
 
 export type RenderedMessageThreadWithAllMessages = RenderedMessageThreadBase & {
   // The viewer's employment taking part in the thread, which decides the organization they see the patient from
   my_employment_id: string
   messages: RenderedMessage[]
-  last_message_read_by_everyone_else_id?: string
 }
 
 export type HealthWorkerDisplay = {

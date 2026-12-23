@@ -1,5 +1,7 @@
 import { JSX } from 'preact'
 import { useSignal } from '@preact/signals'
+import { useEffect } from 'preact/hooks'
+import { announceUnreadCount, onMessagingEvent } from '../../util/messaging_events.ts'
 import cls from '../../util/cls.ts'
 import { RenderedMessageThreadWithMostRecentMessage } from '../../types.ts'
 import { Button } from '../../components/library/Button.tsx'
@@ -169,6 +171,16 @@ export default function ThreadList(
   const selected_ids = useSignal<Set<string>>(new Set())
   const all_selected = !!threads.value.length && threads.value.every(({ id }) => selected_ids.value.has(id))
 
+  // A message in a thread brings it to the top of the inbox, and out of the archived threads
+  useEffect(() =>
+    onMessagingEvent((event) => {
+      if (event.type !== 'message') return
+      const others = threads.value.filter(({ id }) => id !== event.thread.id)
+      threads.value = view === 'inbox'
+        ? [event.thread, ...others].sort((a, b) => new Date(b.most_recent_message.created_at).getTime() - new Date(a.most_recent_message.created_at).getTime())
+        : others
+    }), [])
+
   async function act(action: InboxAction) {
     const thread_ids = [...selected_ids.value]
     const form = new FormData()
@@ -177,6 +189,8 @@ export default function ThreadList(
     const response = await fetch('/app/messaging/inbox', { method: 'POST', body: form, headers: { accept: 'application/json' } })
     // Whatever went wrong, the page as the server has it is the truth
     if (!response.ok) return location.reload()
+    const { unread_count }: { unread_count: number } = await response.json()
+    announceUnreadCount(unread_count)
 
     const acted_on = (thread: RenderedMessageThreadWithMostRecentMessage) => thread_ids.includes(thread.id)
     const read_by_me_at = action === 'mark_read' ? new Date() : null

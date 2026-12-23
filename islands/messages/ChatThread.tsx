@@ -1,6 +1,6 @@
 import { ComponentChildren, JSX } from 'preact'
 import Avatar from '../../components/library/Avatar.tsx'
-import { RenderedMessage, RenderedMessageThreadWithAllMessages, ThreadEvent } from '../../types.ts'
+import { RenderedMessage, RenderedMessageThreadWithAllMessages } from '../../types.ts'
 import { FlagIcon } from '../../components/library/icons/heroicons/outline.tsx'
 import cls from '../../util/cls.ts'
 import { initials } from '../../util/initials.ts'
@@ -11,6 +11,7 @@ import { MessageBodyView } from '../../components/messaging/MessageBodyView.tsx'
 import type { MessageMentionAttrs } from '../../shared/message_body.ts'
 import { type LinkedRecord, messageContentsFromDocument } from '../../shared/message_contents.ts'
 import { ReplyEditor, type SentReply } from '../messaging/drafts/MessageEditor.tsx'
+import { onMessagingEvent } from '../../util/messaging_events.ts'
 
 // As in iMessage, a time is shown above a message that comes a while after the one before it,
 // and messages one person sends in a row are grouped, with their avatar beside the last of them
@@ -58,9 +59,8 @@ function messageRows(messages: ShownMessage[]): MessageRow[] {
 }
 
 // TODO support system messages
-function SingleMessage({ row: { message, time_label, starts_group, ends_group }, thread, linked_records, retry }: {
+function SingleMessage({ row: { message, time_label, starts_group, ends_group }, linked_records, retry }: {
   row: MessageRow
-  thread: RenderedMessageThreadWithAllMessages
   linked_records: Record<string, LinkedRecord>
   retry(): void
 }) {
@@ -92,7 +92,6 @@ function SingleMessage({ row: { message, time_label, starts_group, ends_group },
               Not sent. Tap to retry
             </button>
           )}
-          {message.id === thread.last_message_read_by_everyone_else_id && <div className='mt-1 text-xs text-gray-500'>Seen</div>}
         </div>
       </div>
     </div>
@@ -147,19 +146,16 @@ export function ChatThread(
 
   // Messages sent in the thread arrive as they're sent, from anyone, including this reader in another tab.
   // One sent from this page arrives with the id it was shown with, and takes its place.
-  useEffect(() => {
-    const newest = thread.messages.at(0)?.id
-    const events = new EventSource(`${location.pathname}/events${newest ? `?after=${newest}` : ''}`)
-    events.onmessage = (event) => {
-      const { message, linked_records }: ThreadEvent = JSON.parse(event.data)
+  useEffect(() =>
+    onMessagingEvent((event) => {
+      if (event.type !== 'message' || !event.in_open_thread) return
+      const { message, linked_records } = event.in_open_thread
       live_records.value = { ...live_records.value, ...linked_records }
       const shown = messages.value.find(({ id }) => id === message.id)
       messages.value = shown
         ? messages.value.map((m) => m.id === message.id ? { ...message, status: 'sent', reply: m.reply } : m)
         : [...messages.value, message]
-    }
-    return () => events.close()
-  }, [])
+    }), [])
   const scroller = useRef<HTMLDivElement>(null)
   const has_scrolled = useRef(false)
 
@@ -223,7 +219,6 @@ export function ChatThread(
               <SingleMessage
                 key={row.message.id}
                 row={row}
-                thread={thread}
                 linked_records={shown_records}
                 retry={() => row.message.reply && send(row.message.reply, row.message.id)}
               />

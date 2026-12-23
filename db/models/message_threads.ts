@@ -94,6 +94,14 @@ function baseQuery(
 
 type IntermediateMessageThread = QueryResult<typeof baseQuery>
 
+// The threads the viewer takes part in
+function threadIdsOf(trx: TrxOrDbOrQueryCreator, employee_ids: string[]) {
+  return trx.selectFrom('message_thread_participants')
+    .where('message_thread_participants.table_name', '=', 'employment')
+    .where('message_thread_participants.row_id', 'in', employee_ids)
+    .select('message_thread_participants.thread_id')
+}
+
 // The viewer's own participants in the threads, so inbox actions only ever touch their own place in them
 function myParticipantIds(trx: TrxOrDbOrQueryCreator, { thread_ids, employee_ids }: { thread_ids: string[]; employee_ids: string[] }) {
   return trx.selectFrom('message_thread_participants')
@@ -280,8 +288,6 @@ export const message_threads = base({
       (message) => renderedMessage(message, my_participant, rendered_participants_list),
     )
 
-    const last_message_read_by_everyone_else = rendered_messages.find((m) => m.read_by_others.length === thread.participants.length - 1)
-
     return {
       ...thread,
       priority,
@@ -289,21 +295,20 @@ export const message_threads = base({
       my_employment_id: my_participant.row_id,
       participants: rendered_participants_list,
       messages: rendered_messages,
-      last_message_read_by_everyone_else_id: last_message_read_by_everyone_else
-        ?.id,
     }
   },
-  // The viewer's inbox, or the threads they archived
+  // The viewer's inbox, or the threads they archived, or with 'any' both, as when a message arrives in one
   async getForHealthWorker(
     trx: TrxOrDbOrQueryCreator,
     health_worker: RenderedHealthWorker,
-    { archived = false }: { archived?: boolean } = {},
+    { archived = false, thread_ids: only_thread_ids }: { archived?: boolean | 'any'; thread_ids?: string[] } = {},
   ): Promise<RenderedMessageThreadWithMostRecentMessage[]> {
     const employee_ids = health_worker.organizations.map((e) => e.employment_id)
 
     assert(employee_ids.length, 'Must complete onboarding first')
 
-    const threads = await message_threads.findAll(trx, { employee_ids })
+    if (only_thread_ids && !only_thread_ids.length) return []
+    const threads = await message_threads.findAll(trx, { employee_ids, thread_id: only_thread_ids })
     const thread_ids = threads.map((t) => t.id)
     const patient_ids = [...new Set(threads.flatMap(({ patient_id }) => patient_id ? [patient_id] : []))]
 
@@ -336,7 +341,7 @@ export const message_threads = base({
           ))
           // Archived threads stay out of the inbox until someone writes in them again
           const is_archived = !!my_participant.archived_at && new Date(message.created_at) <= new Date(my_participant.archived_at)
-          if (is_archived !== archived) return []
+          if (archived !== 'any' && is_archived !== archived) return []
 
           const rendered_participants_list = renderedParticipants(
             thread.participants,
@@ -415,6 +420,61 @@ export const message_threads = base({
           .orderBy('messages.created_at', 'desc')
           .select('messages.id'),
       )
+      .execute()
+  },
+  // How many inbox threads have a latest message the viewer hasn't read, as the Messaging link's bubble shows
+  async countUnread(trx: TrxOrDbOrQueryCreator, { employee_ids }: { employee_ids: string[] }): Promise<number> {
+    if (!employee_ids.length) return 0
+    const { count } = await trx.selectFrom('message_thread_participants as me')
+      .innerJoinLateral(
+        (eb) =>
+          eb.selectFrom('messages')
+            .whereRef('messages.thread_id', '=', 'me.thread_id')
+            .orderBy('messages.created_at', 'desc')
+            .limit(1)
+            .select(['messages.id', 'messages.created_at'])
+            .as('latest'),
+        (join) => join.onTrue(),
+      )
+      .where('me.table_name', '=', 'employment')
+      .where('me.row_id', 'in', employee_ids)
+      // Archived threads stay out of the inbox until someone writes in them again
+      .where((eb) => eb.or([eb('me.archived_at', 'is', null), eb('latest.created_at', '>', eb.ref('me.archived_at'))]))
+      .where((eb) =>
+        eb.not(eb.exists(
+          eb.selectFrom('message_reads')
+            .whereRef('message_reads.message_id', '=', 'latest.id')
+            .whereRef('message_reads.participant_id', '=', 'me.id')
+            .select('message_reads.id'),
+        ))
+      )
+      .select((eb) => eb.fn.count<string>('me.thread_id').distinct().as('count'))
+      .executeTakeFirstOrThrow()
+    return Number(count)
+  },
+  // The newest message in any of the viewer's threads, as where a page's live updates pick up from
+  async newestMessageId(trx: TrxOrDbOrQueryCreator, { employee_ids }: { employee_ids: string[] }): Promise<string | null> {
+    if (!employee_ids.length) return null
+    const newest = await trx.selectFrom('messages')
+      .where('messages.thread_id', 'in', threadIdsOf(trx, employee_ids))
+      .orderBy('messages.created_at', 'desc')
+      .select('messages.id')
+      .limit(1)
+      .executeTakeFirst()
+    return newest?.id ?? null
+  },
+  // The messages sent in the viewer's threads after the given one, oldest first. None if the viewer can't see that one.
+  messagesSince(trx: TrxOrDbOrQueryCreator, { employee_ids, after_message_id }: { employee_ids: string[]; after_message_id: string }) {
+    const in_my_threads = threadIdsOf(trx, employee_ids)
+    return trx.selectFrom('messages')
+      .where('messages.thread_id', 'in', in_my_threads)
+      .where('messages.created_at', '>', (eb) =>
+        eb.selectFrom('messages as after')
+          .where('after.id', '=', after_message_id)
+          .where('after.thread_id', 'in', in_my_threads)
+          .select('after.created_at'))
+      .orderBy('messages.created_at')
+      .select(['messages.id', 'messages.thread_id'])
       .execute()
   },
 })

@@ -1,6 +1,7 @@
 import { assert } from 'std/assert/assert.ts'
 import type { Priority } from '../../../shared/priorities.ts'
-import type { LinkDef, RenderedEmployee } from '../../../types.ts'
+import type { LinkDef, RenderedEmployee, UnreadMessages } from '../../../types.ts'
+import { MessagingBubble } from '../../../islands/MessagingBubble.tsx'
 import { EmergencyIcon } from '../icons/mobile_footer.tsx'
 import { practitionerHomePageNavLinks } from '../sidebar/home_page_links/health_worker.ts'
 import { replaceParams } from '../../../util/replaceParams.ts'
@@ -50,6 +51,7 @@ export function MobileHomepageFooter({
   tutorial,
   health_worker_notification_count,
   health_worker_notification_priority,
+  unread_messages,
 }: {
   route: string
   params: Record<string, string>
@@ -58,6 +60,7 @@ export function MobileHomepageFooter({
   tutorial?: boolean
   health_worker_notification_count: number
   health_worker_notification_priority: Priority | null
+  unread_messages?: UnreadMessages
 }) {
   const nav_links = practitionerHomePageNavLinks({
     health_worker_notification_count,
@@ -99,7 +102,16 @@ export function MobileHomepageFooter({
                   active ? 'font-semibold text-indigo-700' : 'font-normal text-gray-600',
                 )}
               >
-                <Icon className='size-6!' active={active} />
+                <span className='relative'>
+                  <Icon className='size-6!' active={active} />
+                  {item.source_title === 'Messaging' && unread_messages && (
+                    <MessagingBubble
+                      count={unread_messages.count}
+                      after={unread_messages.after}
+                      className='absolute -top-1.5 left-4 h-4 min-w-4 px-1 text-[10px]'
+                    />
+                  )}
+                </span>
                 {item.label}
               </a>
             </li>

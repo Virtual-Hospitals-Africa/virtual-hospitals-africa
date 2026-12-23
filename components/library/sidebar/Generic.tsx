@@ -29,6 +29,7 @@ export function GenericSidebar(
                   )}
                 count={link.count}
                 notification_priority={link.notification_priority}
+                unread_messages={link.unread_messages}
                 Icon={link.Icon}
               />
             ))}

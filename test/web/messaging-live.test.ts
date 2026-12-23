@@ -10,11 +10,17 @@ import { createTestOrganization } from '../_helpers/organizations.ts'
 import { message_threads } from '../../db/models/message_threads.ts'
 import { messages } from '../../db/models/messages.ts'
 import { messageContentsFromText } from '../../shared/message_contents.ts'
+import { messageBodyFromText } from '../../shared/message_body.ts'
+import generateUUID from '../../util/uuid.ts'
+import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
 
-describe('live thread', { sanitizeResources: false, sanitizeOps: false }, () => {
+const BUBBLE = '#sidebar-list-item-messaging .messaging-unread-count'
+
+describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () => {
   let browser: Browser
   let page: Page
   const page_errors: string[] = []
+  const event_streams: string[] = []
 
   before(async () => {
     await waitUntilTestServerUp()
@@ -22,6 +28,7 @@ describe('live thread', { sanitizeResources: false, sanitizeOps: false }, () => 
     page = await browser.newPage()
     await page.setViewport({ width: 1400, height: 1000 })
     page.on('pageerror', (error) => page_errors.push(String(error)))
+    page.on('request', (request) => request.url().includes('/app/messaging/events') && event_streams.push(request.url()))
   })
 
   afterAll(async () => {
@@ -29,31 +36,114 @@ describe('live thread', { sanitizeResources: false, sanitizeOps: false }, () => 
     await db.destroy()
   })
 
-  it("shows a colleague's message as it's sent, reads it, and shows your own reply once", async () => {
+  async function setUp() {
     const { id: organization_id } = await createTestOrganization(db)
     const me = await addTestEmployeeWithSession(db, { role: 'nurse', specialty: 'Primary care', organization_id })
     const colleague = await addTestEmployee(db, { role: 'doctor', organization_id })
-    const { thread_id, recipient_participant_ids, sender_participant_id } = await message_threads.create(db, {
-      sender: { table_name: 'employment', row_id: me.health_worker.employee_id },
-      recipients: [{ table_name: 'employment', row_id: colleague.employee_id }],
-      subject: { manual_priority: 'Urgent' },
-      initial_message: { contents: messageContentsFromText('We are low on gloves'), body_text: 'We are low on gloves' },
-    })
-    const [colleague_participant_id] = recipient_participant_ids
-    assert(colleague_participant_id)
-
+    const startThread = (sender: string, recipient: string, text: string) =>
+      message_threads.create(db, {
+        sender: { table_name: 'employment', row_id: sender },
+        recipients: [{ table_name: 'employment', row_id: recipient }],
+        subject: { manual_priority: 'Urgent' },
+        initial_message: { contents: messageContentsFromText(text), body_text: text },
+      })
     const { hostname } = new URL(route)
     await page.setCookie(
       { name: 'session_id', value: me.session_id, domain: hostname },
       { name: 'health_worker_id', value: me.health_worker.id, domain: hostname },
     )
-    const listening = page.waitForResponse((response) => response.url().includes(`/app/messaging/threads/${thread_id}/events`))
-    await page.goto(`${route}/app/messaging/threads/${thread_id}`, { waitUntil: 'domcontentloaded' })
-    assertEquals((await listening).headers()['content-type'], 'text/event-stream')
+    return { me, colleague, startThread }
+  }
 
+  // Waits until the page's one stream is open, so what's sent next can only arrive live
+  async function goAndListen(path: string) {
+    event_streams.length = 0
+    const listening = page.waitForResponse((response) => response.url().includes('/app/messaging/events'))
+    await page.goto(`${route}${path}`, { waitUntil: 'domcontentloaded' })
+    assertEquals((await listening).headers()['content-type'], 'text/event-stream')
+  }
+
+  const bubble = () => page.$eval(BUBBLE, (element) => element.textContent).catch(() => null)
+  const waitForBubble = (text: string | null) =>
+    page.waitForFunction(
+      (selector, text) => (document.querySelector(selector)?.textContent ?? null) === text,
+      { timeout: 5000 },
+      BUBBLE,
+      text,
+    )
+  const rows = () =>
+    page.$$eval(
+      'a.thread-row',
+      (rows) => rows.map((row) => `${row.querySelector('.thread-preview')?.textContent?.trim()}${row.classList.contains('unread') ? ' (unread)' : ''}`),
+    )
+  const waitForRows = (expected: string[]) =>
+    page.waitForFunction(
+      (expected) =>
+        JSON.stringify([...document.querySelectorAll('a.thread-row')].map((row) =>
+          `${row.querySelector('.thread-preview')?.textContent?.trim()}${row.classList.contains('unread') ? ' (unread)' : ''}`
+        )) === expected,
+      { timeout: 5000 },
+      JSON.stringify(expected),
+    ).catch(async () =>
+      assertEquals(await rows(), expected)
+    )
+
+  it('keeps the inbox and the Messaging bubble up to date as colleagues write', async () => {
+    const { me, colleague, startThread } = await setUp()
+    const gloves = await startThread(me.health_worker.employee_id, colleague.employee_id, 'We are low on gloves')
+
+    await goAndListen('/app/messaging')
+    assertEquals(await bubble(), null)
+    assertEquals(await rows(), ['You: We are low on gloves'])
+
+    // A reply in a thread you're in
+    await messages.send(db, {
+      thread_id: gloves.thread_id,
+      sender_participant_id: gloves.recipient_participant_ids[0],
+      contents: messageContentsFromText('Ordered more'),
+      body_text: 'Ordered more',
+    })
+    await waitForRows(['Ordered more (unread)'])
+    await waitForBubble('1')
+
+    // A colleague starts a new conversation with you, which goes on top
+    await startThread(colleague.employee_id, me.health_worker.employee_id, 'Can you cover Friday?')
+    await waitForRows(['Can you cover Friday? (unread)', 'Ordered more (unread)'])
+    await waitForBubble('2')
+
+    // Marking one read here lowers the bubble too
+    await page.click('a.thread-row:last-child input[type="checkbox"]')
+    await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/app/messaging/inbox') && response.ok()),
+      page.click('#inbox-mark_read'),
+    ])
+    await waitForBubble('1')
+
+    // Shown as rendered on the next visit
+    await goAndListen('/app/messaging')
+    assertEquals(await bubble(), '1')
+    assertEquals(await rows(), ['Can you cover Friday? (unread)', 'Ordered more'])
+    assertEquals(event_streams.length, 1, 'one stream for the page')
+
+    if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/inbox-live.png` })
+    assertEquals(page_errors, [])
+  })
+
+  it("shows a colleague's message in the open thread as it's sent, reads it, and shows your own reply once", async () => {
+    const { me, colleague, startThread } = await setUp()
+    const { thread_id, recipient_participant_ids, sender_participant_id } = await startThread(
+      me.health_worker.employee_id,
+      colleague.employee_id,
+      'We are low on gloves',
+    )
+    const [colleague_participant_id] = recipient_participant_ids
+    assert(colleague_participant_id)
+
+    await goAndListen(`/app/messaging/threads/${thread_id}`)
+    assertEquals(event_streams.length, 1, 'one stream for the page')
+    assert(event_streams[0].includes(`open_thread_id=${thread_id}`))
     const shownMessages = () => page.$$eval('#thread-messages .rounded-2xl', (bubbles) => bubbles.map((bubble) => bubble.textContent?.trim()))
 
-    // The colleague answers while the thread is open
     const { id: answer_id } = await messages.send(db, {
       thread_id,
       sender_participant_id: colleague_participant_id,
@@ -63,16 +153,22 @@ describe('live thread', { sanitizeResources: false, sanitizeOps: false }, () => 
     await page.waitForFunction(() => document.querySelector('#thread-messages')?.textContent?.includes('Ordered more'), { timeout: 5000 })
     assertEquals(await shownMessages(), ['We are low on gloves', 'Ordered more'])
 
-    // Seen as it arrived, so the thread isn't unread in the inbox
+    // Read as it arrived, so the bubble doesn't count the thread you're looking at
     const read = await db.selectFrom('message_reads')
       .where('message_id', '=', answer_id)
       .where('participant_id', '=', sender_participant_id)
       .select('id')
       .executeTakeFirst()
     assert(read, 'read by me as it arrived')
+    assertEquals(await bubble(), null)
+
+    // A message in another thread raises the bubble, and stays out of this one
+    await startThread(colleague.employee_id, me.health_worker.employee_id, 'Can you cover Friday?')
+    await waitForBubble('1')
+    assertEquals(await shownMessages(), ['We are low on gloves', 'Ordered more'])
 
     // My own reply shows once, though it also arrives live
-    await page.click('#thread-messages ~ * .ProseMirror, .ProseMirror')
+    await page.click('.ProseMirror')
     await page.keyboard.type('Thank you')
     await Promise.all([
       page.waitForResponse((response) => response.url().endsWith(`/app/messaging/threads/${thread_id}`) && response.status() === 201),
@@ -85,6 +181,45 @@ describe('live thread', { sanitizeResources: false, sanitizeOps: false }, () => 
     const sent = await db.selectFrom('messages').where('thread_id', '=', thread_id).select('body_text').orderBy('created_at').execute()
     assertEquals(sent.map(({ body_text }) => body_text), ['We are low on gloves', 'Ordered more', 'Thank you'])
 
+    assertEquals(page_errors, [])
+  })
+  // Forms are sent by static/scripts/general.js, which swaps the next page into the same document, so the
+  // thread page that sending a draft lands on must still listen for its own thread
+  it('shows replies live in a thread just started from a draft', async () => {
+    const { me, colleague } = await setUp()
+    const { organization_id } = await db.selectFrom('employment').where('id', '=', colleague.employee_id).select('organization_id').executeTakeFirstOrThrow()
+    const { patient_id } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+    const draft_url = `/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}`
+    const draft = new FormData()
+    draft.set('body', JSON.stringify(messageBodyFromText('')))
+    draft.set('patient_id', patient_id)
+    draft.set('action', 'save_draft')
+    draft.set('targets.health_workers', JSON.stringify([{ target_type: 'employee', id: colleague.employee_id }]))
+    await me.fetchOk(draft_url, { method: 'POST', body: draft }, { cancel_response_body: true })
+
+    await goAndListen(draft_url)
+    await page.waitForSelector('#message-editor .ProseMirror')
+    await page.click('#message-editor .ProseMirror')
+    await page.keyboard.type('Can you see this patient?')
+    await page.evaluate(() => Object.assign(globalThis, { draft_document: true }))
+    const thread_stream = page.waitForRequest((request) => request.url().includes('/app/messaging/events') && request.url().includes('open_thread_id='))
+    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), page.click('button[value="send_message"]')])
+    assert(await page.evaluate(() => 'draft_document' in globalThis), 'the thread page is swapped into the draft page, as the bug needed')
+    const thread_id = new URL(page.url()).pathname.split('/').at(-1)!
+    assert((await thread_stream).url().includes(`open_thread_id=${thread_id}`))
+
+    const { recipient_participant_id } = await db.selectFrom('message_thread_participants')
+      .where('thread_id', '=', thread_id)
+      .where('row_id', '=', colleague.employee_id)
+      .select('id as recipient_participant_id')
+      .executeTakeFirstOrThrow()
+    await messages.send(db, {
+      thread_id,
+      sender_participant_id: recipient_participant_id,
+      contents: messageContentsFromText('On my way'),
+      body_text: 'On my way',
+    })
+    await page.waitForFunction(() => document.querySelector('#thread-messages')?.textContent?.includes('On my way'), { timeout: 5000 })
     assertEquals(page_errors, [])
   })
 })

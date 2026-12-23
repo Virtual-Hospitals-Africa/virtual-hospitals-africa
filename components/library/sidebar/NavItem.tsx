@@ -4,6 +4,7 @@ import { SidebarNavItemAnchor } from '../../../islands/sidebar/NavItemAnchor.tsx
 import { LinkProps } from '../../../types.ts'
 import { hyphenate } from '../../../util/hyphenate.ts'
 import { NotificationBubble } from '../../../islands/NotificationBubble.tsx'
+import { MessagingBubble } from '../../../islands/MessagingBubble.tsx'
 
 export function NavItem({
   href,
@@ -11,6 +12,7 @@ export function NavItem({
   active,
   count,
   notification_priority,
+  unread_messages,
   Icon,
 }: LinkProps) {
   if (typeof count === 'number') {
@@ -22,6 +24,7 @@ export function NavItem({
         {Icon && <Icon className='w-5' active={active} />}
         <SidebarNavItemText>{title}</SidebarNavItemText>
         {typeof count === 'number' && <NotificationBubble count={count} priority={notification_priority ?? null} />}
+        {unread_messages && <MessagingBubble count={unread_messages.count} after={unread_messages.after} className='ml-auto' />}
       </SidebarNavItemAnchor>
     </li>
   )
