@@ -5,10 +5,11 @@ import puppeteer, { type Browser, type Page } from 'puppeteer'
 import db from '../../db/db.ts'
 import { route } from '../_route.ts'
 import waitUntilTestServerUp from '../_helpers/waitUntilTestServerUp.ts'
-import { addTestEmployee, addTestEmployeeWithSession } from '../_helpers/employees.ts'
+import { addTestEmployeeWithSession } from '../_helpers/employees.ts'
 import { createTestOrganization } from '../_helpers/organizations.ts'
 import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
 import { patient_findings } from '../../db/models/patient_findings.ts'
+import { markEnteredInError } from '../../db/models/patient_records_base.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
 import { messageBodyFromText } from '../../shared/message_body.ts'
 import generateUUID, { isUUID } from '../../util/uuid.ts'
@@ -50,12 +51,12 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
   it("mentions a patient's finding by typing @ and by dragging it from the drawer, and the thread shows both as chips", async () => {
     const { id: organization_id } = await createTestOrganization(db)
     const sender = await addTestEmployeeWithSession(db, { role: 'nurse', specialty: 'Primary care', organization_id })
-    const recipient = await addTestEmployee(db, { role: 'doctor', organization_id })
+    const recipient = await addTestEmployeeWithSession(db, { role: 'doctor', organization_id })
     const { patient_id, patient_encounter_id, employee } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(
       db,
       organization_id,
     )
-    await patient_findings.insertMany(db, {
+    const muscle_weakness = await patient_findings.insertMany(db, {
       patient_id,
       patient_encounter_id,
       patient_encounter_employee_id: employee.patient_encounter_employee_id,
@@ -72,7 +73,7 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
     draft.set('body', JSON.stringify(messageBodyFromText('')))
     draft.set('patient_id', patient_id)
     draft.set('action', 'save_draft')
-    draft.set('targets.health_workers', JSON.stringify([{ target_type: 'employee', id: recipient.employee_id }]))
+    draft.set('targets.health_workers', JSON.stringify([{ target_type: 'employee', id: recipient.health_worker.employee_id }]))
     await sender.fetchOk(draft_url, { method: 'POST', body: draft }, { cancel_response_body: true })
 
     const { hostname } = new URL(route)
@@ -121,6 +122,8 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
     const paragraphs = await page.$eval('input[name="body"]', (input) => JSON.parse((input as HTMLInputElement).value).content.length)
     assertEquals(paragraphs, 1)
 
+    if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/editor-chips.png` })
+
     const mentions = await mentionsIn(page)
     assertEquals(mentions.map(({ attrs }) => [attrs?.kind, attrs?.label]), [
       ['finding', 'Muscle weakness'],
@@ -135,7 +138,7 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
     assert(isUUID(thread_id), page.url())
 
     const chips = await page.$$eval('#thread-messages .mention', (elements) => elements.map((element) => element.textContent))
-    assertEquals(chips, ['@Muscle weakness', '@Muscle weakness'])
+    assertEquals(chips, ['Muscle weakness', 'Muscle weakness'])
 
     const { body_text } = await db.selectFrom('messages')
       .where('thread_id', '=', thread_id)
@@ -143,9 +146,9 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
       .executeTakeFirstOrThrow()
     assertEquals(body_text, 'Please look at @Muscle weakness and @Muscle weakness')
 
-    // Mentions in your own message are tinted to suit its bubble
+    // Mentions in your own message are solid white, to stand out on its indigo bubble
     const own_chip_classes = await page.$eval('#thread-messages .mention', (element) => element.className)
-    assert(own_chip_classes.includes('text-white'), own_chip_classes)
+    assert(own_chip_classes.includes('bg-white'), own_chip_classes)
     // The patient's drawer shows who the thread is about, so the thread has no rows of its own for them
     assertEquals(await page.$('#thread-subject'), null)
 
@@ -191,10 +194,10 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
 
     const bubbles = () => page.$$eval('#thread-messages .rounded-2xl', (elements) => elements.map((element) => element.textContent?.trim()))
     const expected = [
-      'Please look at @Muscle weakness and @Muscle weakness',
+      'Please look at Muscle weakness and Muscle weakness',
       'First reply',
       'Second reply,\non two lines',
-      'See @Muscle weakness and @Muscle weakness',
+      'See Muscle weakness and Muscle weakness',
     ]
     assertEquals(await bubbles(), expected)
     assertEquals(await page.$$eval('#thread-messages .mention', (elements) => elements.length), 4)
@@ -203,6 +206,36 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
     // They were saved, so they're there after a reload too
     await page.reload({ waitUntil: 'networkidle2' })
     assertEquals(await bubbles(), expected)
+
+    // A finding later marked entered in error stays in the messages that link it, struck through
+    const [finding] = muscle_weakness.findings
+    assert(finding)
+    await markEnteredInError(db, {
+      patient_id,
+      patient_encounter_id,
+      employment_id: employee.employee_id,
+      procedure_id: muscle_weakness.procedure_id,
+      altered_record_ids: [finding.id],
+    })
+    await page.reload({ waitUntil: 'networkidle2' })
+    const chip_states = await page.$$eval('#thread-messages .mention', (elements) => elements.map((element) => element.getAttribute('data-state')))
+    assertEquals(chip_states, ['entered_in_error', 'entered_in_error', 'entered_in_error', 'entered_in_error'])
+    assertEquals(await page.$eval('#thread-messages .mention', (element) => element.textContent), 'Muscle weaknessEntered in error')
+    if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/thread-entered-in-error.png` })
+
+    // The recipient sees the same chips, tinted to suit the white bubbles of messages sent to them
+    await page.setCookie(
+      { name: 'session_id', value: recipient.session_id, domain: hostname },
+      { name: 'health_worker_id', value: recipient.health_worker.id, domain: hostname },
+    )
+    await page.reload({ waitUntil: 'networkidle2' })
+    const recipient_chip_classes = await page.$eval('#thread-messages .mention', (element) => element.className)
+    assert(recipient_chip_classes.includes('bg-gray-100'), recipient_chip_classes)
+    if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/thread-recipient.png` })
+    await page.setCookie(
+      { name: 'session_id', value: sender.session_id, domain: hostname },
+      { name: 'health_worker_id', value: sender.health_worker.id, domain: hostname },
+    )
 
     // On a phone the app's icon bar stays at the bottom, below the reply box
     await page.setViewport({ width: 390, height: 844 })

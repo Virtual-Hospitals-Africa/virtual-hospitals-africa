@@ -3,11 +3,22 @@ import { useSignal } from '@preact/signals'
 import { Editor, Extension } from '@tiptap/core'
 import { Selection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
+import type { DOMOutputSpec } from '@tiptap/pm/model'
 import { MENTION_DRAG_TYPE, MessageBody, MessageMentionAttrs } from '../../../shared/message_body.ts'
 import { MESSAGE_BODY_STARTER_KIT, MessageMention } from '../../../shared/message_body_extensions.ts'
 import { ListBulletIcon } from '../../../components/library/icons/heroicons/outline.tsx'
 import { ArrowUpIcon } from '../../../components/library/icons/heroicons/mini.tsx'
 import cls from '../../../util/cls.ts'
+import { FINDING_ICON_PATHS, MENTION_ICON_CLASS, mentionChipClassName } from '../../../components/messaging/mention_chip_style.ts'
+
+const SVG = 'http://www.w3.org/2000/svg'
+
+// The finding icon, as the thread's chips have it
+const FINDING_ICON: DOMOutputSpec = [
+  `${SVG} svg`,
+  { viewBox: '0 0 20 20', fill: 'currentColor', 'aria-hidden': 'true', class: MENTION_ICON_CLASS },
+  ...FINDING_ICON_PATHS.map((d): DOMOutputSpec => [`${SVG} path`, { d, 'fill-rule': 'evenodd', 'clip-rule': 'evenodd' }]),
+]
 
 type Suggestion = {
   items: MessageMentionAttrs[]
@@ -124,7 +135,14 @@ function useMessageEditor({ initial_body, mention_options, class_name, onEnter }
       extensions: [
         MESSAGE_BODY_STARTER_KIT,
         MessageMention.configure({
-          HTMLAttributes: { class: 'mention rounded-md bg-indigo-50 px-1 py-0.5 text-indigo-800 ring-1 ring-inset ring-indigo-200' },
+          HTMLAttributes: { class: mentionChipClassName('on_light') },
+          // A chip like those in the thread. Its text, as in a message's preview, is still @ and the label.
+          renderHTML: ({ options, node }) => [
+            'span',
+            options.HTMLAttributes,
+            FINDING_ICON,
+            ['span', { class: 'truncate' }, String(node.attrs.label ?? node.attrs.id)],
+          ],
           suggestion: {
             items: ({ query }) => mention_options.filter(matches(query)).slice(0, MAX_SUGGESTIONS),
             render: () => ({

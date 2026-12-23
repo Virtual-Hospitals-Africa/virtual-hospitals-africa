@@ -57,7 +57,10 @@ export default HealthWorkerHomePage(
       thread_id,
     )
 
-    const linked_records = await linkedRecords(ctx.state.trx, thread.messages.map(({ body }) => body))
+    const linked_records = await linkedRecords(ctx.state.trx, {
+      contents_of_messages: thread.messages.map(({ body }) => body),
+      employment_id: thread.my_employment_id,
+    })
     const others = thread.participants.filter((participant) => !participant.is_me)
     const title = `Conversation with ${others.map((participant) => participant.display).join(', ')}`
 

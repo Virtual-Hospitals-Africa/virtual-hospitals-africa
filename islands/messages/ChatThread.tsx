@@ -133,7 +133,7 @@ export function ChatThread(
 ) {
   // A reply sent from this page links records from the mention options, before the server has looked them up
   const shown_records: Record<string, LinkedRecord> = {
-    ...Object.fromEntries(mention_options.map(({ id, label }) => [id, { label, invalid_reason: null }])),
+    ...Object.fromEntries(mention_options.map(({ id, label }): [string, LinkedRecord] => [id, { visible: true, label, invalid_reason: null }])),
     ...linked_records,
   }
 

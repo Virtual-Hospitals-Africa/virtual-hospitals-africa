@@ -17,12 +17,16 @@ export type MessageContentBlock =
 
 export type MessageContents = MessageContentBlock[]
 
-// A linked record as a reader sees it, looked up when the message is shown
-export type LinkedRecord = {
-  label: string
-  // As RecordInvalidReason in db/models/patient_records_base.ts, which shared code can't import
-  invalid_reason: 'ENTERED_IN_ERROR' | 'ALTERED' | null
-}
+// A linked record as a reader sees it, looked up when the message is shown.
+// One the reader has no access to carries nothing of the record, not even its label.
+export type LinkedRecord =
+  | {
+    visible: true
+    label: string
+    // As RecordInvalidReason in db/models/patient_records_base.ts, which shared code can't import
+    invalid_reason: 'ENTERED_IN_ERROR' | 'ALTERED' | null
+  }
+  | { visible: false }
 
 const text = (value: string, marks: { bold?: boolean; italics?: boolean } = {}): MessageContentBlock =>
   marks.bold || marks.italics ? { type: 'text', bold: !!marks.bold, italics: !!marks.italics, text: value } : value

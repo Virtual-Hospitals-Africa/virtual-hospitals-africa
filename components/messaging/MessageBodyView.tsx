@@ -1,23 +1,58 @@
 import { LinkedRecord, MessageContentBlock, MessageContents } from '../../shared/message_contents.ts'
 import cls from '../../util/cls.ts'
+import { FINDING_ICON_PATHS, LOCK_ICON_PATHS, MENTION_ICON_CLASS, mentionChipClassName, MentionTone } from './mention_chip_style.ts'
 
-// A mention takes its colours from the bubble it's in, standing out from the text without clashing with it
-export type MentionTone = 'on_light' | 'on_dark'
+export type { MentionTone }
 
-const MENTION_TONE_CLASSES: Record<MentionTone, string> = {
-  on_light: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
-  on_dark: 'bg-white/20 text-white ring-white/30',
+function ChipIcon({ paths }: { paths: string[] }) {
+  return (
+    <svg viewBox='0 0 20 20' fill='currentColor' aria-hidden='true' className={MENTION_ICON_CLASS}>
+      {paths.map((d) => <path key={d} fill-rule='evenodd' clip-rule='evenodd' d={d} />)}
+    </svg>
+  )
 }
 
-export function MentionChip({ label, tone }: { label: string; tone: MentionTone }) {
+const TAG_TONES: Record<MentionTone, string> = {
+  on_light: 'bg-white/80 text-gray-600',
+  on_dark: 'bg-white/25 text-white',
+}
+
+// Says what became of a record since the message was sent
+function ChipTag({ children, tone, className }: { children: string; tone: MentionTone; className?: string }) {
+  return <span className={cls('rounded-full px-1.5 text-[0.8em] font-medium', className ?? TAG_TONES[tone])}>{children}</span>
+}
+
+/*
+  A record linked in a message, as it stands for the reader now:
+  - still valid: its label
+  - entered in error: struck through, so nobody acts on it, but kept so the message still reads
+  - altered: its label, marked as since updated
+  - not visible to the reader, or gone: no label at all
+*/
+export function MentionChip({ record, tone }: { record: LinkedRecord | undefined; tone: MentionTone }) {
+  if (!record?.visible) {
+    return (
+      <span className={cls(mentionChipClassName(tone, true), 'font-medium italic')} data-state='restricted'>
+        <ChipIcon paths={LOCK_ICON_PATHS} />
+        {record ? 'Restricted record' : 'Record unavailable'}
+      </span>
+    )
+  }
+  const { label, invalid_reason } = record
+  if (invalid_reason === 'ENTERED_IN_ERROR') {
+    return (
+      <span className={mentionChipClassName(tone, true)} data-state='entered_in_error' title='This record was entered in error'>
+        <ChipIcon paths={FINDING_ICON_PATHS} />
+        <span className='truncate line-through'>{label}</span>
+        <ChipTag tone={tone}>Entered in error</ChipTag>
+      </span>
+    )
+  }
   return (
-    <span
-      className={cls(
-        'mention inline-flex items-center rounded-md px-1.5 py-px font-medium ring-1 ring-inset align-baseline',
-        MENTION_TONE_CLASSES[tone],
-      )}
-    >
-      @{label}
+    <span className={mentionChipClassName(tone)} data-state={invalid_reason === 'ALTERED' ? 'altered' : 'valid'}>
+      <ChipIcon paths={FINDING_ICON_PATHS} />
+      <span className='truncate'>{label}</span>
+      {invalid_reason === 'ALTERED' && <ChipTag tone={tone} className='bg-amber-100 text-amber-800'>Updated</ChipTag>}
     </span>
   )
 }
@@ -43,8 +78,7 @@ function Block({ block, linked_records, tone }: ViewProps & { block: MessageCont
     case 'link':
       return isWebLink(block.href) ? <a href={block.href} target='_blank' rel='noopener noreferrer' className='underline'>{block.text}</a> : <>{block.text}</>
     case 'patient_record_link':
-      // TODO: show records entered in error, altered, or not visible to the reader
-      return <MentionChip label={linked_records[block.id]?.label ?? 'Record unavailable'} tone={tone} />
+      return <MentionChip record={linked_records[block.id]} tone={tone} />
     case 'list': {
       const List = block.ordered ? 'ol' : 'ul'
       return (
