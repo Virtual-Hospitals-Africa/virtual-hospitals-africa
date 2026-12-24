@@ -8,6 +8,7 @@ import { Button } from '../../../components/library/Button.tsx'
 import { MessagePriority } from '../../../db.d.ts'
 import { Priority } from '../../../shared/priorities.ts'
 import { RenderedPatient } from '../../../types.ts'
+import { SEARCH_DEBOUNCE_MILLISECONDS } from '../../../shared/message_targets.ts'
 import cls from '../../../util/cls.ts'
 
 export const SAVE_DRAFT_BUTTON_ID = 'message-draft-save'
@@ -95,6 +96,7 @@ export function DraftSubject({ patient, patient_priority, initial_priority }: {
                 <div class='flex-1'>
                   <PersonSearch
                     search_route='/app/patients'
+                    debounce_milliseconds={SEARCH_DEBOUNCE_MILLISECONDS}
                     placeholder='Search patients'
                     onSelect={(selected) => {
                       if (!selected?.id || selected.id === patient?.id) return

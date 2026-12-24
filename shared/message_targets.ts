@@ -37,3 +37,6 @@ export const BY_TARGET_UUID = new Set<string>([
   'organization',
   'employee',
 ])
+
+// The compose page's searches answer in a few milliseconds, so they wait only for a pause in typing
+export const SEARCH_DEBOUNCE_MILLISECONDS = 250

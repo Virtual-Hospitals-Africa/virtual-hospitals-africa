@@ -1,5 +1,5 @@
 import { useSignal } from '@preact/signals'
-import { MessageTargetCategory } from '../../../shared/message_targets.ts'
+import { MessageTargetCategory, SEARCH_DEBOUNCE_MILLISECONDS } from '../../../shared/message_targets.ts'
 import AsyncSearch from '../../AsyncSearch.tsx'
 import { RenderedMessageTarget } from '../../../types.ts'
 
@@ -36,6 +36,7 @@ export function TargetsRow({
           name={`targets.${message_target_category}`}
           placeholder={placeholders[message_target_category]}
           search_route={`/app/messaging/targets?message_target_category=${message_target_category}`}
+          debounce_milliseconds={SEARCH_DEBOUNCE_MILLISECONDS}
           className='outline-none p-0'
         />
       </div>

@@ -43,6 +43,7 @@ export default function AsyncSearch<
   search_route,
   value,
   skip_blank_search,
+  debounce_milliseconds,
   onQuery,
   onSearchResults,
   onQueryBlanked,
@@ -54,6 +55,7 @@ export default function AsyncSearch<
   const { results, loading, loadMore, setQuery } = useAsyncSearch({
     search_route,
     skip_blank_search,
+    debounce_milliseconds,
     value,
     onSearchResults,
     onQueryBlanked,
