@@ -74,6 +74,7 @@ export const messages = base({
     if (message.sender_participant_id) {
       await trx.insertInto('message_reads')
         .values({ message_id: message.id, participant_id: message.sender_participant_id })
+        .onConflict((oc) => oc.columns(['message_id', 'participant_id']).doNothing())
         .execute()
     }
 

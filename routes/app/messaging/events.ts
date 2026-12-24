@@ -1,6 +1,6 @@
 import { LoggedInHealthWorkerContext, MessagingEvent } from '../../../types.ts'
 import { message_threads } from '../../../db/models/message_threads.ts'
-import { message_pub_sub, type MessageSubscriber, type SentMessage } from '../../../db/models/message_pub_sub.ts'
+import { message_pub_sub, type MessageSubscriber, type MessagingNotice } from '../../../db/models/message_pub_sub.ts'
 import { linkedRecords } from '../../../backend/message_contents.ts'
 import { assertOr400 } from '../../../util/assertOr.ts'
 import { isUUID } from '../../../util/uuid.ts'
@@ -8,9 +8,12 @@ import { isUUID } from '../../../util/uuid.ts'
 // Proxies close a connection that stays quiet too long
 const KEEP_ALIVE_MS = 25 * 1000
 
+type SentMessage = { id: string; thread_id: string }
+
 /**
  * Server-sent events for one page: each message sent in the viewer's threads, for the inbox and the Messaging
- * link's bubble, and in full for the thread the page shows (?open_thread_id=), which the viewer reads as it arrives.
+ * link's bubble, and in full for the thread the page shows (?open_thread_id=), which the viewer reads as it arrives;
+ * the unread count whenever what the viewer has read changes; and threads whose patient's priority may have changed.
  * The page passes the newest message it knew of when rendered as ?after=, and EventSource sends Last-Event-ID
  * when it reconnects, so messages sent while it wasn't listening arrive too.
  */
@@ -78,29 +81,58 @@ export const handler = {
         const send = (event: MessagingEvent, id?: string) =>
           !closed && controller.enqueue(encoder.encode(`${id ? `id: ${id}\n` : ''}data: ${JSON.stringify(event)}\n\n`))
 
-        // Sends what was sent since the newest message the page has, one look at a time so none is sent twice
-        let sending = Promise.resolve()
-        const sendNew = (notified?: SentMessage) =>
-          sending = sending.then(async () => {
-            if (closed) return
-            const sent = after ? await message_threads.messagesSince(trx, { employee_ids, after_message_id: after }) : notified ? [notified] : []
-            if (!sent.length) return
-            after = sent.at(-1)!.id
-            for (const { id, event } of await eventsFor(sent)) send(event, id)
-          }).catch((error) => {
+        // One task at a time, in the order heard, so nothing is sent twice or out of order
+        let queue = Promise.resolve()
+        const enqueue = (task: () => Promise<void>) =>
+          queue = queue.then(() => closed ? undefined : task()).catch((error) => {
             console.error('messaging events failed', { error })
             close()
           })
 
-        subscriber = { onMessage: sendNew, onLost: close }
+        // What was sent since the newest message the page has
+        async function sendNewMessages(notified?: SentMessage) {
+          const sent = after ? await message_threads.messagesSince(trx, { employee_ids, after_message_id: after }) : notified ? [notified] : []
+          if (!sent.length) return
+          after = sent.at(-1)!.id
+          for (const { id, event } of await eventsFor(sent)) send(event, id)
+        }
+
+        async function sendUnreadCount() {
+          send({ type: 'unread', unread_count: await message_threads.countUnread(trx, { employee_ids }) })
+        }
+
+        // The thread as read or unread now, and the count with it
+        async function sendReadsChanged(thread_id: string) {
+          const [thread] = await message_threads.getForHealthWorker(trx, health_worker, { archived: 'any', thread_ids: [thread_id] })
+          if (thread) send({ type: 'thread_changed', thread })
+          await sendUnreadCount()
+        }
+
+        // Threads about the patient, with their priority as it stands now
+        async function sendPatientThreads(patient_id: string) {
+          const threads = await message_threads.getForHealthWorker(trx, health_worker, { archived: 'any', patient_id })
+          for (const thread of threads) send({ type: 'thread_changed', thread })
+        }
+
+        function onNotice(notice: MessagingNotice) {
+          switch (notice.type) {
+            case 'message_inserted':
+              return enqueue(() => sendNewMessages(notice))
+            case 'message_reads_changed':
+              return enqueue(() => sendReadsChanged(notice.thread_id))
+            case 'patient_threads_changed':
+              return enqueue(() => sendPatientThreads(notice.patient_id))
+          }
+        }
+
+        subscriber = { onNotice, onLost: close }
         pub_sub.subscribe(employee_ids, subscriber)
         keep_alive = setInterval(() => !closed && controller.enqueue(encoder.encode(': keep-alive\n\n')), KEEP_ALIVE_MS)
         ctx.req.signal.addEventListener('abort', close)
 
         // The count as it stands now, as the page may have been rendered a while ago, then whatever was sent since
-        sending = message_threads.countUnread(trx, { employee_ids })
-          .then((unread_count) => void send({ type: 'unread', unread_count }))
-        sendNew()
+        enqueue(sendUnreadCount)
+        enqueue(sendNewMessages)
       },
       cancel() {
         if (subscriber) pub_sub.unsubscribe(employee_ids, subscriber)

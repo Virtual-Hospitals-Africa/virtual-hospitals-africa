@@ -2,21 +2,17 @@ import { describeParallel, itParallel } from 'test/_helpers/testParallel.ts'
 import { afterAll, before } from 'std/testing/bdd.ts'
 import { assert } from 'std/assert/assert.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
+import { triageOn } from '../_helpers/triage.ts'
 import db from '../../db/db.ts'
 import { addTestEmployee, addTestEmployeeWithSession } from '../_helpers/employees.ts'
 import { createTestOrganization } from '../_helpers/organizations.ts'
 import waitUntilTestServerUp from '../_helpers/waitUntilTestServerUp.ts'
 import generateUUID, { isUUID } from '../../util/uuid.ts'
 import compact from '../../util/compact.ts'
-import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
+import { addEmployeeToEncounterForTest, insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
 import { message_threads } from '../../db/models/message_threads.ts'
-import { patient_findings } from '../../db/models/patient_findings.ts'
-import { patient_triage } from '../../db/models/patient_triage.ts'
 import { patient_encounters } from '../../db/models/patient_encounters.ts'
 import { markFindingEnteredInError } from '../../db/models/patient_records_base.ts'
-import { SATS_2023_RULE_NAME } from '../../shared/sats.ts'
-import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
-import { TriageLevel } from '../../shared/priorities.ts'
 import assertLength from '../../util/assertLength.ts'
 import { messageBodyFromText } from '../../shared/message_body.ts'
 import { messageContentsFromText } from '../../shared/message_contents.ts'
@@ -210,34 +206,8 @@ describeParallel('/app/messaging', () => {
       const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
       const { patient_id, patient_encounter_id, employee } = encounter
 
-      // A triage level stands while the finding it evaluates is still valid
-      async function triageOn(triage_level: TriageLevel, finding: string) {
-        const inserted = await patient_findings.insertMany(db, {
-          patient_id,
-          patient_encounter_id,
-          patient_encounter_employee_id: employee.patient_encounter_employee_id,
-          employment_id: employee.employee_id,
-          patient_age_determination: 'adult',
-          procedure: {
-            create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.warning_signs.snomed_concept_id,
-          },
-          findings: [finding],
-        })
-        const [record, ...others] = inserted.findings
-        assert(record)
-        assertLength(others, 0)
-        await patient_triage.insertLevel(db, {
-          patient_id,
-          patient_encounter_id,
-          by_system: true,
-          rule_id: SATS_2023_RULE_NAME,
-          triage_level,
-          evaluates_record_ids: [record.id],
-        })
-        return { record_id: record.id, procedure_id: inserted.procedure_id }
-      }
-      const emergency = await triageOn('Emergency', '(clinical_finding (snomed_concept "Muscle weakness" "finding"))')
-      await triageOn('Urgent', '(clinical_finding (snomed_concept "Bite - wound" "disorder"))')
+      const emergency = await triageOn(db, encounter, 'Emergency', '(clinical_finding (snomed_concept "Muscle weakness" "finding"))')
+      await triageOn(db, encounter, 'Urgent', '(clinical_finding (snomed_concept "Bite - wound" "disorder"))')
 
       const { thread_id } = await message_threads.create(db, {
         sender: { table_name: 'employment', row_id: sender.health_worker.employee_id },
@@ -290,7 +260,9 @@ describeParallel('/app/messaging', () => {
         organization_id,
       })
       const recipient = await addTestEmployee(db, { role: 'doctor', organization_id })
-      const { patient_id } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+      const { patient_id, patient_encounter_id } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+      // Only someone with access to the patient may start a thread about them
+      await addEmployeeToEncounterForTest(db, { patient_encounter_id, employment_id: sender.health_worker.employee_id })
       const { name: patient_name } = await db.selectFrom('patients')
         .where('id', '=', patient_id)
         .select('name')
@@ -330,6 +302,63 @@ describeParallel('/app/messaging', () => {
       assert($thread('#patient-drawer').text().includes(patient_name), 'expected the patient drawer on the thread')
     },
   )
+
+  itParallel('refuses to start a thread about a patient the sender has no access to', async () => {
+    const { id: organization_id } = await createTestOrganization(db)
+    const sender = await addTestEmployeeWithSession(db, { role: 'nurse', specialty: 'Primary care', organization_id })
+    const recipient = await addTestEmployee(db, { role: 'doctor', organization_id })
+    const { patient_id } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+
+    const body = new FormData()
+    body.set('body', JSON.stringify(messageBodyFromText('Can you see this patient?')))
+    body.set('patient_id', patient_id)
+    body.set('action', 'send_message')
+    body.set('targets.health_workers', JSON.stringify([{ target_type: 'employee', id: recipient.employee_id }]))
+    const response = await sender.fetch(`/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}`, { method: 'POST', body })
+    assertEquals(response.status, 403)
+    await response.body?.cancel()
+
+    const threads = await db.selectFrom('message_threads').where('patient_id', '=', patient_id).select('id').execute()
+    assertEquals(threads, [])
+  })
+
+  itParallel("refuses a reply that links another patient's finding, or from someone not in the thread", async () => {
+    const { id: organization_id } = await createTestOrganization(db)
+    const sender = await addTestEmployeeWithSession(db, { role: 'nurse', specialty: 'Primary care', organization_id })
+    const outsider = await addTestEmployeeWithSession(db, { role: 'doctor', organization_id })
+    const recipient = await addTestEmployee(db, { role: 'doctor', organization_id })
+    const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+    const other_patient = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+    const { record_id: other_patients_finding } = await triageOn(db, other_patient, 'Urgent', '(clinical_finding (snomed_concept "Bite - wound" "disorder"))')
+    const { thread_id } = await message_threads.create(db, {
+      sender: { table_name: 'employment', row_id: sender.health_worker.employee_id },
+      recipients: [{ table_name: 'employment', row_id: recipient.employee_id }],
+      subject: { patient_id: encounter.patient_id },
+      initial_message: { contents: messageContentsFromText('Thoughts on this patient?'), body_text: 'Thoughts on this patient?' },
+    })
+
+    async function reply(as: typeof sender, body: unknown) {
+      const form = new FormData()
+      form.set('body', JSON.stringify(body))
+      const response = await as.fetch(`/app/messaging/threads/${thread_id}`, { method: 'POST', body: form })
+      await response.body?.cancel()
+      return response.status
+    }
+    const linking = (id: string) => ({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'See ' }, { type: 'mention', attrs: { id, label: 'Bite', kind: 'finding' } }] }],
+    })
+
+    assertEquals(await reply(sender, linking(other_patients_finding)), 400)
+    assertEquals(await reply(outsider, messageBodyFromText('Let me in')), 404)
+    const outsider_view = await outsider.fetch(`/app/messaging/threads/${thread_id}`)
+    assertEquals(outsider_view.status, 404)
+    await outsider_view.body?.cancel()
+    assertEquals(await reply(sender, messageBodyFromText('Plain words are fine')), 201)
+
+    const sent = await db.selectFrom('messages').where('thread_id', '=', thread_id).select('body_text').orderBy('created_at').execute()
+    assertEquals(sent.map(({ body_text }) => body_text), ['Thoughts on this patient?', 'Plain words are fine'])
+  })
 
   itParallel('the patient search lists every patient again once the search is cleared', async () => {
     const { id: organization_id } = await createTestOrganization(db)

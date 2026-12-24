@@ -2282,6 +2282,8 @@ export type MessagingEvent =
     // When the page is the thread's own: the message, and the records it links to as this reader sees them
     in_open_thread?: { message: RenderedMessage; linked_records: Record<string, LinkedRecord> }
   }
+  // A thread to show afresh where it's listed, without moving it, as when its patient's priority changes
+  | { type: 'thread_changed'; thread: RenderedMessageThreadWithMostRecentMessage }
 
 export type RenderedMessageThreadWithAllMessages = RenderedMessageThreadBase & {
   // The viewer's employment taking part in the thread, which decides the organization they see the patient from

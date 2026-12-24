@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { LoggedInHealthWorkerContext } from '../../../../types.ts'
 import { messages } from '../../../../db/models/messages.ts'
 import { message_threads } from '../../../../db/models/message_threads.ts'
-import { message_thread_participants } from '../../../../db/models/message_thread_participants.ts'
 import { HealthWorkerHomePage } from '../../_middleware.tsx'
 import { getRequiredUUIDParam } from '../../../../util/getParam.ts'
 import { ChatThread } from '../../../../islands/messages/ChatThread.tsx'
@@ -12,7 +11,8 @@ import { drawerMentionOptions, patientDrawerProps } from '../../../../backend/pa
 import { PatientDrawerV4 } from '../../../../islands/Drawer.tsx'
 import { exists } from '../../../../util/exists.ts'
 import { parseMessageBody } from '../../../../backend/message_body.ts'
-import { linkedRecords } from '../../../../backend/message_contents.ts'
+import { assertSenderMayWrite, linkedRecords } from '../../../../backend/message_contents.ts'
+import { assertOr404 } from '../../../../util/assertOr.ts'
 
 // The reply's document, which the form parser has already read from JSON
 const MessageSchema = z.object({
@@ -30,16 +30,19 @@ export const handler = postHandler(
 
     assert(employee_ids.length, 'Must complete onboarding first')
 
+    // Only someone in the thread may write in it
+    const thread = await message_threads.findOneOptional(ctx.state.trx, { thread_id, employee_ids })
+    assertOr404(thread, `No thread ${thread_id}`)
+    const sender = exists(thread.participants.find(({ table_name, row_id }) => table_name === 'employment' && employee_ids.includes(row_id)))
+
     const { contents, body_text } = form_values.body
+    await assertSenderMayWrite(ctx.state.trx, { contents, patient_id: thread.patient_id, employment_id: sender.row_id })
     await messages.send(ctx.state.trx, {
       id: form_values.id,
       thread_id,
       contents,
       body_text,
-      sender_participant_id: message_thread_participants.distinctIds(
-        ctx.state.trx,
-        { thread_id, employee_ids },
-      ),
+      sender_participant_id: sender.participant_id,
     })
 
     return new Response('Message Created', {

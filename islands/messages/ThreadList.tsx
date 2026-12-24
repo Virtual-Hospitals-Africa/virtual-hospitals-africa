@@ -171,14 +171,21 @@ export default function ThreadList(
   const selected_ids = useSignal<Set<string>>(new Set())
   const all_selected = !!threads.value.length && threads.value.every(({ id }) => selected_ids.value.has(id))
 
-  // A message in a thread brings it to the top of the inbox, and out of the archived threads
+  // A message in a thread brings it to the top of the inbox, and out of the archived threads.
+  // A thread changed otherwise, as by its patient's priority, is shown afresh where it is.
   useEffect(() =>
     onMessagingEvent((event) => {
-      if (event.type !== 'message') return
-      const others = threads.value.filter(({ id }) => id !== event.thread.id)
-      threads.value = view === 'inbox'
-        ? [event.thread, ...others].sort((a, b) => new Date(b.most_recent_message.created_at).getTime() - new Date(a.most_recent_message.created_at).getTime())
-        : others
+      if (event.type === 'message') {
+        const others = threads.value.filter(({ id }) => id !== event.thread.id)
+        threads.value = view === 'inbox'
+          ? [event.thread, ...others].sort((a, b) =>
+            new Date(b.most_recent_message.created_at).getTime() - new Date(a.most_recent_message.created_at).getTime()
+          )
+          : others
+      }
+      if (event.type === 'thread_changed') {
+        threads.value = threads.value.map((thread) => thread.id === event.thread.id ? event.thread : thread)
+      }
     }), [])
 
   async function act(action: InboxAction) {

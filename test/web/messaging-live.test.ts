@@ -10,9 +10,16 @@ import { createTestOrganization } from '../_helpers/organizations.ts'
 import { message_threads } from '../../db/models/message_threads.ts'
 import { messages } from '../../db/models/messages.ts'
 import { messageContentsFromText } from '../../shared/message_contents.ts'
+import { markFindingEnteredInError } from '../../db/models/patient_records_base.ts'
 import { messageBodyFromText } from '../../shared/message_body.ts'
 import generateUUID from '../../util/uuid.ts'
-import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
+import { addEmployeeToEncounterForTest, insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
+import { triageOn } from '../_helpers/triage.ts'
+import { patient_encounters } from '../../db/models/patient_encounters.ts'
+
+// How long something may take to arrive live. Checked on a timer rather than on animation frames,
+// which a page in a background tab, as when another tab is opened, doesn't get.
+const LIVE = { timeout: 5000, polling: 100 }
 
 const BUBBLE = '#sidebar-list-item-messaging .messaging-unread-count'
 
@@ -52,7 +59,7 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
       { name: 'session_id', value: me.session_id, domain: hostname },
       { name: 'health_worker_id', value: me.health_worker.id, domain: hostname },
     )
-    return { me, colleague, startThread }
+    return { me, colleague, startThread, organization_id }
   }
 
   // Waits until the page's one stream is open, so what's sent next can only arrive live
@@ -67,7 +74,7 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
   const waitForBubble = (text: string | null) =>
     page.waitForFunction(
       (selector, text) => (document.querySelector(selector)?.textContent ?? null) === text,
-      { timeout: 5000 },
+      LIVE,
       BUBBLE,
       text,
     )
@@ -82,7 +89,7 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
         JSON.stringify([...document.querySelectorAll('a.thread-row')].map((row) =>
           `${row.querySelector('.thread-preview')?.textContent?.trim()}${row.classList.contains('unread') ? ' (unread)' : ''}`
         )) === expected,
-      { timeout: 5000 },
+      LIVE,
       JSON.stringify(expected),
     ).catch(async () =>
       assertEquals(await rows(), expected)
@@ -150,7 +157,7 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
       contents: messageContentsFromText('Ordered more'),
       body_text: 'Ordered more',
     })
-    await page.waitForFunction(() => document.querySelector('#thread-messages')?.textContent?.includes('Ordered more'), { timeout: 5000 })
+    await page.waitForFunction(() => document.querySelector('#thread-messages')?.textContent?.includes('Ordered more'), LIVE)
     assertEquals(await shownMessages(), ['We are low on gloves', 'Ordered more'])
 
     // Read as it arrived, so the bubble doesn't count the thread you're looking at
@@ -174,7 +181,7 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
       page.waitForResponse((response) => response.url().endsWith(`/app/messaging/threads/${thread_id}`) && response.status() === 201),
       page.keyboard.press('Enter'),
     ])
-    await page.waitForFunction(() => !document.querySelector('#thread-messages')?.textContent?.includes('Sending'), { timeout: 5000 })
+    await page.waitForFunction(() => !document.querySelector('#thread-messages')?.textContent?.includes('Sending'), LIVE)
     await new Promise((resolve) => setTimeout(resolve, 500))
     assertEquals(await shownMessages(), ['We are low on gloves', 'Ordered more', 'Thank you'])
 
@@ -188,7 +195,9 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
   it('shows replies live in a thread just started from a draft', async () => {
     const { me, colleague } = await setUp()
     const { organization_id } = await db.selectFrom('employment').where('id', '=', colleague.employee_id).select('organization_id').executeTakeFirstOrThrow()
-    const { patient_id } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+    const { patient_id, patient_encounter_id } = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+    // Only someone with access to the patient may start a thread about them
+    await addEmployeeToEncounterForTest(db, { patient_encounter_id, employment_id: me.health_worker.employee_id })
     const draft_url = `/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}`
     const draft = new FormData()
     draft.set('body', JSON.stringify(messageBodyFromText('')))
@@ -219,7 +228,84 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
       contents: messageContentsFromText('On my way'),
       body_text: 'On my way',
     })
-    await page.waitForFunction(() => document.querySelector('#thread-messages')?.textContent?.includes('On my way'), { timeout: 5000 })
+    await page.waitForFunction(() => document.querySelector('#thread-messages')?.textContent?.includes('On my way'), LIVE)
+    assertEquals(page_errors, [])
+  })
+  it('lowers the bubble on every open page when a thread is read on another, and raises it when marked unread', async () => {
+    const { me, colleague, startThread } = await setUp()
+    const { thread_id } = await startThread(colleague.employee_id, me.health_worker.employee_id, 'Can you cover Friday?')
+
+    await goAndListen('/app/messaging')
+    assertEquals(await bubble(), '1')
+
+    // Read in another tab
+    const other_tab = await browser.newPage()
+    try {
+      await other_tab.goto(`${route}/app/messaging/threads/${thread_id}`, { waitUntil: 'networkidle2' })
+      await waitForBubble(null)
+      await waitForRows(['Can you cover Friday?'])
+
+      // Marked unread in the other tab's inbox
+      await other_tab.goto(`${route}/app/messaging`, { waitUntil: 'networkidle2' })
+      await other_tab.click(`a.thread-row[href="/app/messaging/threads/${thread_id}"] input[type="checkbox"]`)
+      await Promise.all([
+        other_tab.waitForResponse((response) => response.url().endsWith('/app/messaging/inbox') && response.ok()),
+        other_tab.click('#inbox-mark_unread'),
+      ])
+      await waitForBubble('1')
+      await waitForRows(['Can you cover Friday? (unread)'])
+    } finally {
+      await other_tab.close()
+    }
+    assertEquals(page_errors, [])
+  })
+
+  it("updates a patient thread's priority in the inbox as the patient is triaged, without moving it", async () => {
+    const { me, colleague, startThread, organization_id } = await setUp()
+    const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+    await triageOn(db, encounter, 'Urgent', '(clinical_finding (snomed_concept "Bite - wound" "disorder"))')
+    const { thread_id } = await message_threads.create(db, {
+      sender: { table_name: 'employment', row_id: me.health_worker.employee_id },
+      recipients: [{ table_name: 'employment', row_id: colleague.employee_id }],
+      subject: { patient_id: encounter.patient_id },
+      initial_message: { contents: messageContentsFromText('Thoughts on this patient?'), body_text: 'Thoughts on this patient?' },
+    })
+    // A newer thread above it, which a priority change mustn't reorder
+    await startThread(me.health_worker.employee_id, colleague.employee_id, 'We are low on gloves')
+
+    await goAndListen('/app/messaging')
+    const patient_row = `a.thread-row[href="/app/messaging/threads/${thread_id}"]`
+    const priority = () => page.$eval(patient_row, (row) => row.querySelector('.thread-preview')?.parentElement?.textContent ?? '')
+    const waitForPriority = (text: string | null) =>
+      page.waitForFunction(
+        (selector, text) => {
+          const shown = document.querySelector(selector)?.textContent ?? ''
+          return text ? shown.includes(text) : !['Emergency', 'Very urgent', 'Urgent', 'Non-urgent'].some((p) => shown.includes(p))
+        },
+        LIVE,
+        patient_row,
+        text,
+      )
+    assert((await priority()).includes('Urgent'))
+
+    const emergency = await triageOn(db, encounter, 'Emergency', '(clinical_finding (snomed_concept "Muscle weakness" "finding"))')
+    await waitForPriority('Emergency')
+    assertEquals(await rows(), ['You: We are low on gloves', 'You: Thoughts on this patient?'])
+
+    // Entered in error, the emergency no longer stands
+    await markFindingEnteredInError(db, {
+      patient_id: encounter.patient_id,
+      patient_encounter_id: encounter.patient_encounter_id,
+      employment_id: encounter.employee.employee_id,
+      ...emergency,
+    })
+    await waitForPriority('Urgent')
+    assert(!(await priority()).includes('Emergency'))
+
+    // A closed encounter gives no priority
+    await patient_encounters.close(db, { patient_encounter_id: encounter.patient_encounter_id })
+    await waitForPriority(null)
+    assertEquals(await rows(), ['You: We are low on gloves', 'You: Thoughts on this patient?'])
     assertEquals(page_errors, [])
   })
 })

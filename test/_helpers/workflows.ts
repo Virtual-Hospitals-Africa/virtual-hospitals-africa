@@ -219,3 +219,11 @@ export async function insertReturningSeekingTreatmentWithEmployeeForTest(
     health_worker,
   }
 }
+
+// Puts the employee on the encounter, which gives them access to its patient (see patient_access)
+export async function addEmployeeToEncounterForTest(
+  trx: TrxOrDb,
+  { patient_encounter_id, employment_id }: { patient_encounter_id: string; employment_id: string },
+) {
+  await trx.insertInto('patient_encounter_employees').values({ patient_encounter_id, employment_id }).execute()
+}

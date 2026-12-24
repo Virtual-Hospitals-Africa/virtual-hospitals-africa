@@ -16,6 +16,7 @@ import { MessageTargetCategory } from '../../../../../../shared/message_targets.
 import { drawerMentionOptions, patientDrawerProps } from '../../../../../../backend/patient_drawer.ts'
 import { PatientDrawerV4 } from '../../../../../../islands/Drawer.tsx'
 import { parseMessageBody } from '../../../../../../backend/message_body.ts'
+import { assertSenderMayWrite } from '../../../../../../backend/message_contents.ts'
 import { messageBodyFromText } from '../../../../../../shared/message_body.ts'
 
 // Each targets row submits the targets selected in it, as a list of rendered targets
@@ -102,6 +103,7 @@ export const handler = postHandler(
 
     const { patient_id, priority } = form_values
     assertOr400(patient_id || priority, 'Please choose a patient, or a priority for a message about no patient')
+    await assertSenderMayWrite(ctx.state.trx, { contents: form_values.body.contents, patient_id: patient_id ?? null, employment_id })
 
     const { thread_id } = await message_threads.create(ctx.state.trx, {
       sender: { table_name: 'employment', row_id: employment_id },

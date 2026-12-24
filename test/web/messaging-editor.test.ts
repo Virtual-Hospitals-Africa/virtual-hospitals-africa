@@ -7,7 +7,7 @@ import { route } from '../_route.ts'
 import waitUntilTestServerUp from '../_helpers/waitUntilTestServerUp.ts'
 import { addTestEmployeeWithSession } from '../_helpers/employees.ts'
 import { createTestOrganization } from '../_helpers/organizations.ts'
-import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
+import { addEmployeeToEncounterForTest, insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
 import { patient_findings } from '../../db/models/patient_findings.ts'
 import { markEnteredInError } from '../../db/models/patient_records_base.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
@@ -56,6 +56,8 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
       db,
       organization_id,
     )
+    // Only someone with access to the patient may start a thread about them
+    await addEmployeeToEncounterForTest(db, { patient_encounter_id, employment_id: sender.health_worker.employee_id })
     const muscle_weakness = await patient_findings.insertMany(db, {
       patient_id,
       patient_encounter_id,

@@ -31,7 +31,13 @@ import type { MessageContents } from '../../shared/message_contents.ts'
 
 function baseQuery(
   trx: TrxOrDbOrQueryCreator,
-  opts: { thread_id?: string | string[] | IdSelection; message_id?: string | string[] | IdSelection; employee_ids?: string[] },
+  opts: {
+    thread_id?: string | string[] | IdSelection
+    message_id?: string | string[] | IdSelection
+    employee_ids?: string[]
+    // Threads about this patient
+    patient_id?: string
+  },
 ) {
   return trx
     .selectFrom('message_threads')
@@ -54,6 +60,7 @@ function baseQuery(
         'in',
         isString(opts.thread_id) ? [opts.thread_id!] : opts.thread_id!,
       ))
+    .$if(!!opts.patient_id, (qb) => qb.where('message_threads.patient_id', '=', opts.patient_id!))
     .$if(!!opts.message_id, (qb) =>
       qb.where(
         'message_threads.id',
@@ -250,7 +257,8 @@ export const message_threads = base({
     assert(employee_ids.length, 'Must complete onboarding first')
 
     const { thread, raw_messages, raw_employees } = await promiseProps({
-      thread: message_threads.findOne(trx, {
+      // None when the viewer isn't in the thread, which is a 404
+      thread: message_threads.findOneOptional(trx, {
         employee_ids,
         thread_id: message_thread_id,
       }),
@@ -301,14 +309,14 @@ export const message_threads = base({
   async getForHealthWorker(
     trx: TrxOrDbOrQueryCreator,
     health_worker: RenderedHealthWorker,
-    { archived = false, thread_ids: only_thread_ids }: { archived?: boolean | 'any'; thread_ids?: string[] } = {},
+    { archived = false, thread_ids: only_thread_ids, patient_id }: { archived?: boolean | 'any'; thread_ids?: string[]; patient_id?: string } = {},
   ): Promise<RenderedMessageThreadWithMostRecentMessage[]> {
     const employee_ids = health_worker.organizations.map((e) => e.employment_id)
 
     assert(employee_ids.length, 'Must complete onboarding first')
 
     if (only_thread_ids && !only_thread_ids.length) return []
-    const threads = await message_threads.findAll(trx, { employee_ids, thread_id: only_thread_ids })
+    const threads = await message_threads.findAll(trx, { employee_ids, thread_id: only_thread_ids, patient_id })
     const thread_ids = threads.map((t) => t.id)
     const patient_ids = [...new Set(threads.flatMap(({ patient_id }) => patient_id ? [patient_id] : []))]
 
@@ -404,6 +412,8 @@ export const message_threads = base({
           )
           .select(['messages.id as message_id', 'me.id as participant_id']),
       )
+      // Another of the viewer's pages may be marking the same messages read at this moment
+      .onConflict((oc) => oc.columns(['message_id', 'participant_id']).doNothing())
       .execute()
   },
   // The latest message in each thread, as not yet read by the viewer, so the thread shows as unread

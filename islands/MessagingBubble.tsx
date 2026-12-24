@@ -14,7 +14,9 @@ export function MessagingBubble({ count, after, className }: {
 
   useEffect(() => {
     connectMessagingEvents(after)
-    return onMessagingEvent((event) => unread_count.value = event.unread_count)
+    return onMessagingEvent((event) => {
+      if (event.type === 'unread' || event.type === 'message') unread_count.value = event.unread_count
+    })
   }, [])
 
   if (!unread_count.value) return null
