@@ -13,7 +13,7 @@ import { base } from './_base.ts'
 import { patient_records } from './patient_records.ts'
 import { patient_encounter_employees } from './patient_encounter_employees.ts'
 import { asPartOfProcedureFields } from './patient_findings.ts'
-import { scheduleIdsSelection, takenForSelection, takingMedicationFromRecord } from './patient_findings_taking_medication.ts'
+import { scheduleLinksSelection, takenForSelection, takingMedicationFromRecord } from './patient_findings_taking_medication.ts'
 
 export type PatientMedicationsSearch = {
   patient_id?: string
@@ -54,7 +54,7 @@ export const patient_medications = base({
         'patient_medications.medication_id',
         'medications.trade_name as brand_name',
         'patient_records.notes',
-        scheduleIdsSelection(eb).as('schedule_ids'),
+        scheduleLinksSelection(eb).as('schedule_links'),
         takenForSelection(eb).as('taken_for'),
         jsonObjectFrom(
           patient_encounter_employees.baseQuery(trx, {})
@@ -82,7 +82,7 @@ export const patient_medications = base({
       medication_id,
       brand_name,
       notes,
-      schedule_ids,
+      schedule_links,
       taken_for,
       predefined_attributes,
       dose_form_attributes,
@@ -92,7 +92,7 @@ export const patient_medications = base({
       finding_id && patient_encounter_employee_id && provider && as_part_of_procedure,
       'A medication that is not a finding, as a prescription will be, is not read yet',
     )
-    const taking_medication = takingMedicationFromRecord({ ...record, notes }, { medication_id, schedule_ids, taken_for })
+    const taking_medication = takingMedicationFromRecord({ ...record, notes }, { medication_id, schedule_links, taken_for })
     // A dose form is in one relationship group, and a concept has at most one manufactured dose form
     assert(dose_form_attributes.length <= 1, 'A dose form has one relationship group')
     const in_full = medicationInFull(taking_medication.medication, {

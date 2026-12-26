@@ -50,6 +50,33 @@ export function scheduleFromRow({ dosage, frequency, frequency_every, duration, 
   }
 }
 
+// A schedule and the one it temporally follows: the one taken before it
+export type ScheduleLink = { id: string; follows_id: string | null }
+
+/*
+  The schedules with each after the one it follows: a schedule that follows none (or one that is
+  not among them) comes first, then whatever follows it, and so on down the chain. Those that
+  follow the same schedule, or none, keep the order they were given in, as do any left over
+  because they only follow each other.
+*/
+export function schedulesInOrder<Link extends ScheduleLink>(links: Link[]): Link[] {
+  const ids = new Set(links.map((link) => link.id))
+  const followsOneOfThese = (link: Link) => link.follows_id !== null && ids.has(link.follows_id)
+  const in_order: Link[] = []
+  const placed = new Set<string>()
+
+  function place(link: Link) {
+    if (placed.has(link.id)) return
+    placed.add(link.id)
+    in_order.push(link)
+    links.filter((other) => other.follows_id === link.id).forEach(place)
+  }
+
+  links.filter((link) => !followsOneOfThese(link)).forEach(place)
+  links.forEach(place)
+  return in_order
+}
+
 /*
   "Product containing only amoxicillin and clavulanic acid" -> "amoxicillin + clavulanic acid"
   "Product containing only amoxicillin in oral dose form" -> "amoxicillin"

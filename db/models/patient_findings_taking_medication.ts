@@ -4,7 +4,7 @@ import type { TrxOrDbOrQueryCreator } from '../../types.ts'
 import type { DB, SnomedCategory } from '../../db.d.ts'
 import generateUUID from '../../util/uuid.ts'
 import compact from '../../util/compact.ts'
-import { jsonArrayFromColumn, jsonObjectFrom } from '../helpers.ts'
+import { jsonArrayFrom, jsonObjectFrom } from '../helpers.ts'
 import type { IntermediateBaseRecord } from './patient_records_base.ts'
 import {
   ATTRIBUTE,
@@ -21,10 +21,11 @@ import {
   HAS_STRENGTH,
   ROUTE_OF_ADMINISTRATION,
   TAKING_MEDICATION,
+  TEMPORALLY_FOLLOWS,
 } from '../../shared/snomed_concepts.ts'
 import { Lang, MedicationStrength, SnomedConcept, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
 import { PRESCRIPTION_FREQUENCY_CONCEPTS } from '../../shared/prescription.ts'
-import { asMedicationCategory, exactTime, scheduleFromRow } from '../../shared/medications.ts'
+import { asMedicationCategory, exactTime, scheduleFromRow, ScheduleLink, schedulesInOrder } from '../../shared/medications.ts'
 import { buildExpression } from './s_expression.ts'
 import type { AttributeToInsert, FindingToInsert } from './patient_findings.ts'
 
@@ -49,10 +50,13 @@ import type { AttributeToInsert, FindingToInsert } from './patient_findings.ts'
     - "Duration", an attribute with a measurement (5 "day")
     - "Date treatment started", an event
 
-  A Dosage record is also a patient_medication_schedules row, which says where it comes among the
-  medication's schedules. patient_findings.insertTakingMedication and patient_medications.findAll
-  are the way in and out: takingMedicationAsFinding turns the node into the finding that insert
-  writes, as any other finding is written, and takingMedicationFromRecord reads it back.
+  Schedules are taken one after another, as with a tapering dose. Each after the first is the
+  source of a "Temporally follows" patient_record_relations row whose destination is the schedule
+  before it, and shared/medications.ts schedulesInOrder puts them back in that order.
+
+  patient_findings.insertTakingMedication and patient_medications.findAll are the way in and out:
+  takingMedicationAsFinding turns the node into the finding that insert writes, as any other
+  finding is written, and takingMedicationFromRecord reads it back.
 */
 
 // What the patient takes a medication for, so long as that record still stands
@@ -77,15 +81,29 @@ export function takenForSelection(eb: ExpressionBuilder<DB, 'patient_medications
   )
 }
 
-// The ids of a medication's schedules (its Dosage records), in order
-export function scheduleIdsSelection(eb: ExpressionBuilder<DB, 'patient_medications'>) {
-  return jsonArrayFromColumn(
-    'id',
-    eb.selectFrom('patient_medication_schedules')
-      .innerJoin('patient_record_qualifiers as schedule_links', 'schedule_links.id', 'patient_medication_schedules.id')
-      .whereRef('schedule_links.qualifies_record_id', '=', 'patient_medications.id')
-      .orderBy('patient_medication_schedules.order', 'asc')
-      .select('patient_medication_schedules.id'),
+/*
+  A medication's schedules (its Dosage records), each with the one it follows. Those no longer on
+  record are among them, as the ones after them are still placed by them.
+*/
+export function scheduleLinksSelection(eb: ExpressionBuilder<DB, 'patient_medications'>) {
+  return jsonArrayFrom(
+    eb.selectFrom('patient_record_qualifiers as schedule_qualifiers')
+      .innerJoin('patient_records as schedule_records', 'schedule_records.id', 'schedule_qualifiers.id')
+      .whereRef('schedule_qualifiers.qualifies_record_id', '=', 'patient_medications.id')
+      .where('schedule_records.specific_snomed_concept_id', '=', DOSAGE.id)
+      // Schedules that follow no other, or the same one, are in the order they were given
+      .orderBy('schedule_records.created_at', 'asc')
+      .select((eb_schedule) => [
+        'schedule_qualifiers.id',
+        eb_schedule.selectFrom('patient_record_relations as follows')
+          .innerJoin('patient_records as follows_records', 'follows_records.id', 'follows.id')
+          .innerJoin('patient_records_still_valid as follows_still_valid', 'follows_still_valid.id', 'follows.id')
+          .whereRef('follows.source_id', '=', 'schedule_qualifiers.id')
+          .where('follows_records.specific_snomed_concept_id', '=', TEMPORALLY_FOLLOWS.id)
+          .select('follows.destination_id')
+          .limit(1)
+          .as('follows_id'),
+      ]),
   )
 }
 
@@ -152,7 +170,7 @@ function byCreatedAt(a: QualifierRow, b: QualifierRow): number {
 /*
   The (taking_medication ...) a medication record was inserted as, read off the attribute records
   qualifying it. Strengths are written with increasing created_at, so read in that order; schedules
-  in the order schedule_ids gives.
+  in the order schedule_links puts them.
 */
 export function takingMedicationFromRecord(
   record: {
@@ -161,9 +179,9 @@ export function takingMedicationFromRecord(
     notes: string | null
     qualifiers: QualifierRow[]
   },
-  { medication_id, schedule_ids, taken_for }: {
+  { medication_id, schedule_links, taken_for }: {
     medication_id: string | null
-    schedule_ids: string[]
+    schedule_links: ScheduleLink[]
     taken_for: { name: string; category: SnomedCategory } | null
   },
 ): Lang['taking_medication'] {
@@ -175,6 +193,7 @@ export function takingMedicationFromRecord(
   const per_amount = onlyQualifierAs(record, HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE)
   const per_time = onlyQualifierAs(record, HAS_PRESENTATION_STRENGTH_DENOMINATOR_VALUE)
   assert(!(per_amount && per_time), 'A medication is per an amount or a time, not both')
+  const schedule_ids = schedulesInOrder(schedule_links).map((link) => link.id)
   const dosages = qualifiersAs(record, DOSAGE)
     .sort((a, b) => schedule_ids.indexOf(a.id) - schedule_ids.indexOf(b.id))
 

@@ -93,15 +93,6 @@ export async function up(db: Kysely<DB>) {
     primary_key_type: 'uuid',
   }, (qb) => qb.addColumn('medication_id', 'uuid', (col) => col.references('medications.id').onDelete('cascade')))
 
-  // One way the patient takes a medication: a "Dosage" attribute record qualifying the medication,
-  // itself qualified by its frequency, duration and start. A medication has several when how it
-  // is taken changed, as with a tapering dose, and records have no order of their own, so this
-  // holds only where each comes among its medication's schedules.
-  await createPointerTable(db, 'patient_medication_schedules', {
-    references: 'patient_records',
-    primary_key_type: 'uuid',
-  }, (qb) => qb.addColumn('order', 'smallint', (col) => col.notNull().check(sql`"order" >= 0`)))
-
   // Measurements point at patient_records, not patient_findings, so that an attribute of a record
   // (e.g. the dosage of a medication) can be a measurement without itself being a finding.
   await createPointerTable(db, 'patient_measurements', {
@@ -364,7 +355,6 @@ export async function down(db: Kysely<DB>) {
   await db.schema.dropTable('patient_finding_media_images').execute()
   await db.schema.dropTable('patient_symptoms').execute()
   await db.schema.dropTable('patient_measurements').execute()
-  await db.schema.dropTable('patient_medication_schedules').execute()
   await db.schema.dropTable('patient_medications').execute()
   await db.schema.dropTable('patient_chief_complaints').execute()
   await db.schema.dropTable('patient_findings').execute()

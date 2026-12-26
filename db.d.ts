@@ -1211,11 +1211,6 @@ export interface PatientMedications {
   medication_id: string | null
 }
 
-export interface PatientMedicationSchedules {
-  id: string
-  order: number
-}
-
 export interface PatientPrescriptionMedications {
   id: string
   medication_id: string
@@ -2075,7 +2070,6 @@ export interface DB {
   patient_insurance: PatientInsurance
   patient_kin: PatientKin
   patient_measurements: PatientMeasurements
-  patient_medication_schedules: PatientMedicationSchedules
   patient_medications: PatientMedications
   patient_prescription_medication_schedules: PatientPrescriptionMedicationSchedules
   patient_prescription_medications: PatientPrescriptionMedications

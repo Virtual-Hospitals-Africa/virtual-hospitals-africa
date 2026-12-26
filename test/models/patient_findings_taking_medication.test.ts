@@ -194,21 +194,37 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
         .where('patient_records_aggregated.patient_encounter_id', '=', patient_encounter_id)
 
     const schedules = await qualifying(id)
-      .innerJoin('patient_medication_schedules', 'patient_medication_schedules.id', 'patient_record_qualifiers.id')
-      .orderBy('patient_medication_schedules.order', 'asc')
+      .orderBy('patient_records_aggregated.created_at', 'asc')
       .select([
         'patient_records_aggregated.id',
-        'patient_medication_schedules.order',
         'patient_records_aggregated.root_snomed_concept_name',
         'patient_records_aggregated.specific_snomed_concept_name',
         'patient_records_aggregated.value',
       ])
       .execute()
     assertEquals(schedules.map(({ id: _id, ...schedule }) => schedule), [
-      { order: 0, root_snomed_concept_name: 'Attribute', specific_snomed_concept_name: 'Dosage', value: { type: 'measurement', value: '2', units: 'tablet' } },
+      { root_snomed_concept_name: 'Attribute', specific_snomed_concept_name: 'Dosage', value: { type: 'measurement', value: '2', units: 'tablet' } },
       // No amount was given, so there is only what qualifies it
-      { order: 1, root_snomed_concept_name: 'Attribute', specific_snomed_concept_name: 'Dosage', value: null },
+      { root_snomed_concept_name: 'Attribute', specific_snomed_concept_name: 'Dosage', value: null },
     ])
+
+    // The second is taken after the first, which follows nothing
+    const follows = await db.selectFrom('patient_record_relations')
+      .innerJoin('patient_records_aggregated', 'patient_records_aggregated.id', 'patient_record_relations.id')
+      .where('patient_record_relations.source_id', 'in', schedules.map((schedule) => schedule.id))
+      .select([
+        'patient_record_relations.source_id',
+        'patient_record_relations.destination_id',
+        'patient_records_aggregated.root_snomed_concept_name',
+        'patient_records_aggregated.specific_snomed_concept_name',
+      ])
+      .execute()
+    assertEquals(follows, [{
+      source_id: schedules[1].id,
+      destination_id: schedules[0].id,
+      root_snomed_concept_name: 'Relationship',
+      specific_snomed_concept_name: 'Temporally follows',
+    }])
 
     const parts = (schedule_id: string) =>
       qualifying(schedule_id)
@@ -240,13 +256,19 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
 
   itParallel('no longer says a schedule once that schedule is altered, keeping the others', async () => {
     const { nurse, patient_id, patient_encounter_id, procedure_id, insertTakingMedication } = await setup()
-    const { records: [{ id }] } = await insertTakingMedication(TAPERING_CETIRIZINE)
+    const { records: [{ id }] } = await insertTakingMedication(
+      `(taking_medication (medication ${CETIRIZINE}) ` +
+        '(schedule (dosage 3 "tablet") (duration 2 "day")) ' +
+        '(schedule (dosage 2 "tablet") (duration 3 "day")) ' +
+        '(schedule (dosage 1 "tablet") (frequency od)))',
+    )
 
-    const first_schedule = await db.selectFrom('patient_medication_schedules')
-      .innerJoin('patient_record_qualifiers', 'patient_record_qualifiers.id', 'patient_medication_schedules.id')
+    // The one in the middle, which the last follows
+    const middle_schedule = await db.selectFrom('patient_record_qualifiers')
+      .innerJoin('patient_measurements', 'patient_measurements.id', 'patient_record_qualifiers.id')
       .where('patient_record_qualifiers.qualifies_record_id', '=', id)
-      .where('patient_medication_schedules.order', '=', 0)
-      .select('patient_medication_schedules.id')
+      .where('patient_measurements.value', '=', '2')
+      .select('patient_record_qualifiers.id')
       .executeTakeFirstOrThrow()
 
     await markAltered(db, {
@@ -254,12 +276,12 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
       patient_encounter_id,
       employment_id: nurse.employee_id,
       procedure_id,
-      altered_record_ids: [first_schedule.id],
+      altered_record_ids: [middle_schedule.id],
     })
 
     const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })
     assertEquals(medication.id, id)
-    assertEquals(medication.lines.schedule, '1 tablet once a day')
+    assertEquals(medication.lines.schedule, '3 tablets for 2 days, then 1 tablet once a day')
   })
 
   itParallel('keeps each strength with its ingredient, in order, and what they are per', async () => {

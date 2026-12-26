@@ -33,6 +33,7 @@ import {
   PROCEDURE,
   RELATIONSHIP,
   SEVERITY_SCORE,
+  TEMPORALLY_FOLLOWS,
   UNKNOWN_QUALIFIER,
   YES_QUALIFIER,
 } from '../../shared/snomed_concepts.ts'
@@ -907,7 +908,11 @@ export const patient_findings = base({
       priority: undefined,
       score: undefined,
     }
-    const relation_id = generateUUID()
+    const relations = compact([
+      taken_for_record && { relationship: DUE_TO, source_id: prepared.record_id, destination_id: taken_for_record.id },
+      // The schedules are in the order they are taken, so each temporally follows the one before
+      ...schedule_ids.slice(1).map((source_id, index) => ({ relationship: TEMPORALLY_FOLLOWS, source_id, destination_id: schedule_ids[index] })),
+    ]).map((relation) => ({ id: generateUUID(), ...relation }))
 
     const query = insertSansDueTo(trx, { ...common, findings_to_insert: [prepared], measurements_to_insert: [] })
       .with(
@@ -915,32 +920,23 @@ export const patient_findings = base({
         (qb) => qb.insertInto('patient_medications').values({ id: prepared.record_id, medication_id: node.medication.medication_id }),
       )
       .with(
-        'inserting_medication_schedules',
+        'inserting_medication_relation_records',
         (qb) =>
-          schedule_ids.length ? qb.insertInto('patient_medication_schedules').values(schedule_ids.map((id, order) => ({ id, order }))) : blankSelection(qb),
-      )
-      .with(
-        'inserting_taken_for_relation_record',
-        (qb) =>
-          taken_for_record
-            ? qb.insertInto('patient_records').values({
-              id: relation_id,
+          relations.length
+            ? qb.insertInto('patient_records').values(relations.map(({ id, relationship }) => ({
+              id,
               patient_id,
               patient_encounter_id,
               root_snomed_concept_id: RELATIONSHIP.id,
-              specific_snomed_concept_id: DUE_TO.id,
-            })
+              specific_snomed_concept_id: relationship.id,
+            })))
             : blankSelection(qb),
       )
       .with(
-        'inserting_taken_for_relation',
+        'inserting_medication_relations',
         (qb) =>
-          taken_for_record
-            ? qb.insertInto('patient_record_relations').values({
-              id: relation_id,
-              source_id: prepared.record_id,
-              destination_id: taken_for_record.id,
-            })
+          relations.length
+            ? qb.insertInto('patient_record_relations').values(relations.map(({ id, source_id, destination_id }) => ({ id, source_id, destination_id })))
             : blankSelection(qb),
       )
     // Every CTE above runs whether or not it is read, so reading the procedure is enough

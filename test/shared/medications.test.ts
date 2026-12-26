@@ -13,6 +13,7 @@ import {
   medicationLines,
   perDisplay,
   scheduleDisplay,
+  schedulesInOrder,
 } from '../../shared/medications.ts'
 
 const CETIRIZINE = '(snomed_concept "Product containing only cetirizine" "medicinal product")'
@@ -193,6 +194,27 @@ describe('(taking_medication ...)', () => {
 })
 
 describe('shared/medications.ts', () => {
+  describe('schedulesInOrder', () => {
+    const ids = (links: { id: string; follows_id: string | null }[]) => schedulesInOrder(links).map((link) => link.id)
+
+    it('puts each schedule after the one it follows, however they come', () => {
+      assertEquals(ids([{ id: 'c', follows_id: 'b' }, { id: 'a', follows_id: null }, { id: 'b', follows_id: 'a' }]), ['a', 'b', 'c'])
+      assertEquals(ids([]), [])
+    })
+
+    it('keeps schedules that follow none, or the same one, in the order given, each with what follows it', () => {
+      assertEquals(
+        ids([{ id: 'a', follows_id: null }, { id: 'x', follows_id: null }, { id: 'b', follows_id: 'a' }, { id: 'b2', follows_id: 'a' }]),
+        ['a', 'b', 'b2', 'x'],
+      )
+    })
+
+    it('starts from a schedule following one that is not among them, and leaves none out when they only follow each other', () => {
+      assertEquals(ids([{ id: 'b', follows_id: 'gone' }, { id: 'c', follows_id: 'b' }]), ['b', 'c'])
+      assertEquals(ids([{ id: 'a', follows_id: 'b' }, { id: 'b', follows_id: 'a' }, { id: 'c', follows_id: null }]), ['c', 'a', 'b'])
+    })
+  })
+
   describe('isMeasuredDosage', () => {
     it('is measured in mL, g, mg, IU, whatever the case', () => {
       for (const units of ['mL', 'ml', ' g ', 'mg', 'IU']) assertEquals(isMeasuredDosage(units), true, units)
