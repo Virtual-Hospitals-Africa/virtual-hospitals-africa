@@ -24,7 +24,7 @@
   "Check for malaria symptoms after being in a malaria area"
   adult
   (and (clinical_finding (snomed_concept "History of travel with high risk of exposure to communicable disease" "situation"))
-       (<= (onset (clinical_finding (snomed_concept "History of travel with high risk of exposure to communicable disease" "situation"))) (time_ago 3 months)))
+       (<= (onset (clinical_finding (snomed_concept "History of travel with high risk of exposure to communicable disease" "situation"))) (time_ago 3 month)))
   (check_for
     (clinical_finding (snomed_concept "Headache" "finding") (qualifier (snomed_concept "Severe (severity modifier)" "qualifier value")))
     (clinical_finding (snomed_concept "Shivering or rigors" "finding"))
@@ -63,7 +63,7 @@
   adult
   (and
     ;; "in a malaria area in the past 3 months"
-    (<= (onset (clinical_finding (snomed_concept "History of travel with high risk of exposure to communicable disease" "situation"))) (time_ago 3 months))
+    (<= (onset (clinical_finding (snomed_concept "History of travel with high risk of exposure to communicable disease" "situation"))) (time_ago 3 month))
     (or (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38)
         ;; page 38: "If patient has been in a malaria area in past 3 months, consider malaria"
         (active (condition (snomed_concept "Fever" "finding")))
@@ -108,7 +108,7 @@
         (clinical_finding (snomed_concept "Easy bruising" "finding"))
         (clinical_finding (snomed_concept "Black urine" "finding"))
         (and (clinical_finding (snomed_concept "Anuria" "finding"))
-             (>= (onset (clinical_finding (snomed_concept "Anuria" "finding"))) (time_ago 12 hours)))
+             (>= (onset (clinical_finding (snomed_concept "Anuria" "finding"))) (time_ago 12 hour)))
         (clinical_finding (snomed_concept "Persistent vomiting" "disorder"))
     )
   )
@@ -266,7 +266,7 @@
   (and
     (diagnosis (snomed_concept "Malaria" "disorder") possible)
     (clinical_finding (snomed_concept "Anuria" "finding"))
-    (>= (onset (clinical_finding (snomed_concept "Anuria" "finding"))) (time_ago 12 hours))
+    (>= (onset (clinical_finding (snomed_concept "Anuria" "finding"))) (time_ago 12 hour))
   )
 )
 

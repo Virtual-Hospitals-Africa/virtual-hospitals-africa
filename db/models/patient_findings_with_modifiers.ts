@@ -16,7 +16,7 @@ export const patient_findings_with_modifiers = base({
     return patient_findings.baseQuery(trx, opts)
       .select((eb) => [
         jsonArrayFrom(
-          snomed_predefined_attributes.baseQuery(trx, {
+          snomed_predefined_attributes.attributesInAnyGroup(trx, {
             snomed_concept: eb.ref('patient_records_aggregated.specific_snomed_concept_id'),
           }),
         ).as('predefined_attributes'),

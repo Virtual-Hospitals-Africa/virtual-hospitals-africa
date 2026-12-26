@@ -14,7 +14,7 @@ async function commonSymptomsModifiers() {
   const entries = await pMap(COMMON_SYMPTOMS_DEFS, async (common_symptom): Promise<[typeof COMMON_SYMPTOMS_DEFS[number]['key'], FindingRelatedModifiers]> => {
     const node = parseWithSchema(common_symptom.clinical_finding_s_expression, finding)
     assert(node.specific_snomed_concept)
-    const predefined_attributes = await snomed_predefined_attributes.findAll(db, { snomed_concept: node.specific_snomed_concept })
+    const predefined_attributes = await snomed_predefined_attributes.attributesInAnyGroup(db, { snomed_concept: node.specific_snomed_concept }).execute()
     const relevant_qualifiers = await snomed_relevant_qualifiers.findAll(db, { snomed_concept: node.specific_snomed_concept })
     const onset_required = await snomed_onset_required.check(db, { snomed_concept: node.specific_snomed_concept })
     return [common_symptom.key, {

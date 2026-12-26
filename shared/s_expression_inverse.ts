@@ -1,6 +1,6 @@
 import { assert } from 'std/assert/assert.ts'
 import compact from '../util/compact.ts'
-import { AnyNode, EventValue, Lang } from './s_expression_schemas.ts'
+import { AnyNode, EventValue, Lang, MedicationPer, TakingMedicationSchedule } from './s_expression_schemas.ts'
 import { AgeDetermination } from '../types.ts'
 import { ALLERGIC_CONDITION, ATTRIBUTE, PATIENT_MANAGEMENT_PROCEDURE, PROCEDURE, TIME_OF_ONSET } from './snomed_concepts.ts'
 import assertLength from '../util/assertLength.ts'
@@ -9,6 +9,11 @@ import assertLength from '../util/assertLength.ts'
 // As it stands two s_expressions could refer to the same snomed concept,
 // but if one uses id and the other uses name/category they won't match exactly
 // function lookupSnomedConceptById(node: Lang['snomed_concept'])
+
+// An attribute's value that is a concept, rather than an event or a number (a concrete value)
+export function isSnomedConceptValue(value: Lang['attribute']['value']): value is Lang['snomed_concept'] {
+  return typeof value === 'object' && value.atom === 'snomed_concept'
+}
 
 function isEventValue(
   value: Lang['snomed_concept'] | EventValue,
@@ -23,6 +28,39 @@ function snomedConceptToString(node: Lang['snomed_concept']): string {
 function quoted(str: string): string {
   assert(str, `attempting to enquote falsy value ${str}`)
   return `"${str}"`
+}
+
+// Any text, as free-text notes, escaped as the s-expression parser reads it back
+export function quotedText(str: string): string {
+  return `"${str.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\n')}"`
+}
+
+function medicationToString(node: Lang['medication']): string {
+  const parts = compact([
+    snomedConceptToString(node.snomed_concept),
+    node.form && `(form ${snomedConceptToString(node.form)})`,
+    node.route && `(route ${snomedConceptToString(node.route)})`,
+    ...(node.strengths ?? []).map(({ ingredient, value, units }) => `(strength ${snomedConceptToString(ingredient)} ${value} ${quotedText(units)})`),
+    node.per && perToString(node.per),
+    node.medication_id && `(medication_id ${quotedText(node.medication_id)})`,
+  ])
+  return `(medication ${parts.join(' ')})`
+}
+
+function perToString(per: NonNullable<MedicationPer>): string {
+  const { value, units } = per.type === 'amount' ? per.amount : per.time
+  return `(per ${value} ${quotedText(units)})`
+}
+
+function scheduleToString({ dosage, frequency, duration, start }: TakingMedicationSchedule): string {
+  const parts = compact([
+    dosage && `(dosage ${dosage.value} ${quotedText(dosage.units)})`,
+    frequency && `(frequency ${typeof frequency === 'string' ? frequency : `(every ${frequency.every.value} ${quotedText(frequency.every.units)})`})`,
+    duration && `(duration ${duration.value} ${quotedText(duration.units)})`,
+    start && `(start ${quotedText(start)})`,
+  ])
+  assert(parts.length, 'A schedule says at least one of its dosage, frequency, duration or start')
+  return `(schedule ${parts.join(' ')})`
 }
 
 function ages(node: { ages: AgeDetermination[] }) {
@@ -42,8 +80,9 @@ export function inverseSExpression(node: AnyNode): string {
       if (node.specific_snomed_concept && node.specific_snomed_concept.name === ALLERGIC_CONDITION.name) {
         if (node.attributes.length) {
           assertLength(node.attributes, 1)
-          assert(node.attributes[0].value.atom === 'snomed_concept')
-          return `(allergy ${inverseSExpression(node.attributes[0].value)})`
+          const allergen = node.attributes[0].value
+          assert(isSnomedConceptValue(allergen))
+          return `(allergy ${inverseSExpression(allergen)})`
         }
         return `(allergy)`
       }
@@ -67,9 +106,9 @@ export function inverseSExpression(node: AnyNode): string {
 
     case 'attribute': {
       const { value } = node
-      assert(value)
+      assert(value != null)
       // Event-type attribute
-      if (isEventValue(value)) {
+      if (typeof value !== 'number' && isEventValue(value)) {
         return `(event ${snomedConceptToString(node.specific_snomed_concept)} "${value.datetime}")`
       }
       // Regular attribute
@@ -78,7 +117,8 @@ export function inverseSExpression(node: AnyNode): string {
         parts.push(snomedConceptToString(node.root_snomed_concept))
       }
       parts.push(snomedConceptToString(node.specific_snomed_concept))
-      parts.push(snomedConceptToString(value))
+      // A concrete value, as SNOMED gives a strength, is a bare number
+      parts.push(typeof value === 'number' ? String(value) : snomedConceptToString(value))
       return `(${parts.join(' ')})`
     }
 
@@ -236,6 +276,20 @@ export function inverseSExpression(node: AnyNode): string {
 
     case 'diagnosis': {
       return `(diagnosis ${snomedConceptToString(node.snomed_concept)} ${node.certainty_qualifier})`
+    }
+
+    case 'medication': {
+      return medicationToString(node)
+    }
+
+    case 'taking_medication': {
+      const parts = compact([
+        medicationToString(node.medication),
+        node.taken_for && `(taken_for ${snomedConceptToString(node.taken_for.snomed_concept)})`,
+        ...node.schedules.map(scheduleToString),
+        node.notes && `(notes ${quotedText(node.notes)})`,
+      ])
+      return `(taking_medication ${parts.join(' ')})`
     }
 
     case 'system_diagnosis_rule': {

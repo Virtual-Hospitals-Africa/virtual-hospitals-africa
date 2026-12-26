@@ -1,0 +1,316 @@
+import { ExpressionBuilder } from 'kysely'
+import { assert } from 'std/assert/assert.ts'
+import type { TrxOrDbOrQueryCreator } from '../../types.ts'
+import type { DB, SnomedCategory } from '../../db.d.ts'
+import generateUUID from '../../util/uuid.ts'
+import compact from '../../util/compact.ts'
+import { jsonArrayFrom, jsonObjectFrom } from '../helpers.ts'
+import type { IntermediateBaseRecord } from './patient_records_base.ts'
+import {
+  ATTRIBUTE,
+  DATE_TREATMENT_STARTED,
+  DOSAGE,
+  DUE_TO,
+  DURATION,
+  EVENT,
+  FREQUENCY,
+  HAS_BASIS_OF_STRENGTH_SUBSTANCE,
+  HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE,
+  HAS_MANUFACTURED_DOSE_FORM,
+  HAS_PRESENTATION_STRENGTH_DENOMINATOR_VALUE,
+  HAS_STRENGTH,
+  ROUTE_OF_ADMINISTRATION,
+  TAKING_MEDICATION,
+  TEMPORALLY_FOLLOWS,
+} from '../../shared/snomed_concepts.ts'
+import { Lang, MedicationStrength, SnomedConcept, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
+import { PRESCRIPTION_FREQUENCY_CONCEPTS } from '../../shared/prescription.ts'
+import { asMedicationCategory, exactTime, scheduleFromRow, ScheduleLink, schedulesInOrder } from '../../shared/medications.ts'
+import { buildExpression } from './s_expression.ts'
+import type { AttributeToInsert, FindingToInsert } from './patient_findings.ts'
+
+/*
+  A (taking_medication ...) is a finding: the patient told us they take a medication. It is a
+  patient_records row (root "Taking medication", specific = the medication's concept) that is
+
+    - a patient_findings row, because it was reported to us
+    - a patient_medications row, with the manufactured (brand) medication when one was picked
+
+  When the patient said what they take it for, it is also the source of a "Due to"
+  patient_record_relations row whose destination is the record of that condition. Form, route and
+  strengths are attribute records qualifying it, written only when given; notes go in
+  patient_records.notes.
+
+  Each way they take it (a schedule) is a "Dosage" attribute record qualifying it too, whose
+  measurement is the amount taken each time. What else was said of that schedule qualifies the
+  Dosage record in turn, so the parts of one schedule stay together:
+
+    - "Frequency", an attribute whose value is the concept of that frequency ("Once daily" for od),
+      or with a measurement when it is every so many units (8 "hour")
+    - "Duration", an attribute with a measurement (5 "day")
+    - "Date treatment started", an event
+
+  Schedules are taken one after another, as with a tapering dose. Each after the first is the
+  source of a "Temporally follows" patient_record_relations row whose destination is the schedule
+  before it, and shared/medications.ts schedulesInOrder puts them back in that order.
+
+  patient_findings.insertTakingMedication and patient_medications.findAll are the way in and out:
+  takingMedicationAsFinding turns the node into the finding that insert writes, as any other
+  finding is written, and takingMedicationFromRecord reads it back.
+*/
+
+// What the patient takes a medication for, so long as that record still stands
+export function takenForSelection(eb: ExpressionBuilder<DB, 'patient_medications'>) {
+  return jsonObjectFrom(
+    eb.selectFrom('patient_record_relations')
+      .innerJoin(
+        'patient_records as relation_records',
+        (join) =>
+          join.onRef('relation_records.id', '=', 'patient_record_relations.id')
+            .on('relation_records.specific_snomed_concept_id', '=', DUE_TO.id),
+      )
+      .innerJoin('patient_records_still_valid as due_to_valid', 'due_to_valid.id', 'patient_record_relations.destination_id')
+      .innerJoin('patient_records_aggregated as due_to_records', 'due_to_records.id', 'patient_record_relations.destination_id')
+      .whereRef('patient_record_relations.source_id', '=', 'patient_medications.id')
+      .select([
+        'due_to_records.id as record_id',
+        'due_to_records.specific_snomed_concept_name as name',
+        'due_to_records.specific_snomed_concept_category as category',
+      ])
+      .limit(1),
+  )
+}
+
+/*
+  A medication's schedules (its Dosage records), each with the one it follows. Those no longer on
+  record are among them, as the ones after them are still placed by them.
+*/
+export function scheduleLinksSelection(eb: ExpressionBuilder<DB, 'patient_medications'>) {
+  return jsonArrayFrom(
+    eb.selectFrom('patient_record_qualifiers as schedule_qualifiers')
+      .innerJoin('patient_records as schedule_records', 'schedule_records.id', 'schedule_qualifiers.id')
+      .whereRef('schedule_qualifiers.qualifies_record_id', '=', 'patient_medications.id')
+      .where('schedule_records.specific_snomed_concept_id', '=', DOSAGE.id)
+      // Schedules that follow no other, or the same one, are in the order they were given
+      .orderBy('schedule_records.created_at', 'asc')
+      .select((eb_schedule) => [
+        'schedule_qualifiers.id',
+        eb_schedule.selectFrom('patient_record_relations as follows')
+          .innerJoin('patient_records as follows_records', 'follows_records.id', 'follows.id')
+          .innerJoin('patient_records_still_valid as follows_still_valid', 'follows_still_valid.id', 'follows.id')
+          .whereRef('follows.source_id', '=', 'schedule_qualifiers.id')
+          .where('follows_records.specific_snomed_concept_id', '=', TEMPORALLY_FOLLOWS.id)
+          .select('follows.destination_id')
+          .limit(1)
+          .as('follows_id'),
+      ]),
+  )
+}
+
+// A record that qualifies another, as patient_records.baseQuery reads it, with what qualifies it in turn
+export type QualifierRow = Pick<IntermediateBaseRecord, 'id' | 'created_at' | 'specific_snomed_concept_id' | 'specific_snomed_concept_name' | 'value'> & {
+  qualifiers?: QualifierRow[]
+}
+
+function qualifiersAs(record: { qualifiers?: QualifierRow[] }, attribute: { id: string }): QualifierRow[] {
+  return (record.qualifiers ?? []).filter((qualifier) => qualifier.specific_snomed_concept_id === attribute.id)
+}
+
+function onlyQualifierAs(record: { qualifiers?: QualifierRow[] }, attribute: { id: string; name: string }): QualifierRow | null {
+  const [qualifier, ...others] = qualifiersAs(record, attribute)
+  assert(!others.length, `A medication has at most one ${attribute.name}`)
+  return qualifier ?? null
+}
+
+function conceptOf({ specific_snomed_concept_name, value }: QualifierRow): Lang['snomed_concept'] {
+  assert(value?.type === 'snomed_concept', `${specific_snomed_concept_name} is a concept`)
+  return { atom: 'snomed_concept', name: value.name, category: value.category }
+}
+
+function measurementOf({ specific_snomed_concept_name, value }: QualifierRow): { value: number; units: string } {
+  assert(value?.type === 'measurement', `${specific_snomed_concept_name} is a measurement`)
+  return { value: Number(value.value), units: value.units }
+}
+
+// A strength, with the ingredient it is of qualifying it
+function strengthOf(strength: QualifierRow): MedicationStrength {
+  const ingredient = onlyQualifierAs(strength, HAS_BASIS_OF_STRENGTH_SUBSTANCE)
+  assert(ingredient, 'A strength says what ingredient it is of')
+  return { ...measurementOf(strength), ingredient: conceptOf(ingredient) }
+}
+
+// A date, kept as the event of that day beginning in UTC
+function dateOf({ specific_snomed_concept_name, value }: QualifierRow): string {
+  assert(value?.type === 'event', `${specific_snomed_concept_name} is an event`)
+  return new Date(value.datetime).toISOString().slice(0, 10)
+}
+
+function scheduleOf(dosage: QualifierRow): TakingMedicationSchedule {
+  const frequency = onlyQualifierAs(dosage, FREQUENCY)
+  const duration = onlyQualifierAs(dosage, DURATION)
+  const start = onlyQualifierAs(dosage, DATE_TREATMENT_STARTED)
+  return scheduleFromRow({
+    dosage: dosage.value && measurementOf(dosage),
+    frequency: frequency?.value?.type === 'snomed_concept' ? { id: String(frequency.value.snomed_concept_id), name: frequency.value.name } : null,
+    frequency_every: frequency?.value?.type === 'measurement' ? measurementOf(frequency) : null,
+    duration: duration && measurementOf(duration),
+    start_date: start && dateOf(start),
+  })
+}
+
+/*
+  Earliest first. Nested records come back as JSON, their created_at an ISO string with the
+  microseconds Postgres keeps, in one offset, so the strings order as the times do. A Date would
+  drop the microseconds that tell apart attributes written in the same millisecond.
+*/
+function byCreatedAt(a: QualifierRow, b: QualifierRow): number {
+  return a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0
+}
+
+/*
+  The (taking_medication ...) a medication record was inserted as, read off the attribute records
+  qualifying it. Strengths are written with increasing created_at, so read in that order; schedules
+  in the order schedule_links puts them.
+*/
+export function takingMedicationFromRecord(
+  record: {
+    specific_snomed_concept_name: string
+    specific_snomed_concept_category: SnomedCategory
+    notes: string | null
+    qualifiers: QualifierRow[]
+  },
+  { medication_id, schedule_links, taken_for }: {
+    medication_id: string | null
+    schedule_links: ScheduleLink[]
+    taken_for: { name: string; category: SnomedCategory } | null
+  },
+): Lang['taking_medication'] {
+  const form = onlyQualifierAs(record, HAS_MANUFACTURED_DOSE_FORM)
+  const route = onlyQualifierAs(record, ROUTE_OF_ADMINISTRATION)
+  const strengths = qualifiersAs(record, HAS_STRENGTH)
+    .sort(byCreatedAt)
+    .map(strengthOf)
+  const per_amount = onlyQualifierAs(record, HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE)
+  const per_time = onlyQualifierAs(record, HAS_PRESENTATION_STRENGTH_DENOMINATOR_VALUE)
+  assert(!(per_amount && per_time), 'A medication is per an amount or a time, not both')
+  const schedule_ids = schedulesInOrder(schedule_links).map((link) => link.id)
+  const dosages = qualifiersAs(record, DOSAGE)
+    .sort((a, b) => schedule_ids.indexOf(a.id) - schedule_ids.indexOf(b.id))
+
+  const name = record.specific_snomed_concept_name
+  const category = asMedicationCategory({ name, category: record.specific_snomed_concept_category })
+
+  return {
+    atom: 'taking_medication',
+    medication: {
+      atom: 'medication',
+      snomed_concept: { atom: 'snomed_concept', name, category },
+      form: form && conceptOf(form),
+      route: route && conceptOf(route),
+      strengths: strengths.length ? strengths : null,
+      per: per_amount ? { type: 'amount', amount: measurementOf(per_amount) } : per_time ? { type: 'time', time: exactTime(measurementOf(per_time)) } : null,
+      medication_id,
+    },
+    taken_for: taken_for && {
+      atom: 'condition',
+      snomed_concept: { atom: 'snomed_concept', name: taken_for.name, category: taken_for.category },
+      history: 'active',
+      possible: false,
+      negative: false,
+    },
+    schedules: dosages.map(scheduleOf),
+    notes: record.notes,
+  }
+}
+
+/*
+  The record of the condition the patient takes a medication for: their most recent record that
+  (condition ...) finds, a finding or a diagnosis saying they have it. When the page names the
+  record, only that one, so long as it is such a record of this patient.
+*/
+export function takenForRecord(
+  trx: TrxOrDbOrQueryCreator,
+  { patient_id, taken_for, record_id }: { patient_id: string; taken_for: Lang['condition']; record_id?: string },
+) {
+  return buildExpression(trx, { patient_id, record_id }, taken_for)
+    .orderBy('patient_records_aggregated.created_at', 'desc')
+    .limit(1)
+    .executeTakeFirst()
+}
+
+function conceptNode({ name, category }: SnomedConcept): Lang['snomed_concept'] {
+  return { atom: 'snomed_concept', name, category }
+}
+
+// An attribute record qualifying the medication, or one of its schedules
+function attribute(
+  specific: SnomedConcept,
+  rest: Partial<Pick<AttributeToInsert, 'id' | 'value' | 'measurement' | 'attributes'>> = {},
+): AttributeToInsert {
+  return { root_snomed_concept: conceptNode(ATTRIBUTE), specific_snomed_concept: conceptNode(specific), value: null, ...rest }
+}
+
+// What else was said of a schedule, each qualifying its Dosage record
+function scheduleParts({ frequency, duration, start }: TakingMedicationSchedule): AttributeToInsert[] {
+  return compact<AttributeToInsert>([
+    frequency && attribute(
+      FREQUENCY,
+      typeof frequency === 'string' ? { value: conceptNode(PRESCRIPTION_FREQUENCY_CONCEPTS[frequency]) } : { measurement: frequency.every },
+    ),
+    duration && attribute(DURATION, { measurement: duration }),
+    // A date, kept as the event of that day beginning in UTC
+    start && {
+      root_snomed_concept: conceptNode(EVENT),
+      specific_snomed_concept: conceptNode(DATE_TREATMENT_STARTED),
+      value: { atom: 'event', datetime: `${start}T00:00:00Z`, location: null },
+    },
+  ])
+}
+
+/*
+  The finding a (taking_medication ...) is, as diagnosisToEvaluation gives the evaluation a
+  (diagnosis ...) is, with the ids of its schedules' Dosage records in order. What it is taken
+  for is not part of it, see patient_findings.insertTakingMedication.
+*/
+export function takingMedicationAsFinding(
+  { medication, schedules, notes }: Lang['taking_medication'],
+): { finding: FindingToInsert; schedule_ids: string[] } {
+  const schedule_ids = schedules.map(() => generateUUID())
+  return {
+    finding: {
+      atom: 'finding',
+      root_snomed_concept: conceptNode(TAKING_MEDICATION),
+      specific_snomed_concept: medication.snomed_concept,
+      value_snomed_concept: null,
+      existence: 'Yes',
+      qualifiers: [],
+      excluding: [],
+      exact: false,
+      history: 'ever',
+      notes,
+      attributes: [
+        ...compact<AttributeToInsert>([
+          medication.form && attribute(HAS_MANUFACTURED_DOSE_FORM, { value: medication.form }),
+          medication.route && attribute(ROUTE_OF_ADMINISTRATION, { value: medication.route }),
+        ]),
+        // Each strength is qualified by the ingredient it is of, as SNOMED groups them
+        ...(medication.strengths ?? []).map(({ ingredient, value, units }) =>
+          attribute(HAS_STRENGTH, {
+            measurement: { value, units },
+            attributes: [attribute(HAS_BASIS_OF_STRENGTH_SUBSTANCE, { value: ingredient })],
+          })
+        ),
+        // What the strengths are per, under SNOMED's attribute for an amount (concentration) or a time (presentation)
+        ...compact<AttributeToInsert>([
+          medication.per?.type === 'amount' && attribute(HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE, { measurement: medication.per.amount }),
+          medication.per?.type === 'time' && attribute(HAS_PRESENTATION_STRENGTH_DENOMINATOR_VALUE, { measurement: medication.per.time }),
+        ]),
+        // The amount taken each time is the schedule's own measurement, when it was given
+        ...schedules.map((schedule, order) =>
+          attribute(DOSAGE, { id: schedule_ids[order], measurement: schedule.dosage ?? undefined, attributes: scheduleParts(schedule) })
+        ),
+      ],
+    },
+    schedule_ids,
+  }
+}

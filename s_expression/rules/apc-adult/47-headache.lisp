@@ -344,7 +344,7 @@
   (and
     (clinical_finding (snomed_concept "Headache" "finding"))
     (or (clinical_finding (snomed_concept "Pregnancy" "finding"))
-        (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 1 weeks)))
+        (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 1 week)))
     (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 140)
         (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 90))
   )

@@ -2,6 +2,7 @@ import { ExpressionBuilder, sql } from 'kysely'
 import type { MedicinalProductOption, MedicinalProductOptionIngredient, TrxOrDbOrQueryCreator } from '../../types.ts'
 import type { DB, SnomedCategory, SnomedInferredCanonicalNameAndCategory, SnomedRelationship } from '../../db.d.ts'
 import { base } from './_base.ts'
+import { snomed_inferred_canonical_name_and_category } from './snomed_inferred_canonical_name_and_category.ts'
 import { asText, jsonArrayFrom, jsonObjectFrom } from '../helpers.ts'
 import {
   HAS_BASIC_DOSE_FORM,
@@ -22,31 +23,14 @@ import {
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import { positive_decimal, positive_integer } from '../../util/validators.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
+import { unitDisplay } from '../../shared/medications.ts'
+import type { MedicationPer } from '../../shared/s_expression_schemas.ts'
 
 // The medicinal product whose clinical drugs to give, by id or by its full name, and the brand of it picked
 type SearchTerms = {
   medicinal_product_id?: string
   medicinal_product_name?: string
   medication_id?: string
-}
-
-// Abbreviations for the units SNOMED measures strength in. Anything else is used as named.
-const UNIT_ABBREVIATIONS: Record<string, string> = {
-  'milligram': 'mg',
-  'gram': 'g',
-  'microgram': 'mcg',
-  'nanogram': 'ng',
-  'milliliter': 'mL',
-  'microliter': 'µL',
-  'international unit': 'IU',
-  'unit': 'unit',
-  'million unit': 'MU',
-  'hour': 'h',
-}
-
-export function unitDisplay(snomed_unit_name: string) {
-  const lower = snomed_unit_name.toLowerCase()
-  return UNIT_ABBREVIATIONS[lower] ?? lower.replaceAll(' ', '-')
 }
 
 // SNOMED concrete values are spelled "#500"
@@ -128,11 +112,10 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, { medicinal_product_id, medicinal
             .where(
               'descendants.ancestor_id',
               '=',
-              medicinal_product_id ?? ((eb_named) =>
-                eb_named.selectFrom('snomed_inferred_canonical_name_and_category as named')
-                  .where('named.name', '=', medicinal_product_name!)
-                  .where('named.category', '=', 'medicinal product')
-                  .select('named.id')),
+              medicinal_product_id ?? snomed_inferred_canonical_name_and_category.selectSingleId(trx, {
+                name: medicinal_product_name!,
+                category: 'medicinal product',
+              }),
             )
             .select(sql.lit(1).as('descends')),
         )
@@ -181,7 +164,9 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, { medicinal_product_id, medicinal
             'substance.name as substance_name',
             'substance.category as substance_category',
             // What the strength is of, as clavulanic acid for clavulanate potassium
-            strengthUnit(eb_ingredient, HAS_BASIS_OF_STRENGTH_SUBSTANCE).select('unit.name').as('basis_of_strength'),
+            jsonObjectFrom(strengthUnit(eb_ingredient, HAS_BASIS_OF_STRENGTH_SUBSTANCE).select(['unit.name', 'unit.category'])).as(
+              'basis_of_strength',
+            ),
             eb_ingredient.fn.coalesce(
               strengthValue(eb_ingredient, HAS_PRESENTATION_STRENGTH_NUMERATOR_VALUE),
               strengthValue(eb_ingredient, HAS_CONCENTRATION_STRENGTH_NUMERATOR_VALUE),
@@ -217,7 +202,7 @@ type CompleteIngredient = {
   substance_id: string
   substance_name: string
   substance_category: SnomedCategory
-  basis_of_strength: string | null
+  basis_of_strength: { name: string; category: SnomedCategory } | null
   numerator_value: string
   numerator_unit: string
   denominator_value: string
@@ -274,20 +259,24 @@ function formatResult(row: OptionRow): MedicinalProductOption {
       snomed_concept_id: ingredient.substance_id,
       name: ingredient.substance_name,
       category: ingredient.substance_category,
-      strength_of: ingredient.basis_of_strength ?? ingredient.substance_name,
+      strength_of: ingredient.basis_of_strength ?? { name: ingredient.substance_name, category: ingredient.substance_category },
       strength: {
         value: concreteNumber(ingredient.numerator_value),
         units: unitDisplay(ingredient.numerator_unit),
       },
     })),
     dosage_units,
-    strength_per: first_ingredient.denominator_unit_category === 'unit of presentation'
-      ? null
-      : `${first_ingredient_denominator_value === 1 ? '' : `${first_ingredient_denominator_value} `}${unitDisplay(first_ingredient_denominator_units)}`,
-    per_time: first_ingredient_denominator_units === 'hour'
-      ? { value: positive_integer.parse(first_ingredient_denominator_value), units: first_ingredient_denominator_units }
-      : null,
+    per: perOf(first_ingredient, first_ingredient_denominator_value),
   }
+}
+
+// What every ingredient's strength is per, which the assertions above say they agree on
+function perOf(ingredient: CompleteIngredient, value: number): MedicationPer {
+  if (ingredient.denominator_unit_category === 'unit of presentation') return null
+  const time_units = ingredient.denominator_unit.toLowerCase()
+  return time_units === 'hour'
+    ? { type: 'time', time: { value: positive_integer.parse(value), units: time_units } }
+    : { type: 'amount', amount: { value, units: unitDisplay(ingredient.denominator_unit) } }
 }
 
 export const snomed_concept_medicinal_product_options = base({

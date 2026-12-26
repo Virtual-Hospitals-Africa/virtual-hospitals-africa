@@ -49,7 +49,7 @@ describeParallel('/app/snomed/medicinal-product', () => {
           route: { name: 'Oral', category: 'intended site' },
           ingredients: [{ name: 'Amoxicillin', strength: { value: 500, units: 'mg' } }],
           dosage_units: 'tablet',
-          strength_per: null,
+          per: null,
         },
       )
     })
@@ -65,7 +65,7 @@ describeParallel('/app/snomed/medicinal-product', () => {
         route: { name: 'Oral' },
         ingredients: [{ name: 'Amoxicillin', strength: { value: 25, units: 'mg' } }],
         dosage_units: 'mL',
-        strength_per: 'mL',
+        per: { type: 'amount', amount: { value: 1, units: 'mL' } },
       }])
     })
 

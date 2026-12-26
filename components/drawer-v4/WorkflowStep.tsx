@@ -1,5 +1,5 @@
 // @ts-types="preact"
-import { ComponentChild } from 'preact'
+import { ComponentChild, ComponentChildren } from 'preact'
 
 import { RenderedSidebarWorkflowStep } from '../../types.ts'
 import { arrayIsEmpty } from '../../util/arraySize.ts'
@@ -9,11 +9,13 @@ import { NoFindings } from './NoFindings.tsx'
 import { RecordChips } from './RecordChips.tsx'
 
 export function WorkflowStep(
-  { workflow, step, organization_id, Icon }: {
+  { workflow, step, organization_id, Icon, children }: {
     workflow: string
     step: RenderedSidebarWorkflowStep
     organization_id: string
     Icon?: () => ComponentChild
+    // Shown in place of a chip per record, for records that read better another way
+    children?: ComponentChildren
   },
 ) {
   return (
@@ -34,10 +36,12 @@ export function WorkflowStep(
       </div>
       {step.status === 'in progress' && <NoFindings explanation='In progress' with_padding_x />}
       {step.status !== 'in progress' && arrayIsEmpty(step.records) && <NoFindings explanation='No findings entered' with_padding_x />}
-      <RecordChips
-        records={step.records}
-        organization_id={organization_id}
-      />
+      {children ?? (
+        <RecordChips
+          records={step.records}
+          organization_id={organization_id}
+        />
+      )}
     </div>
   )
 }

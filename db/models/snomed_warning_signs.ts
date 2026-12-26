@@ -133,7 +133,7 @@ export const snomed_warning_signs = base({
           .as('chosen_finding_site_name'),
         sql<boolean>`coalesce(${predefined_within_chosen}, false)`.as('finding_site_is_predefined'),
         jsonArrayFrom(
-          snomed_predefined_attributes.baseQuery(trx, {
+          snomed_predefined_attributes.attributesInAnyGroup(trx, {
             snomed_concept: eb.ref('results.id'),
           }),
         ).as('predefined_attributes'),

@@ -161,7 +161,7 @@
       (clinical_finding (snomed_concept "Chest pain at rest" "finding"))
       (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Worsening" "qualifier value")))
       (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Prolonged" "qualifier value")))
-      (>= (onset (clinical_finding (snomed_concept "Chest pain" "finding"))) (time_ago 10 minutes))
+      (>= (onset (clinical_finding (snomed_concept "Chest pain" "finding"))) (time_ago 10 minute))
       (no (active (condition (snomed_concept "Stable angina" "disorder"))))
     )
   )
@@ -192,7 +192,7 @@
     (no (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Worsening" "qualifier value"))))
     (no (clinical_finding (snomed_concept "Chest pain" "finding") (qualifier (snomed_concept "Prolonged" "qualifier value"))))
     ;; Not "lasts >= 10 minutes": onset within the last 10 minutes (VHA accepts only >= and <= here)
-    (<= (onset (clinical_finding (snomed_concept "Chest pain" "finding"))) (time_ago 10 minutes))
+    (<= (onset (clinical_finding (snomed_concept "Chest pain" "finding"))) (time_ago 10 minute))
     ;; Is patient known with stable angina? Yes
     (active (condition (snomed_concept "Stable angina" "disorder")))
   )

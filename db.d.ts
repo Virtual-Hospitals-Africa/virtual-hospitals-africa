@@ -75,7 +75,6 @@ export type MedicationFrequency =
   | 'bm'
   | 'bw'
   | 'hs'
-  | 'mane'
   | 'nocte'
   | 'od'
   | 'pm'
@@ -86,7 +85,6 @@ export type MedicationFrequency =
   | 'q24h'
   | 'q2h'
   | 'q30'
-  | 'q30h'
   | 'q3h'
   | 'q48h'
   | 'q4h'
@@ -471,7 +469,7 @@ export interface Events {
 
 export interface Examinations {
   consultation_step: string
-  display_name: string
+  display: string
   identifier: string
   order: number
   path: string

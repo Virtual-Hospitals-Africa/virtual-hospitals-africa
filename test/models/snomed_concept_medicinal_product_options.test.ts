@@ -38,12 +38,11 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
         snomed_concept_id: AMOXICILLIN,
         name: 'Amoxicillin',
         category: 'substance',
-        strength_of: 'Amoxicillin',
+        strength_of: { name: 'Amoxicillin', category: 'substance' },
         strength: { value: 500, units: 'mg' },
       }],
       dosage_units: 'tablet',
-      strength_per: null,
-      per_time: null,
+      per: null,
     })
 
     const suspension = options.find((option) =>
@@ -53,7 +52,7 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
       route: { name: 'Oral', category: 'intended site' },
       ingredients: [{ name: 'Amoxicillin', strength: { value: 50, units: 'mg' } }],
       dosage_units: 'mL',
-      strength_per: 'mL',
+      per: { type: 'amount', amount: { value: 1, units: 'mL' } },
     })
 
     const routes = new Set(options.map((option) => option.route?.name))
@@ -99,18 +98,23 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
       route: { name: 'Oral', category: 'intended site' },
       // Ordered by ingredient name
       ingredients: [
-        { snomed_concept_id: AMOXICILLIN, name: 'Amoxicillin', category: 'substance', strength_of: 'Amoxicillin', strength: { value: 500, units: 'mg' } },
+        {
+          snomed_concept_id: AMOXICILLIN,
+          name: 'Amoxicillin',
+          category: 'substance',
+          strength_of: { name: 'Amoxicillin', category: 'substance' },
+          strength: { value: 500, units: 'mg' },
+        },
         {
           snomed_concept_id: CLAVULANATE_POTASSIUM,
           name: 'Clavulanate potassium',
           category: 'substance',
-          strength_of: 'Clavulanic acid',
+          strength_of: { name: 'Clavulanic acid', category: 'substance' },
           strength: { value: 125, units: 'mg' },
         },
       ],
       dosage_units: 'tablet',
-      strength_per: null,
-      per_time: null,
+      per: null,
     })
 
     const suspension = options.find((option) =>
@@ -249,7 +253,7 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
           ingredients,
         )
         assertEquals(option.dosage_units, dosage_units)
-        assertEquals(option.per_time, per_time ?? null)
+        assertEquals(option.per?.type === 'time' ? option.per.time : null, per_time ?? null)
       })
     }
   })

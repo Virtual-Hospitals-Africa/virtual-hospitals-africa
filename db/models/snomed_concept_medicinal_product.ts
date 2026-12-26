@@ -6,8 +6,8 @@ import { asText, isSimilarWord, jsonArrayFrom, wordSimilarity } from '../helpers
 import { SERVER_COUNTRY } from './countries.ts'
 import { assertOr400 } from '../../util/assertOr.ts'
 import { HAS_ACTIVE_INGREDIENT, HAS_BASIC_DOSE_FORM, HAS_MANUFACTURED_DOSE_FORM } from '../../shared/snomed_concepts.ts'
-import { unitDisplay } from './snomed_concept_medicinal_product_options.ts'
-import { ingredientStrengthsDisplay } from '../../shared/medications.ts'
+import { ingredientStrengthsDisplay, unitDisplay } from '../../shared/medications.ts'
+import type { MedicationPer } from '../../shared/s_expression_schemas.ts'
 import sortBy from '../../util/sortBy.ts'
 import { uniqBy } from '../../util/uniqBy.ts'
 
@@ -204,9 +204,12 @@ function brandDetail(display: string, { form, strengths, basic_dose_form }: Bran
       : []
   )
   const [first] = stated
-  const per = first && (MEASURES.has(first.denominator_unit.toLowerCase()) || first.denominator_value !== 1)
-    ? `${first.denominator_value === 1 ? '' : `${first.denominator_value} `}${unitDisplay(first.denominator_unit)}`
-    : null
+  const denominator_units = first?.denominator_unit.toLowerCase()
+  const per: MedicationPer = !first || !(MEASURES.has(denominator_units) || first.denominator_value !== 1)
+    ? null
+    : denominator_units === 'hour'
+    ? { type: 'time', time: { value: first.denominator_value, units: 'hour' } }
+    : { type: 'amount', amount: { value: first.denominator_value, units: unitDisplay(first.denominator_unit) } }
   const strength = first && stated.length === strengths.length ? ingredientStrengthsDisplay(stated, per) : display
   return `${strength} ${(basic_dose_form ?? form).toLowerCase()}`
 }

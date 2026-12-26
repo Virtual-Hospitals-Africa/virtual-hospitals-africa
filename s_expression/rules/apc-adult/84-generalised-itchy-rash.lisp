@@ -148,6 +148,6 @@
   (and (clinical_finding (snomed_concept "Itching" "finding"))
        (clinical_finding (snomed_concept "Generalized rash" "disorder"))
        (clinical_finding (snomed_concept "Erythematous rash" "disorder") (qualifier (snomed_concept "Diffuse" "qualifier value")))
-       (<= (onset (clinical_finding (snomed_concept "New medication commenced" "finding"))) (time_ago 3 months))
+       (<= (onset (clinical_finding (snomed_concept "New medication commenced" "finding"))) (time_ago 3 month))
   )
 )

@@ -23,7 +23,17 @@ import { inverseSExpression } from './s_expression_inverse.ts'
 import { Lang, ToBeDone } from './s_expression_schemas.ts'
 import capitalize from '../util/capitalize.ts'
 import isString from '../util/isString.ts'
-import { ATTRIBUTE, CAUSATIVE_AGENT, EVENT, FINDING_SITE, MEASUREMENT_FINDING } from './snomed_concepts.ts'
+import {
+  ATTRIBUTE,
+  CAUSATIVE_AGENT,
+  EVENT,
+  FINDING_SITE,
+  HAS_MANUFACTURED_DOSE_FORM,
+  HAS_STRENGTH,
+  MEASUREMENT_FINDING,
+  TAKING_MEDICATION,
+} from './snomed_concepts.ts'
+import { asMedicationCategory, medicationShortDisplay } from './medications.ts'
 import { SnomedCategory } from '../db.d.ts'
 import last from '../util/last.ts'
 import words from '../util/words.ts'
@@ -125,7 +135,10 @@ function attributeToDisplayableRecord(
     specific_snomed_concept_id: '',
     specific_snomed_concept_name: attribute.specific_snomed_concept.name,
     specific_snomed_concept_category: attribute.specific_snomed_concept.category,
-    value: attribute.value.atom === 'snomed_concept'
+    value: typeof attribute.value === 'number'
+      // A concrete value, as SNOMED gives a strength, has no units of its own
+      ? { type: 'measurement', value: String(attribute.value), units: '' }
+      : attribute.value.atom === 'snomed_concept'
       ? {
         type: 'snomed_concept',
         ...toRenderedSnomedConcept(attribute.value),
@@ -318,6 +331,41 @@ const ROOT_ATTRIBUTE_SNOMED_CONCEPT_NAMES = new Set([
   EVENT.name,
 ])
 
+/*
+  A medication the patient is taking reads in one line as the medication itself, e.g. "10mg
+  cetirizine tablet", rather than as its medicinal product followed by "Taking medication".
+  Form and strengths are its attributes. How it is taken is left to the medication's own lines
+  (see patient_medications), so the one line reads the same wherever the record is shown.
+*/
+function medicationRecordDisplay(
+  record: WithProperRecordValue<DisplayableRecord> & {
+    attributes?: Array<WithProperRecordValue<DisplayableRecord>>
+  },
+): string {
+  const attributes = record.attributes || []
+
+  function concept(attribute_name: string): Lang['snomed_concept'] | null {
+    const value = attributes.find((attribute) => attribute.specific_snomed_concept_name === attribute_name)?.value
+    return value?.type === 'snomed_concept' ? { atom: 'snomed_concept', name: value.name, category: value.category } : null
+  }
+
+  const strengths = compact(
+    attributes.map((attribute) =>
+      attribute.specific_snomed_concept_name === HAS_STRENGTH.name && attribute.value?.type === 'measurement' &&
+      { value: Number(attribute.value.value), units: attribute.value.units }
+    ),
+  )
+
+  const name = record.specific_snomed_concept_name
+  const category = asMedicationCategory({ name, category: record.specific_snomed_concept_category })
+
+  return medicationShortDisplay({
+    snomed_concept: { atom: 'snomed_concept', name, category },
+    form: concept(HAS_MANUFACTURED_DOSE_FORM.name),
+    strengths: strengths.length ? strengths : null,
+  })
+}
+
 function buildDisplays(
   record: WithProperRecordValue<DisplayableRecord> & {
     attributes?: Array<WithProperRecordValue<DisplayableRecord> & { displays: RecordDisplays }>
@@ -327,6 +375,11 @@ function buildDisplays(
   const {
     qualifiers = [],
   } = record
+
+  if (record.root_snomed_concept_name === TAKING_MEDICATION.name) {
+    const full = medicationRecordDisplay(record)
+    return { value: null, finding: full, full }
+  }
 
   // assert(qualifiers.length <= 1, 'qualifiers.length <= 1')
   for (const qualifier of qualifiers) {
@@ -410,12 +463,23 @@ export function divideQualifiersAndAddDisplay<
     (qualifier) => qualifier.root_snomed_concept_name === 'Qualifier value',
   )
 
-  const attributes = unformatted_attributes.map(addDisplay)
+  /*
+    An attribute may have attributes of its own, as the dosage of a medication has a frequency.
+    Those say how the attribute holds rather than what it is, so only its prefixes go to its display.
+  */
+  const attributes = unformatted_attributes.map((attribute) =>
+    addDisplay({
+      ...attribute,
+      qualifiers: (attribute.qualifiers || []).filter((qualifier) => qualifier.root_snomed_concept_name === 'Qualifier value'),
+    })
+  )
   assertAll(attributes, (attribute): asserts attribute is RenderedAttribute => {
     if (attribute.value) {
       assertOneOf(attribute.value.type, [
         'event' as const,
         'snomed_concept' as const,
+        // The strength, dosage and duration of a medication
+        'measurement' as const,
       ])
     }
   })

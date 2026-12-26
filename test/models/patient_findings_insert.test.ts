@@ -28,7 +28,7 @@ const COUGH_S_EXPRESSION = normalForm('(clinical_finding (snomed_concept "Cough"
 const CONSTIPATION_FINDING = normalForm('(clinical_finding (snomed_concept "Constipation" "finding"))')
 const FEVER_S_EXPRESSION = normalForm('(clinical_finding (snomed_concept "Fever" "finding"))')
 const OBSTIPATION_ONSET_S_EXPRESSION =
-  `(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hours))`
+  `(>= (onset (finding (snomed_concept "Clinical finding" "finding") (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hour))`
 const LOW_RESPIRATORY_RATE_S_EXPRESSION = `(< (measurement (snomed_concept "Respiratory rate" "observable entity") bpm) 9)`
 
 const RESPIRATORY_RATE_8 = `(= (measurement (snomed_concept "Respiratory rate" "observable entity") bpm) 8)`
@@ -235,7 +235,7 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
       assert(!statement.includes('due_to'), 'a negative statement must not match due_tos')
       assert(!statement.includes('finding_site'), 'a negative statement must not join the finding_site tables')
       // Only the root and the specific concept of each of the two findings are looked up, not the value
-      const concept_lookups = statement.split('snomed_inferred_canonical_name_and_category').length - 1
+      const concept_lookups = statement.split('from "snomed_inferred_canonical_name_and_category"').length - 1
       assertEquals(concept_lookups, 2)
     })
   })

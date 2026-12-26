@@ -34,7 +34,8 @@ import type { CommonConditionKey } from './shared/brief_history.ts'
 import type { VitalAssessment, VitalMeasurement } from './shared/vitals.ts'
 import type { WarningSignKey } from './shared/warning_signs.ts'
 import type { Decimal } from './util/decimal.ts'
-import type { FindingOrConditionHistory, Lang, QueryableEvidenceNode } from './shared/s_expression_schemas.ts'
+import type { FindingOrConditionHistory, Lang, MedicationPer, QueryableEvidenceNode } from './shared/s_expression_schemas.ts'
+import type { MedicationInFull, MedicationLines } from './shared/medications.ts'
 import type { PrescriptionFrequency } from './shared/prescription.ts'
 import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
 import { TriageRoutePatientNextStep } from './shared/triage_route_patient.ts'
@@ -2477,18 +2478,12 @@ export type RenderedChiefComplaint = {
   }
 }
 
-// Medications may be either self-reported/history findings or medications we've
-// prescribed (which are rendered as procedures), so the field is a union of both.
-export type RenderedMedicationHistoryItem =
-  | RenderedFindingRelativeToHealthWorker
-  | RenderedProcedureRelativeToHealthWorker
-
 export type RenderedPatientHistory = {
   pre_existing_conditions: RenderedFindingRelativeToHealthWorker[]
   allergies: RenderedFindingRelativeToHealthWorker[]
   family_history: RenderedFindingRelativeToHealthWorker[]
   major_surgeries: RenderedFindingRelativeToHealthWorker[]
-  medications: RenderedMedicationHistoryItem[]
+  medications: RenderedPatientMedication[]
   lifestyle: RenderedFindingRelativeToHealthWorker[]
   documents?: RenderedFindingRelativeToHealthWorker[]
   lab_results?: RenderedFindingRelativeToHealthWorker[]
@@ -2625,7 +2620,7 @@ export type RenderedSnomedConcept = {
 
 export type MedicinalProductOptionIngredient = RenderedSnomedConcept & {
   // The substance the strength is of, as "Clavulanic acid" for "Clavulanate potassium"
-  strength_of: string
+  strength_of: { name: string; category: SnomedCategory }
   strength: { value: number; units: string }
 }
 
@@ -2640,9 +2635,8 @@ export type MedicinalProductOption = {
   ingredients: MedicinalProductOptionIngredient[]
   // What a single dose is counted in, e.g. "tablet" or "mL"
   dosage_units: string | null
-  // What the ingredients' strengths are per ("mL", "24 h"), or null when per unit of presentation (a tablet)
-  strength_per: string | null
-  per_time?: ExactTimeSpecification | null
+  // What the ingredients' strengths are per (1 mL, 24 hour), or null when per unit of presentation (a tablet)
+  per: MedicationPer
 }
 
 export type RenderedFullSnomedConcept = {
@@ -2690,7 +2684,7 @@ export type RenderedFullSnomedConcept = {
 
 export type RenderedAttribute = IntermediateBaseRecord & {
   displays: RecordDisplays
-  value: RecordValueSnomedConcept | RecordValueEvent
+  value: RecordValueSnomedConcept | RecordValueEvent | RecordValueMeasurement
 }
 
 export type RecordValueEvent = { type: 'event'; datetime: Date | string }
@@ -2826,6 +2820,24 @@ export type RenderedMeasurementRelativeToHealthWorker =
   & RenderedFindingRelativeToHealthWorker
   & {
     value: RecordValueMeasurement
+  }
+
+// A medication on the patient's record, read back as the (taking_medication ...) it was inserted as
+export type RenderedPatientMedication =
+  & RenderedFindingRelativeToHealthWorker
+  & {
+    patient_encounter_employee_id: string
+    taking_medication: Lang['taking_medication']
+    // The node in normal form
+    s_expression: string
+    // The trade name of the manufactured medication, when one was picked
+    brand_name: string | null
+    // The record of the condition the patient takes it for, when they said and it still stands
+    taken_for_record_id: string | null
+    // With what SNOMED says of its concept filled in
+    in_full: MedicationInFull
+    // As shown in a list of medications: its title, then its strength and form, then how it is taken
+    lines: MedicationLines
   }
 
 export type RenderedBriefHistoryRelativeToHealthWorker =
@@ -3438,11 +3450,6 @@ export type RecommendedMedicineGroup = {
   }[]
 }
 
-export type RecommendedMedicineOptionWithPermissions = {
-  option: RecommendedMedicineOption
-  permissions: TaskPermissions
-}
-
 export type PerSize = 'kg' | 'm2' | { kg: number }
 
 export type TimeUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year'
@@ -3454,6 +3461,11 @@ export type TimeSpecification = {
 
 export type ExactTimeSpecification = TimeSpecification & {
   value: number
+}
+
+export type RecommendedMedicineOptionWithPermissions = {
+  option: RecommendedMedicineOption
+  permissions: TaskPermissions
 }
 
 export type MedicineGroupWithPermissions = {

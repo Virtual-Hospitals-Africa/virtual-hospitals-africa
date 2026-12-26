@@ -21090,7 +21090,7 @@
                 {
                     "low"           : [ {"units": "g", "value": 1.75} ],
                     "high"          : [ {"units": "g", "value": 3.5} ],
-                    "frequency"     : "mane",
+                    "frequency"     : "am",
                     "age_classifier": "child"
                 }
             ],
@@ -21121,7 +21121,7 @@
                 {
                     "low"           : [ {"units": "g", "value": 1.75} ],
                     "high"          : [ {"units": "g", "value": 3.5} ],
-                    "frequency"     : "mane",
+                    "frequency"     : "am",
                     "age_classifier": "child"
                 }
             ],
@@ -86119,7 +86119,7 @@
             "schedules"        : [
                 {
                     "special_instructions": "Quantity dependant on size of affected area",
-                    "frequency"           : "mane",
+                    "frequency"           : "am",
                     "age_classifier"      : "child"
                 }
             ],
@@ -86149,7 +86149,7 @@
             "schedules"        : [
                 {
                     "special_instructions": "Quantity dependant on size of affected area",
-                    "frequency"           : "mane",
+                    "frequency"           : "am",
                     "age_classifier"      : "child"
                 }
             ],
@@ -116042,7 +116042,7 @@
                 {
                     "low"           : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 2} ],
                     "high"          : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 0.5} ],
-                    "frequency"     : "mane",
+                    "frequency"     : "am",
                     "age_classifier": "child"
                 }
             ],
@@ -116074,7 +116074,7 @@
                 {
                     "low"           : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 2} ],
                     "high"          : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 0.5} ],
-                    "frequency"     : "mane",
+                    "frequency"     : "am",
                     "age_classifier": "child"
                 }
             ],
@@ -116132,7 +116132,7 @@
                 {
                     "low"           : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 2} ],
                     "high"          : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 0.5} ],
-                    "frequency"     : "mane",
+                    "frequency"     : "am",
                     "age_classifier": "child"
                 }
             ],
@@ -116164,7 +116164,7 @@
                 {
                     "low"           : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 2} ],
                     "high"          : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 0.5} ],
-                    "frequency"     : "mane",
+                    "frequency"     : "am",
                     "age_classifier": "child"
                 }
             ],
@@ -116222,7 +116222,7 @@
                 {
                     "low"           : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 2} ],
                     "high"          : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 0.5} ],
-                    "frequency"     : "mane",
+                    "frequency"     : "am",
                     "age_classifier": "child"
                 }
             ],
@@ -116254,7 +116254,7 @@
                 {
                     "low"           : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 2} ],
                     "high"          : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 0.5} ],
-                    "frequency"     : "mane",
+                    "frequency"     : "am",
                     "age_classifier": "child"
                 }
             ],
@@ -116312,7 +116312,7 @@
                 {
                     "low"           : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 2} ],
                     "high"          : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 0.5} ],
-                    "frequency"     : "mane",
+                    "frequency"     : "am",
                     "age_classifier": "child"
                 }
             ],
@@ -116344,7 +116344,7 @@
                 {
                     "low"           : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 2} ],
                     "high"          : [ {"per_dose": true, "per_size": "kg", "units": "mg", "value": 0.5} ],
-                    "frequency"     : "mane",
+                    "frequency"     : "am",
                     "age_classifier": "child"
                 }
             ],

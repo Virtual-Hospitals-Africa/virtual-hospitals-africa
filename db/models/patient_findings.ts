@@ -2,7 +2,8 @@ import { AgeDetermination, Existence, ExtantProcedureOrCreationIntent, IdSelecti
 import { asText, blankSelection, caseWhenMatching, jsonBuildObject, literalBoolean, literalJsonArray, literalString } from '../helpers.ts'
 import generateUUID from '../../util/uuid.ts'
 import { baseInsertMany, patient_records, PatientRecordsSearch } from './patient_records.ts'
-import { sql } from 'kysely'
+import { ExpressionBuilder, sql } from 'kysely'
+import type { DB } from '../../db.d.ts'
 import { base, QueryResult } from './_base.ts'
 
 import { buildExpression, maybeSnomedConceptBase, snomedConceptBase } from './s_expression.ts'
@@ -10,8 +11,16 @@ import { markSuperseded } from './patient_records_base.ts'
 import { Priority, PRIORITY_SNOMED_CODES, TARGET_TIME_TO_TREATMENT_MINUTES } from '../../shared/priorities.ts'
 import { tews_component } from '../../util/validators.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
-import { insertable_finding_base, InsertableFindingBase, Lang, MeasurementComparison } from '../../shared/s_expression_schemas.ts'
-import { asNode, parseWithSchema } from '../../shared/s_expression.ts'
+import {
+  EventValue,
+  insertable_finding_base,
+  InsertableFindingBase,
+  Lang,
+  MeasurementComparison,
+  MedicationMeasurement,
+} from '../../shared/s_expression_schemas.ts'
+import { asNode, parseExpressionExpectingAtom, parseWithSchema } from '../../shared/s_expression.ts'
+import { takenForRecord, takingMedicationAsFinding } from './patient_findings_taking_medication.ts'
 import { asExistence } from '../../shared/existence.ts'
 import { formatRecord } from '../../shared/patient_records.ts'
 import {
@@ -24,6 +33,7 @@ import {
   PROCEDURE,
   RELATIONSHIP,
   SEVERITY_SCORE,
+  TEMPORALLY_FOLLOWS,
   UNKNOWN_QUALIFIER,
   YES_QUALIFIER,
 } from '../../shared/snomed_concepts.ts'
@@ -37,7 +47,7 @@ import { pMap } from '../../util/inParallel.ts'
 import { patient_record_satisfying_due_tos } from './patient_record_satisfying_due_tos.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import { SATS_2023_RULE_NAME } from '../../shared/sats.ts'
-import { assertOr409 } from '../../util/assertOr.ts'
+import { assertOr400, assertOr409 } from '../../util/assertOr.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 
 export type PatientFindingsSearch = PatientRecordsSearch & {
@@ -82,12 +92,31 @@ export type MeasurementToInsert = MeasurementComparison & {
   score?: number | null
 }
 
+// A medication the patient says they take, inserted as a finding
+export type TakingMedicationNodeToInsert = Lang['taking_medication'] & {
+  // Callers may supply the record id, as when the frontend generates it ahead of time
+  id?: string
+  // The record of the condition it is taken for, when the page knows it. Otherwise the most recent.
+  taken_for_record_id?: string
+}
+
 type FindingsInsert = InsertCommon & {
   employment_id: string
   patient_age_determination: AgeDetermination
   procedure: ExtantProcedureOrCreationIntent
   findings: Array<FindingNodeToInsert | string>
   measurements?: Array<MeasurementToInsert>
+}
+
+type InsertTakingMedicationInput = InsertProcedureCommon & {
+  patient_age_determination: AgeDetermination
+  taking_medication: TakingMedicationNodeToInsert | string
+}
+
+// A medication the patient takes is a finding, but only insertTakingMedication inserts one
+function assertNotTakingMedication(finding: FindingNodeToInsert | string) {
+  const atom = isString(finding) ? finding.trim().match(/^\((\w+)/)?.[1] : (finding as { atom: string }).atom
+  assert(atom !== 'taking_medication', 'patient_findings.insertMany does not insert medications the patient takes, use insertTakingMedication')
 }
 
 export type NegativeFindingToInsert = FindingNodeToInsert & {
@@ -160,9 +189,16 @@ function prepareFinding(
     patient_encounter_id,
     record_id,
     ...finding_node,
+    attributes: finding_node.attributes.map(attributeToInsert),
     priority,
     score,
   }
+}
+
+// A number is SNOMED's concrete value; what a health worker gives as a number is a measurement
+function attributeToInsert({ value, ...attribute }: Lang['attribute']): AttributeToInsert {
+  assert(typeof value !== 'number', `${attribute.specific_snomed_concept.name} has a number as its value, which is not recorded`)
+  return { ...attribute, value }
 }
 
 function prepareMeasurement(
@@ -187,7 +223,29 @@ function prepareMeasurement(
   }
 }
 
-type PreparedFinding = ReturnType<typeof prepareFinding>
+/*
+  An attribute as the insert takes it. Beyond a (finding ...)'s attributes, it may hold a
+  measurement and attributes of its own, as a medication's schedule does (see
+  patient_findings_taking_medication.ts). Callers may supply its id to refer to it elsewhere.
+*/
+export type AttributeToInsert = {
+  id?: string
+  root_snomed_concept: Lang['snomed_concept']
+  specific_snomed_concept: Lang['snomed_concept']
+  value: Lang['snomed_concept'] | EventValue | null
+  measurement?: MedicationMeasurement
+  attributes?: AttributeToInsert[]
+}
+
+// A finding as the insert takes it, as (taking_medication ...) is turned into
+export type FindingToInsert = Omit<InsertableFindingBase, 'attributes'> & {
+  attributes: AttributeToInsert[]
+  notes?: string | null
+}
+
+type PreparedFinding =
+  & Omit<ReturnType<typeof prepareFinding>, 'attributes'>
+  & Pick<FindingToInsert, 'attributes' | 'notes'>
 type PreparedMeasurement = ReturnType<typeof prepareMeasurement>
 
 function isNegativeValue(value_snomed_concept: Maybe<Lang['snomed_concept']>) {
@@ -237,57 +295,53 @@ function insertSansDueTo(
   const score_evaluations: InsertRows<'patient_evaluations'> = []
   const score_values: InsertRows<'patient_evaluation_scores'> = []
 
-  for (const record of records_to_insert) {
-    const { record_id, attributes, priority, score } = record
-    // Collect attributes
-    for (const attribute of attributes) {
-      const attribute_id = generateUUID()
-      const { value } = attribute
+  const attribute_measurements: InsertRows<'patient_measurements'> = []
 
-      if (value?.atom === 'event') {
-        attribute_records.push({
-          id: attribute_id,
-          patient_id,
-          patient_encounter_id,
-          root_snomed_concept_id: EVENT.id,
-          specific_snomed_concept_id: snomedConceptBase(
-            trx,
-            attribute.specific_snomed_concept,
-          ),
-          value_snomed_concept_id: null,
-        })
+  // An attribute qualifies the record or attribute it is given on, and in turn by its own attributes
+  function collectAttributes(attributes: AttributeToInsert[], qualifies_record_id: string) {
+    for (const { id, root_snomed_concept, specific_snomed_concept, value, measurement, attributes: own_attributes } of attributes) {
+      const attribute_id = id || generateUUID()
+      const is_event = value?.atom === 'event'
 
-        attribute_qualifiers.push({
-          id: attribute_id,
-          qualifies_record_id: record_id,
-        })
+      attribute_records.push({
+        id: attribute_id,
+        patient_id,
+        patient_encounter_id,
+        root_snomed_concept_id: is_event ? EVENT.id : snomedConceptBase(trx, root_snomed_concept),
+        specific_snomed_concept_id: snomedConceptBase(trx, specific_snomed_concept),
+        value_snomed_concept_id: is_event ? null : maybeSnomedConceptBase(trx, value),
+        // Increasing, so repeated attributes (a medication's strengths) read back in the order given.
+        // Kysely has no builder for interval arithmetic.
+        created_at: sql<Date>`now() + ${attribute_records.length + 1} * interval '1 microsecond'`,
+      })
 
+      attribute_qualifiers.push({
+        id: attribute_id,
+        qualifies_record_id,
+      })
+
+      if (is_event) {
         event_values.push({
           id: attribute_id,
           datetime: value.datetime,
         })
-      } else {
-        attribute_records.push({
-          id: attribute_id,
-          patient_id,
-          patient_encounter_id,
-          root_snomed_concept_id: snomedConceptBase(
-            trx,
-            attribute.root_snomed_concept,
-          ),
-          specific_snomed_concept_id: snomedConceptBase(
-            trx,
-            attribute.specific_snomed_concept,
-          ),
-          value_snomed_concept_id: maybeSnomedConceptBase(trx, value),
-        })
+      }
 
-        attribute_qualifiers.push({
+      if (measurement) {
+        attribute_measurements.push({
           id: attribute_id,
-          qualifies_record_id: record_id,
+          value: measurement.value,
+          units: measurement.units,
         })
       }
+
+      collectAttributes(own_attributes ?? [], attribute_id)
     }
+  }
+
+  for (const record of records_to_insert) {
+    const { record_id, attributes, priority, score } = record
+    collectAttributes(attributes, record_id)
 
     // Collect priority/triage level
     if (priority) {
@@ -449,14 +503,15 @@ function insertSansDueTo(
     .with(
       'inserting_patient_measurements',
       (qb) =>
-        measurements_to_insert.length
-          ? qb.insertInto('patient_measurements').values(
-            measurements_to_insert.map((m) => ({
+        measurements_to_insert.length || attribute_measurements.length
+          ? qb.insertInto('patient_measurements').values([
+            ...measurements_to_insert.map((m) => ({
               id: m.record_id,
               units: m.measurement_node.units,
               value: m.measurement_value.toFixed(),
             })),
-          ).returningAll()
+            ...attribute_measurements,
+          ]).returningAll()
           : qb.selectFrom('patient_measurements').selectAll().where(literalBoolean(false)),
     )
     .with(
@@ -534,6 +589,22 @@ function selectInsertResult(
     .executeTakeFirstOrThrow()
 }
 
+// The procedure a finding was recorded under, from its row joined as procedures_aggregated
+export function asPartOfProcedureFields(
+  eb: ExpressionBuilder<DB & { procedures_aggregated: DB['patient_records_aggregated'] }, 'procedures_aggregated'>,
+) {
+  return {
+    id: eb.ref('procedures_aggregated.id'),
+    root_snomed_concept_id: asText(eb, 'procedures_aggregated.root_snomed_concept_id'),
+    root_snomed_concept_name: eb.ref('procedures_aggregated.root_snomed_concept_name'),
+    root_snomed_concept_category: eb.ref('procedures_aggregated.root_snomed_concept_category'),
+    specific_snomed_concept_id: asText(eb, 'procedures_aggregated.specific_snomed_concept_id'),
+    specific_snomed_concept_name: eb.ref('procedures_aggregated.specific_snomed_concept_name'),
+    specific_snomed_concept_category: eb.ref('procedures_aggregated.specific_snomed_concept_category'),
+    workflow_step_name: caseWhenMatching(eb, eb.ref('procedures_aggregated.specific_snomed_concept_id'), SNOMED_CONCEPT_IDS_TO_WORKFLOW_NAMES),
+  }
+}
+
 export const patient_findings = base({
   top_level_table: 'patient_findings',
   baseQuery(
@@ -551,23 +622,19 @@ export const patient_findings = base({
         'patient_findings.procedure_id',
         'procedures_aggregated.id',
       )
+      // A medication the patient says they take is also a patient_findings row, but it is not a
+      // (typical) finding: patient_medications reads it
+      .leftJoin(
+        'patient_medications as self_reported_medications',
+        'self_reported_medications.id',
+        'patient_findings.id',
+      )
+      .where('self_reported_medications.id', 'is', null)
       .select((eb) => [
         literalString('finding').$castTo<'finding'>().as('type'),
         'patient_findings.patient_encounter_employee_id',
 
-        jsonBuildObject({
-          id: eb.ref('procedures_aggregated.id'),
-          root_snomed_concept_id: asText(eb, 'procedures_aggregated.root_snomed_concept_id'),
-          root_snomed_concept_name: eb.ref('procedures_aggregated.root_snomed_concept_name'),
-          root_snomed_concept_category: eb.ref('procedures_aggregated.root_snomed_concept_category'),
-          specific_snomed_concept_id: asText(
-            eb,
-            'procedures_aggregated.specific_snomed_concept_id',
-          ),
-          specific_snomed_concept_name: eb.ref('procedures_aggregated.specific_snomed_concept_name'),
-          specific_snomed_concept_category: eb.ref('procedures_aggregated.specific_snomed_concept_category'),
-          workflow_step_name: caseWhenMatching(eb, eb.ref('procedures_aggregated.specific_snomed_concept_id'), SNOMED_CONCEPT_IDS_TO_WORKFLOW_NAMES),
-        }).as('as_part_of_procedure'),
+        jsonBuildObject(asPartOfProcedureFields(eb)).as('as_part_of_procedure'),
 
         eb.selectFrom('patient_evaluation_scores')
           .innerJoin(
@@ -806,10 +873,93 @@ export const patient_findings = base({
   },
 
   /*
+    Inserts a medication the patient says they take as the finding takingMedicationAsFinding turns
+    it into, then runs the after-insert step on it as insertOnePositive does. Accepts the node or
+    its (taking_medication ...) s-expression. See patient_findings_taking_medication.ts for how it
+    is stored.
+
+    A medication taken for a condition is related to the record of it: the one taken_for_record_id
+    names, or else the most recent. The patient must be on record as having the condition, so
+    record it first. That is a 400 otherwise, rather than a medication quietly related to nothing.
+  */
+  async insertTakingMedication(
+    trx: TrxOrDbOrQueryCreator,
+    { taking_medication, patient_age_determination, ...common }: InsertTakingMedicationInput,
+  ): Promise<InsertResult> {
+    const node: TakingMedicationNodeToInsert = isString(taking_medication)
+      ? parseExpressionExpectingAtom(taking_medication, 'taking_medication')
+      : taking_medication
+    const { patient_id, patient_encounter_id } = common
+    const { taken_for, taken_for_record_id } = node
+
+    assertOr400(!taken_for_record_id || taken_for, `The record ${taken_for_record_id} was given without saying what the medication is taken for`)
+    const taken_for_record = taken_for && await takenForRecord(trx, { patient_id, taken_for, record_id: taken_for_record_id })
+    assertOr400(
+      !taken_for || taken_for_record,
+      `The patient has no record of ${taken_for?.snomed_concept.name} for a medication to be taken for`,
+    )
+
+    const { finding, schedule_ids } = takingMedicationAsFinding(node)
+    const prepared: PreparedFinding = {
+      patient_id,
+      patient_encounter_id,
+      record_id: node.id || generateUUID(),
+      ...finding,
+      priority: undefined,
+      score: undefined,
+    }
+    const relations = compact([
+      taken_for_record && { relationship: DUE_TO, source_id: prepared.record_id, destination_id: taken_for_record.id },
+      // The schedules are in the order they are taken, so each temporally follows the one before
+      ...schedule_ids.slice(1).map((source_id, index) => ({ relationship: TEMPORALLY_FOLLOWS, source_id, destination_id: schedule_ids[index] })),
+    ]).map((relation) => ({ id: generateUUID(), ...relation }))
+
+    const query = insertSansDueTo(trx, { ...common, findings_to_insert: [prepared], measurements_to_insert: [] })
+      .with(
+        'inserting_medication',
+        (qb) => qb.insertInto('patient_medications').values({ id: prepared.record_id, medication_id: node.medication.medication_id }),
+      )
+      .with(
+        'inserting_medication_relation_records',
+        (qb) =>
+          relations.length
+            ? qb.insertInto('patient_records').values(relations.map(({ id, relationship }) => ({
+              id,
+              patient_id,
+              patient_encounter_id,
+              root_snomed_concept_id: RELATIONSHIP.id,
+              specific_snomed_concept_id: relationship.id,
+            })))
+            : blankSelection(qb),
+      )
+      .with(
+        'inserting_medication_relations',
+        (qb) =>
+          relations.length
+            ? qb.insertInto('patient_record_relations').values(relations.map(({ id, source_id, destination_id }) => ({ id, source_id, destination_id })))
+            : blankSelection(qb),
+      )
+    // Every CTE above runs whether or not it is read, so reading the procedure is enough
+    const { procedure_id } = await query.selectFrom('procedure_record').select('procedure_record.id as procedure_id').executeTakeFirstOrThrow()
+
+    await patient_record_satisfying_due_tos.afterInsert(trx, {
+      patient_id,
+      patient_encounter_id,
+      patient_age_determination,
+      existence: 'Yes',
+      author: { by_system: false, employment_id: common.employment_id, procedure_id },
+      record_ids: [prepared.record_id],
+    })
+
+    return { procedure_id, records: [insertedRecord(prepared)] }
+  },
+
+  /*
     Inserts any mix of findings and measurements by dispatching to insertManyNegative (one
     statement for every negative finding), insertMeasurements (one statement) and
     insertOnePositive (one statement per positive finding), then merges the results. The negative
-    findings are inserted before the rest, so a positive finding in the same call is the later answer.
+    findings are inserted before the rest, so a positive finding in the same call is the later
+    answer. Medications the patient takes are not taken: insert those with insertTakingMedication.
 
     Prefer calling the precise method when the kind of record is known up front: a large batch
     of positive findings here silently becomes one statement per finding.
@@ -829,9 +979,11 @@ export const patient_findings = base({
       throw new Error('insertMany requires at least one finding or measurement')
     }
 
+    findings.forEach(assertNotTakingMedication)
+
     // Each finding gets its id now, to find its result among the others and keep submission order
     const finding_nodes = findings.map((finding) => {
-      const node: FindingNodeToInsert = typeof finding === 'string' ? parseWithSchema(finding, insertable_finding_base) : finding
+      const node: FindingNodeToInsert = isString(finding) ? parseWithSchema(finding, insertable_finding_base) : finding
       return { ...node, id: node.id || generateUUID() }
     })
     const negatives: NegativeFindingToInsert[] = []
@@ -866,7 +1018,9 @@ export const patient_findings = base({
     assert(results.every((result) => result.procedure_id === procedure_id), 'Every record is expected to be inserted under the same procedure')
 
     const finding_results = new Map(
-      [negative_result, ...positive_results].flatMap((result) => result?.records ?? []).map((record) => [record.id, record]),
+      [negative_result, ...positive_results].flatMap((result) => result?.records ?? []).map((
+        record,
+      ) => [record.id, record]),
     )
     return {
       success: true as const,
