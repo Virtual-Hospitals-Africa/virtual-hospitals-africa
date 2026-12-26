@@ -1,6 +1,6 @@
-import type { MedicinalProductOption } from '../types.ts'
-import { DURATION_UNITS, FREQUENCY_UNITS, ingredientStrengthsDisplay } from './medications.ts'
-import { isPrescriptionFrequency } from './prescription.ts'
+import { equal } from 'std/assert/equal.ts'
+import type { MedicinalProductBrand, MedicinalProductOption } from '../types.ts'
+import { DURATION_UNITS, FREQUENCY_UNITS, ingredientStrengthsDisplay, isPrescriptionFrequency } from './medications.ts'
 import type { Lang, MedicationPer, MedicationStrength, SnomedConcept, TakingMedicationSchedule } from './s_expression_schemas.ts'
 
 export type DurationUnit = typeof DURATION_UNITS[number]
@@ -71,8 +71,8 @@ export type MedicationChoices = {
   form: SnomedConcept | null
   route: SnomedConcept | null
   strength: MedicationStrength[] | null
-  // What a dose is counted in ("tablet", "mL"), when what is in effect settles it
-  dosage_units: string | null
+  // What a dose may be counted in ("tablet", "mL"), given what is in effect. One is no choice: it is implied.
+  dosage_units: string[]
 }
 
 type Chosen = {
@@ -80,6 +80,24 @@ type Chosen = {
   route: string | null
   // As strengthsKey gives
   strength: string | null
+}
+
+// What a dose is counted in when SNOMED has no clinical drug to say
+const UNSPECIFIED_DOSAGE_UNITS = 'dose'
+
+/*
+  The units a dose of a medication that is one of these options may be in. The dose form alone does
+  not say: a cream is dosed in g or mL, and a powder for injection by the vial, ampule or syringe.
+  Each clinical drug does, so it is asked of those the medication may still be.
+*/
+export function dosageUnitsOf(options: MedicinalProductOption[]): string[] {
+  const dosage_units = distinct(options.map((option) => option.dosage_units).filter(present), (units) => units)
+  return dosage_units.length ? dosage_units : [UNSPECIFIED_DOSAGE_UNITS]
+}
+
+// The only units there are, else those chosen so long as they are still among them
+export function dosageUnitsInEffect(dosage_units: string[], chosen: string | null): string | null {
+  return only(dosage_units) ?? dosage_units.find((units) => units === chosen) ?? null
 }
 
 /*
@@ -108,7 +126,7 @@ export function medicationChoices(options: MedicinalProductOption[], chosen: Cho
     form,
     route,
     strength,
-    dosage_units: only(distinct(of_strength.map((option) => option.dosage_units).filter(present), (units) => units)),
+    dosage_units: dosageUnitsOf(of_strength),
   }
 }
 
@@ -119,16 +137,21 @@ type Specifics = {
   strengths: MedicationStrength[] | null
 }
 
-function matching(options: MedicinalProductOption[], { form, route, strengths }: Specifics): MedicinalProductOption[] {
+// The options that are of the form, route and strengths given, and whose strengths are per what is given
+export function matching(
+  options: MedicinalProductOption[],
+  { form, route, strengths, per }: Specifics & { per?: MedicationPer },
+): MedicinalProductOption[] {
   return options.filter((option) =>
     (!form || option.form?.name === form.name) &&
     (!route || option.route?.name === route.name) &&
-    (!strengths || strengthsKey(strengthsOf(option)) === strengthsKey(strengths))
+    (!strengths || strengthsKey(strengthsOf(option)) === strengthsKey(strengths)) &&
+    (!per || equal(option.per, per))
   )
 }
 
 // The form, route, strengths and what they are per that every option agrees on, each null where they differ or there are no options
-function agreed(options: MedicinalProductOption[]): Specifics & { per: MedicationPer } {
+export function agreed(options: MedicinalProductOption[]): Specifics & { per: MedicationPer } {
   const forms = distinct(options.map((option) => option.form), (form) => form?.name ?? '')
   const routes = distinct(options.map((option) => option.route), (route) => route?.name ?? '')
   const strengths = distinct(options.map(strengthsOf), strengthsKey)
@@ -139,6 +162,18 @@ function agreed(options: MedicinalProductOption[]): Specifics & { per: Medicatio
     strengths: only(strengths) ?? null,
     per: only(pers) ?? null,
   }
+}
+
+// The clinical drug a brand is, among the options of its medicinal product, or all of them when it is not known to be one
+export function optionsOfBrand(options: MedicinalProductOption[], brand: MedicinalProductBrand | null): MedicinalProductOption[] {
+  const of_brand = options.filter((option) => option.clinical_drug.snomed_concept_id === brand?.clinical_drug_id)
+  return of_brand.length ? of_brand : options
+}
+
+// The brands that may be of the form, route and strengths given: all but those known to be of others
+export function brandsMatching(brands: MedicinalProductBrand[], options: MedicinalProductOption[], in_effect: Specifics): MedicinalProductBrand[] {
+  if (!options.length) return brands
+  return brands.filter((brand) => matching(optionsOfBrand(options, brand), in_effect).length)
 }
 
 // The options a medication's concept covers: the one clinical drug, those of the medicinal product form, or all of them
@@ -174,8 +209,9 @@ export function mostSpecificMedication(
 
   const snomed_concept: Lang['medication']['snomed_concept'] = clinical_drug
     ? { atom: 'snomed_concept', name: clinical_drug.name, category: 'clinical drug' }
-    : { atom: 'snomed_concept', name: medicinal_product_form?.name || medicinal_product_name, category: 'medicinal product form' }
-    
+    : medicinal_product_form
+    ? { atom: 'snomed_concept', name: medicinal_product_form.name, category: 'medicinal product form' }
+    : { atom: 'snomed_concept', name: medicinal_product_name, category: 'medicinal product' }
 
   const implied = agreed(optionsUnder(snomed_concept, options))
   const strengths = implied.strengths ? null : in_effect.strengths
@@ -192,6 +228,23 @@ export function mostSpecificMedication(
 }
 
 /*
+  The medication with the form, route and strengths it does not record filled in, where every option
+  it may be agrees on them. The options are those its concept covers.
+*/
+export function fillImplied(medication: Lang['medication'], options: MedicinalProductOption[]): Lang['medication'] {
+  const implied = agreed(matching(options, medication))
+  const form = medication.form ?? implied.form
+  const route = medication.route ?? implied.route
+  return {
+    ...medication,
+    form: form && asConcept(form),
+    route: route && asConcept(route),
+    strengths: medication.strengths ?? implied.strengths,
+    per: medication.strengths ? medication.per : implied.per,
+  }
+}
+
+/*
   The inverse of mostSpecificMedication, to describe a medication in full: as the medicinal product,
   with the form, route and strengths its concept and what it records imply filled back in. Without
   its options a medication is left as recorded.
@@ -203,23 +256,17 @@ export function withImplied(
 ): Lang['medication'] {
   const under = optionsUnder(medication.snomed_concept, options)
   if (!under.length) return medication
-  const implied = agreed(matching(under, medication))
-  const form = medication.form ?? implied.form
-  const route = medication.route ?? implied.route
   return {
-    ...medication,
+    ...fillImplied(medication, under),
     snomed_concept: { atom: 'snomed_concept', name: medicinal_product_name, category: 'medicinal product' },
-    form: form && asConcept(form),
-    route: route && asConcept(route),
-    strengths: medication.strengths ?? implied.strengths,
-    per: medication.strengths ? medication.per : implied.per,
   }
 }
 
 // One schedule as entered in its inputs, each blank when not given
 export type EnteredSchedule = {
   dosage: string
-  dosage_units: string
+  // As dosageUnitsInEffect gives, null until chosen where there is a choice
+  dosage_units: string | null
   // A PrescriptionFrequency, as in "bd", or CUSTOM_FREQUENCY
   frequency: string
   // How many of its units a custom frequency is every
@@ -255,11 +302,6 @@ export function durationBetween(start: string, end: string): { value: number; un
   return days % 7 ? { value: days, units: 'day' } : { value: days / 7, units: 'week' }
 }
 
-// Units are words separated by single spaces, as in "tablet" or "oral drop"
-function asUnits(units: string): string | null {
-  return units.replaceAll(/["\\]/g, '').trim().replaceAll(/\s+/g, ' ').slice(0, 32).trim() || null
-}
-
 // A positive whole number entered, or null
 function positiveWholeNumber(entered: string): number | null {
   const trimmed = entered.trim()
@@ -275,9 +317,8 @@ function enteredFrequency({ frequency, frequency_every, frequency_every_units }:
 // The schedule entered, or null when nothing was
 export function enteredSchedule(entered: EnteredSchedule): TakingMedicationSchedule | null {
   const dosage_value = parseFloat(entered.dosage)
-  const dosage_units = asUnits(entered.dosage_units)
   const schedule: TakingMedicationSchedule = {
-    dosage: dosage_value > 0 && dosage_units ? { value: dosage_value, units: dosage_units } : null,
+    dosage: dosage_value > 0 && entered.dosage_units ? { value: dosage_value, units: entered.dosage_units } : null,
     frequency: enteredFrequency(entered),
     duration: durationBetween(entered.start, entered.end),
     start: YYYY_MM_DD.test(entered.start) ? entered.start : null,

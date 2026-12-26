@@ -2,7 +2,7 @@
 // import type { DurationUnits, Prescriber } from '../../../../db.d.ts'
 // import compactMap from '../../../../util/compactMap.ts'
 // import { humanReadableJson } from '../../../../util/humanReadableJson.ts'
-// import { PrescriptionFrequency } from '../../../../shared/prescription.ts'
+// import { PrescriptionFrequency } from '../../../../shared/medications.ts'
 // import ZA_ESSENTIAL_MEDICINES from '../../../resources/Essential-Medicines-List_V1.1-2-October-2025.xlsx - EML V1.1.ts'
 // import { ParsedMedicine } from './shared.ts'
 // import entries from '../../../../util/entries.ts'

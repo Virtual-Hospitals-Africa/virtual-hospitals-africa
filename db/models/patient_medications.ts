@@ -5,10 +5,12 @@ import { formatRecord } from '../../shared/patient_records.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { medicationLines } from '../../shared/medications.ts'
 import { AttributeGroup, medicationInFull } from '../../shared/medication_in_full.ts'
+import { fillImplied } from '../../shared/medication_options.ts'
 import { parseWithSchema } from '../../shared/s_expression.ts'
 import { attribute } from '../../shared/s_expression_schemas.ts'
 import { HAS_MANUFACTURED_DOSE_FORM } from '../../shared/snomed_concepts.ts'
 import { PredefinedAttributeGroup, snomed_predefined_attributes } from './snomed_predefined_attributes.ts'
+import { snomed_concept_medicinal_product_options } from './snomed_concept_medicinal_product_options.ts'
 import { base } from './_base.ts'
 import { patient_records } from './patient_records.ts'
 import { patient_encounter_employees } from './patient_encounter_employees.ts'
@@ -69,12 +71,18 @@ export const patient_medications = base({
         jsonArrayFrom(
           snomed_predefined_attributes.baseQuery(trx, { snomed_concept: eb.ref('manufactured_dose_form.destination_id').$notNull() }),
         ).as('dose_form_attributes'),
+        // What a less specific medication may be. A clinical drug's own attributes already say what it is.
+        jsonArrayFrom(
+          snomed_concept_medicinal_product_options
+            .baseQuery(trx, { snomed_concept: eb.ref('patient_records_aggregated.specific_snomed_concept_id') })
+            .where(eb('patient_records_aggregated.specific_snomed_concept_category', '!=', 'clinical drug')),
+        ).as('options'),
       ])
       .orderBy('patient_records_aggregated.created_at', 'asc')
       .orderBy('patient_records_aggregated.id', 'asc')
   },
   formatResult(row): RenderedPatientMedication {
-    console.log({row})
+    console.log({ row })
     const {
       finding_id,
       patient_encounter_employee_id,
@@ -87,6 +95,7 @@ export const patient_medications = base({
       taken_for,
       predefined_attributes,
       dose_form_attributes,
+      options,
       ...record
     } = row
     assert(
@@ -96,7 +105,8 @@ export const patient_medications = base({
     const taking_medication = takingMedicationFromRecord({ ...record, notes }, { medication_id, schedule_links, taken_for })
     // A dose form is in one relationship group, and a concept has at most one manufactured dose form
     assert(dose_form_attributes.length <= 1, 'A dose form has one relationship group')
-    const in_full = medicationInFull(taking_medication.medication, {
+    const medication = fillImplied(taking_medication.medication, options.map(snomed_concept_medicinal_product_options.formatResult))
+    const in_full = medicationInFull(medication, {
       concept: predefined_attributes.map(asAttributeGroup),
       dose_form: dose_form_attributes.length ? asAttributeGroup(dose_form_attributes[0]) : null,
     }, brand_name)

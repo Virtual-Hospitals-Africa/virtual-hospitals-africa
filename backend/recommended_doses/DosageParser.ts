@@ -1,7 +1,7 @@
 import { assert } from 'std/assert/assert.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 
-import { PrescriptionFrequency } from '../../shared/prescription.ts'
+import { PrescriptionFrequency } from '../../shared/medications.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
 import assertLength from '../../util/assertLength.ts'
 import { combine } from '../../util/combine.ts'

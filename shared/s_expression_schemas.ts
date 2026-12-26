@@ -7,7 +7,7 @@ import { assertArrayEmpty } from '../util/arraySize.ts'
 import { assert } from 'std/assert/assert.ts'
 import { isAtom, Units, UNITS_ARRAY } from './s_expression.ts'
 import { asExistence } from './existence.ts'
-import { MEDICATION_CATEGORIES } from './medications.ts'
+import { MEDICATION_CATEGORIES, PrescriptionFrequencies, type PrescriptionFrequency } from './medications.ts'
 import { AgeDetermination, Coordinates, ExactTimeSpecification, Existence, Maybe, NonNullableProperty } from '../types.ts'
 import { snomed_category } from '../util/validators.ts'
 import { SnomedCategory, WarningSignPriority } from '../db.d.ts'
@@ -24,7 +24,6 @@ import {
   PROCEDURE,
   TIME_OF_ONSET,
 } from './snomed_concepts.ts'
-import { PrescriptionFrequencies, type PrescriptionFrequency } from './prescription.ts'
 import keys from '../util/keys.ts'
 
 export type Comparisons = '>' | '<' | '>=' | '<=' | '='

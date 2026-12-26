@@ -20,7 +20,7 @@ import {
   MedicationMeasurement,
 } from '../../shared/s_expression_schemas.ts'
 import { asNode, parseExpressionExpectingAtom, parseWithSchema } from '../../shared/s_expression.ts'
-import { takenForRecord, takingMedicationAsFinding } from './patient_findings_taking_medication.ts'
+import { consistentWithSnomed, takenForRecord, takingMedicationAsFinding } from './patient_findings_taking_medication.ts'
 import { asExistence } from '../../shared/existence.ts'
 import { formatRecord } from '../../shared/patient_records.ts'
 import {
@@ -881,6 +881,8 @@ export const patient_findings = base({
     A medication taken for a condition is related to the record of it: the one taken_for_record_id
     names, or else the most recent. The patient must be on record as having the condition, so
     record it first. That is a 400 otherwise, rather than a medication quietly related to nothing.
+
+    So is a form, route, strength or dosage units the medication does not come in.
   */
   async insertTakingMedication(
     trx: TrxOrDbOrQueryCreator,
@@ -899,7 +901,7 @@ export const patient_findings = base({
       `The patient has no record of ${taken_for?.snomed_concept.name} for a medication to be taken for`,
     )
 
-    const { finding, schedule_ids } = takingMedicationAsFinding(node)
+    const { finding, schedule_ids } = takingMedicationAsFinding(await consistentWithSnomed(trx, node))
     const prepared: PreparedFinding = {
       patient_id,
       patient_encounter_id,

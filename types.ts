@@ -35,8 +35,7 @@ import type { VitalAssessment, VitalMeasurement } from './shared/vitals.ts'
 import type { WarningSignKey } from './shared/warning_signs.ts'
 import type { Decimal } from './util/decimal.ts'
 import type { FindingOrConditionHistory, Lang, MedicationPer, QueryableEvidenceNode } from './shared/s_expression_schemas.ts'
-import type { MedicationInFull, MedicationLines } from './shared/medications.ts'
-import type { PrescriptionFrequency } from './shared/prescription.ts'
+import type { MedicationInFull, MedicationLines, PrescriptionFrequency } from './shared/medications.ts'
 import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
 import { TriageRoutePatientNextStep } from './shared/triage_route_patient.ts'
 import { AppliedDose, Medicine, ParsedPatientCase } from './shared/recommended_doses.ts'
@@ -2639,6 +2638,37 @@ export type MedicinalProductOption = {
   per: MedicationPer
 }
 
+// A manufactured (brand) medication of a medicinal product, in one form and strength
+export type MedicinalProductBrand = {
+  medication_id: string
+  // The trade name
+  name: string
+  // What it is, with each ingredient's strength, and its form, as in "Amoxicillin 50 mg + clavulanic acid 12.5 mg per mL suspension"
+  detail: string
+  // Whether the detail says its strength. It does not when a strength is missing for any of its ingredients.
+  strength_stated: boolean
+  // The clinical drug it was found to be, when it was found to be one
+  clinical_drug_id: string | null
+}
+
+/*
+  One thing a health worker may pick when searching for a medication: a medicinal product, or,
+  when the search was for a brand, that brand of it.
+*/
+export type MedicinalProductSearchResult =
+  & {
+    // The medicinal product, even for a brand, with its full name as in "Product containing only cetirizine"
+    snomed_concept: RenderedSnomedConcept
+    // "Cetirizine", or for a brand "Cetirizine sold as ZYRTEC"
+    name: string
+    // The medicinal product's SNOMED id, or the brand's medication_id
+    id: string
+  }
+  & (
+    | { type: 'medicinal product' }
+    | { type: 'brand'; brand: MedicinalProductBrand }
+  )
+
 export type RenderedFullSnomedConcept = {
   id: string
   name: string
@@ -2860,6 +2890,11 @@ export type Alert = {
 }
 
 export type Existence = 'Yes' | 'No' | 'Unknown'
+
+// The brief history page's answers as they stand, whether or not yet submitted
+export type CommonConditionAnswers = {
+  [c in CommonConditionKey]?: Maybe<Existence>
+}
 
 export type MostRecentBriefHistoryFindings = {
   [c in CommonConditionKey]?: RenderedBriefHistoryRelativeToHealthWorker

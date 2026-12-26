@@ -444,6 +444,8 @@ function initialSouthAfricaIngredientMassage(ingredient: string): { text: string
       return `${prefix}${vitNum} ${rest}`
     })
     .replaceAll(/STERILE/g, '') // STERILE yields no semantic meaning
+    // An & after a strength starts another ingredient: "TELMISARTAN 80 MG & AMLODIPINE 5 MG". Not so in "SENNOSIDE& B 7.5 MG"
+    .replaceAll(new RegExp(`(\\d\\s*${unit_pattern})\\s*&\\s*(?=[A-Z])`, 'g'), '$1\n')
     // Insert space between letter and digit when followed by value+unit at end of string
     // e.g. "MONOHYDRATE1,0 MG" → "MONOHYDRATE 1,0 MG", "SACUBITRIL97,0 MG" → "SACUBITRIL 97,0 MG"
     .replaceAll(
@@ -459,7 +461,8 @@ function initialSouthAfricaIngredientMassage(ingredient: string): { text: string
   const without_equivalent_to = upper
     .replaceAll(new RegExp(`,?\\s*EQUIVALENT TO\\s+[A-Z][A-Z \\-]*?(?=\\d+(?:\\.\\d+)*\\s*${unit_pattern})`, 'g'), ' ')
     // Format 2: "SALT EQUIVALENT TO <value> <unit> [BASE]" → "SALT <value> <unit>"
-    .replaceAll(new RegExp(`,?\\s*EQUIVALENT TO\\s+(\\d+(?:\\.\\d+)*\\s*${unit_pattern})(?:\\s+[A-Z]+(?:\\s+[A-Z]+)*)?`, 'g'), ' $1')
+    // BASE ends with its line: the next is another ingredient
+    .replaceAll(new RegExp(`,?\\s*EQUIVALENT TO\\s+(\\d+(?:\\.\\d+)*\\s*${unit_pattern})(?:[ \\t]+[A-Z]+(?:[ \\t]+[A-Z]+)*)?`, 'g'), ' $1')
 
   const text = entries(south_africa_form_rewrite)
     .reduce((t, [needle, replace_with]) => t.replaceAll(needle, replace_with), without_equivalent_to)

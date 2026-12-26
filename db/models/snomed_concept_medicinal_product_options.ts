@@ -1,4 +1,4 @@
-import { ExpressionBuilder, sql } from 'kysely'
+import { ExpressionBuilder, ExpressionWrapper, sql } from 'kysely'
 import type { MedicinalProductOption, MedicinalProductOptionIngredient, TrxOrDbOrQueryCreator } from '../../types.ts'
 import type { DB, SnomedCategory, SnomedInferredCanonicalNameAndCategory, SnomedRelationship } from '../../db.d.ts'
 import { base } from './_base.ts'
@@ -24,12 +24,17 @@ import { assertEquals } from 'std/assert/assert_equals.ts'
 import { positive_decimal, positive_integer } from '../../util/validators.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
 import { unitDisplay } from '../../shared/medications.ts'
-import type { MedicationPer } from '../../shared/s_expression_schemas.ts'
+import type { Lang, MedicationPer } from '../../shared/s_expression_schemas.ts'
+import { snomedConceptSelection } from './s_expression.ts'
 
-// The medicinal product whose clinical drugs to give, by id or by its full name, and the brand of it picked
 type SearchTerms = {
+  // The medicinal product whose clinical drugs to give, by id or by its full name
   medicinal_product_id?: string
   medicinal_product_name?: string
+  // Or the concept of any medication: a medicinal product, a form of one, or a clinical drug, which is its own only option
+  // deno-lint-ignore no-explicit-any
+  snomed_concept?: Lang['snomed_concept'] | ExpressionWrapper<DB, any, string>
+  // The brand picked
   medication_id?: string
 }
 
@@ -88,7 +93,7 @@ function strengthUnit(eb: IngredientEB, attribute: { id: string }) {
 
   Each row is a clinical drug, so getById takes a clinical drug's id.
 */
-function baseQuery(trx: TrxOrDbOrQueryCreator, { medicinal_product_id, medicinal_product_name, medication_id }: SearchTerms) {
+function baseQuery(trx: TrxOrDbOrQueryCreator, { medicinal_product_id, medicinal_product_name, snomed_concept, medication_id }: SearchTerms) {
   return trx
     .selectFrom('snomed_inferred_canonical_name_and_category as clinical_drug')
     .where('clinical_drug.category', '=', 'clinical drug')
@@ -119,6 +124,15 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, { medicinal_product_id, medicinal
             )
             .select(sql.lit(1).as('descends')),
         )
+      ))
+    // A concept is among its own descendants
+    .$if(!!snomed_concept, (qb) =>
+      qb.where(
+        'clinical_drug.id',
+        'in',
+        trx.selectFrom('snomed_concept_active_descendants_realized as covered')
+          .where('covered.ancestor_id', ...snomedConceptSelection(trx, snomed_concept!))
+          .select('covered.descendant_id'),
       ))
     .select((eb) => [
       asText(eb, 'clinical_drug.id').as('clinical_drug_id'),
@@ -233,10 +247,11 @@ function formatResult(row: OptionRow): MedicinalProductOption {
   const [first_ingredient, ...other_ingredients] = ingredients
   const first_ingredient_denominator_units = first_ingredient.denominator_unit
   const first_ingredient_denominator_value = concreteNumber(first_ingredient.denominator_value)
-  if (first_ingredient_denominator_value !== 1) {
-    assertEquals(first_ingredient_denominator_units, 'hour')
-  } else {
-    assertEquals(unitDisplay(first_ingredient_denominator_units), dosage_units)
+  // A release rate is per any number of hours, 1 included. Any other strength is per one of what it is dosed in.
+  if (!RATE_DENOMINATOR_UNITS.has(first_ingredient_denominator_units.toLowerCase())) {
+    assertEquals(first_ingredient_denominator_value, 1)
+    const counted = first_ingredient.denominator_unit_category === 'unit of presentation'
+    assertEquals(counted ? first_ingredient_denominator_units.toLowerCase() : unitDisplay(first_ingredient_denominator_units), dosage_units)
   }
 
   for (const other_ingredient of other_ingredients) {

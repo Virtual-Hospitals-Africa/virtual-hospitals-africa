@@ -1,9 +1,180 @@
 import compact from '../util/compact.ts'
+import entries from '../util/entries.ts'
 import type { SnomedCategory } from '../db.d.ts'
-import type { ExactTimeSpecification, TimeUnit } from '../types.ts'
+import type { ExactTimeSpecification, SnomedConcept, TimeUnit } from '../types.ts'
 import { assert } from 'std/assert/assert.ts'
-import { PrescriptionFrequencies, prescriptionFrequencyOfConcept } from './prescription.ts'
+import { assertEquals } from 'std/assert/assert_equals.ts'
 import type { Lang, MedicationCategory, MedicationMeasurement, MedicationPer, TakingMedicationSchedule } from './s_expression_schemas.ts'
+import {
+  ALTERNATE_DAYS,
+  AS_REQUIRED,
+  BEDTIME,
+  BEFORE_MEAL,
+  DAILY,
+  EVENING,
+  EVERY_EIGHT_HOURS,
+  EVERY_EVENING,
+  EVERY_FIFTEEN_MINUTES,
+  EVERY_FORTY_EIGHT_HOURS,
+  EVERY_FOUR_HOURS,
+  EVERY_MORNING,
+  EVERY_SEVENTY_TWO_HOURS,
+  EVERY_SIX_HOURS,
+  EVERY_THIRTY_MINUTES,
+  EVERY_THREE_HOURS,
+  EVERY_TWELVE_HOURS,
+  EVERY_TWENTY_FOUR_HOURS,
+  EVERY_TWO_HOURS,
+  FOUR_TIMES_DAILY,
+  HOURLY,
+  MORNING,
+  NIGHT_TIME,
+  ONCE_A_DAY_AT_BEDTIME,
+  ONCE_A_WEEK,
+  ONCE_DAILY,
+  ONCE_MONTHLY,
+  SPECIFIED_TIME,
+  STAT,
+  SUFFICIENT_DOSE_AMOUNT,
+  THREE_TIMES_DAILY,
+  THREE_TIMES_MONTHLY,
+  THREE_TIMES_WEEKLY,
+  TWICE_A_DAY,
+  TWICE_MONTHLY,
+  TWICE_WEEKLY,
+} from './snomed_concepts.ts'
+
+export const DOSAGES: [string, string][] = [
+  ['¼', '0.25'],
+  ['½', '0.5'],
+  ['1', '1'],
+  ['2', '2'],
+  ['3', '3'],
+  ['4', '4'],
+  ['5', '5'],
+  ['6', '6'],
+  ['7', '7'],
+  ['8', '8'],
+  ['9', '9'],
+  ['10', '10'],
+]
+
+export const PrescriptionFrequencies = {
+  ac: 'before meals',
+  am: 'morning',
+  nocte: 'night',
+  od: 'once a day',
+  pm: 'afternoon or evening',
+  q15: 'every 15 minutes',
+  q30: 'every 30 minutes',
+  q1h: 'every hour',
+  q2h: 'every 2 hours',
+  q3h: 'every 3 hours',
+  q4h: 'every 4 hours',
+  q6h: 'every 6 hours',
+  q8h: 'every 8 hours',
+  qd: 'every day',
+  bd: '2 times daily',
+  tds: '3 times a day',
+  qid: '4 times a day',
+  qod: 'alternate days',
+  qmane: 'every morning',
+  qn: 'every evening',
+  q12h: 'every 12 hours',
+  q24h: 'every 24 hours',
+  q48h: 'every 48 hours',
+  q72h: 'every 72 hours',
+  hs: 'at bedtime',
+  qhs: 'daily at bedtime',
+  qw: 'once a week',
+  bw: 'twice a week',
+  tw: 'three times a week',
+  qm: 'once a month',
+  bm: 'twice a month',
+  tm: 'three times a month',
+  qs: 'sufficient enough quantity',
+  stat: 'immediately, now',
+  prn: 'when necessary',
+  at: 'at the time specified',
+}
+
+export type PrescriptionFrequency = keyof typeof PrescriptionFrequencies
+
+// The SNOMED concept a frequency is kept on record as
+export const PRESCRIPTION_FREQUENCY_CONCEPTS: Record<
+  PrescriptionFrequency,
+  SnomedConcept
+> = {
+  ac: BEFORE_MEAL,
+  am: MORNING,
+  nocte: NIGHT_TIME,
+  od: ONCE_DAILY,
+  pm: EVENING,
+  q15: EVERY_FIFTEEN_MINUTES,
+  q30: EVERY_THIRTY_MINUTES,
+  q1h: HOURLY,
+  q2h: EVERY_TWO_HOURS,
+  q3h: EVERY_THREE_HOURS,
+  q4h: EVERY_FOUR_HOURS,
+  q6h: EVERY_SIX_HOURS,
+  q8h: EVERY_EIGHT_HOURS,
+  qd: DAILY,
+  bd: TWICE_A_DAY,
+  tds: THREE_TIMES_DAILY,
+  qid: FOUR_TIMES_DAILY,
+  qod: ALTERNATE_DAYS,
+  qmane: EVERY_MORNING,
+  qn: EVERY_EVENING,
+  q12h: EVERY_TWELVE_HOURS,
+  q24h: EVERY_TWENTY_FOUR_HOURS,
+  q48h: EVERY_FORTY_EIGHT_HOURS,
+  q72h: EVERY_SEVENTY_TWO_HOURS,
+  hs: BEDTIME,
+  qhs: ONCE_A_DAY_AT_BEDTIME,
+  qw: ONCE_A_WEEK,
+  bw: TWICE_WEEKLY,
+  tw: THREE_TIMES_WEEKLY,
+  qm: ONCE_MONTHLY,
+  bm: TWICE_MONTHLY,
+  tm: THREE_TIMES_MONTHLY,
+  qs: SUFFICIENT_DOSE_AMOUNT,
+  stat: STAT,
+  prn: AS_REQUIRED,
+  at: SPECIFIED_TIME,
+}
+
+// Read back from the record. Each frequency has a concept of its own.
+const CONCEPT_ID_TO_PRESCRIPTION_FREQUENCY = new Map(
+  entries(PRESCRIPTION_FREQUENCY_CONCEPTS).map(([frequency, concept]) => [concept.id, frequency]),
+)
+assertEquals(CONCEPT_ID_TO_PRESCRIPTION_FREQUENCY.size, Object.keys(PRESCRIPTION_FREQUENCY_CONCEPTS).length)
+
+export function prescriptionFrequencyOfConcept(concept: { id: string; name: string }): PrescriptionFrequency {
+  const frequency = CONCEPT_ID_TO_PRESCRIPTION_FREQUENCY.get(concept.id)
+  assert(frequency, `${concept.name} is not a frequency a medication is taken at`)
+  return frequency
+}
+
+export function isPrescriptionFrequency(
+  frequency: string,
+): frequency is PrescriptionFrequency {
+  return Object.hasOwn(PrescriptionFrequencies, frequency)
+}
+
+export function containerLabels(form: string) {
+  switch (form) {
+    case 'TABLET':
+    case 'TABLET, COATED':
+      return { size: 'Tablets per box', number_of: 'Number of boxes' }
+    case 'CAPSULE':
+      return { size: 'Capsules per box', number_of: 'Number of boxes' }
+    case 'SOLUTION':
+    case 'INJECTABLE':
+      return { size: 'Bottle size', number_of: 'Number of bottles' }
+    default:
+      return { size: 'Container size', number_of: 'Number of containers' }
+  }
+}
 
 // The SNOMED categories a (medication) may name, from least to most specific
 export const MEDICATION_CATEGORIES = ['medicinal product', 'medicinal product form', 'clinical drug'] as const

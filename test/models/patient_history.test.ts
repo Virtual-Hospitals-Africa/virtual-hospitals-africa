@@ -182,7 +182,7 @@ describeParallel('db/models/patient_history.ts', () => {
           create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.brief_history.snomed_concept_id,
         },
         taking_medication: '(taking_medication (medication (snomed_concept "Product containing only cetirizine" "medicinal product") ' +
-          '(form (snomed_concept "Tablet" "basic dose form")) (strength (snomed_concept "Cetirizine" "substance") 10 "mg")) ' +
+          '(form (snomed_concept "Tablet" "basic dose form")) (strength (snomed_concept "Cetirizine hydrochloride" "substance") 10 "mg")) ' +
           '(schedule (dosage 1 "tablet") (frequency od) (duration 5 "day")))',
       })
 
@@ -192,7 +192,7 @@ describeParallel('db/models/patient_history.ts', () => {
       const [medication] = history.medications
       assertEquals(medication.id, id)
       assertEquals(medication.type, 'finding')
-      assertEquals(medication.lines, { title: 'Cetirizine', detail: '10 mg tablet', schedule: '1 tablet once a day for 5 days' })
+      assertEquals(medication.lines, { title: 'Cetirizine hydrochloride', detail: '10 mg tablet', schedule: '1 tablet once a day for 5 days' })
     })
   })
 })

@@ -3,7 +3,7 @@
 //
 // import Table, { TableColumn } from '../library/Table.tsx'
 // import { PrescriptionMedication } from '../../types.ts'
-// import { scheduleDisplay, strengthDisplay } from '../../shared/prescription.ts'
+// import { scheduleDisplay, strengthDisplay } from '../../shared/medications.ts'
 //
 // const MedicationsTableColumns: TableColumn<PrescriptionMedication>[] = [
 //   {

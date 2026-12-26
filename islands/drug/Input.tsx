@@ -1,7 +1,7 @@
 // import { DrugSearchResult as DrugSearchResultData, PreExistingConditionWithDrugs } from '../../types.ts'
 // import FormRow from '../../components/library/FormRow.tsx'
 // import MedicationSearch from './Search.tsx'
-// import { dosageDisplay, Dosages, RegistrationFrequencies, strengthDisplay } from '../../shared/prescription.ts'
+// import { dosageDisplay, Dosages, RegistrationFrequencies, strengthDisplay } from '../../shared/medications.ts'
 // import { computed, effect, useSignal } from '@preact/signals'
 // import { Select } from '../form/inputs/select.tsx'
 // import { DateInput } from '../form/inputs/date.tsx'

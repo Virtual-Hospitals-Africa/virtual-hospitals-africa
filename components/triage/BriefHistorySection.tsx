@@ -3,17 +3,18 @@
 // Brief history section - displays common conditions in a yes/no grid
 // =============================================================================
 
-import { AdditionalChronicConditionsMultiSelect } from '../../islands/triage/AdditionalChronicConditionsMultiSelect.tsx'
+import { type Signal, useSignal } from '@preact/signals'
+import { AdditionalChronicConditionsMultiSelect, type SelectedCondition } from '../../islands/triage/AdditionalChronicConditionsMultiSelect.tsx'
 import { YesNoGrid } from '../../islands/form/inputs/yes_no.tsx'
 import { MostRecentRecord } from '../../islands/MostRecentRecord.tsx'
 import { AllergiesMultiSelect } from '../../islands/triage/AllergiesMultiSelect.tsx'
 import { CommonConditionQuestion } from '../../islands/triage/CommonConditionQuestion.tsx'
-import { MedicationsSelfReported } from '../../islands/triage/MedicationsSelfReported.tsx'
+import { MedicationsSelfReported } from '../../islands/medication/SelfReported.tsx'
 import { COMMON_CONDITIONS, CommonCondition } from '../../shared/brief_history.ts'
 import type {
   ActiveBriefHistoryRecords,
   ActiveConditionRecord,
-  Existence,
+  CommonConditionAnswers,
   Maybe,
   MostRecentBriefHistoryFindings,
   RenderedBriefHistoryRelativeToHealthWorker,
@@ -29,23 +30,28 @@ export type BriefHistoryResolving = {
   active_records: ActiveBriefHistoryRecords
 }
 
+function initialAnswers(most_recent_findings: MostRecentBriefHistoryFindings, sex: Sex): CommonConditionAnswers {
+  const answers: CommonConditionAnswers = Object.fromEntries(
+    COMMON_CONDITIONS.map(({ key }) => [key, most_recent_findings[key]?.existence]),
+  )
+  return sex === 'male' && !most_recent_findings.pregnancy ? { ...answers, pregnancy: 'No' } : answers
+}
+
 export function CommonConditionRow(
-  { condition, most_recent_finding, sex, organization_id, earlier_active_records, findings_route }: {
+  { condition, answers, most_recent_finding, organization_id, earlier_active_records, findings_route }: {
     condition: CommonCondition
+    answers: Signal<CommonConditionAnswers>
     most_recent_finding: Maybe<RenderedBriefHistoryRelativeToHealthWorker>
-    sex: Sex
     organization_id: string
     earlier_active_records: ActiveConditionRecord[]
     findings_route: string | null
   },
 ) {
-  const value: Existence | undefined = !most_recent_finding && condition.key === 'pregnancy' && sex === 'male' ? 'No' : most_recent_finding?.existence
-
   return (
     <CommonConditionQuestion
-      name={`common_conditions.${condition.key}.existence`}
+      condition_key={condition.key}
+      answers={answers}
       required={condition.required}
-      value={value}
       label={condition.label}
       stack_on_mobile
       earlier_active_records={earlier_active_records}
@@ -71,6 +77,10 @@ export function BriefHistorySection(
     resolving?: BriefHistoryResolving
   },
 ) {
+  // Shared between the islands: what is answered and selected in some is what a medication can be taken for in another
+  const common_condition_answers = useSignal(initialAnswers(most_recent_findings, sex))
+  const selected_conditions = useSignal<SelectedCondition[]>([])
+
   return (
     <div class='flex flex-col gap-3'>
       <YesNoGrid title='Chronic condition' id='brief-history' stack_on_mobile>
@@ -78,7 +88,7 @@ export function BriefHistorySection(
           <CommonConditionRow
             key={condition.key}
             condition={condition}
-            sex={sex}
+            answers={common_condition_answers}
             organization_id={organization_id}
             most_recent_finding={most_recent_findings[condition.key]}
             earlier_active_records={resolving?.active_records[condition.key].filter((record) =>
@@ -88,13 +98,19 @@ export function BriefHistorySection(
           />
         ))}
       </YesNoGrid>
-      <AdditionalChronicConditionsMultiSelect existing_conditions={additional_chronic_conditions} organization_id={organization_id} />
+      <AdditionalChronicConditionsMultiSelect
+        selected={selected_conditions}
+        existing_conditions={additional_chronic_conditions}
+        organization_id={organization_id}
+      />
       <AllergiesMultiSelect
         existing_allergies={existing_allergies}
         organization_id={organization_id}
       />
       <MedicationsSelfReported
         existing_medications={existing_medications}
+        common_condition_answers={common_condition_answers}
+        selected_conditions={selected_conditions}
         existing_conditions={additional_chronic_conditions.map((condition) => ({
           name: condition.specific_snomed_concept_name,
           category: condition.specific_snomed_concept_category,

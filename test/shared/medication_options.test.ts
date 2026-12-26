@@ -5,11 +5,14 @@ import type { Lang, MedicationStrength } from '../../shared/s_expression_schemas
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { parseExpressionExpectingAtom } from '../../shared/s_expression.ts'
 import {
+  brandsMatching,
   CUSTOM_FREQUENCY,
+  dosageUnitsInEffect,
   durationBetween,
   enteredSchedule,
   medicationChoices,
   mostSpecificMedication,
+  optionsOfBrand,
   strengthDisplay,
   strengthsKey,
   withImplied,
@@ -102,6 +105,42 @@ function mostSpecific(options: MedicinalProductOption[], chosen: { form?: string
 }
 
 describe('shared/medication_options.ts', () => {
+  describe('brands', () => {
+    const with_id = (id: string, of: MedicinalProductOption) => ({ ...of, clinical_drug: { ...of.clinical_drug, snomed_concept_id: id } })
+    const tablet = with_id('tablet', option(TABLET, ORAL, 500, 'tablet'))
+    const capsule = with_id('capsule', option(CAPSULE, ORAL, 250, 'capsule'))
+    const options = [tablet, capsule]
+    const brand = (medication_id: string, clinical_drug_id: string | null) => ({
+      medication_id,
+      name: medication_id,
+      detail: '',
+      strength_stated: false,
+      clinical_drug_id,
+    })
+    const tablet_brand = brand('tablet brand', 'tablet')
+    const capsule_brand = brand('capsule brand', 'capsule')
+    const imprecise_brand = brand('imprecise brand', null)
+    const unrelated_brand = brand('unrelated brand', 'not among the options')
+    const brands = [tablet_brand, capsule_brand, imprecise_brand, unrelated_brand]
+
+    it('offers every brand until something is chosen', () => {
+      assertEquals(brandsMatching(brands, options, { form: null, route: null, strengths: null }), brands)
+      assertEquals(brandsMatching(brands, [], { form: null, route: null, strengths: null }), brands)
+    })
+
+    it('offers the brands of the form and strength chosen, and those not known to be of another', () => {
+      assertEquals(brandsMatching(brands, options, { form: CAPSULE, route: ORAL, strengths: null }), [capsule_brand, imprecise_brand, unrelated_brand])
+      assertEquals(brandsMatching(brands, options, { form: null, route: null, strengths: [mg(500)] }), [tablet_brand, imprecise_brand, unrelated_brand])
+    })
+
+    it('leaves only the clinical drug a brand is, when it is known', () => {
+      assertEquals(optionsOfBrand(options, tablet_brand), [tablet])
+      assertEquals(optionsOfBrand(options, imprecise_brand), options)
+      assertEquals(optionsOfBrand(options, unrelated_brand), options)
+      assertEquals(optionsOfBrand(options, null), options)
+    })
+  })
+
   describe('medicationChoices', () => {
     it('implies everything when the medicinal product comes only one way', () => {
       assertEquals(medicationChoices(ONE_OPTION, NOTHING_CHOSEN), {
@@ -111,7 +150,7 @@ describe('shared/medication_options.ts', () => {
         form: TABLET,
         strength: [mg(10)],
         route: ORAL,
-        dosage_units: 'tablet',
+        dosage_units: ['tablet'],
       })
     })
 
@@ -120,7 +159,16 @@ describe('shared/medication_options.ts', () => {
       assertEquals(choices.forms, [TABLET, CAPSULE, POWDER])
       assertEquals(choices.strengths.map(([strength]) => strength.value), [500, 875, 250])
       assertEquals(choices.routes, [ORAL, PARENTERAL])
-      assertEquals([choices.form, choices.strength, choices.route, choices.dosage_units], [null, null, null, null])
+      assertEquals([choices.form, choices.strength, choices.route], [null, null, null])
+      assertEquals(choices.dosage_units, ['tablet', 'capsule', 'vial'])
+    })
+
+    it('offers each of the units a single form may be dosed in, as a cream is in g or mL', () => {
+      const CREAM = { name: 'Cream', category: 'basic dose form' as const }
+      const CUTANEOUS = { name: 'Cutaneous', category: 'intended site' as const }
+      const creams = [option(CREAM, CUTANEOUS, 10, 'g'), option(CREAM, CUTANEOUS, 25, 'mL')]
+      assertEquals(medicationChoices(creams, NOTHING_CHOSEN).dosage_units, ['g', 'mL'])
+      assertEquals(medicationChoices(creams, { ...NOTHING_CHOSEN, strength: strengthsKey([mg(25)]) }).dosage_units, ['mL'])
     })
 
     it('narrows the strengths and route to those of the chosen form', () => {
@@ -129,20 +177,20 @@ describe('shared/medication_options.ts', () => {
       assertEquals(choices.strengths.map(([strength]) => strength.value), [500, 875])
       assertEquals(choices.routes, [ORAL])
       assertEquals(choices.route, ORAL, 'A tablet is only taken orally, so the route is implied')
-      assertEquals(choices.dosage_units, 'tablet')
+      assertEquals(choices.dosage_units, ['tablet'])
     })
 
     it('implies the strength and route of a form that comes in one strength', () => {
       const choices = medicationChoices(SEVERAL_FORMS, { ...NOTHING_CHOSEN, form: 'Powder' })
       assertEquals(choices.strength, [mg(250)])
       assertEquals(choices.route, PARENTERAL)
-      assertEquals(choices.dosage_units, 'vial')
+      assertEquals(choices.dosage_units, ['vial'])
     })
 
     it('narrows the strengths to those of the chosen route', () => {
       const parenteral = medicationChoices(SEVERAL_FORMS, { ...NOTHING_CHOSEN, route: 'Parenteral' })
       assertEquals(parenteral.strength, [mg(250)], 'Amoxicillin is only injected at 250mg, so the strength is implied')
-      assertEquals(parenteral.dosage_units, 'vial')
+      assertEquals(parenteral.dosage_units, ['vial'])
 
       const oral = medicationChoices(SEVERAL_FORMS, { ...NOTHING_CHOSEN, route: 'Oral' })
       assertEquals(oral.strengths.map(([strength]) => strength.value), [500, 875, 250])
@@ -154,7 +202,7 @@ describe('shared/medication_options.ts', () => {
       assertEquals(choices.strength, null)
     })
 
-    it('has nothing to offer or imply without options', () => {
+    it('has nothing to offer or imply without options, and counts in doses', () => {
       assertEquals(medicationChoices([], NOTHING_CHOSEN), {
         forms: [],
         strengths: [],
@@ -162,8 +210,25 @@ describe('shared/medication_options.ts', () => {
         form: null,
         strength: null,
         route: null,
-        dosage_units: null,
+        dosage_units: ['dose'],
       })
+    })
+  })
+
+  describe('dosageUnitsInEffect', () => {
+    it('is the only units there are, whatever was chosen', () => {
+      assertEquals(dosageUnitsInEffect(['tablet'], null), 'tablet')
+      assertEquals(dosageUnitsInEffect(['tablet'], 'mL'), 'tablet')
+    })
+
+    it('is what was chosen of several, so long as it is still among them', () => {
+      assertEquals(dosageUnitsInEffect(['g', 'mL'], null), null)
+      assertEquals(dosageUnitsInEffect(['g', 'mL'], 'mL'), 'mL')
+      assertEquals(dosageUnitsInEffect(['g', 'mL'], 'tablet'), null)
+    })
+
+    it('is null when the units are not known', () => {
+      assertEquals(dosageUnitsInEffect([], 'mL'), null)
     })
   })
 
@@ -371,9 +436,9 @@ describe('shared/medication_options.ts', () => {
       })
     })
 
-    it('has no duration when it is taken indefinitely, or the end is not on or after the start, and tidies the spaces in units', () => {
+    it('has no duration when it is taken indefinitely, or the end is not on or after the start', () => {
       for (const end of ['', '2026-10-31']) {
-        assertEquals(enteredSchedule({ ...BLANK, dosage: '2', dosage_units: ' oral   drop ', start: '2026-11-01', end }), {
+        assertEquals(enteredSchedule({ ...BLANK, dosage: '2', dosage_units: 'oral drop', start: '2026-11-01', end }), {
           dosage: { value: 2, units: 'oral drop' },
           frequency: null,
           duration: null,

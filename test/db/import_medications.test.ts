@@ -555,4 +555,50 @@ describe('seed', () => {
       },
     ])
   })
+
+  describe('keeps every ingredient, each with its own strength', () => {
+    function ingredientsOf(productName: string, ingredient: string) {
+      const { doses } = parseMedicationSouthAfrica({ ...xylotox_row, productName, ingredient })
+      return doses.map((dose) => dose.ingredients.map(({ name, strength }) => [name, strength?.value, strength?.units]))
+    }
+
+    it('when separated by "and"', () => {
+      assertEquals(
+        ingredientsOf(
+          'BETACLAV S',
+          'EACH 5 ML SUSPENSION CONTAINS AMOXICILLIN TRIHYDRATE EQUIVALENT TO AMOXICILLIN 125,0 mg and POTASSIUM CLAVULANATE EQUIVALENT TO CLAVULANIC ACID 31,25 mg',
+        ),
+        [[['AMOXICILLIN TRIHYDRATE', '125', 'MG'], ['AND POTASSIUM CLAVULANATE', '31.25', 'MG']]],
+      )
+    })
+
+    it('when separated by "&"', () => {
+      assertEquals(
+        ingredientsOf(
+          'BETACLAV SF',
+          'EACH 5 ML SUSPENSION CONTAINS: AMOXICILLIN TRIHYDRATE EQUIVALENT TO AMOXICILLIN 250,0 mg & POTASSIUM CLAVULANATE EQUIVALENT TO CLAVULANIC ACID 62,5 mg',
+        ),
+        [[['AMOXICILLIN TRIHYDRATE', '250', 'MG'], ['POTASSIUM CLAVULANATE', '62.5', 'MG']]],
+      )
+      assertEquals(
+        ingredientsOf('AMTELIP 80/5', 'Each Tablet contains Telmisartan 80 mg & Amlodipine (As besylate salt) 5 mg'),
+        [[['TELMISARTAN', '80', 'MG'], ['AMLODIPINE (AS BESYLATE SALT)', '5', 'MG']]],
+      )
+    })
+
+    it('when the line before ends in what a salt is equivalent to', () => {
+      assertEquals(
+        ingredientsOf('CARBILEV 25/250', 'EACH TABLET CONTAINS \nCARBIDOPA MONOHYDRATE EQUIVALENT TO 25 MG CARBIDOPA\nLEVODOPA 250 MG'),
+        [[['CARBIDOPA MONOHYDRATE', '25', 'MG'], ['LEVODOPA', '250', 'MG']]],
+      )
+      assertEquals(
+        ingredientsOf('SINEMET CR', 'EACH TABLET CONTAINS \nCARBIDOPA MONOHYDRATE EQUIVALENT TO 50 mg CARBIDOPA\nLEVODOPA 200 mg'),
+        [[['CARBIDOPA MONOHYDRATE', '50', 'MG'], ['LEVODOPA', '200', 'MG']]],
+      )
+      assertEquals(
+        ingredientsOf('MADOPAR', 'EACH TABLET CONTAINS \nBENSERAZIDE HYDROCHLORIDE EQUIVALENT TO 50 mg BENSERAZIDE\nLEVODOPA 200 mg'),
+        [[['BENSERAZIDE HYDROCHLORIDE', '50', 'MG'], ['LEVODOPA', '200', 'MG']]],
+      )
+    })
+  })
 })

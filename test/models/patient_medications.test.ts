@@ -103,9 +103,9 @@ describeParallel('db/models/patient_medications.ts', () => {
       `(taking_medication (medication ${CETIRIZINE} ` +
         '(form (snomed_concept "Tablet" "basic dose form")) ' +
         '(route (snomed_concept "Oral" "intended site")) ' +
-        '(strength (snomed_concept "Cetirizine" "substance") 10 "mg")))',
+        '(strength (snomed_concept "Cetirizine hydrochloride" "substance") 10 "mg")))',
     )
-    assertEquals(medication.lines.title, 'Cetirizine')
+    assertEquals(medication.lines.title, 'Cetirizine hydrochloride')
     assertEquals(medication.lines.detail, '10 mg tablet')
     assertEquals([medication.in_full.basic_dose_form, medication.in_full.intended_site], ['Tablet', 'Oral'])
   })

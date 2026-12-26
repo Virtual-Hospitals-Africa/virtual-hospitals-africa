@@ -258,6 +258,32 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
     }
   })
 
+  itParallel('reads release rates per 1 hour, and units of presentation of more than one word', async () => {
+    const dosageUnits = async (ingredient: string) => {
+      const options = await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_name: `Product containing only ${ingredient}` })
+      return new Set(options.map((option) => option.dosage_units))
+    }
+    assert((await dosageUnits('fentanyl')).has('patch'))
+    assert((await dosageUnits('buprenorphine')).has('patch'))
+    assert((await dosageUnits('nicotine')).has('chewing gum'))
+    assert((await dosageUnits('levonorgestrel')).has('tablet'))
+  })
+
+  itParallel('gives those a medication of any category covers, by its concept', async () => {
+    const covered = (name: string, category: 'medicinal product' | 'medicinal product form' | 'clinical drug') =>
+      snomed_concept_medicinal_product_options.findAll(db, { snomed_concept: { atom: 'snomed_concept', name, category } })
+
+    const all = await covered('Product containing only amoxicillin', 'medicinal product')
+    assertEquals(all, await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_id: ONLY_AMOXICILLIN }))
+
+    const oral = await covered('Product containing only amoxicillin in oral dose form', 'medicinal product form')
+    assert(oral.length > 1 && oral.length < all.length)
+    assertEquals(new Set(oral.map((option) => option.route?.name)), new Set(['Oral']))
+
+    const [{ clinical_drug }] = oral
+    assertEquals((await covered(clinical_drug.name, 'clinical drug')).map((option) => option.clinical_drug), [clinical_drug])
+  })
+
   itParallel('gives nothing for a concept with no clinical drugs', async () => {
     assertEquals(await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_id: '49727002' }), [])
   })

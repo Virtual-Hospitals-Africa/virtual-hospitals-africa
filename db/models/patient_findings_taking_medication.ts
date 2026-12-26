@@ -24,10 +24,21 @@ import {
   TEMPORALLY_FOLLOWS,
 } from '../../shared/snomed_concepts.ts'
 import { Lang, MedicationStrength, SnomedConcept, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
-import { PRESCRIPTION_FREQUENCY_CONCEPTS } from '../../shared/prescription.ts'
-import { asMedicationCategory, exactTime, scheduleFromRow, ScheduleLink, schedulesInOrder } from '../../shared/medications.ts'
+import {
+  asMedicationCategory,
+  exactTime,
+  perDisplay,
+  PRESCRIPTION_FREQUENCY_CONCEPTS,
+  scheduleFromRow,
+  ScheduleLink,
+  schedulesInOrder,
+} from '../../shared/medications.ts'
+import { agreed, dosageUnitsOf, matching, strengthsKey } from '../../shared/medication_options.ts'
+import { assertOr400 } from '../../util/assertOr.ts'
+import { snomed_concept_medicinal_product_options } from './snomed_concept_medicinal_product_options.ts'
 import { buildExpression } from './s_expression.ts'
 import type { AttributeToInsert, FindingToInsert } from './patient_findings.ts'
+import { logReadableJson } from '../../util/humanReadableJson.ts'
 
 /*
   A (taking_medication ...) is a finding: the patient told us they take a medication. It is a
@@ -57,7 +68,48 @@ import type { AttributeToInsert, FindingToInsert } from './patient_findings.ts'
   patient_findings.insertTakingMedication and patient_medications.findAll are the way in and out:
   takingMedicationAsFinding turns the node into the finding that insert writes, as any other
   finding is written, and takingMedicationFromRecord reads it back.
+
+  Only what the medication's concept leaves open is recorded, see consistentWithSnomed. What it
+  says itself is filled back in when read, see patient_medications.
 */
+
+/*
+  The medication as it is to be recorded, checked against the clinical drugs its concept covers: a
+  400 when none of them is of the form, route and strengths given, or is dosed in the units given.
+  A form, route or strength they all share is said by the concept already, so it is left out. With
+  no clinical drugs in SNOMED there is nothing to check the form, route and strengths against.
+*/
+export async function consistentWithSnomed<TakingMedication extends Lang['taking_medication']>(
+  trx: TrxOrDbOrQueryCreator,
+  taking_medication: TakingMedication,
+): Promise<TakingMedication> {
+  const { medication, schedules } = taking_medication
+  const { snomed_concept: { name }, form, route, strengths, per } = medication
+  const options = await snomed_concept_medicinal_product_options.findAll(trx, { snomed_concept: medication.snomed_concept })
+  const remaining = matching(options, medication)
+  assertOr400(
+    !options.length || remaining.length,
+    `${name} does not come as ${compact([form?.name, route?.name, strengthsKey(strengths), per && `per ${perDisplay(per)}`]).join(', ')}`,
+  )
+
+  const dosage_units = dosageUnitsOf(remaining)
+  for (const { dosage } of schedules) {
+    assertOr400(!dosage || dosage_units.includes(dosage.units), `${name} is dosed in ${dosage_units.join(' or ')}, not ${dosage?.units}`)
+  }
+
+  const implied = agreed(options)
+  const strengths_to_record = implied.strengths ? null : strengths
+  return {
+    ...taking_medication,
+    medication: {
+      ...medication,
+      form: implied.form ? null : form,
+      route: implied.route ? null : route,
+      strengths: strengths_to_record,
+      per: strengths_to_record && (per ?? agreed(remaining).per),
+    },
+  }
+}
 
 // What the patient takes a medication for, so long as that record still stands
 export function takenForSelection(eb: ExpressionBuilder<DB, 'patient_medications'>) {
@@ -112,12 +164,12 @@ export type QualifierRow = Pick<IntermediateBaseRecord, 'id' | 'created_at' | 's
   qualifiers?: QualifierRow[]
 }
 
-function qualifiersAs(record: { qualifiers?: QualifierRow[] }, attribute: { id: string }): QualifierRow[] {
+function matchingQualifiers(record: { qualifiers?: QualifierRow[] }, attribute: { id: string }): QualifierRow[] {
   return (record.qualifiers ?? []).filter((qualifier) => qualifier.specific_snomed_concept_id === attribute.id)
 }
 
-function onlyQualifierAs(record: { qualifiers?: QualifierRow[] }, attribute: { id: string; name: string }): QualifierRow | null {
-  const [qualifier, ...others] = qualifiersAs(record, attribute)
+function matchingQualifier(record: { qualifiers?: QualifierRow[] }, attribute: { id: string; name: string }): QualifierRow | null {
+  const [qualifier, ...others] = matchingQualifiers(record, attribute)
   assert(!others.length, `A medication has at most one ${attribute.name}`)
   return qualifier ?? null
 }
@@ -134,7 +186,7 @@ function measurementOf({ specific_snomed_concept_name, value }: QualifierRow): {
 
 // A strength, with the ingredient it is of qualifying it
 function strengthOf(strength: QualifierRow): MedicationStrength {
-  const ingredient = onlyQualifierAs(strength, HAS_BASIS_OF_STRENGTH_SUBSTANCE)
+  const ingredient = matchingQualifier(strength, HAS_BASIS_OF_STRENGTH_SUBSTANCE)
   assert(ingredient, 'A strength says what ingredient it is of')
   return { ...measurementOf(strength), ingredient: conceptOf(ingredient) }
 }
@@ -146,9 +198,9 @@ function dateOf({ specific_snomed_concept_name, value }: QualifierRow): string {
 }
 
 function scheduleOf(dosage: QualifierRow): TakingMedicationSchedule {
-  const frequency = onlyQualifierAs(dosage, FREQUENCY)
-  const duration = onlyQualifierAs(dosage, DURATION)
-  const start = onlyQualifierAs(dosage, DATE_TREATMENT_STARTED)
+  const frequency = matchingQualifier(dosage, FREQUENCY)
+  const duration = matchingQualifier(dosage, DURATION)
+  const start = matchingQualifier(dosage, DATE_TREATMENT_STARTED)
   return scheduleFromRow({
     dosage: dosage.value && measurementOf(dosage),
     frequency: frequency?.value?.type === 'snomed_concept' ? { id: String(frequency.value.snomed_concept_id), name: frequency.value.name } : null,
@@ -185,16 +237,17 @@ export function takingMedicationFromRecord(
     taken_for: { name: string; category: SnomedCategory } | null
   },
 ): Lang['taking_medication'] {
-  const form = onlyQualifierAs(record, HAS_MANUFACTURED_DOSE_FORM)
-  const route = onlyQualifierAs(record, ROUTE_OF_ADMINISTRATION)
-  const strengths = qualifiersAs(record, HAS_STRENGTH)
+  logReadableJson({ record, schedule_links })
+  const form = matchingQualifier(record, HAS_MANUFACTURED_DOSE_FORM)
+  const route = matchingQualifier(record, ROUTE_OF_ADMINISTRATION)
+  const strengths = matchingQualifiers(record, HAS_STRENGTH)
     .sort(byCreatedAt)
     .map(strengthOf)
-  const per_amount = onlyQualifierAs(record, HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE)
-  const per_time = onlyQualifierAs(record, HAS_PRESENTATION_STRENGTH_DENOMINATOR_VALUE)
+  const per_amount = matchingQualifier(record, HAS_CONCENTRATION_STRENGTH_DENOMINATOR_VALUE)
+  const per_time = matchingQualifier(record, HAS_PRESENTATION_STRENGTH_DENOMINATOR_VALUE)
   assert(!(per_amount && per_time), 'A medication is per an amount or a time, not both')
   const schedule_ids = schedulesInOrder(schedule_links).map((link) => link.id)
-  const dosages = qualifiersAs(record, DOSAGE)
+  const dosages = matchingQualifiers(record, DOSAGE)
     .sort((a, b) => schedule_ids.indexOf(a.id) - schedule_ids.indexOf(b.id))
 
   const name = record.specific_snomed_concept_name
