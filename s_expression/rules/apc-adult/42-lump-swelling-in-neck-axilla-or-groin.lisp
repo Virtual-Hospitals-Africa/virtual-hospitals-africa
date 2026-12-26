@@ -92,7 +92,7 @@
       (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
       ;; "no stools or flatus/wind for past 24 hours"
       (and (clinical_finding (snomed_concept "Obstipation" "disorder"))
-           (>= (onset (clinical_finding (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hours)))
+           (>= (onset (clinical_finding (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hour)))
       (clinical_finding (snomed_concept "Groin mass" "finding") (qualifier (snomed_concept "Irreducible" "qualifier value")))
     )
   )
@@ -111,7 +111,7 @@
       (clinical_finding (snomed_concept "Severe pain" "finding"))
       (clinical_finding (snomed_concept "Finding of vomiting" "finding"))
       (and (clinical_finding (snomed_concept "Obstipation" "disorder"))
-           (>= (onset (clinical_finding (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hours)))
+           (>= (onset (clinical_finding (snomed_concept "Obstipation" "disorder"))) (time_ago 24 hour)))
       (clinical_finding (snomed_concept "Groin mass" "finding") (qualifier (snomed_concept "Irreducible" "qualifier value")))
     )
   )
@@ -204,7 +204,7 @@
     (active (condition (snomed_concept "Lymphadenopathy" "disorder")))
     (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Monkeypox virus" "organism"))
     ;; contact in the 21 days before symptom onset (approximated as within the last 21 days)
-    (<= (onset (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Monkeypox virus" "organism"))) (time_ago 21 days))
+    (<= (onset (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Monkeypox virus" "organism"))) (time_ago 21 day))
   )
 )
 

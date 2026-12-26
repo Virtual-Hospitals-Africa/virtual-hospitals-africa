@@ -1,0 +1,343 @@
+import { describeParallel, itParallel } from 'test/_helpers/testParallel.ts'
+import { afterAll } from 'std/testing/bdd.ts'
+import { assert } from 'std/assert/assert.ts'
+import { assertEquals } from 'std/assert/assert_equals.ts'
+import { assertRejects } from 'std/assert/assert_rejects.ts'
+import db from '../../db/db.ts'
+import { addTestEmployee } from '../_helpers/employees.ts'
+import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
+import { createTestOrganization } from 'test/_helpers/organizations.ts'
+import { patient_findings } from '../../db/models/patient_findings.ts'
+import { satisfyingSExpression } from '../../db/models/s_expression.ts'
+import { parseExpressionExpectingAtom } from '../../shared/s_expression.ts'
+import { markAltered } from '../../db/models/patient_records_base.ts'
+import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
+import generateUUID from '../../util/uuid.ts'
+
+const DIABETES = '(clinical_finding (snomed_concept "Diabetes mellitus" "disorder"))'
+const NO_ASTHMA = '(clinical_finding (snomed_concept "Asthma" "disorder") (snomed_concept "No" "qualifier value"))'
+const CETIRIZINE = '(snomed_concept "Product containing only cetirizine" "medicinal product")'
+const METFORMIN = '(snomed_concept "Product containing only metformin" "medicinal product")'
+const JUST_CETIRIZINE = `(taking_medication (medication ${CETIRIZINE}))`
+const FULL_CETIRIZINE = `(taking_medication (medication ${CETIRIZINE} ` +
+  '(form (snomed_concept "Tablet" "basic dose form")) ' +
+  '(route (snomed_concept "Oral" "intended site")) ' +
+  '(strength 10 "mg")) ' +
+  '(schedule (dosage 1 "tablet") (frequency (snomed_concept "Once daily" "qualifier value")) (duration 5 "day") (start "2026-11-01")) ' +
+  '(notes "Taken at night, says \\"it helps\\""))'
+const TAPERING_CETIRIZINE = `(taking_medication (medication ${CETIRIZINE}) ` +
+  '(schedule (dosage 2 "tablet") (duration 3 "day")) ' +
+  '(schedule (dosage 1 "tablet") (frequency (snomed_concept "Once daily" "qualifier value"))))'
+const CETIRIZINE_ORAL_TABLET = '(taking_medication (medication (snomed_concept ' +
+  '"Product containing precisely cetirizine hydrochloride 10 milligram/1 each conventional release oral tablet" "clinical drug")))'
+const METFORMIN_FOR_DIABETES = `(taking_medication (medication ${METFORMIN}) (taken_for (snomed_concept "Diabetes mellitus" "disorder")))`
+const AMOXICILLIN_CLAVULANIC_ACID = '(taking_medication (medication ' +
+  '(snomed_concept "Product containing only amoxicillin and clavulanic acid" "medicinal product") (strength 500 "mg") (strength 125 "mg")))'
+
+async function newPatient() {
+  const clinic = await createTestOrganization(db)
+  const nurse = await addTestEmployee(db, { role: 'nurse', organization_id: clinic.id })
+  const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(
+    db,
+    nurse.organization_id,
+    { employment_id: nurse.employee_id },
+  )
+  const common = {
+    patient_id: encounter.patient.id,
+    patient_encounter_id: encounter.patient_encounter_id,
+    patient_encounter_employee_id: encounter.employee.patient_encounter_employee_id,
+    employment_id: nurse.employee_id,
+    patient_age_determination: 'adult' as const,
+  }
+  const insertMany = (findings: string[]) =>
+    patient_findings.insertMany(db, {
+      ...common,
+      procedure: {
+        create_with_specific_snomed_concept_id: WORKFLOW_STEP_SNOMED_CONCEPTS.triage!.brief_history.snomed_concept_id,
+      },
+      findings,
+    })
+  return { nurse, common, insertMany }
+}
+
+// A patient on record as having diabetes and not having asthma
+async function setup() {
+  const patient = await newPatient()
+  const { findings, procedure_id } = await patient.insertMany([DIABETES, NO_ASTHMA])
+  const diabetes = findings.find((finding) => finding.existence === 'Yes')
+  assert(diabetes)
+  const insertTakingMedication = (taking_medication: string, id?: string) =>
+    patient_findings.insertTakingMedication(db, {
+      ...patient.common,
+      procedure: { procedure_id },
+      taking_medication: id ? { ...parseTakingMedication(taking_medication), id } : taking_medication,
+    })
+  return {
+    ...patient,
+    ...patient.common,
+    procedure_id,
+    diabetes_id: diabetes.id,
+    finding_ids: findings.map((finding) => finding.id),
+    insertTakingMedication,
+  }
+}
+
+function parseTakingMedication(s_expression: string) {
+  return parseExpressionExpectingAtom(s_expression, 'taking_medication')
+}
+
+describeParallel('db/models/patient_findings.ts taking_medication', () => {
+  afterAll(() => db.destroy())
+
+  itParallel('inserts a medication that is only a medicinal product, taken for nothing in particular', async () => {
+    const { patient_id, insertTakingMedication } = await setup()
+    const { records: [{ id, existence }] } = await insertTakingMedication(JUST_CETIRIZINE)
+    assertEquals(existence, 'Yes')
+
+    const medications = await patient_findings.findAllTakingMedication(db, { patient_id })
+    assertEquals(medications.length, 1)
+    const [medication] = medications
+    assertEquals(medication.id, id)
+    assertEquals(medication.s_expression, JUST_CETIRIZINE)
+    assertEquals(medication.taking_medication, parseTakingMedication(JUST_CETIRIZINE))
+    assertEquals(medication.display.full, 'cetirizine')
+    assertEquals(medication.brand_name, null)
+    assertEquals(medication.taken_for_record_id, null)
+  })
+
+  itParallel('round trips the medication, its schedule and the notes', async () => {
+    const { patient_encounter_id, insertTakingMedication } = await setup()
+    await insertTakingMedication(FULL_CETIRIZINE)
+
+    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_encounter_id })
+    assertEquals(medication.s_expression, FULL_CETIRIZINE)
+    assertEquals(medication.display.short, '10mg cetirizine tablet')
+    assertEquals(medication.display.full, '10mg cetirizine tablet, 1 tablet once daily for 5 days')
+  })
+
+  itParallel('keeps several schedules, each in one piece and in order', async () => {
+    const { patient_encounter_id, insertTakingMedication } = await setup()
+    await insertTakingMedication(TAPERING_CETIRIZINE)
+
+    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_encounter_id })
+    assertEquals(medication.s_expression, TAPERING_CETIRIZINE)
+    assertEquals(medication.display.schedule, '2 tablets for 3 days, then 1 tablet once daily')
+  })
+
+  itParallel('records each schedule as a Dosage qualifying the medication, itself qualified by what else was said of it', async () => {
+    const { patient_encounter_id, insertTakingMedication } = await setup()
+    const { records: [{ id }] } = await insertTakingMedication(
+      `(taking_medication (medication ${CETIRIZINE}) ` +
+        '(schedule (dosage 2 "tablet") (duration 3 "day") (start "2026-11-01")) ' +
+        '(schedule (frequency (snomed_concept "Once daily" "qualifier value"))))',
+    )
+
+    const qualifying = (record_id: string) =>
+      db.selectFrom('patient_record_qualifiers')
+        .innerJoin('patient_records_aggregated', 'patient_records_aggregated.id', 'patient_record_qualifiers.id')
+        .where('patient_record_qualifiers.qualifies_record_id', '=', record_id)
+        .where('patient_records_aggregated.patient_encounter_id', '=', patient_encounter_id)
+
+    const schedules = await qualifying(id)
+      .orderBy('patient_records_aggregated.created_at', 'asc')
+      .select([
+        'patient_records_aggregated.id',
+        'patient_records_aggregated.root_snomed_concept_name',
+        'patient_records_aggregated.specific_snomed_concept_name',
+        'patient_records_aggregated.value',
+      ])
+      .execute()
+    assertEquals(schedules.map(({ id: _id, ...schedule }) => schedule), [
+      { root_snomed_concept_name: 'Attribute', specific_snomed_concept_name: 'Dosage', value: { type: 'measurement', value: '2', units: 'tablet' } },
+      // No amount was given, so there is only what qualifies it
+      { root_snomed_concept_name: 'Attribute', specific_snomed_concept_name: 'Dosage', value: null },
+    ])
+
+    // The second is taken after the first, which follows nothing
+    const follows = await db.selectFrom('patient_record_relations')
+      .innerJoin('patient_records_aggregated', 'patient_records_aggregated.id', 'patient_record_relations.id')
+      .where('patient_record_relations.source_id', 'in', schedules.map((schedule) => schedule.id))
+      .select([
+        'patient_record_relations.source_id',
+        'patient_record_relations.destination_id',
+        'patient_records_aggregated.root_snomed_concept_name',
+        'patient_records_aggregated.specific_snomed_concept_name',
+      ])
+      .execute()
+    assertEquals(follows, [{
+      source_id: schedules[1].id,
+      destination_id: schedules[0].id,
+      root_snomed_concept_name: 'Relationship',
+      specific_snomed_concept_name: 'Temporally follows',
+    }])
+
+    const parts = (schedule_id: string) =>
+      qualifying(schedule_id)
+        .orderBy('patient_records_aggregated.created_at', 'asc')
+        .select([
+          'patient_records_aggregated.root_snomed_concept_name',
+          'patient_records_aggregated.specific_snomed_concept_name',
+          'patient_records_aggregated.value',
+        ])
+        .execute()
+    const [first, second] = schedules
+    const [duration, start, ...no_more] = await parts(first.id)
+    assertEquals(duration, {
+      root_snomed_concept_name: 'Attribute',
+      specific_snomed_concept_name: 'Duration',
+      value: { type: 'measurement', value: '3', units: 'day' },
+    })
+    assertEquals([start.root_snomed_concept_name, start.specific_snomed_concept_name], ['Event', 'Date treatment started'])
+    assert(start.value && typeof start.value === 'object' && 'datetime' in start.value && typeof start.value.datetime === 'string')
+    assertEquals(new Date(start.value.datetime).toISOString(), '2026-11-01T00:00:00.000Z')
+    assertEquals(no_more, [])
+
+    const [{ value: frequency, ...frequency_record }, ...nothing_else] = await parts(second.id)
+    assertEquals(frequency_record, { root_snomed_concept_name: 'Attribute', specific_snomed_concept_name: 'Frequency' })
+    assert(frequency && typeof frequency === 'object' && 'name' in frequency)
+    assertEquals([frequency.type, frequency.name, frequency.category], ['snomed_concept', 'Once daily', 'qualifier value'])
+    assertEquals(nothing_else, [])
+  })
+
+  itParallel('no longer says a schedule once that schedule is altered, keeping the others', async () => {
+    const { nurse, patient_id, patient_encounter_id, procedure_id, insertTakingMedication } = await setup()
+    const { records: [{ id }] } = await insertTakingMedication(
+      `(taking_medication (medication ${CETIRIZINE}) ` +
+        '(schedule (dosage 3 "tablet") (duration 2 "day")) ' +
+        '(schedule (dosage 2 "tablet") (duration 3 "day")) ' +
+        '(schedule (dosage 1 "tablet") (frequency (snomed_concept "Once daily" "qualifier value"))))',
+    )
+
+    // The one in the middle, which the last follows
+    const middle_schedule = await db.selectFrom('patient_record_qualifiers')
+      .innerJoin('patient_measurements', 'patient_measurements.id', 'patient_record_qualifiers.id')
+      .where('patient_record_qualifiers.qualifies_record_id', '=', id)
+      .where('patient_measurements.value', '=', '2')
+      .select('patient_record_qualifiers.id')
+      .executeTakeFirstOrThrow()
+
+    await markAltered(db, {
+      patient_id,
+      patient_encounter_id,
+      employment_id: nurse.employee_id,
+      procedure_id,
+      altered_record_ids: [middle_schedule.id],
+    })
+
+    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_id })
+    assertEquals(medication.id, id)
+    assertEquals(medication.display.schedule, '3 tablets for 2 days, then 1 tablet once daily')
+  })
+
+  itParallel('keeps the order of repeated strengths', async () => {
+    const { patient_encounter_id, insertTakingMedication } = await setup()
+    await insertTakingMedication(AMOXICILLIN_CLAVULANIC_ACID)
+    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_encounter_id })
+    assertEquals(medication.s_expression, AMOXICILLIN_CLAVULANIC_ACID)
+    assertEquals(medication.display.short, '500mg/125mg amoxicillin + clavulanic acid')
+  })
+
+  itParallel('relates a medication to the record of the condition it is taken for', async () => {
+    const { patient_id, diabetes_id, insertTakingMedication } = await setup()
+    await insertTakingMedication(METFORMIN_FOR_DIABETES)
+
+    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_id })
+    assertEquals(medication.taken_for_record_id, diabetes_id)
+    assertEquals(medication.s_expression, METFORMIN_FOR_DIABETES)
+  })
+
+  itParallel('inserts a medication after a condition it is taken for, given together to insertMany', async () => {
+    const { common, insertMany } = await newPatient()
+    const { findings: [medication_result, diabetes_result] } = await insertMany([METFORMIN_FOR_DIABETES, DIABETES])
+
+    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_id: common.patient_id })
+    assertEquals(medication.id, medication_result.id)
+    assertEquals(medication.taken_for_record_id, diabetes_result.id)
+  })
+
+  itParallel('cannot be taken for a condition the patient is not on record as having', async () => {
+    const [{ patient_id, insertTakingMedication }, other] = await Promise.all([setup(), setup()])
+
+    // Recorded as not having asthma
+    await assertRejects(
+      () => insertTakingMedication(`(taking_medication (medication ${CETIRIZINE}) (taken_for (snomed_concept "Asthma" "disorder")))`),
+      Error,
+      'The patient has no record of Asthma',
+    )
+    // Never asked about epilepsy
+    await assertRejects(
+      () => insertTakingMedication(`(taking_medication (medication ${CETIRIZINE}) (taken_for (snomed_concept "Epilepsy" "disorder")))`),
+      Error,
+      'The patient has no record of Epilepsy',
+    )
+    assertEquals(await patient_findings.findAllTakingMedication(db, { patient_id }), [])
+    assertEquals(await patient_findings.findAllTakingMedication(db, { patient_id: other.patient_id }), [])
+  })
+
+  itParallel('no longer says what it is taken for once that record is altered, but stays a medication', async () => {
+    const { nurse, patient_id, patient_encounter_id, procedure_id, diabetes_id, insertTakingMedication } = await setup()
+    await insertTakingMedication(METFORMIN_FOR_DIABETES)
+
+    await markAltered(db, {
+      patient_id,
+      patient_encounter_id,
+      employment_id: nurse.employee_id,
+      procedure_id,
+      altered_record_ids: [diabetes_id],
+    })
+
+    const [medication] = await patient_findings.findAllTakingMedication(db, { patient_id })
+    assertEquals(medication.taken_for_record_id, null)
+    assertEquals(medication.s_expression, `(taking_medication (medication ${METFORMIN}))`)
+  })
+
+  itParallel('is not returned by patient_findings.findAll unless asked for, though it is a finding', async () => {
+    const { patient_id, patient_encounter_id, procedure_id, finding_ids, insertTakingMedication } = await setup()
+    const { records: [{ id }] } = await insertTakingMedication(FULL_CETIRIZINE)
+
+    const findings = await patient_findings.findAll(db, { patient_id, patient_encounter_id, include_negative: true })
+    assertEquals(new Set(findings.map((finding) => finding.id)), new Set(finding_ids))
+
+    const only_medications = await patient_findings.findAll(db, { patient_id, self_reported_medications: 'only' })
+    assertEquals(only_medications.map((finding) => finding.id), [id])
+    const [as_finding] = only_medications
+    assertEquals(as_finding.displays.full, '10mg cetirizine tablet, 1 tablet once daily for 5 days')
+    assertEquals(as_finding.as_part_of_procedure?.id, procedure_id)
+  })
+
+  itParallel('is no longer returned once altered', async () => {
+    const { nurse, patient_id, patient_encounter_id, procedure_id, insertTakingMedication } = await setup()
+    const [kept, altered] = await Promise.all(
+      [generateUUID(), generateUUID()].map((id) => insertTakingMedication(JUST_CETIRIZINE, id)),
+    )
+
+    await markAltered(db, {
+      patient_id,
+      patient_encounter_id,
+      employment_id: nurse.employee_id,
+      procedure_id,
+      altered_record_ids: [altered.records[0].id],
+    })
+
+    const medications = await patient_findings.findAllTakingMedication(db, { patient_id })
+    assertEquals(medications.map((medication) => medication.id), [kept.records[0].id])
+    const every_medication = await patient_findings.findAllTakingMedication(db, { patient_id, include_invalid: true })
+    assertEquals(every_medication.length, 2)
+  })
+
+  itParallel('satisfies a rule asking about that medication, or a less specific one', async () => {
+    const { patient_id, insertTakingMedication } = await setup()
+    const { records: [{ id }] } = await insertTakingMedication(CETIRIZINE_ORAL_TABLET)
+
+    assertEquals(await satisfyingSExpression(db, { patient_id, s_expression: CETIRIZINE_ORAL_TABLET }), { satisfies: true, record_ids: [id] })
+    // A clinical drug of cetirizine is cetirizine, whatever the schedule asked about
+    assertEquals(
+      await satisfyingSExpression(db, { patient_id, s_expression: `(taking_medication (medication ${CETIRIZINE}) (schedule (duration 1 "week")))` }),
+      { satisfies: true, record_ids: [id] },
+    )
+    assertEquals(
+      await satisfyingSExpression(db, { patient_id, s_expression: `(taking_medication (medication ${METFORMIN}))` }),
+      { satisfies: false, record_ids: [] },
+    )
+  })
+})

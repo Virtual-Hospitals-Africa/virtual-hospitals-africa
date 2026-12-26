@@ -263,7 +263,7 @@
   )
   adult
   ;; contact of a probable/confirmed case in the 21 days before symptom onset (approximated as exposure within the last 21 days)
-  (<= (onset (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Monkeypox virus" "organism"))) (time_ago 21 days))
+  (<= (onset (finding (snomed_concept "Exposure to (contextual qualifier)" "qualifier value") (snomed_concept "Monkeypox virus" "organism"))) (time_ago 21 day))
 )
 
 ;; Page 40 - red box "likely" diagnoses (all within the suspected-mpox context of the box header)
@@ -410,7 +410,7 @@
     (diagnosis (snomed_concept "Monkeypox" "disorder") possible)
     (clinical_finding (snomed_concept "Generalized rash" "disorder"))
     (clinical_finding (snomed_concept "Itching" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "New medication commenced" "finding"))) (time_ago 3 months))
+    (<= (onset (clinical_finding (snomed_concept "New medication commenced" "finding"))) (time_ago 3 month))
   )
 )
 ;; Generalised, non-itchy

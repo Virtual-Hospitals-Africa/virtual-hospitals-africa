@@ -127,7 +127,7 @@
        (no (clinical_finding (snomed_concept "Fever" "finding")))
        ;; Q2 = No
        (no (clinical_finding (snomed_concept "Backache" "finding") (qualifier (snomed_concept "Progressive" "qualifier value"))))
-       (<= (onset (clinical_finding (snomed_concept "Backache" "finding"))) (time_ago 6 weeks))
+       (<= (onset (clinical_finding (snomed_concept "Backache" "finding"))) (time_ago 6 week))
        (no (clinical_finding (snomed_concept "History of malignant neoplasm" "situation")))
        (no (clinical_finding (snomed_concept "History of spinal surgery" "situation")))
        (no (clinical_finding (snomed_concept "Osteoporosis" "disorder")))
@@ -248,7 +248,7 @@
     (no (clinical_finding (snomed_concept "Fever" "finding")))
     ;; Q2 = No (age > 50 years cannot be expressed)
     (no (clinical_finding (snomed_concept "Backache" "finding") (qualifier (snomed_concept "Progressive" "qualifier value"))))
-    (<= (onset (clinical_finding (snomed_concept "Backache" "finding"))) (time_ago 6 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Backache" "finding"))) (time_ago 6 week))
     (no (clinical_finding (snomed_concept "History of malignant neoplasm" "situation")))
     (no (clinical_finding (snomed_concept "History of spinal surgery" "situation")))
     (no (clinical_finding (snomed_concept "Osteoporosis" "disorder")))
