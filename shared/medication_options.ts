@@ -174,9 +174,8 @@ export function mostSpecificMedication(
 
   const snomed_concept: Lang['medication']['snomed_concept'] = clinical_drug
     ? { atom: 'snomed_concept', name: clinical_drug.name, category: 'clinical drug' }
-    : medicinal_product_form
-    ? { atom: 'snomed_concept', name: medicinal_product_form.name, category: 'medicinal product form' }
-    : { atom: 'snomed_concept', name: medicinal_product_name, category: 'medicinal product' }
+    : { atom: 'snomed_concept', name: medicinal_product_form?.name || medicinal_product_name, category: 'medicinal product form' }
+    
 
   const implied = agreed(optionsUnder(snomed_concept, options))
   const strengths = implied.strengths ? null : in_effect.strengths

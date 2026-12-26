@@ -74,6 +74,7 @@ export const patient_medications = base({
       .orderBy('patient_records_aggregated.id', 'asc')
   },
   formatResult(row): RenderedPatientMedication {
+    console.log({row})
     const {
       finding_id,
       patient_encounter_employee_id,

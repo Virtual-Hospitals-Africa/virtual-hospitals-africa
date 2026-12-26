@@ -572,6 +572,7 @@ export function MedicationsSelfReported({ existing_medications, existing_conditi
   organization_id: string
 }) {
   const items = useSignal<SearchItem[]>([])
+  console.log({ x: items.value })
   // Kept while the modal animates closed, so its contents don't vanish first
   const picked = useSignal<Picked | null>(null)
   const modal_open = useSignal(false)
