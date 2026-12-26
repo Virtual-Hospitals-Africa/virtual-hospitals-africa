@@ -235,7 +235,7 @@ describeParallel('db/models/patient_findings.ts insert methods', () => {
       assert(!statement.includes('due_to'), 'a negative statement must not match due_tos')
       assert(!statement.includes('finding_site'), 'a negative statement must not join the finding_site tables')
       // Only the root and the specific concept of each of the two findings are looked up, not the value
-      const concept_lookups = statement.split('snomed_inferred_canonical_name_and_category').length - 1
+      const concept_lookups = statement.split('from "snomed_inferred_canonical_name_and_category"').length - 1
       assertEquals(concept_lookups, 2)
     })
   })

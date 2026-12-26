@@ -2,6 +2,7 @@ import { ExpressionBuilder, sql } from 'kysely'
 import type { MedicinalProductOption, MedicinalProductOptionIngredient, TrxOrDbOrQueryCreator } from '../../types.ts'
 import type { DB, SnomedCategory, SnomedInferredCanonicalNameAndCategory, SnomedRelationship } from '../../db.d.ts'
 import { base } from './_base.ts'
+import { snomed_inferred_canonical_name_and_category } from './snomed_inferred_canonical_name_and_category.ts'
 import { asText, jsonArrayFrom, jsonObjectFrom } from '../helpers.ts'
 import {
   HAS_BASIC_DOSE_FORM,
@@ -111,11 +112,10 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, { medicinal_product_id, medicinal
             .where(
               'descendants.ancestor_id',
               '=',
-              medicinal_product_id ?? ((eb_named) =>
-                eb_named.selectFrom('snomed_inferred_canonical_name_and_category as named')
-                  .where('named.name', '=', medicinal_product_name!)
-                  .where('named.category', '=', 'medicinal product')
-                  .select('named.id')),
+              medicinal_product_id ?? snomed_inferred_canonical_name_and_category.selectSingleId(trx, {
+                name: medicinal_product_name!,
+                category: 'medicinal product',
+              }),
             )
             .select(sql.lit(1).as('descends')),
         )

@@ -25,6 +25,7 @@ import isObjectLike from '../../util/isObjectLike.ts'
 import { CONDITION_DIAGNOSIS_CERTAINTIES, diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import { humanReadableJson } from '../../util/humanReadableJson.ts'
 import { resolutionsOf } from './record_resolutions.ts'
+import { snomed_inferred_canonical_name_and_category } from './snomed_inferred_canonical_name_and_category.ts'
 
 type PatientIdentifiers = {
   patient_id: string | IdSelection
@@ -41,11 +42,7 @@ export function nameAndCategorySnomedConceptBase(
   trx: TrxOrDbOrQueryCreator,
   snomed_concept: Pick<Lang['snomed_concept'], 'name' | 'category'>,
 ) {
-  return trx
-    .selectFrom('snomed_inferred_canonical_name_and_category')
-    .where('name', '=', snomed_concept.name)
-    .where('category', '=', snomed_concept.category)
-    .select('id')
+  return snomed_inferred_canonical_name_and_category.selectSingleId(trx, snomed_concept)
 }
 
 export function nameAndCategorySnomedConceptListBase(
