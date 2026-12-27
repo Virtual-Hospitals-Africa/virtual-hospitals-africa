@@ -28,8 +28,13 @@ export function getCaller(up_stack_levels = 0) {
   try {
     throw new Error()
   } catch (e) {
-    assert(e instanceof Error)
+    assert(e instanceof Error, 'Huh?')
     const stack = e.stack!.split('\n')
+
+    if (!stack[2 + up_stack_levels]) {
+      console.log('zlklkl', { stack, up_stack_levels, foo: stack[2 + up_stack_levels] })
+      throw e
+    }
 
     const caller_line = stack[2 + up_stack_levels].trim()
     const { file_name, function_name, line_number, column_number } = extractLineInfo(

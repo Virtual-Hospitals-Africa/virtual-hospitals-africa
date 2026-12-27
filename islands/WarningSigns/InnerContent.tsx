@@ -1,4 +1,4 @@
-import { computed, Signal, useSignal } from '@preact/signals'
+import { computed, Signal, useSignal, useSignalEffect } from '@preact/signals'
 import cls from '../../util/cls.ts'
 import { useEffect, useRef } from 'preact/hooks'
 import { EmptyState } from '../../components/library/EmptyState.tsx'
@@ -140,6 +140,12 @@ export default function WarningSignsInnerContent({
     ),
   )
   const still_present_answers = computed(() => still_present_findings.map((finding) => stillPresentAnswer(finding, checked_signs.value, resolved.value)))
+
+  // An answer can be lost after closing: a Yes removed, or a No that failed to save. The panel then asks again.
+  const still_present_closed = useSignal(false)
+  useSignalEffect(() => {
+    if (still_present_answers.value.some((answer) => !answer)) still_present_closed.value = false
+  })
 
   const root = useRef<HTMLDivElement>(null)
   const slide_timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -649,14 +655,17 @@ export default function WarningSignsInnerContent({
         onChange={onModalChange}
         onClose={() => active_modal.value = null}
       />
-      <StillPresentPanel
-        findings={still_present_findings}
-        answers={still_present_answers.value}
-        // A new finding in this encounter: the sign has no existing_record, so the earlier one is not altered
-        onYes={(finding) => onCheck(finding.sign)}
-        onNo={onStillPresentNo}
-        onOpenDetails={onOpenDetails}
-      />
+      {!still_present_closed.value && (
+        <StillPresentPanel
+          findings={still_present_findings}
+          answers={still_present_answers.value}
+          // A new finding in this encounter: the sign has no existing_record, so the earlier one is not altered
+          onYes={(finding) => onCheck(finding.sign)}
+          onNo={onStillPresentNo}
+          onOpenDetails={onOpenDetails}
+          onClose={() => still_present_closed.value = true}
+        />
+      )}
       <FollowUpsPanel
         groups={follow_ups_needed.value}
         checked_signs={checked_signs.value}

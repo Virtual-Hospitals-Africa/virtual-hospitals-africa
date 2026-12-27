@@ -58,7 +58,10 @@ const LOG_POOL_EVENTS = Deno.env.has('LOG_POOL_EVENTS')
 const SLOW_QUERY_THRESHOLD_MS = parseInt(Deno.env.get('SLOW_QUERY_THRESHOLD_MS')!, 10) || 2000
 
 // Create pool separately so we can attach event listeners
-const pool = NO_EXTERNAL_CONNECT ? null : new Pool(opts || {})
+const pool = NO_EXTERNAL_CONNECT ? null : new Pool({
+  ...opts,
+  options: '-c jit=off',
+})
 
 // Add connection pool logging
 if (pool && LOG_POOL_EVENTS) {
