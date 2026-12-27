@@ -25,7 +25,7 @@ if (import.meta.main) {
       if (!register_says) return
       const brand = await snomed_concept_medicinal_product_brands.findOneOptional(db, {
         registration: {
-          country: 'ZW',
+          country,
           number: registration_no
         }
       })
@@ -33,7 +33,7 @@ if (import.meta.main) {
       return {
         country,
         registration_no,
-        register_says,
+        register_says: register_says.replaceAll('\n', ' '),
         detail: brand.detail
       }
     }))

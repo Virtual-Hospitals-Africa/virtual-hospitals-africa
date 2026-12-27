@@ -31,13 +31,4 @@ export async function addMedicationSeedDataFromJSON(trx: TrxOrDb) {
   Deno.writeTextFileSync('./db/resources/13_inventory_medication_possibly_for_animals.tsv', leftOutTsv(possibly_for_animals))
 
   await insertMedications(trx, with_strengths)
-
-  for (const zw of zw_medications) {
-    const x = await snomed_concept_medicinal_product_brands.findOneOptional(trx, {
-      registration: {
-        country: 'ZW',
-        number: zw.registration_no
-      }
-    })
-  }
 }
