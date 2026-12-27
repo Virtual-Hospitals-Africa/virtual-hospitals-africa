@@ -204,7 +204,7 @@
         (clinical_finding (snomed_concept "Responds to pain" "finding"))
         (clinical_finding (snomed_concept "Unresponsive" "finding"))
     )
-    (>= (onset (clinical_finding (snomed_concept "Seizure" "finding"))) (time_ago 1 hours))
+    (>= (onset (clinical_finding (snomed_concept "Seizure" "finding"))) (time_ago 1 hour))
   )
 )
 ;; glucose < 3 (< 4 if diabetes); glucose >= 11.1
@@ -287,7 +287,7 @@
     (clinical_finding (snomed_concept "Seizure" "finding"))
     (or (>= (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 180)
         (>= (measurement (snomed_concept "Diastolic blood pressure" "observable entity") mmHg) 130))
-    (>= (onset (clinical_finding (snomed_concept "Seizure" "finding"))) (time_ago 1 hours))
+    (>= (onset (clinical_finding (snomed_concept "Seizure" "finding"))) (time_ago 1 hour))
   )
 )
 ;; alcohol/drug use: overdose or withdrawal
@@ -341,6 +341,6 @@
   (and
     (clinical_finding (snomed_concept "Seizure" "finding"))
     (clinical_finding (snomed_concept "Postpartum state" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 1 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 1 week))
   )
 )

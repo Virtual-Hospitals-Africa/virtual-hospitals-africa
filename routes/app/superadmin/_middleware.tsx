@@ -35,7 +35,7 @@ export function SuperadminPage(
             urlSearchParams={ctx.url.searchParams}
           />
         }
-        footer={<div>TODO</div>}
+        footer={null}
       >
         <div className='px-4'>{children}</div>
       </HealthWorkerContentsWithSidebarAndDrawer>

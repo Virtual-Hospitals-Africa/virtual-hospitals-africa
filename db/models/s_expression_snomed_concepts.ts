@@ -6,7 +6,8 @@ import { any_query_single, AnyNode, Lang } from '../../shared/s_expression_schem
 import type { DB } from '../../db.d.ts'
 import isKeyOf from '../../util/isKeyOf.ts'
 
-export function snomedConceptId(
+// Raw as a predicate is built without a trx. With one, use snomed_inferred_canonical_name_and_category.selectSingleId
+function snomedConceptId(
   snomed_concept: Lang['snomed_concept'],
 ): string | RawBuilder<string> {
   assert(isAtom(snomed_concept, 'snomed_concept'))

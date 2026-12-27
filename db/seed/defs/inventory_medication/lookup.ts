@@ -1,13 +1,122 @@
-import { sql } from 'kysely'
+import { ExpressionBuilder, sql } from 'kysely'
 import { TrxOrDb } from '../../../../types.ts'
+import type { DB } from '../../../../db.d.ts'
 import { pMap } from '../../../../util/inParallel.ts'
+import compactMap from '../../../../util/compactMap.ts'
+import { groupBy } from '../../../../util/groupBy.ts'
+import sortBy from '../../../../util/sortBy.ts'
+import uniq from '../../../../util/uniq.ts'
 import { asText } from '../../../helpers.ts'
-import { ParsedMedication, ParsedMedicationWhoseIngredientsAreSnomedConcepts, ParsedMedicationWithSnomedConceptMedicinalProduct } from './shared.ts'
+import { namesOfEquivalent, namesOfIngredient } from './ingredient_names.ts'
+import {
+  ParsedIngredient,
+  ParsedMedication,
+  ParsedMedicationWhoseIngredientsAreSnomedConcepts,
+  ParsedMedicationWithSnomedConceptMedicinalProduct,
+} from './shared.ts'
 import { assert } from 'std/assert/assert.ts'
+import { equal } from 'std/assert/equal.ts'
 import { humanReadableJson } from '../../../../util/humanReadableJson.ts'
 import { HAS_ACTIVE_INGREDIENT, IS_A, IS_MODIFICATION_OF } from '../../../../shared/snomed_concepts.ts'
 import { loadClinicalDrugIndex, matchClinicalDrugs } from './clinical_drugs.ts'
-import sortBy from '../../../../util/sortBy.ts'
+import { toTsv } from './left_out.ts'
+
+type Candidate = { id: string; name: string; category: string; sim: number }
+
+// The substances with one of the names as a term, by that name in lower case. All at once, as looking for terms like a name is slow.
+async function candidatesByTerm(trx: TrxOrDb, names: string[]): Promise<Map<string, Candidate[]>> {
+  if (!names.length) return new Map()
+  const rows = await trx
+    .selectFrom('snomed_description')
+    .innerJoin(
+      'snomed_inferred_canonical_name_and_category',
+      'snomed_inferred_canonical_name_and_category.id',
+      'snomed_description.concept_id',
+    )
+    .where((eb) => eb(eb.fn<string>('lower', ['term']), 'in', uniq(names.map((name) => name.toLowerCase()))))
+    .where('category', '=', 'substance')
+    .select((eb) => [
+      asText(eb, 'snomed_inferred_canonical_name_and_category.id').as('id'),
+      'snomed_inferred_canonical_name_and_category.name',
+      'snomed_inferred_canonical_name_and_category.category',
+      eb.fn<string>('lower', ['term']).as('term'),
+      sql<number>`similarity(term, snomed_inferred_canonical_name_and_category.name)`.as('sim_to_name'),
+    ])
+    .distinct()
+    // Dimeticone over simeticone for "DIMETHICONE", a term of both, and always the same one
+    .orderBy('sim_to_name', 'desc')
+    .orderBy('id')
+    .execute()
+  const by_term = new Map<string, Candidate[]>()
+  for (const [term, concepts] of groupBy(rows, 'term')) by_term.set(term, concepts.map((concept) => ({ ...concept, sim: 1 })))
+  return by_term
+}
+
+// The concept with the term most like the name, and whether it is the very term but for case and punctuation
+async function mostAlike(trx: TrxOrDb, name: string, forms: string[], by_term: Map<string, Candidate[]>) {
+  const candidates: Candidate[] = by_term.get(name.toLowerCase()) ?? await trx
+    .selectFrom('snomed_inferred_canonical_name_and_category')
+    .innerJoin(
+      'snomed_description',
+      'snomed_inferred_canonical_name_and_category.id',
+      'snomed_description.concept_id',
+    )
+    .select((eb) => [
+      asText(eb, 'snomed_inferred_canonical_name_and_category.id').as('id'),
+      'snomed_inferred_canonical_name_and_category.name',
+      'snomed_inferred_canonical_name_and_category.category',
+      sql<number>`max(similarity(term, ${name}))`.as('sim'),
+    ])
+    .where('category', 'in', ['substance', 'medicinal product'])
+    .where(sql<boolean>`term % ${name}`)
+    .groupBy('snomed_inferred_canonical_name_and_category.id')
+    .orderBy(sql<number>`max(similarity(term, ${name}))`, 'desc')
+    .limit(5)
+    .execute()
+
+  // Re-rank with category, name and form boosts
+  const forms_lower = forms.map((f) => f.toLowerCase())
+  const ranked = sortBy(candidates, (candidate) => {
+    let score = Number(candidate.sim)
+    if (candidate.category === 'substance') score += 0.1
+    const concept_name_lower = candidate.name.toLowerCase()
+    // "Lutropin alfa" over "Lutropin, beta subunit", of which it is a term too
+    if (concept_name_lower === name.toLowerCase()) score += 0.05
+    if (forms_lower.some((f) => concept_name_lower.includes(f))) score += 0.15
+    return -score
+  })
+  const best = ranked.at(0)
+  return best && { ...best, exact: Number(best.sim) >= 1 }
+}
+
+/*
+  The concept that has one of the names as a term, the first that any does. Failing that, the one
+  with a term most like the first name, as names are misspelled on the registers.
+*/
+async function conceptNamed(trx: TrxOrDb, names: string[], forms: string[], by_term: Map<string, Candidate[]>) {
+  let most_alike: Awaited<ReturnType<typeof mostAlike>>
+  for (const name of names) {
+    const concept = await mostAlike(trx, name, forms, by_term)
+    if (concept?.exact) return { ...concept, name_matched: name }
+    most_alike ??= concept
+  }
+  return most_alike && { ...most_alike, name_matched: names[0] }
+}
+
+// Of what ingredients are registered as equivalent to. Only what SNOMED has a term for, as these are said loosely: "FREE BASE".
+async function lookupEquivalentSnomedConceptIds(trx: TrxOrDb, equivalents: string[]): Promise<Map<string, string>> {
+  const by_term = await candidatesByTerm(trx, equivalents.flatMap(namesOfEquivalent))
+  const result = new Map<string, string>()
+  for (const equivalent_to of equivalents) {
+    const [substance] = namesOfEquivalent(equivalent_to).flatMap((name) => by_term.get(name.toLowerCase()) ?? [])
+    if (substance) result.set(equivalent_to, substance.id)
+  }
+  return result
+}
+
+function nameOfEquivalent({ equivalent_to }: ParsedIngredient): string | undefined {
+  return typeof equivalent_to === 'object' ? equivalent_to.name : equivalent_to
+}
 
 export async function lookupDrugIngredientSnomedConceptIds(
   trx: TrxOrDb,
@@ -16,49 +125,18 @@ export async function lookupDrugIngredientSnomedConceptIds(
   const result = new Map<string, string>()
   const total = ingredients.length
   console.log(`Looking up SNOMED concepts for ${total} unique ingredient names...`)
+  const by_term = await candidatesByTerm(trx, ingredients.flatMap(({ name }) => namesOfIngredient(name)))
 
   let i = 0
-  await pMap(ingredients, async ({ name, forms }) => {
+  await pMap(ingredients, async ({ name: registered_name, forms }) => {
     i++
     if (i % 100 === 0 || i === 1 || i === total) {
-      console.log(`  SNOMED lookup ${i}/${total}: "${name}"`)
+      console.log(`  SNOMED lookup ${i}/${total}: "${registered_name}"`)
     }
-    const candidates = await trx
-      .selectFrom('snomed_inferred_canonical_name_and_category')
-      .innerJoin(
-        'snomed_description',
-        'snomed_inferred_canonical_name_and_category.id',
-        'snomed_description.concept_id',
-      )
-      .select((eb) => [
-        asText(eb, 'snomed_inferred_canonical_name_and_category.id').as('id'),
-        'snomed_inferred_canonical_name_and_category.name',
-        'snomed_inferred_canonical_name_and_category.category',
-        sql<number>`max(similarity(term, ${name}))`.as('sim'),
-      ])
-      .where('category', 'in', ['substance', 'medicinal product'])
-      .where(sql<boolean>`term % ${name}`)
-      .groupBy('snomed_inferred_canonical_name_and_category.id')
-      .orderBy(sql<number>`max(similarity(term, ${name}))`, 'desc')
-      .limit(5)
-      .execute()
-
-    if (candidates.length === 0) return
-
-    // Re-rank with category and form boosts
-    const forms_lower = forms.map((f) => f.toLowerCase())
-    let best = candidates[0]
-    let best_score = -1
-    for (const candidate of candidates) {
-      let score = Number(candidate.sim)
-      if (candidate.category === 'substance') score += 0.1
-      const concept_name_lower = candidate.name.toLowerCase()
-      if (forms_lower.some((f) => concept_name_lower.includes(f))) score += 0.15
-      if (score > best_score) {
-        best = candidate
-        best_score = score
-      }
-    }
+    const concept = await conceptNamed(trx, namesOfIngredient(registered_name), forms, by_term)
+    if (!concept) return
+    const name = concept.name_matched
+    let best: { id: string; category: string } = concept
 
     // If the best match is a substance, also try "<name> human" to find an immediate IS-A child
     // that is a more specific human variant (e.g. "ALBUMIN" → "Albumin human").
@@ -82,10 +160,10 @@ export async function lookupDrugIngredientSnomedConceptIds(
         .where(sql<boolean>`lower(snomed_inferred_canonical_name_and_category.name) like ${human_name_prefix + '%'}`)
         .limit(1)
         .executeTakeFirst()
-      if (human_child) best = { ...human_child, sim: 1 }
+      if (human_child) best = human_child
     }
 
-    result.set(name, best.id)
+    result.set(registered_name, best.id)
   })
 
   console.log(`  SNOMED lookups complete: ${result.size}/${total} matched`)
@@ -103,6 +181,114 @@ function medicinalProductOf(trx: TrxOrDb, clinical_drug_id: string) {
     .select((eb) => asText(eb, 'medicinal_product.id').as('id'))
     .orderBy('medicinal_product.name')
     .executeTakeFirst()
+}
+
+/*
+  Medicinal products of the active ingredients given and no others, each of them one given or what
+  it is a modification of ("amoxicillin" for amoxicillin trihydrate). The one of most of the very
+  ingredients given comes first, as procaine benzylpenicillin has its own product and is not to be
+  recorded as benzylpenicillin.
+
+  SNOMED keeps the relationships it has retired, as inactive.
+*/
+function medicinalProductsOfIngredients(trx: TrxOrDb, ingredient_ids: string[], { include_retired }: { include_retired: boolean }) {
+  const activeIngredients = (eb: ExpressionBuilder<DB, 'snomed_inferred_canonical_name_and_category'>) =>
+    eb.selectFrom('snomed_relationship as active_ingredient')
+      .whereRef('active_ingredient.source_id', '=', 'snomed_inferred_canonical_name_and_category.id')
+      .where('active_ingredient.type_id', '=', HAS_ACTIVE_INGREDIENT.id)
+      .$if(!include_retired, (qb) => qb.where('active_ingredient.active', '=', true))
+
+  return trx
+    .selectFrom('snomed_inferred_canonical_name_and_category')
+    .select((eb) => asText(eb, 'snomed_inferred_canonical_name_and_category.id').as('id'))
+    .where('snomed_inferred_canonical_name_and_category.category', '=', 'medicinal product')
+    .where((eb) =>
+      eb.and(ingredient_ids.map((ingredient_id) =>
+        eb(
+          'snomed_inferred_canonical_name_and_category.id',
+          'in',
+          trx.selectFrom('snomed_relationship')
+            .where('type_id', '=', HAS_ACTIVE_INGREDIENT.id)
+            .$if(!include_retired, (qb) => qb.where('active', '=', true))
+            .where((eb_ingredient) =>
+              eb_ingredient.or([
+                eb_ingredient('destination_id', '=', ingredient_id),
+                eb_ingredient(
+                  'destination_id',
+                  'in',
+                  trx.selectFrom('snomed_relationship as modification')
+                    .where('modification.type_id', '=', IS_MODIFICATION_OF.id)
+                    .where('modification.source_id', '=', ingredient_id)
+                    .$if(!include_retired, (qb) => qb.where('modification.active', '=', true))
+                    .select('modification.destination_id'),
+                ),
+              ])
+            )
+            .select('source_id'),
+        )
+      ))
+    )
+    /*
+      Exclude products that have active ingredients other than we specified. There may be fewer than
+      we specified, where two are modifications of one substance: betamethasone sodium phosphate and
+      betamethasone acetate are both betamethasone.
+    */
+    .where((eb) =>
+      eb.not(eb.exists(
+        activeIngredients(eb)
+          .where('active_ingredient.destination_id', 'not in', ingredient_ids)
+          .where(
+            'active_ingredient.destination_id',
+            'not in',
+            trx.selectFrom('snomed_relationship as modification')
+              .where('modification.type_id', '=', IS_MODIFICATION_OF.id)
+              .where('modification.source_id', 'in', ingredient_ids)
+              .$if(!include_retired, (qb) => qb.where('modification.active', '=', true))
+              .select('modification.destination_id'),
+          )
+          .select('active_ingredient.id'),
+      ))
+    )
+    .where((eb) => eb(activeIngredients(eb).select(eb.fn.countAll().as('count')), '<=', ingredient_ids.length))
+    .orderBy((eb) => eb('snomed_inferred_canonical_name_and_category.name', 'ilike', '%Product containing only%'), 'desc')
+    .orderBy(
+      (eb) => activeIngredients(eb).where('active_ingredient.destination_id', 'in', ingredient_ids).select(eb.fn.countAll().as('count')),
+      'desc',
+    )
+    // The least qualified of any still alike, and always the same one
+    .orderBy((eb) => eb.fn('length', ['snomed_inferred_canonical_name_and_category.name']))
+    .orderBy('snomed_inferred_canonical_name_and_category.id')
+}
+
+// The ingredients with any polymer of a given size as the polymer of any size: "Dextran" for "Dextran 1"
+async function ofAnySize(trx: TrxOrDb, ingredient_ids: string[]): Promise<string[]> {
+  const parents = await trx
+    .selectFrom('snomed_relationship as is_a')
+    .innerJoin('snomed_inferred_canonical_name_and_category as ingredient', 'ingredient.id', 'is_a.source_id')
+    .innerJoin('snomed_inferred_canonical_name_and_category as parent', 'parent.id', 'is_a.destination_id')
+    .where('is_a.source_id', 'in', ingredient_ids)
+    .where('is_a.type_id', '=', IS_A.id)
+    .where('is_a.active', '=', true)
+    .where('parent.category', '=', 'substance')
+    .select((eb) => [asText(eb, 'ingredient.id').as('id'), 'ingredient.name', asText(eb, 'parent.id').as('parent_id'), 'parent.name as parent_name'])
+    .execute()
+  return ingredient_ids.map((ingredient_id) =>
+    parents.find(({ id, name, parent_name }) => id === ingredient_id && /^ \d+$/.test(name.replace(parent_name, '')))?.parent_id ?? ingredient_id
+  )
+}
+
+/*
+  Retired relationships are a last resort: some ingredients are known to be of a medicinal product
+  only through them. After that, a polymer whose size has no product is of the product of any size.
+*/
+async function medicinalProductOfIngredients(trx: TrxOrDb, ingredient_ids: string[]) {
+  const product = await medicinalProductsOfIngredients(trx, ingredient_ids, { include_retired: false }).executeTakeFirst() ??
+    await medicinalProductsOfIngredients(trx, ingredient_ids, { include_retired: true }).executeTakeFirst()
+  if (product) return product
+
+  const of_any_size = await ofAnySize(trx, ingredient_ids)
+  if (equal(of_any_size, ingredient_ids)) return undefined
+  return await medicinalProductsOfIngredients(trx, of_any_size, { include_retired: false }).executeTakeFirst()
 }
 
 /*
@@ -140,48 +326,8 @@ export async function lookupMedicationSnomedConceptIds(
     const ingredient_combination = [...ingredient_concept_ids].sort().join('/')
 
     if (!ingredient_combination_queries.has(ingredient_combination)) {
-      // Find medicinal products that have a HAS_ACTIVE_INGREDIENT relationship
-      // to a descendant-of-or-equal-to each of our ingredient SNOMED concepts
-      let qb = trx
-        .selectFrom('snomed_inferred_canonical_name_and_category')
-        .select((eb) => [
-          asText(eb, 'snomed_inferred_canonical_name_and_category.id').as('id'),
-        ])
-        .where('snomed_inferred_canonical_name_and_category.category', '=', 'medicinal product')
-        .orderBy((eb) => eb('snomed_inferred_canonical_name_and_category.name', 'ilike', '%Product containing only%'), 'desc')
-
-      for (const ingredient_snomed_concept_id of ingredient_concept_ids) {
-        qb = qb.where(
-          'snomed_inferred_canonical_name_and_category.id',
-          'in',
-          trx.selectFrom('snomed_relationship')
-            .where('type_id', '=', HAS_ACTIVE_INGREDIENT.id)
-            .select('source_id')
-            .where((eb) =>
-              eb.or([
-                eb('destination_id', '=', ingredient_snomed_concept_id),
-                eb(
-                  'destination_id',
-                  'in',
-                  eb.selectFrom('snomed_relationship as modification')
-                    .where('modification.type_id', '=', IS_MODIFICATION_OF.id)
-                    .select('modification.destination_id')
-                    .where('modification.source_id', '=', ingredient_snomed_concept_id),
-                ),
-              ])
-            ),
-        )
-      }
-      // Exclude products that have more active ingredients than we specified
-      qb = qb.where(
-        sql<boolean>`(
-          SELECT COUNT(*) FROM snomed_relationship
-          WHERE source_id = snomed_inferred_canonical_name_and_category.id
-            AND type_id = ${HAS_ACTIVE_INGREDIENT.id}
-        ) = ${ingredient_concept_ids.size}`,
-      )
       // Store the promise before awaiting so parallel tasks with the same combination reuse it
-      ingredient_combination_queries.set(ingredient_combination, qb.executeTakeFirst())
+      ingredient_combination_queries.set(ingredient_combination, medicinalProductOfIngredients(trx, [...ingredient_concept_ids]))
     }
 
     const by_ingredients = await ingredient_combination_queries.get(ingredient_combination)!
@@ -201,12 +347,12 @@ export async function lookupMedicationSnomedConceptIds(
       failures.push(medication)
       continue
     }
-    const { clinical_drug_ids, unmatched_because, ingredients } = clinical_drug_match
+    const { clinical_drug_ids, unmatched_because, ingredients_of_doses } = clinical_drug_match
     medications_with_medicinal_products.push({
       ...medication,
       snomed_concept_id: medicinal_product.id,
       clinical_drug_id: unmatched_because ? null : clinical_drug_ids[0],
-      ingredients,
+      ingredients_of_doses,
     })
     if (unmatched_because) {
       clinical_drug_misses.push({
@@ -232,24 +378,20 @@ type ClinicalDrugMiss = {
 
 // One line per medication not known to be precisely one clinical drug, to see what is to be done about them
 function clinicalDrugMissesTsv(misses: ClinicalDrugMiss[]): string {
-  const cell = (value: string) => value.replace(/\s+/g, ' ').trim()
   const header = ['country', 'registration_no', 'trade_name', 'applicant_name', 'form', 'doses', 'unmatched_because', 'candidates']
-  const rows = misses.map(({ medication, unmatched_because, candidates }) =>
-    [
-      medication.country,
-      medication.registration_no,
-      medication.trade_name,
-      medication.applicant_name,
-      medication.form,
-      medication.doses.map(({ value, units, form, ingredients }) =>
-        `${value} ${units ?? form}: ${ingredients.map(({ name, strength }) => strength ? `${name} ${strength.value} ${strength.units}` : name).join(' + ')}`
-      ).join('; '),
-      unmatched_because,
-      candidates.join(' | '),
-    ].map(cell)
-  )
-  const sorted = sortBy(rows, (row) => row.join('\t'))
-  return [header, ...sorted].map((row) => row.join('\t')).join('\n') + '\n'
+  const rows = misses.map(({ medication, unmatched_because, candidates }) => [
+    medication.country,
+    medication.registration_no,
+    medication.trade_name,
+    medication.applicant_name,
+    medication.form,
+    medication.doses.map(({ value, units, form, ingredients }) =>
+      `${value} ${units ?? form}: ${ingredients.map(({ name, strength }) => strength ? `${name} ${strength.value} ${strength.units}` : name).join(' + ')}`
+    ).join('; '),
+    unmatched_because,
+    candidates.join(' | '),
+  ])
+  return toTsv(header, rows)
 }
 
 export async function performLookups(trx: TrxOrDb, medications: ParsedMedication[], opts: { write_failure_files: boolean }) {
@@ -274,6 +416,8 @@ export async function performLookups(trx: TrxOrDb, medications: ParsedMedication
 
   // Look up SNOMED concepts for each ingredient name (with form context for ranking)
   const snomed_by_name = await lookupDrugIngredientSnomedConceptIds(trx, ingredient_lookups)
+  const all_ingredients = medications.flatMap(({ doses }) => doses.flatMap(({ ingredients }) => ingredients))
+  const snomed_by_equivalent = await lookupEquivalentSnomedConceptIds(trx, uniq(compactMap(all_ingredients, nameOfEquivalent)))
 
   // Identify failed lookups
   const failed_names = new Set<string>()
@@ -302,10 +446,14 @@ export async function performLookups(trx: TrxOrDb, medications: ParsedMedication
       ...medication,
       doses: medication.doses.map((dose) => ({
         ...dose,
-        ingredients: dose.ingredients.map((ing) => ({
-          ...ing,
-          snomed_concept_id: snomed_by_name.get(ing.name)!,
-        })),
+        ingredients: dose.ingredients.map((ing) => {
+          const equivalent_to_snomed_concept_id = snomed_by_equivalent.get(nameOfEquivalent(ing) ?? '')
+          return {
+            ...ing,
+            snomed_concept_id: snomed_by_name.get(ing.name)!,
+            ...(equivalent_to_snomed_concept_id && { equivalent_to_snomed_concept_id }),
+          }
+        }),
       })),
     }))
   console.log(`Filtered to ${valid_medications.length}/${medications.length} medications (all ingredients have SNOMED matches)`)

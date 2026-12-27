@@ -298,13 +298,13 @@
         (clinical_finding (snomed_concept "Disturbance in thinking" "finding")))
     ;; "for at least 6 months": the finding, with onset at least 6 months ago
     (or (and (clinical_finding (snomed_concept "Memory impairment" "finding"))
-             (>= (onset (clinical_finding (snomed_concept "Memory impairment" "finding"))) (time_ago 6 months)))
+             (>= (onset (clinical_finding (snomed_concept "Memory impairment" "finding"))) (time_ago 6 month)))
         (and (clinical_finding (snomed_concept "Disorientated" "finding"))
-             (>= (onset (clinical_finding (snomed_concept "Disorientated" "finding"))) (time_ago 6 months)))
+             (>= (onset (clinical_finding (snomed_concept "Disorientated" "finding"))) (time_ago 6 month)))
         (and (clinical_finding (snomed_concept "Language difficulty" "finding"))
-             (>= (onset (clinical_finding (snomed_concept "Language difficulty" "finding"))) (time_ago 6 months)))
+             (>= (onset (clinical_finding (snomed_concept "Language difficulty" "finding"))) (time_ago 6 month)))
         (and (clinical_finding (snomed_concept "Difficulty coping" "finding"))
-             (>= (onset (clinical_finding (snomed_concept "Difficulty coping" "finding"))) (time_ago 6 months))))
+             (>= (onset (clinical_finding (snomed_concept "Difficulty coping" "finding"))) (time_ago 6 month))))
   )
 )
 (system_priority_evaluation

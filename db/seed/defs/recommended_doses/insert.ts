@@ -71,7 +71,7 @@
 // // import generateUUID from '../../../../util/uuid.ts'
 // // import { insertChunks } from '../../../helpers.ts'
 // // import type { ResolvedRecommendedDose } from './shared.ts'
-// // import { DOSAGES } from '../../../../shared/prescription.ts'
+// // import { DOSAGES } from '../../../../shared/medications.ts'
 
 // // export async function insertRecommendedDoses(
 // //   trx: TrxOrDb,

@@ -30,8 +30,7 @@ export function DurationInput(
         name={null}
         label={NoLabelButSpaceAsPlaceholder}
         value={value.duration_unit}
-        className='max-w-20'
-        selectClassName='!pr-2'
+        className='max-w-28'
         options={[
           {
             value: 'seconds',

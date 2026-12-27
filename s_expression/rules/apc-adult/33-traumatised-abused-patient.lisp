@@ -120,7 +120,7 @@
     (or (clinical_finding (snomed_concept "Victim of abuse" "finding"))
         (clinical_finding (snomed_concept "Victim of psychological trauma" "finding")))
     (clinical_finding (snomed_concept "Female" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "Victim of forced sexual activity" "finding"))) (time_ago 5 days))
+    (<= (onset (clinical_finding (snomed_concept "Victim of forced sexual activity" "finding"))) (time_ago 5 day))
   )
 )
 
@@ -132,7 +132,7 @@
     (or (clinical_finding (snomed_concept "Victim of abuse" "finding"))
         (clinical_finding (snomed_concept "Victim of psychological trauma" "finding")))
     (clinical_finding (snomed_concept "Male" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "Victim of forced sexual activity" "finding"))) (time_ago 3 days))
+    (<= (onset (clinical_finding (snomed_concept "Victim of forced sexual activity" "finding"))) (time_ago 3 day))
   )
 )
 ;; Injuries needing attention

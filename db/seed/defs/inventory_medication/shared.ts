@@ -1,3 +1,5 @@
+import { uniqBy } from '../../../../util/uniqBy.ts'
+
 export type ParsedIngredient = {
   name: string
   equivalent_to?: string | {
@@ -21,7 +23,13 @@ export type ParsedDoseBase<Ingredient> = {
 }
 
 export type ParsedDose = ParsedDoseBase<ParsedIngredient>
-export type ParsedDoseWhoseIngredientsAreSnomedConcepts = ParsedDoseBase<ParsedIngredient & { snomed_concept_id: string }>
+export type ParsedDoseWhoseIngredientsAreSnomedConcepts = ParsedDoseBase<
+  ParsedIngredient & {
+    snomed_concept_id: string
+    // The substance it is registered as equivalent to, when SNOMED has that
+    equivalent_to_snomed_concept_id?: string
+  }
+>
 
 export type ParsedMedicationBase<Dose> = {
   form: string
@@ -32,6 +40,8 @@ export type ParsedMedicationBase<Dose> = {
   applicant_name: string
   manufacturers: string
   country: string
+  // What it contains in the register's own words, to show for those that can't be imported
+  register_says?: string
 }
 
 export type ParsedMedication = ParsedMedicationBase<ParsedDose>
@@ -55,7 +65,8 @@ export type ParsedMedicationWithSnomedConceptMedicinalProduct = ParsedMedication
   snomed_concept_id: string
   // The clinical drug it is, when known precisely
   clinical_drug_id: string | null
-  ingredients: MedicationIngredientInSnomedTerms[]
+  // Those of each of its doses, in the order of its doses
+  ingredients_of_doses: MedicationIngredientInSnomedTerms[][]
 }
 
 export const unaffiliated_form_to_route: Record<string, string[]> = {
@@ -261,6 +272,35 @@ export const forms_with_singular_doses = [
   'INHALATION',
   'PELLET',
 ]
+
+// The registers at times list an ingredient twice over: "ARIPIPRAZOLE 5,0 mg ARIPIPRAZOLE 5,0 mg"
+export function withoutRepeats(ingredients: ParsedIngredient[]): ParsedIngredient[] {
+  return uniqBy(ingredients, ({ name, strength }) => JSON.stringify([name, strength]))
+}
+
+export const LIQUID_FORMS = /SOLUTION|DROPS|SUSPENSION|INJECT|INFUSION|LIQUID|LIQUER|SYRUP|ELIXIR|MIXTURE|LINCTUS|EMULSION|LOTION/
+export const FORMS_BY_WEIGHT = /CREAM|OINTMENT|GEL|JELLY|POWDER|PASTE|SHAMPOO/
+
+/*
+  What a percentage is of, as 2% is 2 g in 100 ml of a suspension but in 100 g of a cream.
+  Null when it can't be told, as with a gas.
+*/
+export function percentageOf({ value, qualifier, form }: { value: string; qualifier: string | undefined; form: string }) {
+  const of_volume = { units: 'G', dosage_units: 'ML' }
+  const of_weight = { units: 'G', dosage_units: 'G' }
+  if (Number(value) > 100) return null
+  if (qualifier) {
+    const by = qualifier.replace('/', '').replaceAll('M', 'W')
+    if (by === 'VV') return { units: 'ML', dosage_units: 'ML' }
+    if (by === 'WV') return of_volume
+    // Infusions and injections are made up by volume, even where registered as 0.9% W/W
+    return /INJECT|INFUSION/.test(form) ? of_volume : of_weight
+  }
+  // The pure substance, not 100 g of it in 100 ml
+  if (Number(value) === 100) return of_weight
+  if (LIQUID_FORMS.test(form)) return of_volume
+  return FORMS_BY_WEIGHT.test(form) ? of_weight : null
+}
 
 export const unique_snomed_administration_methods = [
   'Administer' as const,

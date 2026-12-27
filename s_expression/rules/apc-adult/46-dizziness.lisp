@@ -208,7 +208,7 @@
     (no (clinical_finding (snomed_concept "Hearing loss" "disorder")))
     (no (clinical_finding (snomed_concept "Tinnitus" "finding")))
     (clinical_finding (snomed_concept "Dizziness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))
-    (>= (onset (clinical_finding (snomed_concept "Dizziness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))) (time_ago 1 hours))
+    (>= (onset (clinical_finding (snomed_concept "Dizziness" "finding") (qualifier (snomed_concept "Sudden onset" "qualifier value")))) (time_ago 1 hour))
     (or
       (clinical_finding (snomed_concept "Nausea" "finding"))
       (clinical_finding (snomed_concept "Finding of vomiting" "finding"))

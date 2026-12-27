@@ -6,7 +6,7 @@ import isString from '../../util/isString.ts'
 import { isAtom, parseWithSchema } from '../../shared/s_expression.ts'
 import { deduplicate, isExpression } from '../helpers.ts'
 import { any_query_single, EventTimeComparison, FindingOrConditionHistory, Lang, QueryableSingleNode } from '../../shared/s_expression_schemas.ts'
-import { inverseSExpressions } from '../../shared/s_expression_inverse.ts'
+import { inverseSExpressions, isSnomedConceptValue } from '../../shared/s_expression_inverse.ts'
 import {
   CLINICAL_FINDING,
   DIAGNOSIS,
@@ -18,12 +18,14 @@ import {
   RELATIONSHIP,
   SELF_REPORTED_QUALIFIER,
   STATUS_ATTRIBUTE,
+  TAKING_MEDICATION,
 } from '../../shared/snomed_concepts.ts'
 import isKeyOf from '../../util/isKeyOf.ts'
 import isObjectLike from '../../util/isObjectLike.ts'
 import { CONDITION_DIAGNOSIS_CERTAINTIES, diagnosisToEvaluation } from '../../shared/diagnosis.ts'
 import { humanReadableJson } from '../../util/humanReadableJson.ts'
 import { resolutionsOf } from './record_resolutions.ts'
+import { snomed_inferred_canonical_name_and_category } from './snomed_inferred_canonical_name_and_category.ts'
 
 type PatientIdentifiers = {
   patient_id: string | IdSelection
@@ -40,11 +42,7 @@ export function nameAndCategorySnomedConceptBase(
   trx: TrxOrDbOrQueryCreator,
   snomed_concept: Pick<Lang['snomed_concept'], 'name' | 'category'>,
 ) {
-  return trx
-    .selectFrom('snomed_inferred_canonical_name_and_category')
-    .where('name', '=', snomed_concept.name)
-    .where('category', '=', snomed_concept.category)
-    .select('id')
+  return snomed_inferred_canonical_name_and_category.selectSingleId(trx, snomed_concept)
 }
 
 export function nameAndCategorySnomedConceptListBase(
@@ -273,7 +271,7 @@ function baseQuery(
                 ])
               ),
               ...attributes.flatMap((attribute) =>
-                attribute.value.atom === 'snomed_concept'
+                isSnomedConceptValue(attribute.value)
                   ? [on.and([
                     on('on_no_record.specific_snomed_concept_id', '=', snomedConceptBase(trx, attribute.specific_snomed_concept)),
                     covers('value_snomed_concept_id', attribute.value),
@@ -316,6 +314,8 @@ function baseQuery(
       .select('patient_record_qualifiers.qualifies_record_id')
 
     const { value } = attribute
+    // attribute() above has refused a number
+    assert(typeof value !== 'number')
 
     if (value.atom === 'event') {
       return qb.where(
@@ -543,6 +543,10 @@ function attribute(
     }
   },
 ) {
+  assert(
+    typeof value !== 'number',
+    `${specific_snomed_concept.name} has a number as its value, and attributes with numbers are not queryable`,
+  )
   const matches_attr = baseQuery(trx, {
     patient_id,
     patient_encounter_id,
@@ -580,15 +584,15 @@ function attribute(
 }
 
 // The cutoff datetime that a time_ago duration refers to, evaluated at query
-// time. Duration units are already plural lowercase, so they drop straight
-// into a Postgres interval.
+// time. Duration units are singular lowercase ('hour'), which Postgres accepts
+// as-is in an interval.
 function timeAgoCutoff({ value, units }: EventTimeComparison['duration']) {
   return sql<Date>`now() - ${`${value} ${units}`}::interval`
 }
 
 function condition(
   trx: TrxOrDbOrQueryCreator,
-  { patient_id, patient_encounter_id }: PatientIdentifiers,
+  { patient_id, patient_encounter_id, record_id }: PatientIdentifiers,
   node: QueryableSingleNode & { atom: 'condition' },
 ): SelectQueryBuilder<DB, 'patient_records_aggregated', { id: string }> {
   const certainties = [
@@ -608,6 +612,7 @@ function condition(
   return baseQuery(trx, {
     patient_id,
     patient_encounter_id,
+    record_id,
     specific_snomed_concept: node.snomed_concept,
     history: node.history,
   })
@@ -754,6 +759,22 @@ export const EXPRESSION_BUILDERS = {
   },
   measurement,
   condition,
+  /*
+    A medication the patient said they take, from any encounter while still on record: that
+    medication or a more specific one (a clinical drug under the generic, say). How they take it,
+    what for and the brand do not narrow it.
+  */
+  taking_medication(trx, { patient_id, patient_encounter_id }, { medication }) {
+    return baseQuery(trx, {
+      patient_id,
+      patient_encounter_id,
+      root_snomed_concept: { atom: 'snomed_concept', name: TAKING_MEDICATION.name, category: TAKING_MEDICATION.category },
+      specific_snomed_concept: medication.snomed_concept,
+      existence: 'Yes',
+      history: 'active',
+    })
+      .innerJoin('patient_medications', 'patient_medications.id', 'patient_records_aggregated.id')
+  },
   '>'(trx, patient, node) {
     if (node.type === 'measurement') {
       const { measurement: m, value } = node

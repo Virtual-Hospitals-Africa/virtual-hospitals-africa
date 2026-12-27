@@ -1,5 +1,5 @@
 import z from 'zod'
-import { PrescriptionFrequency } from '../../shared/prescription.ts'
+import { PrescriptionFrequency } from '../../shared/medications.ts'
 import { Maybe, PerSize, TimeSpecification } from '../../types.ts'
 
 export const MedicineRowSchema = z.object({

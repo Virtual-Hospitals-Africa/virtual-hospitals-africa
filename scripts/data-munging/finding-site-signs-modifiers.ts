@@ -39,7 +39,7 @@ async function findingSiteSignsModifiers() {
   }
 
   const entries = await pMap([...concepts.entries()], async ([key, snomed_concept]): Promise<[string, FindingRelatedModifiers]> => {
-    const predefined_attributes = await snomed_predefined_attributes.findAll(db, { snomed_concept })
+    const predefined_attributes = await snomed_predefined_attributes.attributesInAnyGroup(db, { snomed_concept }).execute()
     const relevant_qualifiers = await snomed_relevant_qualifiers.findAll(db, { snomed_concept })
     const onset_required = await snomed_onset_required.check(db, { snomed_concept })
     return [key, { predefined_attributes, relevant_qualifiers, onset_required }]

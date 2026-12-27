@@ -1,17 +1,21 @@
-import { useSignal } from '@preact/signals'
+import type { Signal } from '@preact/signals'
 import AsyncSearch from '../AsyncSearch.tsx'
 import { Label } from '../../components/library/Label.tsx'
 import { MostRecentRecord } from '../MostRecentRecord.tsx'
-import { RenderedFindingRelativeToHealthWorker } from '../../types.ts'
+import type { RenderedFindingRelativeToHealthWorker } from '../../types.ts'
+import type { SnomedConcept } from '../../shared/s_expression_schemas.ts'
+
+export type SelectedCondition = SnomedConcept & { id: string }
 
 export function AdditionalChronicConditionsMultiSelect({
+  selected,
   existing_conditions,
   organization_id,
 }: {
+  selected: Signal<SelectedCondition[]>
   existing_conditions: RenderedFindingRelativeToHealthWorker[]
   organization_id: string
 }) {
-  const selected = useSignal([])
   const placeholder = existing_conditions.length ? 'No new conditions selected' : 'No conditions selected'
 
   return (

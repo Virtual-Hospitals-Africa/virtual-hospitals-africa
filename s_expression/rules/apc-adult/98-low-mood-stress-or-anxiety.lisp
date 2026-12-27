@@ -74,7 +74,7 @@
   ;; excessive worry for at least 6 months
   (and
     (clinical_finding (snomed_concept "Worried" "finding") (qualifier (snomed_concept "Excessive" "qualifier value")))
-    (>= (onset (clinical_finding (snomed_concept "Worried" "finding") (qualifier (snomed_concept "Excessive" "qualifier value")))) (time_ago 6 months))
+    (>= (onset (clinical_finding (snomed_concept "Worried" "finding") (qualifier (snomed_concept "Excessive" "qualifier value")))) (time_ago 6 month))
   )
 )
 (system_diagnosis_rule
@@ -86,7 +86,7 @@
   adult
   ;; anxiety > 1 month (written as >= 1 month) linked to a bad experience
   (and
-    (>= (onset (clinical_finding (snomed_concept "Anxiety" "finding"))) (time_ago 1 months))
+    (>= (onset (clinical_finding (snomed_concept "Anxiety" "finding"))) (time_ago 1 month))
     (clinical_finding (snomed_concept "Victim of psychological trauma" "finding"))
   )
 )
@@ -100,7 +100,7 @@
   (and
     ;; excessive worry for at least 6 months
     (clinical_finding (snomed_concept "Worried" "finding") (qualifier (snomed_concept "Excessive" "qualifier value")))
-    (>= (onset (clinical_finding (snomed_concept "Worried" "finding") (qualifier (snomed_concept "Excessive" "qualifier value")))) (time_ago 6 months))
+    (>= (onset (clinical_finding (snomed_concept "Worried" "finding") (qualifier (snomed_concept "Excessive" "qualifier value")))) (time_ago 6 month))
     ;; causing impaired function/distress (only distress is representable)
     (clinical_finding (snomed_concept "Distress" "finding"))
     ;; >= 3 of six symptoms, written as: first present item plus at least 2 of the items after it
@@ -135,7 +135,7 @@
   adult
   (and
     ;; anxiety > 1 month (written as >= 1 month; the database rejects >)
-    (>= (onset (clinical_finding (snomed_concept "Anxiety" "finding"))) (time_ago 1 months))
+    (>= (onset (clinical_finding (snomed_concept "Anxiety" "finding"))) (time_ago 1 month))
     ;; linked to a bad experience
     (clinical_finding (snomed_concept "Victim of psychological trauma" "finding"))
     ;; >= 3 of four groups, written as: first group plus 2 of the rest, or the last three groups

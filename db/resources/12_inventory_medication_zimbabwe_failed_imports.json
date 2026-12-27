@@ -407,34 +407,6 @@
     },
     {
         "medication": {
-            "id"             : "674",
-            "trade_name"     : "DERMAPAL - CALAMINE CREAM",
-            "generic_name"   : "CALAMINE; ZINC OXIDE",
-            "forms"          : "CREAM; TOPICAL",
-            "strength"       : "4/3 % W/W",
-            "category"       : "HR",
-            "registration_no": "2015/14.19/5143",
-            "applicant_name" : "PLUS FIVE PHARMACEUTICALS PVT LTD",
-            "manufacturers"  : "PLUS FIVE PHARMACEUTICALS PVT LTD HARARE ZIMBABWE;"
-        },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   1\n+   2\n"
-    },
-    {
-        "medication": {
-            "id"             : "675",
-            "trade_name"     : "DERMAPAL - CALAMINE CREAM",
-            "generic_name"   : "CALAMINE; ZINC OXIDE",
-            "forms"          : "LOTION; TOPICAL",
-            "strength"       : "15/5 % W/W",
-            "category"       : "HR",
-            "registration_no": "2015/14.19/5144",
-            "applicant_name" : "PLUS FIVE PHARMACEUTICALS PVT LTD",
-            "manufacturers"  : "PLUS FIVE PHARMACEUTICALS PVT LTD HARARE ZIMBABWE;"
-        },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   1\n+   2\n"
-    },
-    {
-        "medication": {
             "id"             : "676",
             "trade_name"     : "DERMAPAL - G& I",
             "generic_name"   : "GLYCERINE; ICHTHAMMOL",
@@ -444,34 +416,6 @@
             "registration_no": "2015/14.1.2/5141",
             "applicant_name" : "PLUS FIVE PHARMACEUTICALS PVT LTD",
             "manufacturers"  : "PLUS FIVE PHARMACEUTICALS PVT LTD HARARE ZIMBABWE;"
-        },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   1\n+   2\n"
-    },
-    {
-        "medication": {
-            "id": "684",
-            "trade_name": "DESCOVY",
-            "generic_name": "EMTRICITABINE; TENOFOVIR ALAFENAMIDE",
-            "forms": "TABLET, COATED; ORAL",
-            "strength": "200MG/10MG",
-            "category": "PP",
-            "registration_no": "2017/7.13/5445",
-            "applicant_name": "GILEAD SCIENCES INC",
-            "manufacturers": "PATHEON INC MISSISSAUGA CANADA;  ROTTENDORF PHARMA GMBH, ENNIGERLOH GERMANY;  GILEAD SCIENCES INC FOSTER CITY USA;  MILLMOUNT HEALTHCARE LTD AD BLADE IRELAND;"
-        },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   1\n+   2\n"
-    },
-    {
-        "medication": {
-            "id"             : "686",
-            "trade_name"     : "DESOGESTREL/ETHINYL ESTRADIOL",
-            "generic_name"   : "DESOGESTREL; ETHINYL ESTRADIOL",
-            "forms"          : "TABLET; ORAL",
-            "strength"       : "0.15MG/0.03MG",
-            "category"       : "PP",
-            "registration_no": "2018/21.2.1/5545",
-            "applicant_name" : "LUPIN LIMITED",
-            "manufacturers"  : "LUPIN LIMITED MADHYA PRADESH INDIA;"
         },
         "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   1\n+   2\n"
     },
@@ -502,20 +446,6 @@
             "manufacturers": "ZIMBABWE PHARMACEUTICALS HEALTHCARE BULAWAYO ZIMBABWE;  SMITHLINE BEECHAM CAPE TOWN SOUTH AFRICA;"
         },
         "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   1\n+   3\n"
-    },
-    {
-        "medication": {
-            "id"             : "831",
-            "trade_name"     : "ENTAMIZOLE",
-            "generic_name"   : "DILOXANIDE FUROATE; METRONIDAZOLE",
-            "forms"          : "TABLET; ORAL",
-            "strength"       : "250/200 MG",
-            "category"       : "PP",
-            "registration_no": "83/7.6/1743",
-            "applicant_name" : "ABBOTT LABORATORIES SA (PTY) LTD",
-            "manufacturers"  : "BOOTS CO LTD, NOTTINGHAM, UK  ;"
-        },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   1\n+   2\n"
     },
     {
         "medication": {
@@ -693,11 +623,11 @@
             "forms"          : "OINTMENT; TOPICAL",
             "strength"       : "",
             "category"       : "HR",
-            "registration_no": "c5ea98e7-eb0a-4aad-9fa2-603906e88ca5",
+            "registration_no": "e1fff692-47ba-49bb-b5a3-b9284099f3eb",
             "applicant_name" : "GRANITESIDE CHEMICALS (PVT) LTD",
             "manufacturers"  : "GRANITESIDE CHEMICALS (PVT) LTD HARARE ZIMBABWE;"
         },
-        "reason"    : ""
+        "reason"    : "strength is empty for "
     },
     {
         "medication": {
@@ -939,20 +869,6 @@
     },
     {
         "medication": {
-            "id"             : "1,195",
-            "trade_name"     : "KEMOPLAT",
-            "generic_name"   : "CISPLATIN",
-            "forms"          : "INJECTABLE; INJECTION",
-            "strength"       : "0,5MG/ML",
-            "category"       : "PP",
-            "registration_no": "2001/9.4/3928",
-            "applicant_name" : "FRESENIUS KABI ONCOLOGY LTD",
-            "manufacturers"  : "DABUR PHARMA LTD(PHARM. DIV.)  INDIA;  FRESENIUS KABI ONCOLOGY LTD GHAZI BAD INDIA;"
-        },
-        "reason": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [],\n    \"message\": \"Expected a positive decimal number\"\n  }\n]"
-    },
-    {
-        "medication": {
             "id": "1,200",
             "trade_name": "KETOSTERIL",
             "generic_name": "KETOISOLEUCINE; KETOLEUCINE; KETOPHENYLALANINE; KETOVALINE; HYROXYMETHIONINE; LYSINE; THREONINE; TRYPTOPHAN; HISTIDINE; TYROSINE",
@@ -981,20 +897,6 @@
     },
     {
         "medication": {
-            "id"             : "1,233",
-            "trade_name"     : "LAMIVUDINE + ZIDOVUDINE",
-            "generic_name"   : "LAMIVUDINE; ZIDOVUDINE",
-            "forms"          : "TABLET, COATED; ORAL",
-            "strength"       : "150/300MG",
-            "category"       : "PP",
-            "registration_no": "2003/7.13/4191",
-            "applicant_name" : "CIPLA LTD",
-            "manufacturers"  : "CIPLA LTD MUMBAI INDIA;"
-        },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   1\n+   2\n"
-    },
-    {
-        "medication": {
             "id": "1,303",
             "trade_name": "LISTERINE ANTISEPTIC",
             "generic_name": "LISTERINE",
@@ -1006,20 +908,6 @@
             "manufacturers": "ZIMBABWE PHARMACEUTICALS HEALTHCARE BULAWAYO ZIMBABWE;  JOHNSON  ; JOHNSON (PVT) LTD CAPETOWN SOUTH AFRICA;"
         },
         "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   5\n+   1\n"
-    },
-    {
-        "medication": {
-            "id"             : "1,317",
-            "trade_name"     : "LOPINAVIR; RITONAVIR",
-            "generic_name"   : "LOPINAVIR; RITONAVIR",
-            "forms"          : "TABLET; ORAL",
-            "strength"       : "200/50 MG",
-            "category"       : "PP",
-            "registration_no": "2016/7.13/5179",
-            "applicant_name" : "MACLEODS PHARMACEUTICALS LTD",
-            "manufacturers"  : "MACLEODS PHARMACEUTICALS LTD TEHSIL NALAGARH INDIA;"
-        },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   1\n+   2\n"
     },
     {
         "medication": {
@@ -1061,7 +949,7 @@
             "applicant_name" : "NOVARTIS SOUTH AFRICA (PTY) LTD",
             "manufacturers"  : "S. A. ALCON-COUVREUR N. V PUURS BELGIUM;"
         },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   2\n+   3\n"
+        "reason"    : "Expected array to be length 1. Actual length 2. Actual value\n[\"MG\", \"IU\"]\n"
     },
     {
         "medication": {
@@ -1075,7 +963,7 @@
             "applicant_name" : "NOVARTIS SOUTH AFRICA (PTY) LTD",
             "manufacturers"  : "S. A. ALCON-COUVREUR N. V PUURS BELGIUM;"
         },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   2\n+   3\n"
+        "reason"    : "Expected array to be length 1. Actual length 2. Actual value\n[\"MG\", \"IU\"]\n"
     },
     {
         "medication": {
@@ -1089,7 +977,7 @@
             "applicant_name" : "NOVARTIS SOUTH AFRICA (PTY) LTD",
             "manufacturers"  : "S. A. ALCON-COUVREUR N. V PUURS BELGIUM;"
         },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   2\n+   3\n"
+        "reason"    : "Expected array to be length 1. Actual length 2. Actual value\n[\"MG\", \"IU\"]\n"
     },
     {
         "medication": {
@@ -1103,7 +991,7 @@
             "applicant_name" : "NOVARTIS SOUTH AFRICA (PTY) LTD",
             "manufacturers"  : "S. A. ALCON-COUVREUR N. V PUURS BELGIUM;"
         },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   2\n+   3\n"
+        "reason"    : "Expected array to be length 1. Actual length 2. Actual value\n[\"MG\", \"IU\"]\n"
     },
     {
         "medication": {
@@ -1267,7 +1155,7 @@
             "forms"          : "SUSPENSION",
             "strength"       : "",
             "category"       : "P",
-            "registration_no": "731c3f94-b743-4d73-96be-571c0557e2a5",
+            "registration_no": "4a4a1923-3c72-4e4d-8d84-f976fb164509",
             "applicant_name" : "GEDDES LTD",
             "manufacturers"  : "CAPS PVT LTD HARARE ZIMBABWE;  LANCASTER INDUSTRIAL PVT LTD BULAWAYO ZIMBABWE;"
         },
@@ -1331,20 +1219,6 @@
     },
     {
         "medication": {
-            "id"             : "1,540",
-            "trade_name"     : "NOPAYNE",
-            "generic_name"   : "ASPIRIN; CAFFEINE",
-            "forms"          : "TABLET; ORAL",
-            "strength"       : "225/30 MG",
-            "category"       : "HR",
-            "registration_no": "91/2.2/2466",
-            "applicant_name" : "CAPS PVT LTD",
-            "manufacturers"  : "CAPS PVT LTD HARARE ZIMBABWE;"
-        },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   1\n+   2\n"
-    },
-    {
-        "medication": {
             "id"             : "1,551",
             "trade_name"     : "NOVABACT",
             "generic_name"   : "SULFAMETHOXAZOLE; TRIMETHOPRIM",
@@ -1354,20 +1228,6 @@
             "registration_no": "94/7.2.3/2856",
             "applicant_name" : "PHARMANOVA (PVT) LTD",
             "manufacturers"  : "PHARMANOVA (PVT) LTD HARARE ZIMBABWE;"
-        },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   1\n+   2\n"
-    },
-    {
-        "medication": {
-            "id"             : "1,584",
-            "trade_name"     : "OCUDOR-T",
-            "generic_name"   : "DORZOLAMIDE HYDROCHLORIDE; TIMOLOL MALEATE",
-            "forms"          : "SOLUTION",
-            "strength"       : "20MG/5MG",
-            "category"       : "PP",
-            "registration_no": "2019/19.10. /5897",
-            "applicant_name" : "FDC LIMITED",
-            "manufacturers"  : "FDC LIMITED AURANGABAD INDIA;"
         },
         "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   1\n+   2\n"
     },
@@ -1803,21 +1663,7 @@
             "applicant_name" : "VARICHEM PHARMACEUTICALS (PVT) LTD",
             "manufacturers"  : "SMITHKLINE BEECHAM  UK;  VARICHEM PHARMACEUTICALS (PVT) LTD HARARE ZIMBABWE;"
         },
-        "reason"    : ""
-    },
-    {
-        "medication": {
-            "id"             : "2,205",
-            "trade_name"     : "VARIVAR PAEDIATRIC",
-            "generic_name"   : "LAMIVUDINE; ZIDOVUDINE",
-            "forms"          : "TABLET, COATED; ORAL",
-            "strength"       : "30/60 MG",
-            "category"       : "PP",
-            "registration_no": "2009/7.13/4575",
-            "applicant_name" : "VARICHEM PHARMACEUTICALS (PVT) LTD",
-            "manufacturers"  : "VARICHEM PHARMACEUTICALS (PVT) LTD HARARE ZIMBABWE;"
-        },
-        "reason": "Values are not equal: Drug has more strengths listed than ingredients\n\n\n    [Diff] Actual / Expected\n\n\n-   1\n+   2\n"
+        "reason"    : "strength is empty for "
     },
     {
         "medication": {
@@ -1887,7 +1733,7 @@
             "applicant_name" : "DATLABS PRIVATE LIMITED",
             "manufacturers"  : "DATLABS PRIVATE LIMITED BULAWAYO ZIMBABWE;"
         },
-        "reason"    : ""
+        "reason"    : "strength is empty for "
     },
     {
         "medication": {

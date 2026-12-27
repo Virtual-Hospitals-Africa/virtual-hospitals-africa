@@ -1,7 +1,9 @@
 import { z } from 'zod'
 import { assertAllPriorStepsCompleted, completeAndProceedToNextStep, completedProcedure } from '../_middleware.tsx'
 import type { TriageContext } from '../../../../../../../../types.ts'
-import { patient_findings } from '../../../../../../../../db/models/patient_findings.ts'
+import { InsertedRecord, patient_findings, TakingMedicationNodeToInsert } from '../../../../../../../../db/models/patient_findings.ts'
+import { patient_procedures } from '../../../../../../../../db/models/patient_procedures.ts'
+import { patient_medications } from '../../../../../../../../db/models/patient_medications.ts'
 import { postHandler } from '../../../../../../../../backend/postHandler.ts'
 import { snomed_category, snomed_concept_id, yes_no_unknown } from '../../../../../../../../util/validators.ts'
 import { brief_history } from '../../../../../../../../db/models/brief_history.ts'
@@ -16,11 +18,12 @@ import { promiseProps } from '../../../../../../../../util/promiseProps.ts'
 import { exists } from '../../../../../../../../util/exists.ts'
 import { BriefHistorySection } from '../../../../../../../../components/triage/BriefHistorySection.tsx'
 import { patient_record_providers } from '../../../../../../../../db/models/patient_record_providers.ts'
-import { assertOr400 } from '../../../../../../../../util/assertOr.ts'
+import { assertOr400, assertOr409 } from '../../../../../../../../util/assertOr.ts'
+import compactMap from '../../../../../../../../util/compactMap.ts'
 import { redirectToRoutePatientIfEmergency, TriagePage } from './_middleware.tsx'
 import { events } from '../../../../../../../../db/models/events.ts'
-import { parseWithSchema } from '../../../../../../../../shared/s_expression.ts'
-import { insertable_finding_base, InsertableFindingBase } from '../../../../../../../../shared/s_expression_schemas.ts'
+import { parseWithSchema, sExpressionZodValidator } from '../../../../../../../../shared/s_expression.ts'
+import { insertable_finding_base, InsertableFindingBase, taking_medication } from '../../../../../../../../shared/s_expression_schemas.ts'
 import { snomed_concept_finding_like } from '../../../../../../../../db/models/snomed_concept_finding_like.ts'
 import { patient_records_any_top_level } from '../../../../../../../../db/models/patient_records_any_top_level.ts'
 import { SearchResult } from '../../../../../../../../db/models/_base.ts'
@@ -65,6 +68,16 @@ export const TriageBriefHistorySchema = z.object({
   common_conditions: CommonConditionSchema,
   additional_chronic_conditions: AllergiesSchema.optional(),
   allergies: AllergiesSchema.optional(),
+  // The medications the patient says they are taking, each a (taking_medication ...) with the
+  // record of the condition it is taken for, when that condition was on record before, and the
+  // record it corrects, when it is a correction
+  taking_medications: z.object({
+    s_expression: sExpressionZodValidator(taking_medication),
+    taken_for_record_id: z.string().uuid().optional(),
+    replaces_record_id: z.string().uuid().optional(),
+  }).array().optional(),
+  // The records of medications entered earlier in this encounter that the patient does not take after all
+  removed_medication_ids: z.string().uuid().array().optional(),
 })
 
 function mostRecentRecords({ state }: TriageContext) {
@@ -115,6 +128,31 @@ function existingAllergies({ state }: TriageContext) {
   )
 }
 
+function existingMedications({ state }: TriageContext) {
+  const { trx, patient_id, health_worker_id } = state
+  return patient_medications.findAll(trx, { patient_id, health_worker_id })
+}
+
+/*
+  The records of the medications corrected or removed, each to be entered in error. Only those entered
+  in this encounter are the page's to change. One no longer on record was changed by someone else since
+  the page was loaded.
+*/
+async function retractedMedicationIds(
+  { state }: TriageContext,
+  { taking_medications = [], removed_medication_ids = [] }: z.infer<typeof TriageBriefHistorySchema>,
+): Promise<string[]> {
+  const { trx, patient_id, patient_encounter_id, health_worker_id } = state
+  const ids = [...compactMap(taking_medications, ({ replaces_record_id }) => replaces_record_id), ...removed_medication_ids]
+  if (!ids.length) return ids
+  const medications = await patient_medications.getByIds(trx, ids, { patient_id, patient_encounter_id, health_worker_id })
+  assertOr409(
+    medications.length === ids.length,
+    'A medication you changed is no longer on record as it was. Reload the page to see the latest.',
+  )
+  return ids
+}
+
 function selfReportedStatusSExpression(
   condition_snomed_concept: { s_expression: string },
   existence: Existence,
@@ -144,13 +182,17 @@ export const handler = postHandler(
       patient_age_determination,
     } = ctx.state
 
-    const { completed_procedure, most_recent_findings, active_records } = await promiseProps({
+    const { completed_procedure, most_recent_findings, active_records, retracted_medication_ids } = await promiseProps({
       completed_procedure: completedProcedure(ctx),
       most_recent_findings: mostRecentRecords(ctx),
       active_records: activeRecords(ctx),
+      retracted_medication_ids: retractedMedicationIds(ctx, form_values),
     })
 
     const findings_to_insert: InsertableFindingBase[] = []
+    const taking_medications: TakingMedicationNodeToInsert[] = (form_values.taking_medications || []).map((
+      { s_expression, taken_for_record_id },
+    ) => ({ ...s_expression, taken_for_record_id }))
     const altered_records: { record_id: string; condition_key: CommonConditionKey }[] = []
 
     for (const [condition_key, condition] of entries(form_values.common_conditions)) {
@@ -204,6 +246,10 @@ export const handler = postHandler(
       completed_procedure || !altered_records.length,
       `With no previously completed procedure, there cannot be record alterations, but there was for ${altered_records[0]?.condition_key}`,
     )
+    assertOr400(
+      completed_procedure || !retracted_medication_ids.length,
+      'With no previously completed procedure, there cannot be medications to change',
+    )
 
     // The answers this submission changes are retracted, the new ones inserted, then what the
     // system did on the retracted ones is reconciled
@@ -212,7 +258,7 @@ export const handler = postHandler(
       employment_id,
       patient_encounter_id,
       patient_age_determination,
-      altered_record_ids: altered_records.map((record) => record.record_id),
+      altered_record_ids: [...altered_records.map((record) => record.record_id), ...retracted_medication_ids],
       ...completed_procedure,
     }, insertFindings)
     const response = await completeAndProceedToNextStep(ctx)
@@ -225,33 +271,49 @@ export const handler = postHandler(
           patient_encounter_id,
           patient_age_determination,
           procedure_id: insert_result.procedure_id,
-          records: insert_result.findings,
+          records: insert_result.records,
         },
       })
     }
 
     return response
 
-    function insertFindings() {
-      if (!findings_to_insert.length) {
+    async function insertFindings() {
+      if (!findings_to_insert.length && !taking_medications.length) {
         assertOr400(
           completed_procedure,
           'Your first time submitting brief history there must be findings to insert',
         )
-        return Promise.resolve(undefined)
+        return undefined
       }
 
-      return patient_findings.insertMany(trx, {
+      const { procedure_id } = await patient_procedures.ensureForWorkflowStep(trx, {
+        patient_id,
+        patient_encounter_id,
+        employment_id,
+        procedure: completed_procedure || {
+          create_with_specific_snomed_concept_id: exists(workflow_step_snomed_concept?.id),
+        },
+      })
+      const insert_with = {
         patient_id,
         employment_id,
         patient_encounter_id,
         patient_encounter_employee_id,
         patient_age_determination,
-        findings: findings_to_insert,
-        procedure: completed_procedure || {
-          create_with_specific_snomed_concept_id: exists(workflow_step_snomed_concept?.id),
-        },
-      })
+        procedure: { procedure_id },
+      }
+
+      const findings_result = findings_to_insert.length ? await patient_findings.insertMany(trx, { ...insert_with, findings: findings_to_insert }) : null
+
+      // After the conditions, so a medication taken for one answered on this page finds its record
+      const medication_records: InsertedRecord[] = []
+      for (const taking_medication of taking_medications) {
+        const { records } = await patient_findings.insertTakingMedication(trx, { ...insert_with, taking_medication })
+        medication_records.push(...records)
+      }
+
+      return { procedure_id, records: [...findings_result?.findings ?? [], ...medication_records] }
     }
   },
 )
@@ -268,11 +330,12 @@ export async function TriageBriefHistoryPage(
 
   assert(completedPersonal(patient))
 
-  const { most_recent_findings, active_records, additional_chronic_conditions, existing_allergies } = await promiseProps({
+  const { most_recent_findings, active_records, additional_chronic_conditions, existing_allergies, existing_medications } = await promiseProps({
     most_recent_findings: mostRecentRecords(ctx),
     active_records: activeRecords(ctx),
     additional_chronic_conditions: additionalChronicConditions(ctx),
     existing_allergies: existingAllergies(ctx),
+    existing_medications: existingMedications(ctx),
   })
 
   return (
@@ -280,6 +343,7 @@ export async function TriageBriefHistoryPage(
       most_recent_findings={most_recent_findings}
       additional_chronic_conditions={additional_chronic_conditions}
       existing_allergies={existing_allergies}
+      existing_medications={existing_medications}
       sex={patient.sex}
       organization_id={organization_employment.id}
       resolving={{ patient_encounter_id, findings_route: `${open_encounter_pathname}/findings`, active_records }}

@@ -60,6 +60,7 @@ type RecordInsertMany = {
   specific_snomed_concept: Lang['snomed_concept']
   value_snomed_concept: Lang['snomed_concept'] | null
   qualifiers?: Lang['qualifier'][]
+  notes?: string | null
 }
 
 /*
@@ -134,6 +135,7 @@ export function baseInsertMany(
       specific_snomed_concept,
       value_snomed_concept,
       qualifiers = [],
+      notes = null,
     } = record
 
     patient_record_rows.push({
@@ -146,6 +148,7 @@ export function baseInsertMany(
         specific_snomed_concept,
       ),
       value_snomed_concept_id: valueSnomedConceptId(trx, value_snomed_concept),
+      notes,
     })
 
     for (const qualifier of qualifiers) {

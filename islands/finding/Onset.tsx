@@ -4,7 +4,7 @@ import { assert } from 'std/assert/assert.ts'
 import { nowDatetimeLocalInJohannesburg, rfc3339_regex } from '../../util/date.ts'
 import { CheckboxInput } from '../form/inputs/checkbox.tsx'
 import { DatetimeInput } from '../form/inputs/datetime.tsx'
-import cls from '../../util/cls.ts'
+import { Reveal } from '../../components/library/Reveal.tsx'
 
 export function OnsetRow({
   onset_required,
@@ -62,33 +62,24 @@ export function OnsetRow({
         }}
       />
       {/* Resolved only applies once the finding is no longer ongoing, so it slides out below the checkbox */}
-      <div
-        id='resolved-field'
-        aria-hidden={ongoing.value}
-        className={cls(
-          'grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none',
-          ongoing.value ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
-        )}
-      >
-        <div className='min-h-0 overflow-hidden'>
-          <div className='flex flex-col gap-2 pt-3'>
-            <FieldHeading htmlFor='resolved' required={!ongoing.value}>Resolved</FieldHeading>
-            <DatetimeInput
-              id='resolved'
-              value={resolved.value}
-              label={null}
-              min={onset.value}
-              max={now}
-              onInput={(e) => {
-                resolved.value = e.currentTarget.value
-                callback()
-              }}
-              disabled={ongoing.value}
-              required={!ongoing.value}
-            />
-          </div>
+      <Reveal id='resolved-field' shown={!ongoing.value}>
+        <div className='flex flex-col gap-2 pt-3'>
+          <FieldHeading htmlFor='resolved' required={!ongoing.value}>Resolved</FieldHeading>
+          <DatetimeInput
+            id='resolved'
+            value={resolved.value}
+            label={null}
+            min={onset.value}
+            max={now}
+            onInput={(e) => {
+              resolved.value = e.currentTarget.value
+              callback()
+            }}
+            disabled={ongoing.value}
+            required={!ongoing.value}
+          />
         </div>
-      </div>
+      </Reveal>
     </div>
   )
 }

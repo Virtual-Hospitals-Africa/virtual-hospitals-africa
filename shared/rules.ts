@@ -2,7 +2,7 @@ import { assert } from 'std/assert/assert.ts'
 import { AgeDetermination, Comparator } from '../db.d.ts'
 
 import { diagnosisToEvaluation } from './diagnosis.ts'
-import { inverseSExpression } from './s_expression_inverse.ts'
+import { inverseSExpression, isSnomedConceptValue } from './s_expression_inverse.ts'
 import { EventTimeComparison, FindingOrConditionHistory, Lang, QueryableEvidenceNode } from './s_expression_schemas.ts'
 import findMatching from '../util/findMatching.ts'
 import memoize from '../util/memoize.ts'
@@ -82,13 +82,14 @@ export function dueToInsert(due_to: QueryableEvidenceNode): DueToInsert[] {
         assert(!due_to.qualifiers.length)
         assert(due_to.attributes.length === 1)
         assert(due_to.attributes[0].specific_snomed_concept.name === 'Finding site')
-        assert(due_to.attributes[0].value.atom === 'snomed_concept')
+        const finding_site = due_to.attributes[0].value
+        assert(isSnomedConceptValue(finding_site))
         // due_to_finding_sites has nowhere to store an exclusion
         assert(!due_to.excluding.length, `A finding site due_to cannot exclude anything\n${inverseSExpression(due_to)}`)
         return [{
           type: 'finding_site',
           s_expression: inverseSExpression(due_to),
-          value_snomed_concept: due_to.attributes[0].value,
+          value_snomed_concept: finding_site,
           always_applies_if_present: true,
           history: due_to.history,
           is_somehow_qualified: false,

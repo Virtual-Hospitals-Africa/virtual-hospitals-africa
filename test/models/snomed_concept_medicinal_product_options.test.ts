@@ -32,31 +32,31 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
         name: 'Product containing only amoxicillin in oral dose form',
         category: 'medicinal product form',
       },
+      manufactured_dose_form: { name: 'Conventional release oral tablet', category: 'dose form' },
       form: { name: 'Tablet', category: 'basic dose form' },
-      route: { name: 'Oral', category: 'intended site' },
+      routes: [{ name: 'Oral', category: 'intended site' }],
       ingredients: [{
         snomed_concept_id: AMOXICILLIN,
         name: 'Amoxicillin',
         category: 'substance',
-        strength_of: 'Amoxicillin',
+        strength_of: { name: 'Amoxicillin', category: 'substance' },
         strength: { value: 500, units: 'mg' },
       }],
       dosage_units: 'tablet',
-      strength_per: null,
-      per_time: null,
+      per: null,
     })
 
     const suspension = options.find((option) =>
       option.clinical_drug.name === 'Product containing precisely amoxicillin 50 milligram/1 milliliter conventional release oral suspension'
     )
     assertMatches(suspension, {
-      route: { name: 'Oral', category: 'intended site' },
+      routes: [{ name: 'Oral', category: 'intended site' }],
       ingredients: [{ name: 'Amoxicillin', strength: { value: 50, units: 'mg' } }],
       dosage_units: 'mL',
-      strength_per: 'mL',
+      per: { type: 'amount', amount: { value: 1, units: 'mL' } },
     })
 
-    const routes = new Set(options.map((option) => option.route?.name))
+    const routes = new Set(options.flatMap((option) => option.routes.map(({ name }) => name)))
     assert(routes.has('Oral') && routes.has('Parenteral'), `Expected oral and parenteral amoxicillin, got ${[...routes]}`)
   })
 
@@ -95,22 +95,28 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
         name: 'Product containing only amoxicillin and clavulanic acid in oral dose form',
         category: 'medicinal product form',
       },
+      manufactured_dose_form: { name: 'Conventional release oral tablet', category: 'dose form' },
       form: { name: 'Tablet', category: 'basic dose form' },
-      route: { name: 'Oral', category: 'intended site' },
+      routes: [{ name: 'Oral', category: 'intended site' }],
       // Ordered by ingredient name
       ingredients: [
-        { snomed_concept_id: AMOXICILLIN, name: 'Amoxicillin', category: 'substance', strength_of: 'Amoxicillin', strength: { value: 500, units: 'mg' } },
+        {
+          snomed_concept_id: AMOXICILLIN,
+          name: 'Amoxicillin',
+          category: 'substance',
+          strength_of: { name: 'Amoxicillin', category: 'substance' },
+          strength: { value: 500, units: 'mg' },
+        },
         {
           snomed_concept_id: CLAVULANATE_POTASSIUM,
           name: 'Clavulanate potassium',
           category: 'substance',
-          strength_of: 'Clavulanic acid',
+          strength_of: { name: 'Clavulanic acid', category: 'substance' },
           strength: { value: 125, units: 'mg' },
         },
       ],
       dosage_units: 'tablet',
-      strength_per: null,
-      per_time: null,
+      per: null,
     })
 
     const suspension = options.find((option) =>
@@ -118,7 +124,7 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
         'Product containing precisely amoxicillin 50 milligram/1 milliliter and clavulanic acid (as clavulanate potassium) 12.5 milligram/1 milliliter conventional release oral suspension'
     )
     assertMatches(suspension, {
-      route: { name: 'Oral', category: 'intended site' },
+      routes: [{ name: 'Oral', category: 'intended site' }],
       ingredients: [
         { name: 'Amoxicillin', strength: { value: 50, units: 'mg' } },
         { name: 'Clavulanate potassium', strength: { value: 12.5, units: 'mg' } },
@@ -249,47 +255,51 @@ describeParallel('db/models/snomed_concept_medicinal_product_options.ts', () => 
           ingredients,
         )
         assertEquals(option.dosage_units, dosage_units)
-        assertEquals(option.per_time, per_time ?? null)
+        assertEquals(option.per?.type === 'time' ? option.per.time : null, per_time ?? null)
       })
     }
   })
 
-  itParallel('gives nothing for a concept with no clinical drugs', async () => {
-    assertEquals(await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_id: '49727002' }), [])
+  itParallel('reads release rates per 1 hour, and units of presentation of more than one word', async () => {
+    const dosageUnits = async (ingredient: string) => {
+      const options = await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_name: `Product containing only ${ingredient}` })
+      return new Set(options.map((option) => option.dosage_units))
+    }
+    assert((await dosageUnits('fentanyl')).has('patch'))
+    assert((await dosageUnits('buprenorphine')).has('patch'))
+    assert((await dosageUnits('nicotine')).has('chewing gum'))
+    assert((await dosageUnits('levonorgestrel')).has('tablet'))
   })
 
-  describeParallel('for a brand', () => {
-    itParallel('gives only the clinical drugs the brand was found to be', async () => {
-      const brand = await db.selectFrom('medications')
-        .where('trade_name', '=', 'ADCO-AMOXYCILLIN 125 mg/5 ml')
-        .select('id')
-        .executeTakeFirstOrThrow()
+  itParallel('gives those a medication of any category covers, by its concept', async () => {
+    const covered = (name: string, category: 'medicinal product' | 'medicinal product form' | 'clinical drug') =>
+      snomed_concept_medicinal_product_options.findAll(db, { snomed_concept: { atom: 'snomed_concept', name, category } })
 
-      const options = await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_id: ONLY_AMOXICILLIN, medication_id: brand.id })
+    const all = await covered('Product containing only amoxicillin', 'medicinal product')
+    assertEquals(all, await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_id: ONLY_AMOXICILLIN }))
 
-      assertEquals(
-        options.map((option) => option.clinical_drug.name),
-        ['Product containing precisely amoxicillin 25 milligram/1 milliliter conventional release oral suspension'],
-      )
+    const oral = await covered('Product containing only amoxicillin in oral dose form', 'medicinal product form')
+    assert(oral.length > 1 && oral.length < all.length)
+    assertEquals(new Set(oral.flatMap((option) => option.routes.map(({ name }) => name))), new Set(['Oral']))
+
+    const [{ clinical_drug }] = oral
+    assertEquals((await covered(clinical_drug.name, 'clinical drug')).map((option) => option.clinical_drug), [clinical_drug])
+  })
+
+  itParallel('gives every route a dose form is for, as ear and eye drops are for both', async () => {
+    const [drops] = await snomed_concept_medicinal_product_options.findAll(db, {
+      snomed_concept: {
+        atom: 'snomed_concept',
+        name:
+          'Product containing precisely chloramphenicol 10 milligram/1 milliliter and dexamethasone sodium phosphate 1 milligram/1 milliliter conventional release ear and eye drops',
+        category: 'clinical drug',
+      },
     })
+    assertEquals(drops.manufactured_dose_form?.name, 'Conventional release ear and eye drops')
+    assertEquals(drops.routes, [{ name: 'Ocular', category: 'intended site' }, { name: 'Otic', category: 'intended site' }])
+  })
 
-    itParallel('gives all the clinical drugs of its medicinal product when the brand was found to be none of them', async () => {
-      const brand = await db.insertInto('medications')
-        .values({
-          trade_name: 'UNMATCHED AMOXICILLIN',
-          applicant_name: 'Test',
-          manufacturer_name: 'Test',
-          form: 'TABLET',
-          routes: ['ORAL'],
-          snomed_concept_id: ONLY_AMOXICILLIN,
-        })
-        .returning('id')
-        .executeTakeFirstOrThrow()
-
-      const for_brand = await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_id: ONLY_AMOXICILLIN, medication_id: brand.id })
-      const for_product = await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_id: ONLY_AMOXICILLIN })
-
-      assertEquals(for_brand, for_product)
-    })
+  itParallel('gives nothing for a concept with no clinical drugs', async () => {
+    assertEquals(await snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_id: '49727002' }), [])
   })
 })
