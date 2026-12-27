@@ -24,7 +24,6 @@ export function logToFileIfOnServer(to_log: any, opts?: LogOpts) {
   if (subdirectory) assert(subdirectory.startsWith('/'))
   const directory = `./logs${subdirectory}`
   const file_name = `${directory}/${filename}${extension}`
-  console.log({ file_name })
   globalThis.Deno.mkdir(directory, { recursive: true })
     .then(() => globalThis.Deno.writeTextFile(file_name, typeof to_log === 'string' ? to_log : humanReadableJson(to_log)))
     .then(() => console.log(`Logged to ${file_name}`))

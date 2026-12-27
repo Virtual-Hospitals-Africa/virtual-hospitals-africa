@@ -4,7 +4,7 @@
 # The default command (used by PR previews) restores the SNOMED dump into an empty database, then
 # runs migrations and loads seeds. For prod, push the image with scripts/deploy/push_migrator.sh
 # and open a shell in it on the box with scripts/deploy/migrator_shell.sh.
-FROM denoland/deno:2.8.0
+FROM denoland/deno:2.8.3
 WORKDIR /app
 
 # psql loads the TSV seed dumps; pg_restore restores db/dumps/snomed, whose archive format needs
