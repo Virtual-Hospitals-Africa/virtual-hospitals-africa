@@ -192,7 +192,7 @@ describeParallel('db/models/patient_history.ts', () => {
       const [medication] = history.medications
       assertEquals(medication.id, id)
       assertEquals(medication.type, 'finding')
-      assertEquals(medication.lines, { title: 'Cetirizine hydrochloride', detail: '10 mg tablet', schedule: '1 tablet once a day for 5 days' })
+      assertEquals(medication.lines, { title: 'Cetirizine hydrochloride', detail: '10 mg tablet', schedule: ['1 tablet once a day for 5 days'] })
     })
   })
 })

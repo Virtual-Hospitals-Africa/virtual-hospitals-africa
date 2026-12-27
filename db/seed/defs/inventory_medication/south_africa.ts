@@ -146,7 +146,7 @@ export async function seedDataFromJSONSouthAfrica() {
 export function parseMedicationSouthAfrica(
   medication: z.infer<typeof za_schema>,
 ): ParsedMedication {
-  const { text, equivalent_to_map } = initialSouthAfricaIngredientMassage(medication.ingredient)
+  const { text, unstripped, equivalent_to_map } = initialSouthAfricaIngredientMassage(medication.ingredient)
   const ingredient = withEachDoseOfPack(text)
 
   // Split into multiple dose sections on "EACH" boundaries
@@ -198,7 +198,7 @@ export function parseMedicationSouthAfrica(
   for (const dose of section_doses) {
     for (const ing of dose.ingredients) {
       if (!ing.equivalent_to) {
-        const equivalent_to = equivalent_to_map.get(ing.name) ?? null
+        const equivalent_to = equivalent_to_map.get(ing.name) ?? equivalentToAmong(unstripped, ing.name)
         if (equivalent_to) {
           ing.equivalent_to = equivalent_to
         }
@@ -278,7 +278,7 @@ function parseSouthAfricaPercentIngredient(part: string): ParsedSouthAfricaIngre
 }
 
 const unit_pattern = '(?:MILLION\\s+IU|MEGAUNITS|UG\\/ML|IU\\/ML|MG\\/ML|UG\\/CM|UNITS|MCG|MBQ|CCID|MIU|KIU|MG|ML|UG|IU|KU|MU|FFU|NG|U|G)'
-const value_pattern = '(\\d+(?:.\\d+)*)'
+const value_pattern = '(\\d+(?:[.,]\\d+)*)'
 
 export function parseSouthAfricaIngredient(ingredient_string: string): ParsedSouthAfricaIngredient[] {
   ingredient_string = ingredient_string.trim()
@@ -433,7 +433,12 @@ function asciiMicro(text: string) {
   return text.replaceAll(/[\u00B5\u03BC]/g, 'u')
 }
 
-function initialSouthAfricaIngredientMassage(ingredient: string): { text: string; equivalent_to_map: Map<string, string | EquivalentToEntry> } {
+function initialSouthAfricaIngredientMassage(ingredient: string): {
+  text: string
+  // As it was before EQUIVALENT TO was stripped
+  unstripped: string
+  equivalent_to_map: Map<string, string | EquivalentToEntry>
+} {
   if (ingredient === 'None') {
     throw new Error('No ingredients')
   }
@@ -449,8 +454,8 @@ function initialSouthAfricaIngredientMassage(ingredient: string): { text: string
     .replaceAll(/(\d)(O+)(?=\s|,|$)/g, (_, d, os) => d + '0'.repeat(os.length)) // "2OO" → "200"
     .replaceAll(/(\d),O(?=\s|$)/g, '$1') // "500,O" → "500,0"
     .replaceAll(/\bO,(\d)/g, '0.$1') // "O,25" → "0,25"
-    // Join spaced digits: "3 000" → "3000", but not those of an isotope to its strength: "RADIUM-224 0,53 NG"
-    .replaceAll(/(?<!-\d*)(\d)\s+(\d)/g, '$1$2')
+    // Join spaced digits: "3 000" → "3000", but not those of a name to its strength: "RADIUM-224 0,53 NG", "DEXTRAN 70 60 G"
+    .replaceAll(/(?<!(?:-|\b(?:DEXTRAN|MACROGOL|POLYSORBATE|METHYLCELLULOSE|PROTEIN DERIVATIVE RT)\s+)\d*)(\d)\s+(\d)/g, '$1$2')
     // Fix I.U. / I.U → IU
     .replaceAll(/I\.U\.?/g, 'IU')
     // Heparins are measured in IU of anti-Xa activity: "2850,0 IU AXA"
@@ -513,7 +518,20 @@ function initialSouthAfricaIngredientMassage(ingredient: string): { text: string
   const text = entries(south_africa_form_rewrite)
     .reduce((t, [needle, replace_with]) => t.replaceAll(needle, replace_with), without_equivalent_to)
 
-  return { text, equivalent_to_map }
+  return { text, unstripped: upper, equivalent_to_map }
+}
+
+/*
+  What the named one of several ingredients is said to be equivalent to: "AMLODIPINE" of
+  "AMLODIPINE BESYLATE EQUIVALENT TO AMLODIPINE 10 MG VALSARTAN 320 MG". Only when that follows its
+  name directly, as "TRIPTORELIN ACETATE 100 UG EQUIVALENT TO" gives the salt's own weight first.
+*/
+function equivalentToAmong(text: string, ingredient_name: string): string | undefined {
+  const spaced = (words: string) => ` ${words.replace(/[\s,;:]+/g, ' ').trim()} `
+  const salt = spaced(ingredient_name.replace(/^AND\s+/, ''))
+  const [, equivalent_to] = spaced(text).split(`${salt}EQUIVALENT TO `)
+  if (equivalent_to === undefined) return undefined
+  return equivalent_to.match(/^([A-Z][A-Z -]*?) \d/)?.[1] ?? 'BASE'
 }
 
 // Parse header: EACH [<value> <unit> [OF]] [<FORM>] CONTAIN(S) [:]

@@ -1,23 +1,6 @@
 [
     {
         "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1gxbHFa8X2aa_qMkZSGPIIlf3DWHI5DekthydcH3A5tHjVGpIilVY-MomqzPMCY-Bnjs-nIxuqjVAsbYGTN1RnWvy-K7_hNTXVegVNU1Y0Mqg",
-            "applicantName": "Abbott Laboratories S.A. (Pty) Ltd",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1gil1wMujxuF9KjWiUEJ74Sb2QT4OH1HfAkWS8f6IuQb8qUDTMeUGi9dFnZRN2vEkywiLMY9HO8Snu1np6Y3bi7chwB6A8FMSfabIqcYpYdrQ",
-            "application_no": "T0581",
-            "licence_no": "T/30.1/581",
-            "productName": "INFLUVAC SUBUNIT 2021",
-            "status": "Registered",
-            "expiryDate": "1900-01-01",
-            "reg_date": "1994-01-18",
-            "ingredient": "EACH 0,5 ml SYRINGE CONTAINS INFLUENZA VIRUS A/CALIFORNIA/7/2009(H1N1)V-L 15,0 ugINFLUENZA VIRUS A/VICTORIA/361/2011 (H3N2) 15,0 ugINFLUENZA VIRUS B/WISCONSIN/1/2010 15,0 ug",
-            "therapeutic_area": null,
-            "api": "A/CALIFORNIA/7/2009 (H1N1) PDM09-LIKE STRAIN , A/TEXAS/50/2012 (H3N2)-LIKE STRAIN , A/MASSACHUSETTS/2/2012-LIKE STRAIN"
-        },
-        "reason"    : "Strength value included / 1/201015"
-    },
-    {
-        "medication": {
             "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1hpNUkd3QA9OWEi6lREBx_9gfLjfuOT4Zv7ri1DdFc5DfXhdDW9dBzOiI-WeOzDemtky48A0gpUR5r6nCFTg4wvl1AiXV_3DBv5gTMRBKATvw",
             "applicantName": "Abbvie (Pty) Ltd",
             "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1iQ8doo9ljplI-GOKhBN76dRYoRN_ad_43oq_kXSMKNKJ-2oU9u7HmpiArQOsIVwak0hve3BRQ3_LkyZrsPUIZCd7PAbYHb7PSFCrJJu4-QJA",
@@ -7546,23 +7529,6 @@
             "api": "None"
         },
         "reason": "Could not match section as header BENZYLPENICILLIN BEZATHINE 73.58 MG, BENZYLPENICILLIN PROCAINE MONOHYDRATE 56.80 MG, DIHYDROSTREPTOMYCIN SULPHATE 164 MG"
-    },
-    {
-        "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1jEF-PE3tTwRSSkWgCTPOH4mur_POrbtSMzc3uIph47oju1h1TTC_UUb05Yd46iWqaJHsGuSTldBFwFgLuyV8fhqhtwxw8t2bxAEs5b4qzkww",
-            "applicantName": "GlaxoSmithKline South Africa (Pty) Limited",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1hhpgB1WTrqQTajvAmF1m_vzbP255HfcAzat9bFhGPuZ8hpVZed45d0UdlhD2B1N9uGOnwYCpCz7SZLCT6w5z7WzU9CDDLk_Ls8BW2iv8JUIg",
-            "application_no": "540803",
-            "licence_no": "54/30.2/0803",
-            "productName": "BEXSERO",
-            "status": "Registered",
-            "expiryDate": "2028-07-04",
-            "reg_date": "2023-07-04",
-            "ingredient": "EACH 0,5 ml CONTAINS RECOMBINANT neisseria meningitidis GROUP B NHBA FUSION PROTEIN 50,0 ug GROUP B NadA PROTEIN 50,0 ug GROUP B fHbP FUSION PROTEIN 50,0 ug GROUP B STRAIN NZ98/254 25,0 ug",
-            "therapeutic_area": null,
-            "api": "None"
-        },
-        "reason"    : "Strength value included / 98/25425"
     },
     {
         "medication": {

@@ -84,3 +84,5 @@ manifest-checksum.txt
 /app
 
 !scripts/build
+
+scratch/

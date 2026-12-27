@@ -7,9 +7,11 @@ import { parseMedicationZimbabwe } from '../../db/seed/defs/inventory_medication
 import {
   leftOutTsv,
   withoutAnimalMedicines,
+  withoutLikelyMistypes,
   withoutSharedRegistrationNumbers,
   withoutUnknownStrengths,
 } from '../../db/seed/defs/inventory_medication/left_out.ts'
+import { LIKELY_MISTYPES } from '../../db/seed/defs/inventory_medication/likely_mistypes.ts'
 import { performLookups } from '../../db/seed/defs/inventory_medication/lookup.ts'
 import db from '../../db/db.ts'
 
@@ -20,6 +22,7 @@ import {
   PRODUCT_CONTAINING_PRECISELY_NALBUPHINE_HYDROCHLORIDE_10_MILLIGRAM_1_MILLILITER_CONVENTIONAL_RELEASE_SOLUTION_FOR_INJECTION,
 } from '../../shared/snomed_concepts.ts'
 import { assertMatches } from '../../util/assertMatches.ts'
+import parseJSON from '../../util/parseJSON.ts'
 
 describe('seed', () => {
   afterAll(() => db.destroy())
@@ -750,6 +753,31 @@ describe('seed', () => {
       )
     })
 
+    it('those the register of their country likely mistyped, but not one with the same number in another country', () => {
+      const tenyl = registeredBy('MC Pharma (Pty) Ltd', '41/2.11/0255', 'TENYL 25 ug/h', 'EACH PATCH CONTAINS FENTANYL 4,8 g')
+      const co_codamol = { ...zimbabwean('CO-CODAMOL', 'CODEINE PHOSPHATE; PARACETAMOL', '500; 8MG', 'TABLET; ORAL'), registration_no: '93/2.2/2825' }
+      const elsewhere = { ...xylotox_parsed, country: 'ZW', registration_no: '41/2.11/0255' }
+      const { as_meant, likely_mistyped } = withoutLikelyMistypes([tenyl, xylotox_parsed, co_codamol, elsewhere])
+      assertEquals(as_meant, [xylotox_parsed, elsewhere])
+      assertEquals(likely_mistyped, [
+        { medication: tenyl, reason: 'Likely mistyped: fentanyl 4.8 g per patch, likely mg' },
+        { medication: co_codamol, reason: 'Likely mistyped: strengths in another order than ingredients, giving codeine 500 mg' },
+      ])
+    })
+
+    it('mistypes that are each on the register of their country, under that number and name', async () => {
+      const za: SouthAfricaMedicationRow[] = await parseJSON('./db/resources/sahpra.json')
+      const zw: { registration_no: string; trade_name: string }[] = await parseJSON('./db/resources/zimbabwe_list_of_medications.json')
+      const on_register = {
+        ZA: new Set(za.map(({ licence_no, productName }) => `${licence_no} ${productName}`)),
+        ZW: new Set(zw.map(({ registration_no, trade_name }) => `${registration_no} ${trade_name}`)),
+      }
+      for (const country of ['ZA', 'ZW'] as const) {
+        const listed = Object.entries(LIKELY_MISTYPES[country]).map(([registration_no, { trade_name }]) => `${registration_no} ${trade_name}`)
+        assertEquals(listed.filter((mistype) => !on_register[country].has(mistype)), [])
+      }
+    })
+
     it('listing each with the wording of the register and why, on a line of its own', () => {
       const wording = 'EACH TABLET CONTAINS\n\tCARPROFEN 25,0 mg'
       assertEquals(
@@ -776,6 +804,7 @@ describe('seed', () => {
       snomed_concept_id,
       ...(clinical_drug_id ? [clinical_drug_id] : []),
       ...ingredients_of_doses.flat().flatMap(({ strength }) => strength ? [strength.numerator_unit_id, strength.denominator_unit_id] : []),
+      ...ingredients_of_doses.flat().map(({ basis_of_strength_substance_id }) => basis_of_strength_substance_id),
     ])
     const concepts = await db.selectFrom('snomed_inferred_canonical_name_and_category')
       .where('id', 'in', concept_ids)
@@ -790,7 +819,17 @@ describe('seed', () => {
         strength &&
         `${strength.numerator_value} ${names.get(strength.numerator_unit_id)} per ${strength.denominator_value} ${names.get(strength.denominator_unit_id)}`
       ),
+      strengths_of: ingredients_of_doses.flat().map(({ basis_of_strength_substance_id }) => names.get(basis_of_strength_substance_id)),
     }))
+  }
+
+  // Of which substance each strength is: the salt, or what it is a salt of
+  async function assertStrengthsOf(expected: [ParsedMedication, string[]][]) {
+    const actual = await recorded(expected.map(([medication]) => medication))
+    assertEquals(
+      actual.map(({ trade_name, strengths_of }) => [trade_name, strengths_of]),
+      expected.map(([{ trade_name }, strengths_of]) => [trade_name, strengths_of]),
+    )
   }
 
   async function assertStrengths(expected: [ParsedMedication, (string | null)[]][]) {
@@ -947,6 +986,24 @@ describe('seed', () => {
 
     it('apart from the number of an isotope', () => {
       assertEquals(asRegistered(southAfrican('XOFIGO', 'EACH 1,0 ml SOLUTION CONTAINS \nRADIUM-224 0,53 ng')), ['RADIUM-224 0.53 NG in 1 ML SOLUTION'])
+    })
+
+    it('apart from the number in the name of a polymer', () => {
+      assertEquals(asRegistered(southAfrican('FORLAX', 'EACH SACHET CONTAINS \nMACROGOL 4000 10,0 g')), ['MACROGOL 4000 10 G in 1 SACHET'])
+      assertEquals(asRegistered(southAfrican('PROMIT 150 mg/ml', 'EACH 1 ml SOLUTION CONTAINS \nDEXTRAN 1 150 mg')), ['DEXTRAN 1 150 MG in 1 ML SOLUTION'])
+      assertEquals(asRegistered(southAfrican('MACRODEX 6% IN NORMAL SALINE', 'EACH 100 ml CONTAINS \nDEXTRAN 70 60 g\nSODIUM CHLORIDE 0,9 g')), [
+        'DEXTRAN 70 60 G + SODIUM CHLORIDE 0.9 G in 100 ML DOSE',
+      ])
+      assertEquals(asRegistered(southAfrican('TEARS NATURALE II', '1 ML\nDEXTRAN 70 1 MG\nHYDROXYPROPYL METHYLCELLULOSE 2910 3 MG')), [
+        'DEXTRAN 70 1 MG + HYDROXYPROPYL METHYLCELLULOSE 2910 3 MG in 1 ML DOSE',
+      ])
+      assertEquals(asRegistered(southAfrican('EXPIGEN COUGH', 'EACH 10 ml SYRUP CONTAINS \nAMMONIUM CHLORIDE 34 mg\nPOLYSORBATE 20 36 mg')), [
+        'AMMONIUM CHLORIDE 34 MG + POLYSORBATE 20 36 MG in 10 ML SYRUP',
+      ])
+    })
+
+    it('in thousands, set apart by a space', () => {
+      assertEquals(asRegistered(southAfrican('CITARA 1 000', 'EACH TABLET CONTAINS \nLEVETIRACETAM 1 000,0 mg')), ['LEVETIRACETAM 1000 MG in 1 TABLET'])
     })
 
     it('despite slips in how they are written', () => {
@@ -1109,6 +1166,56 @@ describe('seed', () => {
         // An amount of what is not said
         [zimbabwean('IBUPROFEN', 'IBUPROFEN', '100MG', 'SUSPENSION; ORAL'), [null]],
         [zimbabwean('FRUDIS', 'FUROSEMIDE', '10MG', 'INJECTABLE; INJECTION'), [null]],
+      ])
+    })
+
+    it('of a polymer of the size registered, with the product of any size where that size has none', async () => {
+      const [forlax, promit] = await recorded([
+        southAfrican('FORLAX', 'EACH SACHET CONTAINS \nMACROGOL 4000 10,0 g'),
+        southAfrican('PROMIT 150 mg/ml', 'EACH 1 ml SOLUTION CONTAINS \nDEXTRAN 1 150 mg'),
+      ])
+      assertEquals(forlax.medicinal_product, 'Product containing only macrogol 4000')
+      assertEquals(forlax.strengths, ['10 gram per 1 Sachet'])
+      assertEquals(promit.medicinal_product, 'Product containing only dextran')
+      assertEquals(promit.strengths_of, ['Dextran 1'])
+      assertEquals(promit.strengths, ['150 milligram per 1 Milliliter'])
+    })
+
+    it('of the salt when it is the salt that is weighed', async () => {
+      await assertStrengthsOf([
+        [southAfrican('SUBLIMAZE 2 ml', '1 ML\nFENTANYL CITRATE 0,0785 MG'), ['Fentanyl citrate']],
+        [zimbabwean('CEFTRIAXONE', 'CEFTRIAXONE SODIUM', '100MG/VIAL', 'INJECTABLE; INJECTION'), ['Ceftriaxone sodium']],
+        // Both weights, of which the salt's is the one read
+        [
+          southAfrican(
+            'PRAMIPEXOLE 0,125 MG GLENMARK',
+            'Each tablet contains \n0,125 mg PRAMIPEXOLE DIHYDROCHLORIDE EQUIVALENT TO PRAMIPEXOLE 0,088 mg',
+          ),
+          ['Pramipexole dihydrochloride'],
+        ],
+      ])
+    })
+
+    it('of what it is a salt of when registered as equivalent to that', async () => {
+      await assertStrengthsOf([
+        [southAfrican('SUBLIMAZE 10 ml', 'EACH 1 ml CONTAINS \nFENTANYL CITRATE 0,0785 Mg EQUIVALENT TO 0,05MG FENTANYL BASE'), ['Fentanyl']],
+        // Neither strength is one SNOMED has
+        [
+          southAfrican(
+            'VALDUO 7/111',
+            'EACH TABLET CONTAINS AMLODIPINE BESYLATE EQUIVALENT TO AMLODIPINE 7,0 mg VALSARTAN 111,0 mg',
+          ),
+          ['Amlodipine', 'Valsartan'],
+        ],
+        [southAfrican('PAROXETINE 33', 'EACH TABLET CONTAINS \nPAROXETINE HYDROCHLORIDE EQUIVALENT TO 33,0 mg'), ['Paroxetine']],
+      ])
+    })
+
+    it('of what it is a salt of when SNOMED has the strength of that alone', async () => {
+      await assertStrengthsOf([
+        [zimbabwean('ASTHALIN', 'SALBUTAMOL SULPHATE', '100MCG', 'INHALATION'), ['Salbutamol']],
+        // It has both of 15 mg of dextromethorphan in 5 ml and of its hydrobromide
+        [southAfrican('BENYLIN DRY COUGH', 'EACH 5 ml SYRUP CONTAINS \nDEXTROMETHORPHAN HYDROBROMIDE 15 mg'), ['Dextromethorphan hydrobromide']],
       ])
     })
 

@@ -477,11 +477,11 @@ const BREAST_CANCER_PATIENT: MockPatientCase = {
       createFinding('bc-surgery-1', '392021009', 'Lumpectomy', 'Yes', null, undefined, { provider: NURSE_ONCOLOGY, created_at: monthsAgo(6) }),
     ],
     medications: [
-      createMedication('bc-med-1', '372756006', { title: 'Tamoxifen', detail: '20 mg tablet', schedule: '1 tablet once a day' }, {
+      createMedication('bc-med-1', '372756006', { title: 'Tamoxifen', detail: '20 mg tablet', schedule: ['1 tablet once a day'] }, {
         provider: NURSE_ONCOLOGY,
         created_at: monthsAgo(6),
       }),
-      createMedication('bc-med-2', '387458008', { title: 'Aspirin', detail: '81 mg tablet', schedule: '1 tablet once a day' }, {
+      createMedication('bc-med-2', '387458008', { title: 'Aspirin', detail: '81 mg tablet', schedule: ['1 tablet once a day'] }, {
         provider: NURSE_PRIMARY_CARE,
         created_at: monthsAgo(12),
       }),
@@ -572,11 +572,11 @@ const DIABETIC_FOOT_PATIENT: MockPatientCase = {
     ],
     major_surgeries: [],
     medications: [
-      createMedication('df-med-1', '109081006', { title: 'Metformin', detail: '1000 mg tablet', schedule: '1 tablet 2 times daily' }, {
+      createMedication('df-med-1', '109081006', { title: 'Metformin', detail: '1000 mg tablet', schedule: ['1 tablet 2 times daily'] }, {
         provider: NURSE_COMMUNITY,
         created_at: monthsAgo(48),
       }),
-      createMedication('df-med-2', '96367001', { title: 'Lisinopril', detail: '10 mg tablet', schedule: '1 tablet once a day' }, {
+      createMedication('df-med-2', '96367001', { title: 'Lisinopril', detail: '10 mg tablet', schedule: ['1 tablet once a day'] }, {
         provider: NURSE_COMMUNITY,
         created_at: monthsAgo(36),
       }),
@@ -666,18 +666,18 @@ const HIGH_RISK_PREGNANCY_PATIENT: MockPatientCase = {
       createMedication('preg-med-1', '412246000', {
         title: 'Insulin',
         detail: '100 units/mL solution for injection',
-        schedule: '10 units 3 times daily',
+        schedule: ['10 units 3 times daily'],
         basic_dose_form: 'Solution',
         intended_site: 'Subcutaneous',
       }, {
         provider: NURSE_MATERNAL,
         created_at: weeksAgo(4),
       }),
-      createMedication('preg-med-2', '387174006', { title: 'Methyldopa', detail: '250 mg tablet', schedule: '1 tablet 3 times daily' }, {
+      createMedication('preg-med-2', '387174006', { title: 'Methyldopa', detail: '250 mg tablet', schedule: ['1 tablet 3 times daily'] }, {
         provider: NURSE_MATERNAL,
         created_at: weeksAgo(2),
       }),
-      createMedication('preg-med-3', '63718003', { title: 'Folic acid', detail: '5 mg tablet', schedule: '1 tablet once a day' }, {
+      createMedication('preg-med-3', '63718003', { title: 'Folic acid', detail: '5 mg tablet', schedule: ['1 tablet once a day'] }, {
         provider: NURSE_MATERNAL,
         created_at: weeksAgo(28),
       }),
@@ -759,7 +759,7 @@ const HIV_ART_PATIENT: MockPatientCase = {
       createMedication('hiv-med-1', '713464000', {
         title: 'Dolutegravir + lamivudine + tenofovir disoproxil (TLD)',
         detail: 'Dolutegravir 50 mg + lamivudine 300 mg + tenofovir disoproxil 300 mg tablet',
-        schedule: '1 tablet once a day',
+        schedule: ['1 tablet once a day'],
       }, { provider: NURSE_COMMUNITY, created_at: monthsAgo(24) }),
     ],
     lifestyle: [
@@ -853,7 +853,7 @@ const PEDIATRIC_ASTHMA_PATIENT: MockPatientCase = {
       createMedication('asthma-med-1', '372687004', {
         title: 'Budesonide',
         detail: '200 mcg/actuation pressurised inhalation suspension',
-        schedule: '1 puff 2 times daily',
+        schedule: ['1 puff 2 times daily'],
         basic_dose_form: 'Inhalation suspension',
         intended_site: 'Pulmonary',
       }, {
@@ -863,7 +863,7 @@ const PEDIATRIC_ASTHMA_PATIENT: MockPatientCase = {
       createMedication('asthma-med-2', '372580007', {
         title: 'Salbutamol',
         detail: '100 mcg/actuation pressurised inhalation suspension',
-        schedule: '2 puffs as needed',
+        schedule: ['2 puffs = 200 mcg', 'As needed'],
         basic_dose_form: 'Inhalation suspension',
         intended_site: 'Pulmonary',
       }, {
@@ -873,7 +873,7 @@ const PEDIATRIC_ASTHMA_PATIENT: MockPatientCase = {
       createMedication('asthma-med-3', '373492002', {
         title: 'Cetirizine',
         detail: '1 mg/mL oral solution',
-        schedule: '5 mL once a day',
+        schedule: ['5 mL = 5 mg', 'Once a day'],
         basic_dose_form: 'Solution',
       }, {
         provider: NURSE_PEDIATRIC,
@@ -969,29 +969,29 @@ const ELDERLY_MULTIMORBID_PATIENT: MockPatientCase = {
       }),
     ],
     medications: [
-      createMedication('elderly-med-1', '318475005', { title: 'Furosemide', detail: '40 mg tablet', schedule: '1 tablet once a day' }, {
+      createMedication('elderly-med-1', '318475005', { title: 'Furosemide', detail: '40 mg tablet', schedule: ['1 tablet once a day'] }, {
         provider: NURSE_COMMUNITY,
         created_at: monthsAgo(36),
       }),
-      createMedication('elderly-med-2', '318475005', { title: 'Carvedilol', detail: '12.5 mg tablet', schedule: '1 tablet 2 times daily' }, {
+      createMedication('elderly-med-2', '318475005', { title: 'Carvedilol', detail: '12.5 mg tablet', schedule: ['1 tablet 2 times daily'] }, {
         provider: NURSE_COMMUNITY,
         created_at: monthsAgo(36),
       }),
-      createMedication('elderly-med-3', '372756006', { title: 'Warfarin', detail: '5 mg tablet', schedule: '1 tablet once a day' }, {
+      createMedication('elderly-med-3', '372756006', { title: 'Warfarin', detail: '5 mg tablet', schedule: ['1 tablet once a day'] }, {
         provider: NURSE_COMMUNITY,
         created_at: monthsAgo(36),
       }),
       createMedication('elderly-med-4', '387458008', {
         title: 'Tiotropium',
         detail: '18 mcg inhalation powder capsule',
-        schedule: '1 capsule once a day',
+        schedule: ['1 capsule once a day'],
         basic_dose_form: 'Inhalation powder',
         intended_site: 'Pulmonary',
       }, {
         provider: NURSE_COMMUNITY,
         created_at: monthsAgo(48),
       }),
-      createMedication('elderly-med-5', '387458008', { title: 'Atorvastatin', detail: '20 mg tablet', schedule: '1 tablet once a day' }, {
+      createMedication('elderly-med-5', '387458008', { title: 'Atorvastatin', detail: '20 mg tablet', schedule: ['1 tablet once a day'] }, {
         provider: NURSE_PRIMARY_CARE,
         created_at: monthsAgo(60),
       }),
@@ -1084,10 +1084,10 @@ const MENTAL_HEALTH_PATIENT: MockPatientCase = {
       createMedication('mh-med-1', '387562000', {
         title: 'Lithium carbonate',
         detail: '300 mg capsule',
-        schedule: '3 capsules once a day',
+        schedule: ['3 capsules = 900 mg', 'Once a day'],
         basic_dose_form: 'Capsule',
       }),
-      createMedication('mh-med-2', '372767007', { title: 'Quetiapine', detail: '200 mg tablet', schedule: '1 tablet at bedtime' }),
+      createMedication('mh-med-2', '372767007', { title: 'Quetiapine', detail: '200 mg tablet', schedule: ['1 tablet at bedtime'] }),
     ],
     lifestyle: [
       createFinding('mh-lifestyle-1', '8392000', 'Non-smoker'),
@@ -1162,7 +1162,7 @@ const TUBERCULOSIS_PATIENT: MockPatientCase = {
       createMedication('tb-med-1', '387174006', {
         title: 'Rifampicin + isoniazid + pyrazinamide + ethambutol',
         detail: 'Rifampicin 150 mg + isoniazid 75 mg + pyrazinamide 400 mg + ethambutol 275 mg tablet',
-        schedule: '4 tablets once a day',
+        schedule: ['4 tablets = rifampicin 600 mg + isoniazid 300 mg + pyrazinamide 1600 mg + ethambutol 1100 mg', 'Once a day'],
       }),
     ],
     lifestyle: [
@@ -1238,7 +1238,7 @@ const POST_SURGICAL_PATIENT: MockPatientCase = {
       createFinding('surg-surgery-1', '45595009', 'Laparoscopic cholecystectomy'),
     ],
     medications: [
-      createMedication('surg-med-1', '387207008', { title: 'Paracetamol', detail: '500 mg tablet', schedule: '2 tablets as needed' }),
+      createMedication('surg-med-1', '387207008', { title: 'Paracetamol', detail: '500 mg tablet', schedule: ['2 tablets = 1000 mg', 'As needed'] }),
     ],
     lifestyle: [
       createFinding('surg-lifestyle-1', '8392000', 'Non-smoker'),

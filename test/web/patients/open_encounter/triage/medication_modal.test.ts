@@ -10,6 +10,8 @@ import { route } from '../../../../_route.ts'
 import { asWarningSignsAdult, setupTriageNewPatient } from './_setup.ts'
 
 const BRAND = '#medication-modal-brand'
+const FORM = '#medication-modal-form'
+const ROUTE = '#medication-modal-route'
 const STRENGTH = '#medication-modal-strength'
 const FIRST = '#medication-modal-schedule-0'
 const SECOND = '#medication-modal-schedule-1'
@@ -86,12 +88,20 @@ describe('the medication modal', () => {
     return [dosage.value, units.value]
   }
 
+  // The lines of each medication listed: its title, detail, and those of its schedules
   function rows(selector: string) {
     return page.$$eval(
       selector,
       (medications) =>
-        medications.map((medication) => ['title', 'detail', 'schedule'].map((line) => medication.querySelector(`.medication-${line}`)?.textContent ?? '')),
+        medications.map((medication) =>
+          Array.from(medication.querySelectorAll('.medication-title, .medication-detail, .medication-schedule'), (line) => line.textContent ?? '')
+        ),
     )
+  }
+
+  // What the dosage of a schedule comes to, null when that isn't said
+  function dosageTotal(schedule: string) {
+    return page.evaluate((selector) => document.querySelector(selector)?.textContent ?? null, `${schedule}-dosage-total`)
   }
 
   describe('irinotecan', () => {
@@ -113,14 +123,16 @@ describe('the medication modal', () => {
       await settled()
       assertEquals(await dose(FIRST), ['1 (5 mL)', 'vial'], 'The other schedule is left alone')
       assertEquals(await shown(`${SECOND}-dosage`), { options: null, value: '' })
+      assertEquals([await dosageTotal(FIRST), await dosageTotal(SECOND)], ['1 vial (5 mL) = 100 mg', null])
       await page.type(`${SECOND}-dosage`, '3')
       await settled()
+      assertEquals(await dosageTotal(SECOND), '3 mL = 60 mg')
       await page.click('#medication-modal-add')
       await page.waitForSelector('.added-medication')
 
       const added = await rows('.added-medication')
-      assertEquals(added.map(([title, _detail, schedule]) => [title, schedule]), [
-        ['Irinotecan hydrochloride trihydrate (ACCORD IRINOTECAN 100)', '1 vial (5 mL), then 3 mL'],
+      assertEquals(added.map(([title, _detail, ...schedule]) => [title, ...schedule]), [
+        ['Irinotecan hydrochloride trihydrate (ACCORD IRINOTECAN 100)', '1 vial (5 mL) = 100 mg', 'Then 3 mL = 60 mg'],
       ])
 
       // Only the value and units chosen are submitted
@@ -196,7 +208,8 @@ describe('the medication modal', () => {
       assertEquals(added, [[
         'Aprepitant (GOMESIS COMBI PACK CAPSULES)',
         '125 mg capsule, 80 mg capsule',
-        '125 mg capsule: 1 capsule, then 80 mg capsule: 1 capsule once a day',
+        '125 mg capsule: 1 capsule',
+        'Then 80 mg capsule: 1 capsule once a day',
       ]])
 
       const submitted = JSON.parse(await page.$eval('input[name="taking_medications"]', (input) => input.value))
@@ -233,23 +246,98 @@ describe('the medication modal', () => {
     })
   })
 
+  it('offers each dose of a pack told apart by color with its strengths', async () => {
+    await openModal('levonorgestrel', 'Ethinylestradiol + levonorgestrel')
+    await chooseBrand('TRIPHASIL')
+    const options = [
+      'Brown tablet (ethinylestradiol 30 mcg + levonorgestrel 50 mcg)',
+      'White tablet (ethinylestradiol 40 mcg + levonorgestrel 75 mcg)',
+      'Yellow tablet (ethinylestradiol 30 mcg + levonorgestrel 125 mcg)',
+    ]
+    assertEquals(await shown(`${FIRST}-dose`), { options, value: options[0] })
+    assertEquals(await shown(`${SECOND}-dose`), { options, value: options[1] })
+
+    // What a dosage comes to is of the dose chosen
+    await page.select(`${SECOND}-dosage`, '2')
+    await settled()
+    assertEquals(await dosageTotal(SECOND), '2 tablets = ethinylestradiol 80 mcg + levonorgestrel 150 mcg')
+    await page.select(`${SECOND}-dose`, 'Yellow tablet')
+    await settled()
+    assertEquals(await dosageTotal(SECOND), '2 tablets = ethinylestradiol 60 mcg + levonorgestrel 250 mcg')
+  })
+
+  async function chooseStrength(display: string) {
+    const values = await page.$$eval(
+      `${STRENGTH} option`,
+      (options, display) => options.filter((option) => option.textContent === display).map((option) => (option as HTMLOptionElement).value),
+      display,
+    )
+    assertEquals(values.length, 1, `${display} is offered once`)
+    await page.select(STRENGTH, values[0])
+    await settled()
+  }
+
+  describe('amoxicillin', () => {
+    beforeEach(() => openModal('amoxicillin', 'Amoxicillin'))
+
+    function strengthGroups() {
+      return page.$$eval(`${STRENGTH} optgroup`, (groups) => groups.map((group) => (group as HTMLOptGroupElement).label))
+    }
+
+    async function chooseForm(name: string) {
+      await page.select(FORM, name)
+      await settled()
+    }
+
+    async function chosen() {
+      const [form, route, strength] = await Promise.all([FORM, ROUTE, STRENGTH].map(shown))
+      return [form.value, route.value, strength.value]
+    }
+
+    it('groups the strengths by what they are per, until the form leaves only one', async () => {
+      const groups = await strengthGroups()
+      assertEquals(groups.length, 2)
+      assert(groups[0].includes('tablet') && groups[0].includes('capsule'), groups[0])
+      assertEquals(groups[1], 'Per mL')
+
+      await chooseForm('Tablet')
+      assertEquals(await strengthGroups(), [])
+    })
+
+    it('fills in the form and route a strength only comes in, following it until another form is chosen', async () => {
+      await chooseStrength('Amoxicillin 200 mg')
+      assertEquals(await chosen(), ['Tablet', 'Oral', 'Amoxicillin 200 mg'])
+
+      await chooseStrength('Amoxicillin 25 mg/mL')
+      assertEquals(await chosen(), ['Suspension', 'Oral', 'Amoxicillin 25 mg/mL'])
+
+      await chooseForm('Capsule')
+      const [form, strength] = await Promise.all([shown(FORM), shown(STRENGTH)])
+      assertEquals([form.value, strength.value], ['Capsule', 'Select strength'])
+    })
+
+    it('gives up the strength with the form it implies', async () => {
+      await chooseStrength('Amoxicillin 200 mg')
+      await chooseForm('')
+      assertEquals(await chosen(), ['Select form', 'Select route', 'Select strength'])
+    })
+
+    it('keeps the strength when the form chosen comes in it', async () => {
+      await chooseStrength('Amoxicillin 500 mg')
+      assertEquals((await shown(FORM)).value, 'Select form')
+      await chooseForm('Capsule')
+      assertEquals((await shown(STRENGTH)).value, 'Amoxicillin 500 mg')
+      await chooseForm('')
+      assertEquals([(await shown(FORM)).value, (await shown(STRENGTH)).value], ['Select form', 'Amoxicillin 500 mg'])
+    })
+  })
+
   describe('a strength only brands are registered in', () => {
     // Without the detail that follows each name
     async function brandsShown() {
       const { options, value } = await shown(BRAND)
       const name = (text: string) => text.replace(/ \([^(]*\)$/, '')
       return { options: options!.map(name), value: name(value!) }
-    }
-
-    async function chooseStrength(display: string) {
-      const values = await page.$$eval(
-        `${STRENGTH} option`,
-        (options, display) => options.filter((option) => option.textContent === display).map((option) => (option as HTMLOptionElement).value),
-        display,
-      )
-      assertEquals(values.length, 1, `${display} is offered once`)
-      await page.select(STRENGTH, values[0])
-      await settled()
     }
 
     it('narrows the brands to those of it, leaving which to be chosen when there are several', async () => {

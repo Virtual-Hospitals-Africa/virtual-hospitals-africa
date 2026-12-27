@@ -1,9 +1,9 @@
 import { describe, it } from 'std/testing/bdd.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
-import type { ClinicalDrugOption, MedicinalProductBrand } from '../../types.ts'
-import type { Lang, MedicationPer, MedicationStrength, MultiDose, SingleDose } from '../../shared/s_expression_schemas.ts'
+import type { ClinicalDrugOption, MedicinalProductBrand, MultiScheduleDose, SingleScheduleDose } from '../../types.ts'
+import type { Lang, MedicationPer, MedicationStrength } from '../../shared/s_expression_schemas.ts'
 import { medicationInFull } from '../../shared/medication_in_full.ts'
-import { medicationLines } from '../../shared/medications.ts'
+import { medicationLines, packDoseDisplay } from '../../shared/medications.ts'
 
 function concept<Category extends Lang['snomed_concept']['category']>(name: string, category: Category) {
   return { atom: 'snomed_concept' as const, name, category }
@@ -16,7 +16,7 @@ function medication(
   return { atom: 'medication', snomed_concept, form: null, route: null, doses: null, medication_id: null, ...recorded }
 }
 
-function single(strengths: MedicationStrength[], per: MedicationPer = null): SingleDose {
+function single(strengths: MedicationStrength[], per: MedicationPer = null): SingleScheduleDose {
   return { type: 'single', strengths, per }
 }
 
@@ -205,7 +205,7 @@ describe('shared/medication_in_full.ts', () => {
     it('says a dose form that is more than its route', () => {
       const oxygen = concept('Product containing only oxygen in conventional release gas for inhalation', 'medicinal product form')
       const lines = medicationLines(medicationInFull(medication(oxygen), { options: [], brand: null }), [])
-      assertEquals(lines, { title: 'Oxygen', detail: 'conventional release gas for inhalation', schedule: null })
+      assertEquals(lines, { title: 'Oxygen', detail: 'conventional release gas for inhalation', schedule: [] })
     })
   })
 
@@ -213,7 +213,7 @@ describe('shared/medication_in_full.ts', () => {
     it('is the clinical drug it was found to be, even recorded only as its medicinal product', () => {
       const matched = brand({ clinical_drug_id: TABLET.clinical_drug.snomed_concept_id, form: 'tablet' })
       const lines = medicationLines(medicationInFull(medication(AMOXICILLIN), { options: [SUSPENSION, TABLET], brand: matched }), [])
-      assertEquals(lines, { title: 'Amoxicillin (AMOXIL)', detail: '500 mg conventional release oral tablet', schedule: null })
+      assertEquals(lines, { title: 'Amoxicillin (AMOXIL)', detail: '500 mg conventional release oral tablet', schedule: [] })
     })
 
     it('not found to be a clinical drug is of the form and strength it is registered in, though its product has only one', () => {
@@ -238,14 +238,15 @@ describe('shared/medication_in_full.ts', () => {
     it('says what it is of a product with no clinical drugs', () => {
       const suspension = brand({ form: 'suspension', doses: single([strength('Amoxicillin', 30)], PER_ML) })
       const lines = medicationLines(medicationInFull(medication(AMOXICILLIN), { options: [], brand: suspension }), [])
-      assertEquals(lines, { title: 'Amoxicillin (AMOXIL)', detail: '30 mg/mL suspension', schedule: null })
+      assertEquals(lines, { title: 'Amoxicillin (AMOXIL)', detail: '30 mg/mL suspension', schedule: [] })
     })
 
     it('that is a pack is of all the ingredients of its doses, whichever of them are recorded', () => {
       const pink = { description: 'Pink tablet', strengths: [strength('Ethinylestradiol', 0.02), strength('Drospirenone', 3)] }
       const yellow = { description: 'Yellow tablet', strengths: [strength('Levomefolic acid', 0.451)] }
-      const doses: MultiDose = { type: 'multi', per: null, doses: [pink, yellow] }
-      const pack = brand({ name: 'RUBAZ PLUS', form: 'tablet', doses })
+      const doses: MultiScheduleDose = { type: 'multi', per: null, doses: [pink, yellow] }
+      const doses_with_detail = doses.doses.map((dose) => ({ ...dose, detail: packDoseDisplay(dose, doses.per) }))
+      const pack = brand({ name: 'RUBAZ PLUS', form: 'tablet', doses: { ...doses, doses: doses_with_detail } })
       const product = concept('Product containing only drospirenone and ethinylestradiol and levomefolic acid', 'medicinal product')
       const recorded = medication(product, { doses: { ...doses, doses: [yellow] } })
       const in_full = medicationInFull(recorded, { options: [], brand: pack })
@@ -253,7 +254,7 @@ describe('shared/medication_in_full.ts', () => {
       assertEquals(medicationLines(in_full, []), {
         title: 'Drospirenone + ethinylestradiol + levomefolic acid (RUBAZ PLUS)',
         detail: 'Pink tablet (drospirenone 3 mg + ethinylestradiol 0.02 mg), yellow tablet (levomefolic acid 0.451 mg)',
-        schedule: null,
+        schedule: [],
       })
     })
   })

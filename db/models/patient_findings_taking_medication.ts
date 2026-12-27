@@ -1,6 +1,6 @@
 import { ExpressionBuilder } from 'kysely'
 import { assert } from 'std/assert/assert.ts'
-import type { TrxOrDbOrQueryCreator } from '../../types.ts'
+import type { MultiScheduleDose, TrxOrDbOrQueryCreator } from '../../types.ts'
 import type { DB, SnomedCategory } from '../../db.d.ts'
 import generateUUID from '../../util/uuid.ts'
 import compact from '../../util/compact.ts'
@@ -25,7 +25,7 @@ import {
 } from '../../shared/snomed_concepts.ts'
 import compactMap from '../../util/compactMap.ts'
 import { uniqBy } from '../../util/uniqBy.ts'
-import { Lang, MedicationPer, MedicationStrength, MultiDose, SnomedConcept, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
+import { Lang, MedicationPer, MedicationStrength, SnomedConcept, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
 import {
   asMedicationCategory,
   exactTime,
@@ -264,7 +264,7 @@ export function takingMedicationFromRecord(
     return dosage && { schedule: scheduleOf(dosage, dose_description), strengths: strengthsOf(dosage) }
   })
   // A dose may be taken on several schedules, each having its strengths
-  const doses: MultiDose['doses'] = uniqBy(
+  const doses: MultiScheduleDose['doses'] = uniqBy(
     compactMap(schedules, ({ schedule: { dose_description: description }, strengths }) => description && { description, strengths }),
     ({ description }) => description,
   )

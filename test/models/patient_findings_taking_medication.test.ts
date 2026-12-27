@@ -124,7 +124,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     assertEquals(medication.id, id)
     assertEquals(medication.s_expression, JUST_CETIRIZINE)
     assertEquals(medication.taking_medication, parseTakingMedication(JUST_CETIRIZINE))
-    assertEquals(medication.lines, { title: 'Cetirizine', detail: null, schedule: null })
+    assertEquals(medication.lines, { title: 'Cetirizine', detail: null, schedule: [] })
     assertEquals(medication.brand, null)
     assertEquals(medication.taken_for_record_id, null)
   })
@@ -147,7 +147,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     // Cetirizine only comes to be taken orally, so the route is not recorded
     assertEquals(medication.s_expression, normalForm(FULL_CETIRIZINE.replace('(route (snomed_concept "Oral" "intended site"))', '')))
     assertEquals(medication.in_full.intended_site, 'Oral')
-    assertEquals(medication.lines, { title: 'Cetirizine hydrochloride', detail: '10 mg tablet', schedule: '1 tablet once a day for 5 days' })
+    assertEquals(medication.lines, { title: 'Cetirizine hydrochloride', detail: '10 mg tablet', schedule: ['1 tablet once a day for 5 days'] })
   })
 
   itParallel('keeps several schedules, each in one piece and in order', async () => {
@@ -156,7 +156,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
 
     const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(medication.s_expression, normalForm(TAPERING_CETIRIZINE))
-    assertEquals(medication.lines.schedule, '2 tablets for 3 days, then 1 tablet once a day')
+    assertEquals(medication.lines.schedule, ['2 tablets for 3 days', 'Then 1 tablet once a day'])
   })
 
   itParallel('keeps every frequency as a concept that is in SNOMED under that name', async () => {
@@ -192,7 +192,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
 
     const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(medication.s_expression, every_8_hours)
-    assertEquals(medication.lines.schedule, '1 tablet every 8 hours')
+    assertEquals(medication.lines.schedule, ['1 tablet every 8 hours'])
 
     const frequency = await db.selectFrom('patient_records_aggregated')
       .where('patient_encounter_id', '=', patient_encounter_id)
@@ -307,7 +307,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
 
     const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })
     assertEquals(medication.id, id)
-    assertEquals(medication.lines.schedule, '3 tablets once a day for 2 days, then 1 tablet once a day for 3 days')
+    assertEquals(medication.lines.schedule, ['3 tablets once a day for 2 days', 'Then 1 tablet once a day for 3 days'])
   })
 
   itParallel('keeps each strength with its ingredient, in order, and what they are per', async () => {
@@ -332,7 +332,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
 
     const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(medication.s_expression, `(taking_medication (medication ${LEVAMLODIPINE}) (schedule (dosage 1 "tablet")))`)
-    assertEquals(medication.lines, { title: 'Levamlodipine', detail: 'conventional release oral tablet', schedule: '1 tablet' })
+    assertEquals(medication.lines, { title: 'Levamlodipine', detail: 'conventional release oral tablet', schedule: ['1 tablet'] })
     assertEquals([medication.in_full.basic_dose_form, medication.in_full.intended_site], ['Tablet', 'Oral'])
   })
 
@@ -450,13 +450,14 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
 
     const medications = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })
     assertEquals(medications.map(({ lines, taking_medication }) => [lines.schedule, ...taking_medication.schedules.map(({ dosage }) => dosage)]), [
-      ['2 vials (10 mL)', { value: 2, units: 'vial' }],
-      ['2 mL', { value: 2, units: 'mL' }],
-      ['2 vials (40 mL)', { value: 2, units: 'vial' }],
-      ['2 mL', { value: 2, units: 'mL' }],
-      ['2 ampules (20 mL)', { value: 2, units: 'ampule' }],
-      ['2 mL', { value: 2, units: 'mL' }],
-      ['2 vials', { value: 2, units: 'vial' }],
+      [['2 vials (10 mL) = 200 mg'], { value: 2, units: 'vial' }],
+      [['2 mL = 40 mg'], { value: 2, units: 'mL' }],
+      [['2 vials (40 mL) = 3 g'], { value: 2, units: 'vial' }],
+      [['2 mL'], { value: 2, units: 'mL' }],
+      [['2 ampules (20 mL) = 100 mg'], { value: 2, units: 'ampule' }],
+      [['2 mL = 10 mg'], { value: 2, units: 'mL' }],
+      // Its strength is per vial, whatever volume that holds
+      [['2 vials = 10 g'], { value: 2, units: 'vial' }],
     ])
   })
 

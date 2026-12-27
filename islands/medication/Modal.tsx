@@ -15,6 +15,7 @@ import type {
   MedicinalProductDetails,
   MedicinalProductOfMedication,
   MedicinalProductSearchResult,
+  SingleScheduleDose,
 } from '../../types.ts'
 import type { Lang, SnomedConcept } from '../../shared/s_expression_schemas.ts'
 import { medicationInFull } from '../../shared/medication_in_full.ts'
@@ -187,18 +188,23 @@ function ImpliedDetail({ label, className, display }: { label: string; className
   return <TextInput name={null} label={label} className={className} value={display} inputClassName='truncate' readonly />
 }
 
+type Choice = { value: string; display: string }
+
 // A detail of the medication. With only one choice it is implied, so shown rather than asked, unless told otherwise.
-function MedicationDetail({ id, label, className, choices, chosen, single_is_implied = true, onChoose }: {
+function MedicationDetail({ id, label, className, choices, groups = [], chosen, single_is_implied = true, onChoose }: {
   id?: string
   label: string
   className?: string
-  choices: { value: string; display: string }[]
+  choices: Choice[]
+  // The same choices in groups, whose labels are only shown when there are several
+  groups?: { label: string; choices: Choice[] }[]
   chosen: string | null
   single_is_implied?: boolean
   onChoose(value: string | null): void
 }) {
   const [implied, ...others] = choices
   if (single_is_implied && implied && !others.length) return <ImpliedDetail label={label} className={className} display={implied.display} />
+  const asOption = ({ value, display }: Choice) => <option key={value} value={value} selected={chosen === value}>{display}</option>
   return (
     <Select
       id={id}
@@ -209,13 +215,19 @@ function MedicationDetail({ id, label, className, choices, chosen, single_is_imp
       onChange={(event) => onChoose(event.currentTarget.value || null)}
     >
       <option value=''>Select {label.toLowerCase()}</option>
-      {choices.map(({ value, display }) => <option key={value} value={value} selected={chosen === value}>{display}</option>)}
+      {groups.length > 1
+        ? groups.map((group) => <optgroup key={group.label} label={group.label}>{group.choices.map(asOption)}</optgroup>)
+        : choices.map(asOption)}
     </Select>
   )
 }
 
-function asChoice({ name }: SnomedConcept) {
+function asChoice({ name }: SnomedConcept): Choice {
   return { value: name, display: name }
+}
+
+function asStrengthChoice(strength: SingleScheduleDose): Choice {
+  return { value: strengthChoiceKey(strength), display: strengthsDisplay(strength) }
 }
 
 /*
@@ -261,6 +273,21 @@ function MedicationModalContents({ product: picked, before, patient_conditions, 
     if (strength_was_chosen.value && sole_brand_id.value) brand_id.value = sole_brand_id.value
   }, [sole_brand_id.value])
 
+  /*
+    The strength chosen stays so long as it comes in the form or route now chosen. It is given up
+    when it doesn't, or when no longer choosing a form or route that the strength alone implies.
+  */
+  function chooseForm(name: string | null) {
+    form.value = name
+    route.value = null
+    if (!specifics_chosen.value.doses || (choices.value.form?.name ?? null) !== name) strength.value = null
+  }
+
+  function chooseRoute(name: string | null) {
+    route.value = name
+    if (!specifics_chosen.value.doses || (choices.value.route?.name ?? null) !== name) strength.value = null
+  }
+
   function chooseBrand(medication_id: string | null) {
     // Nothing but that brand is of the strength chosen, so without it all the strengths are to be chosen from again
     if (!medication_id && sole_brand_id.value) strength.value = null
@@ -270,15 +297,14 @@ function MedicationModalContents({ product: picked, before, patient_conditions, 
   const dosage_units = useComputed(() => choices.value.dosage_units)
   const container = useComputed(() => details.value.brand?.container ?? null)
   const pack = useComputed(() => details.value.brand?.doses.type === 'multi' ? details.value.brand.doses : null)
-  const pack_doses = useComputed(() => pack.value?.doses.map(({ description }) => description) ?? [])
+  const pack_doses = useComputed(() => pack.value?.doses ?? [])
   const { schedule_entries, schedules } = useSchedules({ dosage_units, container, pack_doses, entered_before: before?.taking.schedules })
 
   // A condition since answered No or removed is no longer one the medication can be taken for
   const taken_for_condition = useComputed(() => conditions.value.find((condition) => condition.name === taken_for.value))
 
-  function entered(): EnteredMedication {
-    const condition = taken_for_condition.value
-    const medication = narrowed({
+  const medication = useComputed(() =>
+    narrowed({
       atom: 'medication',
       snomed_concept: { atom: 'snomed_concept', name: picked.snomed_concept.name, category: 'medicinal product' },
       form: choices.value.form && { atom: 'snomed_concept', ...choices.value.form },
@@ -286,9 +312,14 @@ function MedicationModalContents({ product: picked, before, patient_conditions, 
       doses: pack.value ?? choices.value.strength,
       medication_id: details.value.brand?.medication_id ?? null,
     }, details.value)
+  )
+  const in_full = useComputed(() => medicationInFull(medication.value, details.value))
+
+  function entered(): EnteredMedication {
+    const condition = taken_for_condition.value
     const taking: Lang['taking_medication'] = {
       atom: 'taking_medication',
-      medication,
+      medication: medication.value,
       taken_for: condition
         ? {
           atom: 'condition',
@@ -301,18 +332,17 @@ function MedicationModalContents({ product: picked, before, patient_conditions, 
       schedules: schedules.value,
       notes: notes.value.trim() || null,
     }
-    const in_full = medicationInFull(medication, details.value)
     return {
       product: picked,
       details: details.value,
       taking,
       taken_for_record_id: condition?.record_id ?? null,
-      in_full,
-      lines: medicationLines(in_full, taking.schedules),
+      in_full: in_full.value,
+      lines: medicationLines(in_full.value, taking.schedules),
     }
   }
 
-  const { forms, strengths, routes, single_is_implied } = choices.value
+  const { forms, strengths, strength_groups, routes, single_is_implied } = choices.value
   const unmatched_brand = unmatchedBrand(details.value)
 
   return (
@@ -343,26 +373,21 @@ function MedicationModalContents({ product: picked, before, patient_conditions, 
       <FormGrid columns={2}>
         {unmatched_brand ? <ImpliedDetail label='Form' display={capitalize(unmatched_brand.form, { just_first: true })} /> : (
           <MedicationDetail
+            id='medication-modal-form'
             label='Form'
             choices={forms.map(asChoice)}
-            chosen={form.value}
+            chosen={choices.value.form?.name ?? null}
             single_is_implied={single_is_implied.form}
-            onChoose={(value) => {
-              form.value = value
-              route.value = null
-              strength.value = null
-            }}
+            onChoose={chooseForm}
           />
         )}
         <MedicationDetail
+          id='medication-modal-route'
           label='Route'
           choices={routes.map(asChoice)}
-          chosen={route.value}
+          chosen={choices.value.route?.name ?? null}
           single_is_implied={single_is_implied.route}
-          onChoose={(value) => {
-            route.value = value
-            strength.value = null
-          }}
+          onChoose={chooseRoute}
         />
 
         {/* A brand picked in the search is described in the title */}
@@ -386,7 +411,8 @@ function MedicationModalContents({ product: picked, before, patient_conditions, 
           <MedicationDetail
             id='medication-modal-strength'
             label='Strength'
-            choices={strengths.map((choice) => ({ value: strengthChoiceKey(choice), display: strengthsDisplay(choice) }))}
+            choices={strengths.map(asStrengthChoice)}
+            groups={strength_groups.map((group) => ({ label: group.label, choices: group.strengths.map(asStrengthChoice) }))}
             chosen={strength.value}
             onChoose={(value) => {
               strength_was_chosen.value = true
@@ -413,6 +439,7 @@ function MedicationModalContents({ product: picked, before, patient_conditions, 
           schedule_entries={schedule_entries}
           pack_doses={pack_doses.value}
           dosage_units={dosage_units.value}
+          doses={in_full.value.doses}
           container={container.value}
         />
       </FormGrid>

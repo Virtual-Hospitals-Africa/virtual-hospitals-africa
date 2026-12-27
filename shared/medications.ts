@@ -1,18 +1,10 @@
 import compact from '../util/compact.ts'
 import entries from '../util/entries.ts'
 import type { SnomedCategory } from '../db.d.ts'
-import type { ExactTimeSpecification, MedicationContainer, MedicinalProductBrand, SnomedConcept, TimeUnit } from '../types.ts'
+import type { ExactTimeSpecification, MedicationContainer, MedicinalProductBrand, MultiScheduleDose, SnomedConcept, TimeUnit } from '../types.ts'
 import { assert } from 'std/assert/assert.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
-import type {
-  Lang,
-  MedicationCategory,
-  MedicationMeasurement,
-  MedicationPer,
-  MedicationStrength,
-  MultiDose,
-  TakingMedicationSchedule,
-} from './s_expression_schemas.ts'
+import type { Lang, MedicationCategory, MedicationMeasurement, MedicationPer, MedicationStrength, TakingMedicationSchedule } from './s_expression_schemas.ts'
 import {
   ALTERNATE_DAYS,
   AS_REQUIRED,
@@ -295,6 +287,10 @@ function lowerFirst(name: string): string {
   return /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name
 }
 
+function upperFirst(line: string): string {
+  return line && line[0].toUpperCase() + line.slice(1)
+}
+
 // Abbreviations for the units SNOMED measures strength in. Anything else is used as named.
 const UNIT_ABBREVIATIONS: Record<string, string> = {
   'milligram': 'mg',
@@ -334,7 +330,7 @@ export function ingredientStrengthsDisplay(
   const per_display = perDisplay(per)
   const each = ingredients.map(({ name, strength }) => `${lowerFirst(name)} ${measurementDisplay(strength, ' ')}`)
   const display = each.length > 1 ? compact([each.join(' + '), per_display && `per ${per_display}`]).join(' ') : compact([each[0], per_display]).join('/')
-  return display[0].toUpperCase() + display.slice(1)
+  return upperFirst(display)
 }
 
 function measurementDisplay({ value, units }: MedicationMeasurement, separator = ''): string {
@@ -361,30 +357,67 @@ export function containersVolumeDisplay(count: number, { volume }: MedicationCon
 }
 
 /*
-  "2 tablets", or "10 mL": what a dose is measured in is not counted, so not pluralized. One counted
-  in a container of known volume says what that comes to: "2 vials (10 mL)".
+  "2 tablets" and "½ tablet", or "10 mL": what a dose is measured in is not counted, so not
+  pluralized. One counted in a container of known volume says what that comes to: "2 vials (10 mL)".
 */
 function dosageDisplay({ value, units }: MedicationMeasurement, container: MedicationContainer | null): string {
   if (isMeasuredDosage(units)) return `${value} ${units}`
-  const counted = pluralized(value, units)
+  const [fraction] = value < 1 ? DOSAGES.find(([, dosage_value]) => Number(dosage_value) === value) ?? [] : []
+  const counted = fraction ? `${fraction} ${units.replace(/s$/, '')}` : pluralized(value, units)
   return container?.units === units ? `${counted} (${containersVolumeDisplay(value, container)})` : counted
 }
 
+// What a dosage is of: the medication's strengths, or those of each dose of a pack, and the container of known volume it comes in
+export type DosageOf = {
+  doses: Lang['medication']['doses']
+  container: MedicationContainer | null
+}
+
+type Dosage = Pick<TakingMedicationSchedule, 'dosage' | 'dose_description'>
+
 /*
-  "1 tablet once a day for 5 days", or "1 vial (5 mL) once a day" given the container a brand of
-  known volume comes in. One of a pack's doses says which: "pink tablet: 1 tablet once a day".
+  How many times over a dosage is what the strengths are per: 2.5 for ½ a vial of 5 mL at so much per
+  mL. Null when that can't be known: a vial of unknown volume, or a strength that is a rate.
 */
-export function scheduleDisplay(
-  { dose_description, dosage, frequency, duration }: TakingMedicationSchedule,
-  container: MedicationContainer | null = null,
-): string | null {
-  const how_taken = compact([
-    dosage && dosageDisplay(dosage, container),
+function timesStrength({ value, units }: MedicationMeasurement, per: MedicationPer, container: MedicationContainer | null): number | null {
+  // Per tablet, which says nothing of a dose measured out
+  if (!per) return isMeasuredDosage(units) ? null : value
+  if (per.type === 'time') return null
+  if (units === per.amount.units) return value / per.amount.value
+  const in_container = container?.units === units && container.volume.units === per.amount.units
+  return in_container ? value * container.volume.value / per.amount.value : null
+}
+
+/*
+  A dosage with how much of each active ingredient it comes to, in the units of its strength:
+    "½ vial (2.5 mL) = 50 mg", "5 mL = amoxicillin 200 mg + clavulanic acid 28.5 mg"
+  Null when that is not known, or is only the strength over again, as of 1 tablet or 1 mL.
+*/
+export function dosageTotalDisplay({ dosage, dose_description }: Dosage, { doses, container }: DosageOf): string | null {
+  if (!dosage || !doses) return null
+  const strengths = doses.type === 'single' ? doses.strengths : doses.doses.find(({ description }) => description === dose_description)?.strengths ?? []
+  const times = timesStrength(dosage, doses.per, container)
+  if (!strengths.length || times === null || times === 1) return null
+  // Rounded as containersVolumeDisplay is
+  const total = strengths.map((strength) => ({ ...strength, value: Number((strength.value * times).toPrecision(12)) }))
+  return `${dosageDisplay(dosage, container)} = ${lowerFirst(strengthsDetail(total, null))}`
+}
+
+/*
+  How a schedule is taken, on one line: "1 tablet once a day for 5 days". When what the dosage comes
+  to is said, how often it is taken has a line of its own: "2 tablets = 1000 mg", "Once a day for 5
+  days". One of a pack's doses says which: "Pink tablet: 1 tablet once a day".
+*/
+export function scheduleLines(schedule: TakingMedicationSchedule, of: DosageOf): string[] {
+  const { dose_description, dosage, frequency, duration } = schedule
+  const total = dosageTotalDisplay(schedule, of)
+  const how_often = compact([
     frequency && frequencyDisplay(frequency),
     duration && `for ${pluralized(duration.value, duration.units)}`,
   ]).join(' ')
-  if (!how_taken) return null
-  return dose_description ? `${lowerFirst(dose_description)}: ${how_taken}` : how_taken
+  const [first, ...others] = total ? compact([total, how_often]) : compact([compact([dosage && dosageDisplay(dosage, of.container), how_often]).join(' ')])
+  if (!first) return []
+  return [dose_description ? `${dose_description}: ${first}` : first, ...others].map(upperFirst)
 }
 
 /*
@@ -408,18 +441,20 @@ export type MedicationInFull = {
 /*
   Amoxicillin + clavulanic acid (Augmentin)
   Amoxicillin 200 mg + clavulanic acid 28.5 mg conventional release oral tablet
-  1 tablet 2 times daily
+  2 tablets = amoxicillin 400 mg + clavulanic acid 57 mg
+  2 times daily for 5 days
+  Then 1 tablet 2 times daily
 */
 export type MedicationLines = {
   title: string
   detail: string | null
-  schedule: string | null
+  // The lines of each schedule in turn, none when it isn't known how it is taken
+  schedule: string[]
 }
 
 // "Amoxicillin + clavulanic acid"
 function ingredientsTitle(ingredients: string[]): string {
-  const title = ingredients.map(lowerFirst).join(' + ')
-  return title && title[0].toUpperCase() + title.slice(1)
+  return upperFirst(ingredients.map(lowerFirst).join(' + '))
 }
 
 // "25 mg/mL" for one ingredient, "Amoxicillin 200 mg + clavulanic acid 28.5 mg" for several
@@ -435,29 +470,33 @@ export function strengthsDisplay({ strengths, per }: { strengths: MedicationStre
 }
 
 /*
-  What each dose of a pack is: "125 mg capsule, 80 mg capsule", or where its description does not say
-  its strength, "Pink tablet (drospirenone 3 mg + ethinylestradiol 20 mcg), yellow tablet (levomefolate 0.451 mg)"
+  What one dose of a pack is: "125 mg capsule", or where its description does not say its strength,
+  "Pink tablet (drospirenone 3 mg + ethinylestradiol 20 mcg)"
 */
-export function packDisplay({ doses, per }: MultiDose): string {
-  const each = doses.map(({ description, strengths }) =>
-    description.startsWith(strengthsDetail(strengths, per)) ? description : `${description} (${lowerFirst(strengthsDisplay({ strengths, per }))})`
-  )
-  return each.map((display, index) => index ? lowerFirst(display) : display).join(', ')
+export function packDoseDisplay({ description, strengths }: MultiScheduleDose['doses'][number], per: MedicationPer): string {
+  if (description.startsWith(strengthsDetail(strengths, per))) return description
+  return `${description} (${lowerFirst(strengthsDisplay({ strengths, per }))})`
+}
+
+// What a pack is, given what each of its doses is: "Pink tablet (drospirenone 3 mg), yellow tablet (levomefolate 0.451 mg)"
+export function packDisplay(dose_displays: string[]): string {
+  return dose_displays.map((display, index) => index ? lowerFirst(display) : display).join(', ')
 }
 
 function dosesDetail({ doses, form }: MedicationInFull): string | null {
   // Its doses' descriptions say the form of each
-  if (doses?.type === 'multi') return packDisplay(doses)
+  if (doses?.type === 'multi') return packDisplay(doses.doses.map((dose) => packDoseDisplay(dose, doses.per)))
   return compact([doses && strengthsDetail(doses.strengths, doses.per), form?.toLowerCase()]).join(' ') || null
 }
 
 export function medicationLines(in_full: MedicationInFull, schedules: TakingMedicationSchedule[]): MedicationLines {
   const name = ingredientsTitle(in_full.ingredients)
-  const container = in_full.brand?.container ?? null
+  const of = { doses: in_full.doses, container: in_full.brand?.container ?? null }
+  const each = schedules.map((schedule) => scheduleLines(schedule, of)).filter((lines) => lines.length)
   return {
     title: in_full.brand ? `${name} (${in_full.brand.name})` : name,
     detail: dosesDetail(in_full),
-    schedule: compact(schedules.map((schedule) => scheduleDisplay(schedule, container))).join(', then ') || null,
+    schedule: each.flatMap(([first, ...others], index) => [index ? `Then ${lowerFirst(first)}` : first, ...others]),
   }
 }
 

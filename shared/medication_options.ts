@@ -1,9 +1,9 @@
 import { equal } from 'std/assert/equal.ts'
-import type { MedicinalProductBrand, MedicinalProductDetails, MedicinalProductOption } from '../types.ts'
+import type { MedicinalProductBrand, MedicinalProductDetails, MedicinalProductOption, MultiScheduleDose, SingleScheduleDose } from '../types.ts'
 import { inclusiveDuration, inclusiveEndDate, isISODateString } from '../util/date.ts'
 import uniq from '../util/uniq.ts'
-import { FREQUENCY_UNITS, isPrescriptionFrequency } from './medications.ts'
-import type { Lang, MedicationPer, MedicationStrength, MultiDose, SingleDose, SnomedConcept, TakingMedicationSchedule } from './s_expression_schemas.ts'
+import { FREQUENCY_UNITS, isPrescriptionFrequency, perDisplay } from './medications.ts'
+import type { Lang, MedicationPer, MedicationStrength, SnomedConcept, TakingMedicationSchedule } from './s_expression_schemas.ts'
 
 export type FrequencyUnit = typeof FREQUENCY_UNITS[number]
 
@@ -32,11 +32,11 @@ function strengthsOf(option: MedicinalProductOption): MedicationStrength[] | nul
 }
 
 // A strength there is to choose is that of each ingredient, and what they are per, as 100 mg is not the same choice as 100 mg/mL
-export function strengthChoiceKey({ strengths, per }: SingleDose): string {
+export function strengthChoiceKey({ strengths, per }: SingleScheduleDose): string {
   return per ? `${strengthsKey(strengths)} per ${perKey(per)}` : strengthsKey(strengths)
 }
 
-function doseOf(option: MedicinalProductOption): SingleDose | null {
+function doseOf(option: MedicinalProductOption): SingleScheduleDose | null {
   const strengths = strengthsOf(option)
   return strengths && { type: 'single', strengths, per: option.per }
 }
@@ -49,12 +49,31 @@ function amountKey({ value, units }: MedicationStrength): string {
   return milligrams ? `${Number((value * milligrams).toPrecision(10))}mg` : `${value}${units}`
 }
 
+// From the least to the most, whatever units of weight they are given in. Those not given in weight are after, by their units.
+function compareAmounts(a: MedicationStrength, b: MedicationStrength): number {
+  const [a_milligrams, b_milligrams] = [MILLIGRAMS[a.units], MILLIGRAMS[b.units]]
+  if (a_milligrams && b_milligrams) return a.value * a_milligrams - b.value * b_milligrams
+  if (a_milligrams) return -1
+  if (b_milligrams) return 1
+  return a.units.localeCompare(b.units) || a.value - b.value
+}
+
+// By the amount of the first ingredient, then of the next
+function compareDoses(a: SingleScheduleDose, b: SingleScheduleDose): number {
+  for (const [index, strength] of a.strengths.entries()) {
+    const other = b.strengths[index]
+    const compared = other ? compareAmounts(strength, other) : 1
+    if (compared) return compared
+  }
+  return 0
+}
+
 /*
   Whether a strength a brand is registered in is one the option comes in. Brands often don't say
   which salt they are of, so 10 mg of cetirizine is the option's 10 mg of cetirizine hydrochloride.
   A liposome is no salt, and not what was meant by the ingredient alone.
 */
-function isStrengthOf(registered: SingleDose, option: MedicinalProductOption): boolean {
+function isStrengthOf(registered: SingleScheduleDose, option: MedicinalProductOption): boolean {
   const strengths = strengthsOf(option) ?? []
   return strengths.length === registered.strengths.length && equal(registered.per, option.per) &&
     registered.strengths.every((strength) =>
@@ -103,7 +122,9 @@ function basicDoseFormOf(brand: MedicinalProductBrand): SnomedConcept | null {
 // Whether an option is of the form and strengths a brand is registered in, or of those of any dose of a pack
 function isRegisteredAs(brand: MedicinalProductBrand, option: MedicinalProductOption): boolean {
   const { doses } = brand
-  const of_each_dose = doses.type === 'multi' ? doses.doses.map(({ strengths }): SingleDose => ({ type: 'single', strengths, per: doses.per })) : [doses]
+  const of_each_dose = doses.type === 'multi'
+    ? doses.doses.map(({ strengths }): SingleScheduleDose => ({ type: 'single', strengths, per: doses.per }))
+    : [doses]
   const form = basicDoseFormOf(brand)
   return option.dosage_units === brand.dosage_units && (!form || option.form?.name === form.name) &&
     of_each_dose.some((dose) => isStrengthOf(dose, option))
@@ -122,7 +143,11 @@ function takenAs(brand: MedicinalProductBrand, form: SnomedConcept | null, clini
 }
 
 // An option of the medicinal product in the strengths a brand is registered in, saying of its form and route only what is known
-function registeredOption(brand: MedicinalProductBrand, { strengths, per }: SingleDose, clinical_drugs: MedicinalProductOption[]): MedicinalProductOption {
+function registeredOption(
+  brand: MedicinalProductBrand,
+  { strengths, per }: SingleScheduleDose,
+  clinical_drugs: MedicinalProductOption[],
+): MedicinalProductOption {
   const form = basicDoseFormOf(brand)
   const taken_as = takenAs(brand, form, clinical_drugs)
   return {
@@ -187,15 +212,20 @@ function asConcept({ name, category }: SnomedConcept): Lang['snomed_concept'] {
 // The brands a medicinal product is sold as, with the clinical drugs they were found to be
 export type SoldAs = { brands: MedicinalProductBrand[]; clinical_drugs: MedicinalProductOption[] }
 
+// The strengths per the same thing, from the least to the most, as in those "Per tablet or capsule" or "Per mL"
+type StrengthGroup = { label: string; strengths: SingleScheduleDose[] }
+
 export type MedicationChoices = {
   // What there is to choose between. A list of one is no choice: it is implied.
   forms: SnomedConcept[]
   routes: SnomedConcept[]
-  strengths: SingleDose[]
-  // What is in effect: the one implied, else the one chosen, else null
+  strengths: SingleScheduleDose[]
+  // Those strengths, grouped
+  strength_groups: StrengthGroup[]
+  // What is in effect: the one implied, else the one chosen, else the one the strength chosen implies, else null
   form: SnomedConcept | null
   route: SnomedConcept | null
-  strength: SingleDose | null
+  strength: SingleScheduleDose | null
   // What a dose may be counted in ("tablet", "mL"), given what is in effect. One is no choice: it is implied.
   dosage_units: string[]
   // Whether the only form or route there is to choose is implied. Not when it is not known of a brand or registered strength.
@@ -280,12 +310,30 @@ export function detailsWithBrand(
   return { options: clinical_drug ? [clinical_drug] : options, brand }
 }
 
+// Without the comma en-US has before the "or"
+const either = new Intl.ListFormat('en-GB', { type: 'disjunction' })
+
+// The strengths the options come in, grouped by what they are per: first those of each tablet and the like, then those of each mL
+function strengthGroupsOf(options: MedicinalProductOption[]): StrengthGroup[] {
+  const with_strengths = options.filter(({ ingredients }) => ingredients.length)
+  const [per_unit, per_other] = [with_strengths.filter(({ per }) => !per), with_strengths.filter(({ per }) => per)]
+  return [per_unit, ...Map.groupBy(per_other, ({ per }) => perKey(per)).values()]
+    .filter((group) => group.length)
+    .map((group) => ({
+      label: `Per ${perDisplay(group[0].per) ?? either.format(dosageUnitsOf({ options: group, brand: null }))}`,
+      strengths: distinct(group.map(doseOf).filter(present), strengthChoiceKey).toSorted(compareDoses),
+    }))
+}
+
 /*
   A medicinal product comes in the forms, routes and strengths of its options, see
   withRegisteredStrengths. Each choice narrows the next: the routes on offer are those of the
-  form in effect, and the strengths those of the form and route in effect. Where only one remains
+  form chosen, and the strengths those of the form and route chosen. Where only one remains
   there is nothing to ask: it is implied by the medicinal product and what was already chosen,
   unless there are options whose form or route is not known.
+
+  A strength chosen first may only come in one form or by one route, which is then in effect
+  without having been chosen. It narrows nothing, so that any other can still be chosen instead.
 
   A brand known to be a clinical drug leaves nothing to choose. One that is not is of the form and
   strengths it is registered in, leaving only its route.
@@ -298,6 +346,7 @@ export function medicationChoices(details: MedicinalProductDetails, chosen: Chos
       forms: [],
       routes,
       strengths: [],
+      strength_groups: [],
       form: null,
       route: routes.find((candidate) => candidate.name === chosen.route) ?? null,
       strength: null,
@@ -320,17 +369,22 @@ export function medicationChoices(details: MedicinalProductDetails, chosen: Chos
   const route = (routes_known ? only(routes) : null) ?? routes.find((candidate) => candidate.name === chosen.route) ?? null
   const of_route = matching(of_form, { form, route, doses: null })
 
-  const strengths = distinct(of_route.map(doseOf).filter(present), strengthChoiceKey)
-  const strength = only(strengths) ?? strengths.find((candidate) => strengthChoiceKey(candidate) === chosen.strength) ?? null
+  const strength_groups = strengthGroupsOf(of_route)
+  const strengths = strength_groups.flatMap((group) => group.strengths)
+  const strength_chosen = strengths.find((candidate) => strengthChoiceKey(candidate) === chosen.strength) ?? null
+  const strength = only(strengths) ?? strength_chosen
+  const of_strength = matching(of_route, { form, route, doses: strength })
+  const implied_by_strength = strength_chosen && agreed(of_strength)
 
   return {
     forms,
     routes,
     strengths,
-    form,
-    route,
+    strength_groups,
+    form: form ?? implied_by_strength?.form ?? null,
+    route: route ?? implied_by_strength?.route ?? null,
     strength,
-    dosage_units: dosageUnitsOf({ options: matching(of_route, { form, route, doses: strength }), brand: details.brand }),
+    dosage_units: dosageUnitsOf({ options: of_strength, brand: details.brand }),
     single_is_implied: { form: forms_known, route: routes_known },
   }
 }
@@ -372,7 +426,7 @@ export function matching(options: MedicinalProductOption[], { form, route, doses
 }
 
 // The form, route and strengths, with what they are per, that every option agrees on, each null where they differ or there are no options
-export function agreed(options: MedicinalProductOption[]): Specifics & { doses: SingleDose | null; manufactured_dose_form: SnomedConcept | null } {
+export function agreed(options: MedicinalProductOption[]): Specifics & { doses: SingleScheduleDose | null; manufactured_dose_form: SnomedConcept | null } {
   const manufactured_dose_forms = distinct(options.map((option) => option.manufactured_dose_form), (form) => form?.name ?? '')
   const forms = distinct(options.map((option) => option.form), (form) => form?.name ?? '')
   // One for several routes does not say which it is used by
@@ -472,12 +526,13 @@ function dosesEntered(medication: Lang['medication'], details: MedicinalProductD
 }
 
 // Those doses of a pack that are taken, going by its schedules, in the order they first are. Null when none are.
-function dosesTaken(doses: SingleDose | MultiDose, schedules: TakingMedicationSchedule[]): Lang['medication']['doses'] {
+function dosesTaken(doses: SingleScheduleDose | MultiScheduleDose, schedules: TakingMedicationSchedule[]): Lang['medication']['doses'] {
   if (doses.type === 'single') return doses
   const taken = uniq(schedules.map(({ dose_description }) => dose_description))
     .map((taken_description) => doses.doses.find(({ description }) => description === taken_description) ?? null)
     .filter(present)
-  return taken.length ? { ...doses, doses: taken } : null
+  // Without the detail a brand gives of each, which is only for showing
+  return taken.length ? { ...doses, doses: taken.map(({ description, strengths }) => ({ description, strengths })) } : null
 }
 
 /*

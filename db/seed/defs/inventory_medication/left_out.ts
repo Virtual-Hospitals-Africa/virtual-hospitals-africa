@@ -2,6 +2,7 @@ import { groupBy } from '../../../../util/groupBy.ts'
 import partition from '../../../../util/partition.ts'
 import sortBy from '../../../../util/sortBy.ts'
 import uniq from '../../../../util/uniq.ts'
+import { LIKELY_MISTYPES } from './likely_mistypes.ts'
 import { FORMS_BY_WEIGHT, LIQUID_FORMS, type ParsedMedication, type ParsedMedicationWithSnomedConceptMedicinalProduct } from './shared.ts'
 
 // A medication on a register that is not imported, or is in doubt, and why
@@ -64,6 +65,18 @@ export function withoutSharedRegistrationNumbers(medications: ParsedMedication[]
     sharing_a_number.push(...registered.map((medication) => ({ medication, reason })))
   }
   return { with_own_number, sharing_a_number }
+}
+
+export function withoutLikelyMistypes(medications: ParsedMedication[]) {
+  const as_meant: ParsedMedication[] = []
+  const likely_mistyped: LeftOut[] = []
+  const mistypes_by_country: Record<string, typeof LIKELY_MISTYPES['ZA']> = LIKELY_MISTYPES
+  for (const medication of medications) {
+    const likely_mistype = mistypes_by_country[medication.country]?.[medication.registration_no]
+    if (likely_mistype) likely_mistyped.push({ medication, reason: `Likely mistyped: ${likely_mistype.mistype}` })
+    else as_meant.push(medication)
+  }
+  return { as_meant, likely_mistyped }
 }
 
 function whyStrengthsUnknown({ doses, ingredients_of_doses }: ParsedMedicationWithSnomedConceptMedicinalProduct): string {

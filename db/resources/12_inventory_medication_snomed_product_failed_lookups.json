@@ -332,50 +332,6 @@
         "register_says": "INSULIN HUMAN, 100IU/ML, SOLUTION; INJECTION"
     },
     {
-        "id": "70",
-        "trade_name": "ADCO-DOL",
-        "generic_name": "CAFFEINE; CODEINE PHOSPHATE; DOXYLAMINE SUCCINATE; PARACETAMOL",
-        "forms": "TABLET; ORAL",
-        "strength": "450; 45; 5; 10MG",
-        "category": "P",
-        "registration_no": "2007/2.2/4484",
-        "applicant_name": "ADCOCK INGRAM LIMITED",
-        "manufacturers": "ADCOCK INGRAM LTD JOHANNESBURG SOUTH AFRICA;  DATLABS PRIVATE LIMITED BULAWAYO ZIMBABWE;  ADCOCK INGRAM LIMITED BANGALORE INDIA;",
-        "form": "TABLET",
-        "routes": ["ORAL"],
-        "doses": [
-            {
-                "value"      : "1",
-                "units"      : "TABLET",
-                "form"       : "TABLET",
-                "ingredients": [
-                    {
-                        "name"             : "CAFFEINE",
-                        "strength"         : {"value": "450", "units": "MG"},
-                        "snomed_concept_id": "255641001"
-                    },
-                    {
-                        "name"             : "CODEINE PHOSPHATE",
-                        "strength"         : {"value": "45", "units": "MG"},
-                        "snomed_concept_id": "261000"
-                    },
-                    {
-                        "name"             : "DOXYLAMINE SUCCINATE",
-                        "strength"         : {"value": "5", "units": "MG"},
-                        "snomed_concept_id": "6054001"
-                    },
-                    {
-                        "name"             : "PARACETAMOL",
-                        "strength"         : {"value": "10", "units": "MG"},
-                        "snomed_concept_id": "387517004"
-                    }
-                ]
-            }
-        ],
-        "country": "ZW",
-        "register_says": "CAFFEINE; CODEINE PHOSPHATE; DOXYLAMINE SUCCINATE; PARACETAMOL, 450; 45; 5; 10MG, TABLET; ORAL"
-    },
-    {
         "id": "73",
         "trade_name": "ADCO-LINCTOPENT",
         "generic_name": "BROMHEXINE HYDROCHLORIDE; ORCINOPRENALINE SULPHATE",
@@ -964,50 +920,6 @@
         ],
         "country": "ZW",
         "register_says": "HYDROBROMIDE; PSEUDOEPHEDRINE, 15MG; 30MG, SYRUP; ORAL"
-    },
-    {
-        "id": "357",
-        "trade_name": "BETAPYN",
-        "generic_name": "CAFFEINE; CODEINE PHOSPHATE; DOXYLAMINE SUCCINATE; PARACETAMOL",
-        "forms": "TABLET; ORAL",
-        "strength": "450; 50; 5; 10 MG",
-        "category": "P",
-        "registration_no": "2014/2.2/4885",
-        "applicant_name": "ADCOCK INGRAM LIMITED",
-        "manufacturers": "ADCOCK INGRAM LIMITED BANGALORE INDIA;  DATLABS PRIVATE LIMITED BULAWAYO ZIMBABWE;",
-        "form": "TABLET",
-        "routes": ["ORAL"],
-        "doses": [
-            {
-                "value"      : "1",
-                "units"      : "TABLET",
-                "form"       : "TABLET",
-                "ingredients": [
-                    {
-                        "name"             : "CAFFEINE",
-                        "strength"         : {"value": "450", "units": "MG"},
-                        "snomed_concept_id": "255641001"
-                    },
-                    {
-                        "name"             : "CODEINE PHOSPHATE",
-                        "strength"         : {"value": "50", "units": "MG"},
-                        "snomed_concept_id": "261000"
-                    },
-                    {
-                        "name"             : "DOXYLAMINE SUCCINATE",
-                        "strength"         : {"value": "5", "units": "MG"},
-                        "snomed_concept_id": "6054001"
-                    },
-                    {
-                        "name"             : "PARACETAMOL",
-                        "strength"         : {"value": "10", "units": "MG"},
-                        "snomed_concept_id": "387517004"
-                    }
-                ]
-            }
-        ],
-        "country": "ZW",
-        "register_says": "CAFFEINE; CODEINE PHOSPHATE; DOXYLAMINE SUCCINATE; PARACETAMOL, 450; 50; 5; 10 MG, TABLET; ORAL"
     },
     {
         "id"             : "361",
@@ -1692,45 +1604,6 @@
         ],
         "country": "ZW",
         "register_says": "CALCIUM CHLORIDE; DEXTROSE; MAGNESIUM CHLORIDE; POTASSIUM CHLORIDE; SODIUM ACETATE; SODIUM CHLORIDE, 8.22; 35; 2.14; 3.92; 166.6; 214G, SOLUTION; INTRAPERIOTONEAL"
-    },
-    {
-        "id": "598",
-        "trade_name": "CONTROL-L",
-        "generic_name": "ETHINYL ESTRADIOL; FERROUS FUMARATE; LEVONORGESTREL",
-        "forms": "TABLET, COATED; ORAL",
-        "strength": "0.15; 0.03; 75MG",
-        "category": "PP10",
-        "registration_no": "2014/21.2.1/4923",
-        "applicant_name": "MYLAN LABORATORIES LIMITED",
-        "manufacturers": "MYLAN LABORATORIES LIMITED UMARGAM INDIA;  MYLAN LABORATORIES LIMITED SANAND INDIA;",
-        "form": "TABLET, COATED",
-        "routes": ["ORAL"],
-        "doses": [
-            {
-                "value"      : "1",
-                "units"      : "TABLET",
-                "form"       : "TABLET, COATED",
-                "ingredients": [
-                    {
-                        "name"             : "ETHINYL ESTRADIOL",
-                        "strength"         : {"value": "0.15", "units": "MG"},
-                        "snomed_concept_id": "126097006"
-                    },
-                    {
-                        "name"             : "FERROUS FUMARATE",
-                        "strength"         : {"value": "0.03", "units": "MG"},
-                        "snomed_concept_id": "387289009"
-                    },
-                    {
-                        "name"             : "LEVONORGESTREL",
-                        "strength"         : {"value": "75", "units": "MG"},
-                        "snomed_concept_id": "126109000"
-                    }
-                ]
-            }
-        ],
-        "country": "ZW",
-        "register_says": "ETHINYL ESTRADIOL; FERROUS FUMARATE; LEVONORGESTREL, 0.15; 0.03; 75MG, TABLET, COATED; ORAL"
     },
     {
         "id": "599",
@@ -2732,45 +2605,6 @@
         ],
         "country": "ZW",
         "register_says": "CITRIC ACID; SODIUM BICARBONATE; SODIUM CARBONATE, 2.16; 2.29; 0.50GRAM, POWDER, SOLUBLE; ORAL"
-    },
-    {
-        "id"             : "829",
-        "trade_name"     : "ENSEDOL",
-        "generic_name"   : "CODEINE PHOSPHATE; IBUPROFEN; PARACETAMOL",
-        "forms"          : "TABLET; ORAL",
-        "strength"       : "250; 200; 10MG",
-        "category"       : "P",
-        "registration_no": "2015/2.2/5111",
-        "applicant_name" : "PHARMANOVA PVT LTD",
-        "manufacturers"  : "PHARMANOVA PVT LTD HARARE ZIMBABWE;",
-        "form"           : "TABLET",
-        "routes"         : ["ORAL"],
-        "doses"          : [
-            {
-                "value"      : "1",
-                "units"      : "TABLET",
-                "form"       : "TABLET",
-                "ingredients": [
-                    {
-                        "name"             : "CODEINE PHOSPHATE",
-                        "strength"         : {"value": "250", "units": "MG"},
-                        "snomed_concept_id": "261000"
-                    },
-                    {
-                        "name"             : "IBUPROFEN",
-                        "strength"         : {"value": "200", "units": "MG"},
-                        "snomed_concept_id": "387207008"
-                    },
-                    {
-                        "name"             : "PARACETAMOL",
-                        "strength"         : {"value": "10", "units": "MG"},
-                        "snomed_concept_id": "387517004"
-                    }
-                ]
-            }
-        ],
-        "country"        : "ZW",
-        "register_says"  : "CODEINE PHOSPHATE; IBUPROFEN; PARACETAMOL, 250; 200; 10MG, TABLET; ORAL"
     },
     {
         "id"             : "858",
@@ -4093,7 +3927,7 @@
         "forms": "TABLET; ORAL",
         "strength": "100; 50; 2MG",
         "category": "PP",
-        "registration_no": "cdf2490b-bbdb-4ae2-b868-55ac2242f3fa",
+        "registration_no": "d17239c3-beec-45eb-b1ed-ff17556a4d4d",
         "applicant_name": "INOVA PHARMACEUTICALS PTY LTD",
         "manufacturers": "GLAXO-WELLCOME  SOUTH AFRICA;  ZIMBABWE PHARMACEUTICALS HEALTHCARE BULAWAYO ZIMBABWE;  INOVA PHARMACEUTICALS  PTY LTD SYDNEY AUSTRALIA;",
         "form": "TABLET",
@@ -4193,45 +4027,6 @@
         ],
         "country"        : "ZW",
         "register_says"  : "HYDROXYPROYLMETHYLCELLULOSE, 0.7% W/V, SOLUTION/DROPS; OPHTHALMIC"
-    },
-    {
-        "id"             : "1,484",
-        "trade_name"     : "MYPRODOL",
-        "generic_name"   : "CODEINE PHOSPHATE; IBUPROFEN; PARACETAMOL",
-        "forms"          : "CAPSULE; ORAL",
-        "strength"       : "250; 200; 10 MG",
-        "category"       : "P",
-        "registration_no": "2014/2.2/4884",
-        "applicant_name" : "ADCOCK INGRAM LIMITED",
-        "manufacturers"  : "ADCOCK INGRAM LIMITED BANGALORE INDIA;  DATLABS PRIVATE LIMITED BULAWAYO ZIMBABWE;",
-        "form"           : "CAPSULE",
-        "routes"         : ["ORAL"],
-        "doses"          : [
-            {
-                "value"      : "1",
-                "units"      : "CAPSULE",
-                "form"       : "CAPSULE",
-                "ingredients": [
-                    {
-                        "name"             : "CODEINE PHOSPHATE",
-                        "strength"         : {"value": "250", "units": "MG"},
-                        "snomed_concept_id": "261000"
-                    },
-                    {
-                        "name"             : "IBUPROFEN",
-                        "strength"         : {"value": "200", "units": "MG"},
-                        "snomed_concept_id": "387207008"
-                    },
-                    {
-                        "name"             : "PARACETAMOL",
-                        "strength"         : {"value": "10", "units": "MG"},
-                        "snomed_concept_id": "387517004"
-                    }
-                ]
-            }
-        ],
-        "country"        : "ZW",
-        "register_says"  : "CODEINE PHOSPHATE; IBUPROFEN; PARACETAMOL, 250; 200; 10 MG, CAPSULE; ORAL"
     },
     {
         "id": "1,504",
@@ -5710,40 +5505,6 @@
         "register_says": "PHOSPHOLIPIDS, 200MG, INJECTABLE; INJECTION"
     },
     {
-        "id"             : "2,020",
-        "trade_name"     : "TAVIN EM",
-        "generic_name"   : "EMTRICITABINE; TENOFOVIR DISOPROXIL FUMERATE",
-        "forms"          : "TABLET; ORAL",
-        "strength"       : "300; 200MG",
-        "category"       : "PP",
-        "registration_no": "2018/7.13/5551",
-        "applicant_name" : "EMCURE PHARMACEUTICALS LTD",
-        "manufacturers"  : "EMCURE PHARMACEUTICALS LTD PUNE INDIA;",
-        "form"           : "TABLET",
-        "routes"         : ["ORAL"],
-        "doses"          : [
-            {
-                "value"      : "1",
-                "units"      : "TABLET",
-                "form"       : "TABLET",
-                "ingredients": [
-                    {
-                        "name"             : "EMTRICITABINE",
-                        "strength"         : {"value": "300", "units": "MG"},
-                        "snomed_concept_id": "404856006"
-                    },
-                    {
-                        "name"             : "TENOFOVIR DISOPROXIL FUMERATE",
-                        "strength"         : {"value": "200", "units": "MG"},
-                        "snomed_concept_id": "385556006"
-                    }
-                ]
-            }
-        ],
-        "country"        : "ZW",
-        "register_says"  : "EMTRICITABINE; TENOFOVIR DISOPROXIL FUMERATE, 300; 200MG, TABLET; ORAL"
-    },
-    {
         "id"             : "2,057",
         "trade_name"     : "TENOFOVIR DISOPROXIL FUMARATE",
         "generic_name"   : "TENOFOVIR DISOPROXIL FUMARATE",
@@ -5858,40 +5619,6 @@
         ],
         "country"        : "ZW",
         "register_says"  : "TENOFOVIR DISOPROXIL FUMARATE, 300 MG, TABLET; ORAL"
-    },
-    {
-        "id"             : "2,065",
-        "trade_name"     : "TENVIR EM",
-        "generic_name"   : "EMTRICITABINE; TENOFOVIR DISOPROXIL FUMARATE",
-        "forms"          : "TABLET, COATED; ORAL",
-        "strength"       : "300; 200MG",
-        "category"       : "PP",
-        "registration_no": "2012/7.13/4727",
-        "applicant_name" : "CIPLA LTD",
-        "manufacturers"  : "CIPLA LTD  INDIA;",
-        "form"           : "TABLET, COATED",
-        "routes"         : ["ORAL"],
-        "doses"          : [
-            {
-                "value"      : "1",
-                "units"      : "TABLET",
-                "form"       : "TABLET, COATED",
-                "ingredients": [
-                    {
-                        "name"             : "EMTRICITABINE",
-                        "strength"         : {"value": "300", "units": "MG"},
-                        "snomed_concept_id": "404856006"
-                    },
-                    {
-                        "name"             : "TENOFOVIR DISOPROXIL FUMARATE",
-                        "strength"         : {"value": "200", "units": "MG"},
-                        "snomed_concept_id": "385556006"
-                    }
-                ]
-            }
-        ],
-        "country"        : "ZW",
-        "register_says"  : "EMTRICITABINE; TENOFOVIR DISOPROXIL FUMARATE, 300; 200MG, TABLET, COATED; ORAL"
     },
     {
         "id"             : "2,068",
@@ -6206,50 +5933,6 @@
         "register_says": "THEOPHYLLINE; ETOPHYLLINE; AMMONIUM CHLORIDE; DIPHENYLPYRALINE HYDROCHLORIDE, 100; 10; 720; 8MG, SYRUP; ORAL"
     },
     {
-        "id"             : "2,190",
-        "trade_name"     : "VARIGESIC",
-        "generic_name"   : "CODEINE PHOSPHATE; CAFFEINE; MEPROBAMATE; PARACETAMOL",
-        "forms"          : "TABLET; ORAL",
-        "strength"       : "300; 30; 150; 8MG",
-        "category"       : "N",
-        "registration_no": "2002/4.1/4031",
-        "applicant_name" : "VARICHEM PHARMACEUTICALS (PVT) LTD",
-        "manufacturers"  : "VARICHEM PHARMACEUTICALS (PVT) LTD HARARE ZIMBABWE;",
-        "form"           : "TABLET",
-        "routes"         : ["ORAL"],
-        "doses"          : [
-            {
-                "value"      : "1",
-                "units"      : "TABLET",
-                "form"       : "TABLET",
-                "ingredients": [
-                    {
-                        "name"             : "CODEINE PHOSPHATE",
-                        "strength"         : {"value": "300", "units": "MG"},
-                        "snomed_concept_id": "261000"
-                    },
-                    {
-                        "name"             : "CAFFEINE",
-                        "strength"         : {"value": "30", "units": "MG"},
-                        "snomed_concept_id": "255641001"
-                    },
-                    {
-                        "name"             : "MEPROBAMATE",
-                        "strength"         : {"value": "150", "units": "MG"},
-                        "snomed_concept_id": "387395007"
-                    },
-                    {
-                        "name"             : "PARACETAMOL",
-                        "strength"         : {"value": "8", "units": "MG"},
-                        "snomed_concept_id": "387517004"
-                    }
-                ]
-            }
-        ],
-        "country"        : "ZW",
-        "register_says"  : "CODEINE PHOSPHATE; CAFFEINE; MEPROBAMATE; PARACETAMOL, 300; 30; 150; 8MG, TABLET; ORAL"
-    },
-    {
         "id"             : "2,226",
         "trade_name"     : "VERORAB",
         "generic_name"   : "RABIES PREPARED ON VERO CELLS (INACTIVATED)",
@@ -6371,45 +6054,6 @@
         ],
         "country"        : "ZW",
         "register_says"  : "BROMHEXINE HYDROCHLORIDE; GUAIFENESIN; SALBUTAMOL SULPHATE, 2; 50; 1MG, SYRUP; ORAL"
-    },
-    {
-        "id"             : "2,240",
-        "trade_name"     : "VIRADAY",
-        "generic_name"   : "EFAVIRENZ; EMTRICITABINE; TENOFOVIR DISOPROXIL FUMARATE",
-        "forms"          : "TABLET; ORAL",
-        "strength"       : "300; 200; 600MG",
-        "category"       : "PP",
-        "registration_no": "2013/7.13/4792",
-        "applicant_name" : "CIPLA LTD",
-        "manufacturers"  : "CIPLA LTD  INDIA;  CIPLA LIMITED  INDIA;  CIPLA LIMITED (GOA UNIT VII) GOA INDIA;",
-        "form"           : "TABLET",
-        "routes"         : ["ORAL"],
-        "doses"          : [
-            {
-                "value"      : "1",
-                "units"      : "TABLET",
-                "form"       : "TABLET",
-                "ingredients": [
-                    {
-                        "name"             : "EFAVIRENZ",
-                        "strength"         : {"value": "300", "units": "MG"},
-                        "snomed_concept_id": "387001004"
-                    },
-                    {
-                        "name"             : "EMTRICITABINE",
-                        "strength"         : {"value": "200", "units": "MG"},
-                        "snomed_concept_id": "404856006"
-                    },
-                    {
-                        "name"             : "TENOFOVIR DISOPROXIL FUMARATE",
-                        "strength"         : {"value": "600", "units": "MG"},
-                        "snomed_concept_id": "385556006"
-                    }
-                ]
-            }
-        ],
-        "country"        : "ZW",
-        "register_says"  : "EFAVIRENZ; EMTRICITABINE; TENOFOVIR DISOPROXIL FUMARATE, 300; 200; 600MG, TABLET; ORAL"
     },
     {
         "id": "2,245",
@@ -6998,6 +6642,40 @@
         "applicant_name" : "Abbott Laboratories S.A. (Pty) Ltd",
         "manufacturers"  : "Abbott Laboratories S.A. (Pty) Ltd",
         "register_says"  : "EACH CAPSULE CONTAINS PANCREATIN 300,0 mg"
+    },
+    {
+        "form": "SYRINGE",
+        "routes": ["INJECTION"],
+        "doses": [
+            {
+                "value"      : "0.5",
+                "form"       : "SYRINGE",
+                "units"      : "ML",
+                "ingredients": [
+                    {
+                        "name"             : "INFLUENZA VIRUS A/CALIFORNIA/7/2009(H1N1)V-L",
+                        "strength"         : {"value": "15", "units": "UG"},
+                        "snomed_concept_id": "1157322000"
+                    },
+                    {
+                        "name"             : "INFLUENZA VIRUS A/VICTORIA/361/2011 (H3N2)",
+                        "strength"         : {"value": "15", "units": "UG"},
+                        "snomed_concept_id": "445924007"
+                    },
+                    {
+                        "name"             : "INFLUENZA VIRUS B/WISCONSIN/1/",
+                        "strength"         : {"value": "201015", "units": "UG"},
+                        "snomed_concept_id": "708768006"
+                    }
+                ]
+            }
+        ],
+        "country": "ZA",
+        "trade_name": "INFLUVAC SUBUNIT 2021",
+        "registration_no": "T/30.1/581",
+        "applicant_name": "Abbott Laboratories S.A. (Pty) Ltd",
+        "manufacturers": "Abbott Laboratories S.A. (Pty) Ltd",
+        "register_says": "EACH 0,5 ml SYRINGE CONTAINS INFLUENZA VIRUS A/CALIFORNIA/7/2009(H1N1)V-L 15,0 ugINFLUENZA VIRUS A/VICTORIA/361/2011 (H3N2) 15,0 ugINFLUENZA VIRUS B/WISCONSIN/1/2010 15,0 ug"
     },
     {
         "form"           : "CAPSULE",
@@ -7612,8 +7290,8 @@
                         "snomed_concept_id": "51366003"
                     },
                     {
-                        "name"             : "POLYSORBATE",
-                        "strength"         : {"value": "2036", "units": "MG"},
+                        "name"             : "POLYSORBATE 20",
+                        "strength"         : {"value": "36", "units": "MG"},
                         "snomed_concept_id": "412166009"
                     }
                 ]
@@ -9574,6 +9252,7 @@
                     {
                         "name"             : "DOLUTEGRAVIR SODIUM",
                         "strength"         : {"value": "50", "units": "MG"},
+                        "equivalent_to"    : "DOLUTEGRAVIR",
                         "snomed_concept_id": "713465004"
                     },
                     {
@@ -11785,35 +11464,6 @@
         "register_says"  : "EACH CONTAINER CONTAINS \nNITROGEN 50,0 % v/v\nOXYGEN 50,0 % v/v"
     },
     {
-        "form"           : "LIQUID",
-        "routes"         : ["INHALATION", "INJECTION", "ORAL", "TOPICAL"],
-        "doses"          : [
-            {
-                "value"      : "1",
-                "form"       : "DOSE",
-                "units"      : "ML",
-                "ingredients": [
-                    {
-                        "name"             : "DEXTRAN",
-                        "strength"         : {"value": "701", "units": "MG"},
-                        "snomed_concept_id": "372650007"
-                    },
-                    {
-                        "name"             : "HYDROXYPROPYL METHYLCELLULOSE",
-                        "strength"         : {"value": "29103", "units": "MG"},
-                        "snomed_concept_id": "412410003"
-                    }
-                ]
-            }
-        ],
-        "country"        : "ZA",
-        "trade_name"     : "TEARS NATURALE II",
-        "registration_no": "J/15.4/315",
-        "applicant_name" : "ALCON LABORATORIES (SA) (PTY) LTD",
-        "manufacturers"  : "ALCON LABORATORIES (SA) (PTY) LTD",
-        "register_says"  : "1 ML\nDEXTRAN 70 1 MG\nHYDROXYPROPYL METHYLCELLULOSE 2910 3 MG"
-    },
-    {
         "form"           : "OINTMENT",
         "routes"         : ["TOPICAL"],
         "doses"          : [
@@ -11897,38 +11547,9 @@
                 "units"      : "ML",
                 "ingredients": [
                     {
-                        "name"             : "DEXTRAN",
-                        "strength"         : {"value": "7060", "units": "G"},
-                        "snomed_concept_id": "372650007"
-                    },
-                    {
-                        "name"             : "SODIUM CHLORIDE",
-                        "strength"         : {"value": "0.9", "units": "G"},
-                        "snomed_concept_id": "387390002"
-                    }
-                ]
-            }
-        ],
-        "country"        : "ZA",
-        "trade_name"     : "MACRODEX 6% IN NORMAL SALINE",
-        "registration_no": "E/8.4/141",
-        "applicant_name" : "Alliance Pharma (Pty) Ltd",
-        "manufacturers"  : "Alliance Pharma (Pty) Ltd",
-        "register_says"  : "EACH 100 ml CONTAINS \nDEXTRAN 70 60 g\nSODIUM CHLORIDE 0,9 g"
-    },
-    {
-        "form"           : "LIQUID",
-        "routes"         : ["INHALATION", "INJECTION", "ORAL", "TOPICAL"],
-        "doses"          : [
-            {
-                "value"      : "100",
-                "form"       : "DOSE",
-                "units"      : "ML",
-                "ingredients": [
-                    {
-                        "name"             : "DEXTRAN",
-                        "strength"         : {"value": "40104.9", "units": "G"},
-                        "snomed_concept_id": "372650007"
+                        "name"             : "DEXTRAN 40",
+                        "strength"         : {"value": "104.9", "units": "G"},
+                        "snomed_concept_id": "66322002"
                     },
                     {
                         "name"             : "SODIUM CHLORIDE",
@@ -12029,6 +11650,7 @@
                     {
                         "name"             : "DRIED ALUMINIUM HYDROXIDE GEL",
                         "strength"         : {"value": "400", "units": "MG"},
+                        "equivalent_to"    : "ALUMINIUM OXIDE",
                         "snomed_concept_id": "768558006"
                     },
                     {
@@ -12071,35 +11693,6 @@
         "applicant_name" : "Alliance Pharma (Pty) Ltd",
         "manufacturers"  : "Alliance Pharma (Pty) Ltd",
         "register_says"  : "EACH 15 ml SUSPENSION CONTAINS \nLIGHT KAOLIN 2,06 g\nPECTIN , APPLE 211,2 mg"
-    },
-    {
-        "form"           : "SOLUTION",
-        "routes"         : ["INJECTION", "ORAL", "INHALATION", "TOPICAL"],
-        "doses"          : [
-            {
-                "value"      : "1000",
-                "form"       : "SOLUTION",
-                "units"      : "ML",
-                "ingredients": [
-                    {
-                        "name"             : "DEXTRAN",
-                        "strength"         : {"value": "7060", "units": "G"},
-                        "snomed_concept_id": "372650007"
-                    },
-                    {
-                        "name"             : "SODIUM CHLORIDE",
-                        "strength"         : {"value": "75", "units": "G"},
-                        "snomed_concept_id": "387390002"
-                    }
-                ]
-            }
-        ],
-        "country"        : "ZA",
-        "trade_name"     : "RESCUEFLOW",
-        "registration_no": "37/8.4/0078",
-        "applicant_name" : "Alliance Pharma (Pty) Ltd",
-        "manufacturers"  : "Alliance Pharma (Pty) Ltd",
-        "register_says"  : "EACH 1000,0 ml SOLUTION CONTAINS \nDEXTRAN 70 60,0 g\nSODIUM CHLORIDE 75,0 g"
     },
     {
         "form"           : "JAR",
@@ -15888,9 +15481,9 @@
                 "units"      : "ML",
                 "ingredients": [
                     {
-                        "name"             : "DEXTRAN",
-                        "strength"         : {"value": "70104", "units": "MG"},
-                        "snomed_concept_id": "372650007"
+                        "name"             : "DEXTRAN 70",
+                        "strength"         : {"value": "104", "units": "MG"},
+                        "snomed_concept_id": "12391001"
                     },
                     {
                         "name"             : "WATER FOR INJECTION",
@@ -17036,7 +16629,12 @@
                         "strength"         : {"value": "13.00", "units": "G"},
                         "snomed_concept_id": "83797003"
                     },
-                    {"name": "L-LYSINE ACETATE", "strength": null, "snomed_concept_id": "712565006"}
+                    {
+                        "name"             : "L-LYSINE ACETATE",
+                        "strength"         : null,
+                        "equivalent_to"    : "L-LYSINE",
+                        "snomed_concept_id": "712565006"
+                    }
                 ]
             }
         ],
@@ -18906,6 +18504,7 @@
                     {
                         "name"             : "SALBUTAMOL SULPHATE",
                         "strength"         : {"value": "2", "units": "MG"},
+                        "equivalent_to"    : "SALBUTAMOL",
                         "snomed_concept_id": "48474002"
                     }
                 ]
@@ -21472,6 +21071,7 @@
                     {
                         "name"             : "DOLUTEGRAVIR SODIUM",
                         "strength"         : {"value": "50", "units": "MG"},
+                        "equivalent_to"    : "DOLUTEGRAVIR",
                         "snomed_concept_id": "713465004"
                     },
                     {
@@ -21945,6 +21545,7 @@
                     {
                         "name"             : "BIO-SYNTHETIC",
                         "strength"         : {"value": "1", "units": "MG"},
+                        "equivalent_to"    : "GLUCAGON",
                         "snomed_concept_id": "433402004"
                     }
                 ]
@@ -22339,6 +21940,7 @@
                     {
                         "name"             : "AMLODIPINE CAMSYLATE",
                         "strength"         : {"value": "5", "units": "MG"},
+                        "equivalent_to"    : "AMLODIPINE",
                         "snomed_concept_id": "384976003"
                     },
                     {
@@ -27636,6 +27238,7 @@
                     {
                         "name"             : "SODIUM ASCORBATE",
                         "strength"         : {"value": "250", "units": "MG"},
+                        "equivalent_to"    : "VITAMIN C",
                         "snomed_concept_id": "126231003"
                     }
                 ]
@@ -28297,6 +27900,7 @@
                     {
                         "name"             : "GLUCOSE MONOHYDRATE",
                         "strength"         : {"value": "10", "units": "MG"},
+                        "equivalent_to"    : "GLUCOSE",
                         "snomed_concept_id": "725859007"
                     },
                     {
@@ -28652,6 +28256,7 @@
                     {
                         "name"             : "GLUCOSE MONOHYDRATE",
                         "strength"         : {"value": "144", "units": "G"},
+                        "equivalent_to"    : "GLUCOSE",
                         "snomed_concept_id": "725859007"
                     },
                     {
@@ -28692,6 +28297,7 @@
                     {
                         "name"             : "AND LYSINE HYDROCHLORIDE",
                         "strength"         : {"value": "3.186", "units": "G"},
+                        "equivalent_to"    : "LYSINE",
                         "snomed_concept_id": "734658000"
                     },
                     {
@@ -28727,6 +28333,7 @@
                     {
                         "name"             : "AND HISTIDINE HYDROCHLORIDE MONOHYDRATE",
                         "strength"         : {"value": "1.753", "units": "G"},
+                        "equivalent_to"    : "HISTIDINE",
                         "snomed_concept_id": "734978006"
                     },
                     {
@@ -28816,6 +28423,7 @@
                     {
                         "name"             : "GLUCOSE MONOHYDRATE",
                         "strength"         : {"value": "120", "units": "G"},
+                        "equivalent_to"    : "GLUCOSE",
                         "snomed_concept_id": "725859007"
                     },
                     {
@@ -28856,6 +28464,7 @@
                     {
                         "name"             : "AND LYSINE HYDROCHLORIDE",
                         "strength"         : {"value": "2.184", "units": "G"},
+                        "equivalent_to"    : "LYSINE",
                         "snomed_concept_id": "734658000"
                     },
                     {
@@ -28891,6 +28500,7 @@
                     {
                         "name"             : "AND HISTIDINE HYDROCHLORIDE MONOHYDRATE",
                         "strength"         : {"value": "1.202", "units": "G"},
+                        "equivalent_to"    : "HISTIDINE AND",
                         "snomed_concept_id": "734978006"
                     },
                     {
@@ -28986,6 +28596,7 @@
                     {
                         "name"             : "AND TIMOLOL MALEATE",
                         "strength"         : {"value": "5", "units": "MG"},
+                        "equivalent_to"    : "TIMOLOL",
                         "snomed_concept_id": "75359005"
                     }
                 ]
@@ -29558,6 +29169,7 @@
                     {
                         "name"             : "DOLOTEGRAVIR SODIUM",
                         "strength"         : {"value": "50", "units": "MG"},
+                        "equivalent_to"    : "DOLUTEGRAVIR",
                         "snomed_concept_id": "713465004"
                     },
                     {
@@ -29619,6 +29231,7 @@
                     {
                         "name"             : "DOLUTEGRAVIR SODIUM",
                         "strength"         : {"value": "50", "units": "MG"},
+                        "equivalent_to"    : "DOLUTEGRAVIR",
                         "snomed_concept_id": "713465004"
                     },
                     {
@@ -29629,6 +29242,7 @@
                     {
                         "name"             : "TENOFOVIR ALAFENAMIDE FUMARATE",
                         "strength"         : {"value": "25", "units": "MG"},
+                        "equivalent_to"    : "TENOFIVIR ALAFENAMIDE",
                         "snomed_concept_id": "734973002"
                     }
                 ]
@@ -29652,6 +29266,7 @@
                     {
                         "name"             : "DOLUTEGRAVIR SODIUM",
                         "strength"         : {"value": "50", "units": "MG"},
+                        "equivalent_to"    : "DOLUTEGRAVIR",
                         "snomed_concept_id": "713465004"
                     },
                     {
@@ -29662,6 +29277,7 @@
                     {
                         "name"             : "TENOFOVIR ALAFENAMIDE FUMARATE",
                         "strength"         : {"value": "25", "units": "MG"},
+                        "equivalent_to"    : "TENOFIVIR ALAFENAMIDE",
                         "snomed_concept_id": "734973002"
                     }
                 ]
@@ -29685,6 +29301,7 @@
                     {
                         "name"             : "DOLOTEGRAVIR SODIUM",
                         "strength"         : {"value": "50", "units": "MG"},
+                        "equivalent_to"    : "DOLUTEGRAVIR",
                         "snomed_concept_id": "713465004"
                     },
                     {
@@ -29695,6 +29312,7 @@
                     {
                         "name"             : "TENOFOVIR ALAFENAMIDE FUMARATE",
                         "strength"         : {"value": "25", "units": "MG"},
+                        "equivalent_to"    : "TENOFOVIR",
                         "snomed_concept_id": "734973002"
                     }
                 ]
@@ -29718,6 +29336,7 @@
                     {
                         "name"             : "DOLUTEGRAVIR SODIUM",
                         "strength"         : {"value": "50", "units": "MG"},
+                        "equivalent_to"    : "DOLUTEGRAVIR",
                         "snomed_concept_id": "713465004"
                     },
                     {
@@ -29728,6 +29347,7 @@
                     {
                         "name"             : "TENOFOVIR ALAFENAMIDE FUMARATE",
                         "strength"         : {"value": "25", "units": "MG"},
+                        "equivalent_to"    : "TENOFIVIR",
                         "snomed_concept_id": "734973002"
                     }
                 ]
@@ -29797,11 +29417,13 @@
                     {
                         "name"             : "OXYCODONE HYDROCHLORIDE",
                         "strength"         : {"value": "5", "units": "MG"},
+                        "equivalent_to"    : "OXYCODONE",
                         "snomed_concept_id": "387024006"
                     },
                     {
                         "name"             : "NALOXONE HYDROCHLORIDE DIHYDRATE",
                         "strength"         : {"value": "2.5", "units": "MG"},
+                        "equivalent_to"    : "NALOXONE",
                         "snomed_concept_id": "371000220109"
                     }
                 ]
@@ -29825,11 +29447,13 @@
                     {
                         "name"             : "OXYCODONE HYDROCHLORIDE",
                         "strength"         : {"value": "10", "units": "MG"},
+                        "equivalent_to"    : "OXYCODONE",
                         "snomed_concept_id": "387024006"
                     },
                     {
                         "name"             : "NALOXONE HYDROCHLORIDE DIHYDRATE",
                         "strength"         : {"value": "5", "units": "MG"},
+                        "equivalent_to"    : "NALOXONE",
                         "snomed_concept_id": "371000220109"
                     }
                 ]
@@ -29853,11 +29477,13 @@
                     {
                         "name"             : "OXYCODONE HYDROCHLORIDE",
                         "strength"         : {"value": "20", "units": "MG"},
+                        "equivalent_to"    : "OXYCODONE",
                         "snomed_concept_id": "387024006"
                     },
                     {
                         "name"             : "NALOXONE HYDROCHLORIDE DIHYDRATE",
                         "strength"         : {"value": "10", "units": "MG"},
+                        "equivalent_to"    : "NALOXONE",
                         "snomed_concept_id": "371000220109"
                     }
                 ]
@@ -29881,11 +29507,13 @@
                     {
                         "name"             : "OXYCODONE HYDROCHLORIDE",
                         "strength"         : {"value": "30", "units": "MG"},
+                        "equivalent_to"    : "OXYCODONE",
                         "snomed_concept_id": "387024006"
                     },
                     {
                         "name"             : "NALOXONE HYDROCHLORIDE DIHYDRATE",
                         "strength"         : {"value": "15", "units": "MG"},
+                        "equivalent_to"    : "NALOXONE",
                         "snomed_concept_id": "371000220109"
                     }
                 ]
@@ -29909,11 +29537,13 @@
                     {
                         "name"             : "OXYCODONE HYDROCHLORIDE",
                         "strength"         : {"value": "40", "units": "MG"},
+                        "equivalent_to"    : "OXYCODONE",
                         "snomed_concept_id": "387024006"
                     },
                     {
                         "name"             : "NALOXONE HYDROCHLORIDE DIHYDRATE",
                         "strength"         : {"value": "20", "units": "MG"},
+                        "equivalent_to"    : "NALOXONE",
                         "snomed_concept_id": "371000220109"
                     }
                 ]
@@ -29937,11 +29567,13 @@
                     {
                         "name"             : "OXYCODONE HYDROCHLORIDE",
                         "strength"         : {"value": "5", "units": "MG"},
+                        "equivalent_to"    : "OXYCODONE",
                         "snomed_concept_id": "387024006"
                     },
                     {
                         "name"             : "NALOXONE HYDROCHLORIDE DIHYDRATE",
                         "strength"         : {"value": "2.5", "units": "MG"},
+                        "equivalent_to"    : "NALOXONE",
                         "snomed_concept_id": "371000220109"
                     }
                 ]
@@ -29965,11 +29597,13 @@
                     {
                         "name"             : "OXYCODONE HYDROCHLORIDE",
                         "strength"         : {"value": "10", "units": "MG"},
+                        "equivalent_to"    : "OXYCODONE",
                         "snomed_concept_id": "387024006"
                     },
                     {
                         "name"             : "NALOXONE HYDROCHLORIDE DIHYDRATE",
                         "strength"         : {"value": "5", "units": "MG"},
+                        "equivalent_to"    : "NALOXONE",
                         "snomed_concept_id": "371000220109"
                     }
                 ]
@@ -29993,11 +29627,13 @@
                     {
                         "name"             : "OXYCODONE HYDROCHLORIDE",
                         "strength"         : {"value": "20", "units": "MG"},
+                        "equivalent_to"    : "OXYCODONE",
                         "snomed_concept_id": "387024006"
                     },
                     {
                         "name"             : "NALOXONE HYDROCHLORIDE DIHYDRATE",
                         "strength"         : {"value": "10", "units": "MG"},
+                        "equivalent_to"    : "NALOXONE",
                         "snomed_concept_id": "371000220109"
                     }
                 ]
@@ -30021,11 +29657,13 @@
                     {
                         "name"             : "OXYCODONE HYDROCHLORIDE",
                         "strength"         : {"value": "30", "units": "MG"},
+                        "equivalent_to"    : "OXYCODONE",
                         "snomed_concept_id": "387024006"
                     },
                     {
                         "name"             : "NALOXONE HYDROCHLORIDE DIHYDRATE",
                         "strength"         : {"value": "15", "units": "MG"},
+                        "equivalent_to"    : "NALOXONE",
                         "snomed_concept_id": "371000220109"
                     }
                 ]
@@ -30049,11 +29687,13 @@
                     {
                         "name"             : "OXYCODONE HYDROCHLORIDE",
                         "strength"         : {"value": "40", "units": "MG"},
+                        "equivalent_to"    : "OXYCODONE",
                         "snomed_concept_id": "387024006"
                     },
                     {
                         "name"             : "NALOXONE HYDROCHLORIDE DIHYDRATE",
                         "strength"         : {"value": "20", "units": "MG"},
+                        "equivalent_to"    : "NALOXONE",
                         "snomed_concept_id": "371000220109"
                     }
                 ]
@@ -30539,9 +30179,9 @@
                 "form"       : "SACHET",
                 "ingredients": [
                     {
-                        "name"             : "DOSE 1 MACROGOL",
-                        "strength"         : {"value": "3350100", "units": "G"},
-                        "snomed_concept_id": "8030004"
+                        "name"             : "DOSE 1 MACROGOL 3350",
+                        "strength"         : {"value": "100", "units": "G"},
+                        "snomed_concept_id": "712566007"
                     },
                     {
                         "name"             : "SODIUM SULFATE ANHYDROUS",
@@ -30559,9 +30199,9 @@
                         "snomed_concept_id": "8631001"
                     },
                     {
-                        "name"             : "DOSE 2 - SACHET A MACROGOL",
-                        "strength"         : {"value": "335040.0", "units": "G"},
-                        "snomed_concept_id": "8030004"
+                        "name"             : "DOSE 2 - SACHET A MACROGOL 3350",
+                        "strength"         : {"value": "40.0", "units": "G"},
+                        "snomed_concept_id": "712566007"
                     },
                     {
                         "name"             : "SODIUM CHLORIDE",
@@ -30665,6 +30305,7 @@
                     {
                         "name"             : "TENOFOVIR ALAFENAMIDE FUMARATE",
                         "strength"         : {"value": "25", "units": "MG"},
+                        "equivalent_to"    : "TENOFOVIR ALAFENAMIDE",
                         "snomed_concept_id": "734973002"
                     }
                 ]
@@ -31185,6 +30826,7 @@
                     {
                         "name"             : "DOLUTEGRAVIR SODIUM",
                         "strength"         : {"value": "50", "units": "MG"},
+                        "equivalent_to"    : "DOLUTEGRAVIR",
                         "snomed_concept_id": "713465004"
                     },
                     {
@@ -31303,6 +30945,7 @@
                     {
                         "name"             : "TENOFOVIR DISOPROXIL FUMARATE",
                         "strength"         : {"value": "300", "units": "MG"},
+                        "equivalent_to"    : "TENOFOVIR DISOPROXIL",
                         "snomed_concept_id": "385556006"
                     }
                 ]
@@ -31394,6 +31037,7 @@
                     {
                         "name"             : "DOLUTEGRAVIR SODIUM",
                         "strength"         : {"value": "50", "units": "MG"},
+                        "equivalent_to"    : "DOLUTEGRAVIR",
                         "snomed_concept_id": "713465004"
                     },
                     {
@@ -31404,6 +31048,7 @@
                     {
                         "name"             : "TENOFOVIR ALAFENAMIDE FUMARATE",
                         "strength"         : {"value": "25", "units": "MG"},
+                        "equivalent_to"    : "TENOFIVIR ALAFENAMIDE",
                         "snomed_concept_id": "734973002"
                     }
                 ]
@@ -31566,6 +31211,7 @@
                     {
                         "name"             : "TENOFOVIR DISOPROXIL FUMARATE",
                         "strength"         : {"value": "300", "units": "MG"},
+                        "equivalent_to"    : "TENOFOVIR DISOPROXIL",
                         "snomed_concept_id": "385556006"
                     },
                     {
@@ -31576,6 +31222,7 @@
                     {
                         "name"             : "DOLUTEGRAVIR SODIUM",
                         "strength"         : {"value": "50", "units": "MG"},
+                        "equivalent_to"    : "DOLUTEGRAVIR",
                         "snomed_concept_id": "713465004"
                     }
                 ]
@@ -31599,6 +31246,7 @@
                     {
                         "name"             : "DOLUTEGRAVIR SODIUM",
                         "strength"         : {"value": "50", "units": "MG"},
+                        "equivalent_to"    : "DOLUTEGRAVIR",
                         "snomed_concept_id": "713465004"
                     },
                     {
@@ -31826,6 +31474,7 @@
                     {
                         "name"             : "DOLUTEGRAVIR SODIUM",
                         "strength"         : {"value": "50", "units": "MG"},
+                        "equivalent_to"    : "DOLUTEGRAVIR",
                         "snomed_concept_id": "713465004"
                     },
                     {
@@ -31836,6 +31485,7 @@
                     {
                         "name"             : "TENOFOVIR DISOPROXIL FUMARATE",
                         "strength"         : {"value": "300", "units": "MG"},
+                        "equivalent_to"    : "TENOFOVIR DISOPROXIL",
                         "snomed_concept_id": "385556006"
                     }
                 ]
@@ -31907,11 +31557,13 @@
                     {
                         "name"             : "NIRAPARIB TOSYLATE MONOHYDRATE",
                         "strength"         : {"value": "50", "units": "MG"},
+                        "equivalent_to"    : "NIRAPARIB",
                         "snomed_concept_id": "391000220105"
                     },
                     {
                         "name"             : "ABIRATERONE ACETATE",
                         "strength"         : {"value": "500", "units": "MG"},
+                        "equivalent_to"    : "ABIRATERONE",
                         "snomed_concept_id": "699679004"
                     }
                 ]
@@ -31935,11 +31587,13 @@
                     {
                         "name"             : "NIRAPARIB TOSYLATE MONOHYDRATE",
                         "strength"         : {"value": "100", "units": "MG"},
+                        "equivalent_to"    : "NIRAPARIB",
                         "snomed_concept_id": "391000220105"
                     },
                     {
                         "name"             : "ABIRATERONE ACETATE",
                         "strength"         : {"value": "500", "units": "MG"},
+                        "equivalent_to"    : "ABIRATERONE",
                         "snomed_concept_id": "699679004"
                     }
                 ]
@@ -32054,7 +31708,12 @@
                 "value"      : "1",
                 "form"       : "TABLET",
                 "ingredients": [
-                    {"name": "ATORVASTATIN CALCIUM TRIHYDRATE", "strength": null, "snomed_concept_id": "725658002"}
+                    {
+                        "name"             : "ATORVASTATIN CALCIUM TRIHYDRATE",
+                        "strength"         : null,
+                        "equivalent_to"    : "BASE",
+                        "snomed_concept_id": "725658002"
+                    }
                 ]
             }
         ],
@@ -32073,7 +31732,12 @@
                 "value"      : "1",
                 "form"       : "TABLET",
                 "ingredients": [
-                    {"name": "ATORVASTATIN CALCIUM TRIHYDRATE", "strength": null, "snomed_concept_id": "725658002"}
+                    {
+                        "name"             : "ATORVASTATIN CALCIUM TRIHYDRATE",
+                        "strength"         : null,
+                        "equivalent_to"    : "BASE",
+                        "snomed_concept_id": "725658002"
+                    }
                 ]
             }
         ],
@@ -32258,7 +31922,12 @@
                 "value"      : "1",
                 "form"       : "TABLET",
                 "ingredients": [
-                    {"name": "SITAGLIPTIN PHOSPHATE MONOHYDRATE", "strength": null, "snomed_concept_id": "431000220100"}
+                    {
+                        "name"             : "SITAGLIPTIN PHOSPHATE MONOHYDRATE",
+                        "strength"         : null,
+                        "equivalent_to"    : "BASE",
+                        "snomed_concept_id": "431000220100"
+                    }
                 ]
             }
         ],
@@ -32480,6 +32149,7 @@
                     {
                         "name"             : "GLYCOPYRROLATE",
                         "strength"         : {"value": "12.5", "units": "UG"},
+                        "equivalent_to"    : "GLYCOPYRRONIUM",
                         "snomed_concept_id": "387122008"
                     },
                     {
@@ -32614,6 +32284,7 @@
                     {
                         "name"             : "ESTRADIOL VALERATE",
                         "strength"         : {"value": "1", "units": "MG"},
+                        "equivalent_to"    : "ESTRADIOL",
                         "snomed_concept_id": "96350008"
                     },
                     { "name": "DIENOGEST", "strength": {"value": "2", "units": "MG"}, "snomed_concept_id": "703097002" }
@@ -33046,11 +32717,13 @@
                     {
                         "name"             : "GLYCOPYRRONIUM BROMIDE",
                         "strength"         : {"value": "7.2", "units": "UG"},
+                        "equivalent_to"    : "GLYCOPYRRONIUM",
                         "snomed_concept_id": "387122008"
                     },
                     {
                         "name"             : "FORMOTEROL FUMARATE DIHYDRATE",
                         "strength"         : {"value": "4.8", "units": "UG"},
+                        "equivalent_to"    : "FORMOTEROL FUMARATE",
                         "snomed_concept_id": "447213002"
                     }
                 ]

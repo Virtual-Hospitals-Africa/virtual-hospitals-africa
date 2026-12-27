@@ -5,6 +5,7 @@ import { pMap } from '../../../../util/inParallel.ts'
 import { asText } from '../../../helpers.ts'
 import { ParsedMedication, ParsedMedicationWhoseIngredientsAreSnomedConcepts, ParsedMedicationWithSnomedConceptMedicinalProduct } from './shared.ts'
 import { assert } from 'std/assert/assert.ts'
+import { equal } from 'std/assert/equal.ts'
 import { humanReadableJson } from '../../../../util/humanReadableJson.ts'
 import { HAS_ACTIVE_INGREDIENT, IS_A, IS_MODIFICATION_OF } from '../../../../shared/snomed_concepts.ts'
 import { loadClinicalDrugIndex, matchClinicalDrugs } from './clinical_drugs.ts'
@@ -183,10 +184,35 @@ function medicinalProductsOfIngredients(trx: TrxOrDb, ingredient_ids: string[], 
     .orderBy('snomed_inferred_canonical_name_and_category.id')
 }
 
-// Retired relationships are a last resort: some ingredients are known to be of a medicinal product only through them
+// The ingredients with any polymer of a given size as the polymer of any size: "Dextran" for "Dextran 1"
+async function ofAnySize(trx: TrxOrDb, ingredient_ids: string[]): Promise<string[]> {
+  const parents = await trx
+    .selectFrom('snomed_relationship as is_a')
+    .innerJoin('snomed_inferred_canonical_name_and_category as ingredient', 'ingredient.id', 'is_a.source_id')
+    .innerJoin('snomed_inferred_canonical_name_and_category as parent', 'parent.id', 'is_a.destination_id')
+    .where('is_a.source_id', 'in', ingredient_ids)
+    .where('is_a.type_id', '=', IS_A.id)
+    .where('is_a.active', '=', true)
+    .where('parent.category', '=', 'substance')
+    .select((eb) => [asText(eb, 'ingredient.id').as('id'), 'ingredient.name', asText(eb, 'parent.id').as('parent_id'), 'parent.name as parent_name'])
+    .execute()
+  return ingredient_ids.map((ingredient_id) =>
+    parents.find(({ id, name, parent_name }) => id === ingredient_id && /^ \d+$/.test(name.replace(parent_name, '')))?.parent_id ?? ingredient_id
+  )
+}
+
+/*
+  Retired relationships are a last resort: some ingredients are known to be of a medicinal product
+  only through them. After that, a polymer whose size has no product is of the product of any size.
+*/
 async function medicinalProductOfIngredients(trx: TrxOrDb, ingredient_ids: string[]) {
-  return await medicinalProductsOfIngredients(trx, ingredient_ids, { include_retired: false }).executeTakeFirst() ??
+  const product = await medicinalProductsOfIngredients(trx, ingredient_ids, { include_retired: false }).executeTakeFirst() ??
     await medicinalProductsOfIngredients(trx, ingredient_ids, { include_retired: true }).executeTakeFirst()
+  if (product) return product
+
+  const of_any_size = await ofAnySize(trx, ingredient_ids)
+  if (equal(of_any_size, ingredient_ids)) return undefined
+  return await medicinalProductsOfIngredients(trx, of_any_size, { include_retired: false }).executeTakeFirst()
 }
 
 /*

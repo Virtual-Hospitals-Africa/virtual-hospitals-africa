@@ -8,7 +8,17 @@ import { assert } from 'std/assert/assert.ts'
 import { isAtom, Units, UNITS_ARRAY } from './s_expression.ts'
 import { asExistence } from './existence.ts'
 import { MEDICATION_CATEGORIES, PrescriptionFrequencies, type PrescriptionFrequency } from './medications.ts'
-import { AgeDetermination, Coordinates, ExactTimeSpecification, Existence, Maybe, NonNullableProperty } from '../types.ts'
+import {
+  AgeDetermination,
+  Coordinates,
+  ExactTimeSpecification,
+  Existence,
+  Maybe,
+  MultiScheduleDose,
+  NonNullableProperty,
+  ScheduleDose,
+  SingleScheduleDose,
+} from '../types.ts'
 import { snomed_category } from '../util/validators.ts'
 import { SnomedCategory, WarningSignPriority } from '../db.d.ts'
 import {
@@ -52,28 +62,6 @@ export type MedicationPer =
   | { type: 'time'; time: ExactTimeSpecification }
   | null
 
-// Every dose is the same, as of most medications
-export type SingleDose = {
-  type: 'single'
-  // One per active ingredient, in the order the product names them
-  strengths: MedicationStrength[]
-  // What every strength is per, or null when per unit of presentation (a tablet)
-  per: MedicationPer
-}
-
-// A brand sold as a pack of several kinds of dose, as of pink and yellow tablets, each taken on a schedule of its own
-export type MultiDose = {
-  type: 'multi'
-  // What every strength of every dose is per, or null when per unit of presentation (a tablet)
-  per: MedicationPer
-  doses: {
-    // Tells the doses of the pack apart, "Pink tablet" or "125 mg capsule"
-    description: string
-    // One per active ingredient of this dose
-    strengths: MedicationStrength[]
-  }[]
-}
-
 // The SNOMED categories a (medication) may name, see MEDICATION_CATEGORIES
 export type MedicationCategory = typeof MEDICATION_CATEGORIES[number]
 
@@ -82,7 +70,7 @@ export type TakingMedicationSchedule = {
   dosage: MedicationMeasurement | null
   frequency: PrescriptionFrequency | { every: ExactTimeSpecification } | null
   duration: Duration | null
-  // Which of a pack's doses is taken, by its description in MultiDose. Null when every dose is the same.
+  // Which of a pack's doses is taken, by its description in MultiScheduleDose. Null when every dose is the same.
   dose_description: string | null
   // YYYY-MM-DD
   start: string | null
@@ -158,7 +146,7 @@ type NonQueryableBaseLang = {
     form: Lang['snomed_concept'] | null
     route: Lang['snomed_concept'] | null
     // The strengths of what is taken, or null when they are not given
-    doses: SingleDose | MultiDose | null
+    doses: ScheduleDose | null
     medication_id: string | null // medications UUID, the manufactured (brand) medication
   }
 }
@@ -1517,8 +1505,8 @@ export const medication: z.ZodType<Lang['medication']> = z.lazy(() =>
       ctx.addIssue({ code: 'custom', message: `A medication's ${repeated} is given more than once` })
       return z.NEVER
     }
-    const strengths: SingleDose['strengths'] = []
-    const doses: MultiDose['doses'] = []
+    const strengths: SingleScheduleDose['strengths'] = []
+    const doses: MultiScheduleDose['doses'] = []
     let per: MedicationPer = null
     const node: Lang['medication'] = {
       atom,

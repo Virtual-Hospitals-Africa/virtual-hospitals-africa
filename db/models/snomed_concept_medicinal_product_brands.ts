@@ -1,14 +1,14 @@
 import { ExpressionBuilder, ExpressionWrapper, sql } from 'kysely'
 import { assert } from 'std/assert/assert.ts'
-import type { MedicinalProductBrand, TrxOrDbOrQueryCreator } from '../../types.ts'
+import type { MedicinalProductBrand, SingleScheduleDose, TrxOrDbOrQueryCreator } from '../../types.ts'
 import type { DB } from '../../db.d.ts'
 import { base } from './_base.ts'
 import { snomed_inferred_canonical_name_and_category } from './snomed_inferred_canonical_name_and_category.ts'
 import { asText, jsonArrayFrom, jsonObjectFrom } from '../helpers.ts'
 import { SERVER_COUNTRY } from './countries.ts'
 import { HAS_BASIC_DOSE_FORM, HAS_MANUFACTURED_DOSE_FORM } from '../../shared/snomed_concepts.ts'
-import { packDisplay, strengthsDisplay, unitDisplay } from '../../shared/medications.ts'
-import type { MedicationPer, SingleDose } from '../../shared/s_expression_schemas.ts'
+import { packDisplay, packDoseDisplay, strengthsDisplay, unitDisplay } from '../../shared/medications.ts'
+import type { MedicationPer } from '../../shared/s_expression_schemas.ts'
 import capitalize from '../../util/capitalize.ts'
 
 /*
@@ -34,6 +34,10 @@ type SearchTerms = {
   // deno-lint-ignore no-explicit-any
   medicinal_product_id?: string | ExpressionWrapper<any, any, string>
   medicinal_product_name?: string
+  registration?: {
+    country: string
+    number: string
+  }
   all_countries?: boolean
   // Only those not found to be a clinical drug, whose strengths SNOMED may not have: see withRegisteredStrengths
   without_clinical_drug?: boolean
@@ -42,20 +46,22 @@ type SearchTerms = {
 // Every registration of the brands sought, with what tells them apart
 function registrations(
   trx: TrxOrDbOrQueryCreator,
-  { medicinal_product_id, medicinal_product_name, all_countries, without_clinical_drug }: SearchTerms,
+  { medicinal_product_id, medicinal_product_name, all_countries, registration, without_clinical_drug }: SearchTerms,
 ) {
-  const isAvailable = (eb: ExpressionBuilder<DB, 'medications'>) =>
+  const isAvailable = (country: string, registration_number: string | null) => (eb: ExpressionBuilder<DB, 'medications'>) =>
     eb.exists(
       eb.selectFrom('medication_availabilities')
         .whereRef('medication_availabilities.medication_id', '=', 'medications.id')
-        .where('medication_availabilities.country', '=', SERVER_COUNTRY)
+        .where('medication_availabilities.country', '=', country)
+        .$if(!!registration_number, qb => qb.where('medication_availabilities.registration_number', '=', registration_number))
         .select(sql.lit(1).as('available')),
     )
 
   return trx
     .selectFrom('medications')
     .innerJoin('snomed_medicinal_product_generics as brand_of', 'brand_of.id', 'medications.snomed_concept_id')
-    .$if(!all_countries, (qb) => qb.where(isAvailable))
+    .$if(!all_countries && !registration, (qb) => qb.where(isAvailable(SERVER_COUNTRY, null)))
+    .$if(!!registration, qb => qb.where(isAvailable(registration!.country, registration!.number)))
     .$if(!!without_clinical_drug, (qb) => qb.where('medications.clinical_drug_id', 'is', null))
     .$if(!!medicinal_product_id || !!medicinal_product_name, (qb) =>
       qb.where(
@@ -184,7 +190,7 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, search_terms: SearchTerms) {
 type BrandRow = Awaited<ReturnType<ReturnType<typeof baseQuery>['executeTakeFirstOrThrow']>>
 
 // The strengths of one dose of a brand, with what they are per and so what it is dosed in
-function registeredDose({ strengths }: BrandRow['doses'][number]): SingleDose & Pick<MedicinalProductBrand, 'dosage_units'> {
+function registeredDose({ strengths }: BrandRow['doses'][number]): SingleScheduleDose & Pick<MedicinalProductBrand, 'dosage_units'> {
   const [first] = strengths
   assert(first, 'A dose has a strength of each ingredient')
 
@@ -221,7 +227,8 @@ function registeredDoses({ doses }: BrandRow): Pick<MedicinalProductBrand, 'dose
       per,
       doses: [first, ...others].map(({ description, strengths }) => {
         assert(description, 'Each dose of a pack is described')
-        return { description: capitalize(description, { just_first: true }), strengths }
+        const dose = { description: capitalize(description, { just_first: true }), strengths }
+        return { ...dose, detail: packDoseDisplay(dose, per) }
       }),
     },
     dosage_units: others.every((other) => other.dosage_units === dosage_units) ? dosage_units : null,
@@ -244,7 +251,7 @@ function containerOf({ container }: BrandRow): MedicinalProductBrand['container'
 function formatResult(row: BrandRow): MedicinalProductBrand {
   const { medication_id, name, form, clinical_drug_id } = row
   const { doses, dosage_units } = registeredDoses(row)
-  const detail = doses.type === 'multi' ? packDisplay(doses) : `${strengthsDisplay(doses)} ${form}`
+  const detail = doses.type === 'multi' ? packDisplay(doses.doses.map((dose) => dose.detail)) : `${strengthsDisplay(doses)} ${form}`
   return { medication_id, name, detail, clinical_drug_id, form, doses, dosage_units, container: containerOf(row) }
 }
 

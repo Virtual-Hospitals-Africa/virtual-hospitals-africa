@@ -39,9 +39,8 @@ import type {
   Lang,
   MedicationMeasurement,
   MedicationPer,
-  MultiDose,
+  MedicationStrength,
   QueryableEvidenceNode,
-  SingleDose,
 } from './shared/s_expression_schemas.ts'
 import type { MedicationInFull, MedicationLines, PrescriptionFrequency } from './shared/medications.ts'
 import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
@@ -2669,7 +2668,7 @@ export type MedicinalProductBrand = {
   // The form it is registered in, as in "suspension"
   form: string
   // The strength it is registered in of each ingredient, or of each ingredient of each dose of a pack
-  doses: SingleDose | MultiDose
+  doses: ScheduleDoseWithDetail
   // What a dose is counted in, as its strengths say: "tablet" or "mL". Null when they are a rate, per an amount of time.
   dosage_units: string | null
   // What it is supplied in, when that is known to hold a certain volume: a 5 mL vial
@@ -3595,3 +3594,34 @@ export type HypotheticalDueToMatch = {
   s_expression: string
   history: FindingOrConditionHistory
 }
+// Every dose is the same, as of most medications
+export type SingleScheduleDose = {
+  type: 'single'
+  // What every strength is per, or null when per unit of presentation (a tablet)
+  per: MedicationPer
+  // One per active ingredient, in the order the product names them
+  strengths: MedicationStrength[]
+}
+
+// A brand sold as a pack of several kinds of dose, as of pink and yellow tablets, each taken on a schedule of its own
+export type MultiScheduleDose = {
+  type: 'multi'
+  // What every strength of every dose is per, or null when per unit of presentation (a tablet)
+  per: MedicationPer
+  doses: {
+    // Tells the doses of the pack apart, "Pink tablet" or "125 mg capsule"
+    description: string
+    // One per active ingredient of this dose
+    strengths: MedicationStrength[]
+  }[]
+}
+
+export type ScheduleDose = SingleScheduleDose | MultiScheduleDose
+
+// One of the doses of a pack, with what it is in full: "Pink tablet (drospirenone 3 mg + ethinylestradiol 0.02 mg)"
+export type PackDoseWithDetail = MultiScheduleDose['doses'][number] & { detail: string }
+
+// As a brand is registered in. That of a single dose is the brand's own detail.
+export type ScheduleDoseWithDetail =
+  | SingleScheduleDose
+  | (Omit<MultiScheduleDose, 'doses'> & { doses: PackDoseWithDetail[] })

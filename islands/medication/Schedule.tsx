@@ -8,9 +8,17 @@ import { DateInput } from '../form/inputs/date.tsx'
 import { NoLabelButSpaceAsPlaceholder } from '../form/inputs/labelled.tsx'
 import { Select } from '../form/inputs/select.tsx'
 import { TextInput } from '../form/inputs/text.tsx'
-import type { MedicationContainer } from '../../types.ts'
+import type { MedicationContainer, PackDoseWithDetail } from '../../types.ts'
 import type { TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
-import { containersVolumeDisplay, DOSAGES, FREQUENCY_UNITS, isMeasuredDosage, PrescriptionFrequencies } from '../../shared/medications.ts'
+import {
+  containersVolumeDisplay,
+  type DosageOf,
+  DOSAGES,
+  dosageTotalDisplay,
+  FREQUENCY_UNITS,
+  isMeasuredDosage,
+  PrescriptionFrequencies,
+} from '../../shared/medications.ts'
 import { asEntered, CUSTOM_FREQUENCY, dosageUnitsInEffect, enteredSchedule, FrequencyUnit } from '../../shared/medication_options.ts'
 import capitalize from '../../util/capitalize.ts'
 import cls from '../../util/cls.ts'
@@ -69,11 +77,15 @@ function asSchedule(entry: ScheduleEntry, dosage_units: string[], container: Med
 }
 
 // A pack is taken on a schedule for each of its doses, whichever are already there being kept as the first of them
-function forEachDose(pack_doses: string[], entries: ScheduleEntry[], isFilledIn: (entry: ScheduleEntry) => boolean): ScheduleEntry[] {
+function forEachDose(
+  pack_doses: PackDoseWithDetail[],
+  entries: ScheduleEntry[],
+  isFilledIn: (entry: ScheduleEntry) => boolean,
+): ScheduleEntry[] {
   const beyond_doses = entries.slice(pack_doses.length).filter(isFilledIn)
   const of_doses = pack_doses.map((_dose, index) => entries[index] ?? newScheduleEntry())
   return [...of_doses, ...beyond_doses].map((entry, index) => {
-    entry.dose_description.value = pack_doses[index % pack_doses.length]
+    entry.dose_description.value = pack_doses[index % pack_doses.length].description
     return entry
   })
 }
@@ -93,8 +105,8 @@ function ofNoDose(entries: ScheduleEntry[], isFilledIn: (entry: ScheduleEntry) =
 export function useSchedules({ dosage_units, container, pack_doses, entered_before = [] }: {
   dosage_units: ReadonlySignal<string[]>
   container: ReadonlySignal<MedicationContainer | null>
-  // What each dose of the pack chosen is described as, none when it is not a pack
-  pack_doses: ReadonlySignal<string[]>
+  // The doses of the pack chosen, none when it is not a pack
+  pack_doses: ReadonlySignal<PackDoseWithDetail[]>
   entered_before?: TakingMedicationSchedule[]
 }) {
   const isFilledIn = (entry: ScheduleEntry) => {
@@ -106,14 +118,15 @@ export function useSchedules({ dosage_units, container, pack_doses, entered_befo
     return pack_doses.value.length ? forEachDose(pack_doses.value, [], isFilledIn) : [newScheduleEntry()]
   }, []))
 
-  const doses_before = useRef(pack_doses.value.join())
+  const descriptions = pack_doses.value.map(({ description }) => description).join()
+  const descriptions_before = useRef(descriptions)
   useEffect(() => {
+    if (descriptions === descriptions_before.current) return
+    descriptions_before.current = descriptions
     const doses = pack_doses.value
-    if (doses.join() === doses_before.current) return
-    doses_before.current = doses.join()
     const entries = schedule_entries.value
     schedule_entries.value = doses.length ? forEachDose(doses, entries, isFilledIn) : ofNoDose(entries, isFilledIn)
-  }, [pack_doses.value.join()])
+  }, [descriptions])
 
   // Those with anything entered
   const schedules = useComputed(() => compact(schedule_entries.value.map((entry) => asSchedule(entry, dosage_units.value, container.value))))
@@ -125,11 +138,13 @@ export function useSchedules({ dosage_units, container, pack_doses, entered_befo
   taken for. Those after it have a row for what they are instead, and their frequency one to itself.
   Of a pack, the frequency of each sits beside which dose it is.
 */
-export function ScheduleFields({ schedule_entries, pack_doses, dosage_units, container }: {
+export function ScheduleFields({ schedule_entries, pack_doses, dosage_units, doses, container }: {
   schedule_entries: Signal<ScheduleEntry[]>
-  pack_doses: string[]
+  pack_doses: PackDoseWithDetail[]
   // The units the medication may be dosed in
   dosage_units: string[]
+  // The strengths of the medication, as far as they are known, for what a dosage comes to
+  doses: DosageOf['doses']
   // The container of known volume it comes in, if any. Its units are preselected.
   container: MedicationContainer | null
 }) {
@@ -142,6 +157,7 @@ export function ScheduleFields({ schedule_entries, pack_doses, dosage_units, con
           index={index}
           pack_doses={pack_doses}
           dosage_units={dosage_units}
+          doses={doses}
           container={container}
           onRemove={() => schedule_entries.value = schedule_entries.value.filter((other) => other !== entry)}
         />
@@ -150,15 +166,18 @@ export function ScheduleFields({ schedule_entries, pack_doses, dosage_units, con
   )
 }
 
-function ScheduleEntryFields({ entry, index, pack_doses, dosage_units, container, onRemove }: {
+function ScheduleEntryFields({ entry, index, pack_doses, dosage_units, doses, container, onRemove }: {
   entry: ScheduleEntry
   index: number
-  pack_doses: string[]
+  pack_doses: PackDoseWithDetail[]
   dosage_units: string[]
+  doses: DosageOf['doses']
   container: MedicationContainer | null
   onRemove(): void
 }) {
   const id = `medication-modal-schedule-${index}`
+  const schedule = asSchedule(entry, dosage_units, container)
+  const dosage_total = schedule && dosageTotalDisplay(schedule, { doses, container })
   const units_in_effect = dosageUnitsInEffect(dosage_units, entry.dosage_units.value, container?.units)
   // Measured out (5 mL, 2.5 mL) rather than counted (½ tablet, 2 tablets)
   const measured = units_in_effect ? isMeasuredDosage(units_in_effect) : dosage_units.every(isMeasuredDosage)
@@ -200,7 +219,9 @@ function ScheduleEntryFields({ entry, index, pack_doses, dosage_units, container
           label='Dose'
           onChange={(event) => entry.dose_description.value = event.currentTarget.value}
         >
-          {pack_doses.map((dose) => <option key={dose} value={dose} selected={entry.dose_description.value === dose}>{dose}</option>)}
+          {pack_doses.map(({ description, detail }) => (
+            <option key={description} value={description} selected={entry.dose_description.value === description}>{detail}</option>
+          ))}
         </Select>
       )}
       <Select
@@ -286,6 +307,11 @@ function ScheduleEntryFields({ entry, index, pack_doses, dosage_units, container
             readonly
           />
         )}
+      {dosage_total && (
+        <p id={`${id}-dosage-total`} role='status' className='col-span-full -mt-2 text-sm text-gray-600'>
+          {dosage_total}
+        </p>
+      )}
       <div className='flex flex-col'>
         <DateInput
           id={`${id}-start`}
@@ -299,7 +325,7 @@ function ScheduleEntryFields({ entry, index, pack_doses, dosage_units, container
           name={null}
           className='h-min pt-3'
           label_className='text-sm font-semibold text-gray-600'
-          label='Indefinitely'
+          label='Taken indefinitely'
           checked={entry.indefinitely.value}
           onInput={(event) => entry.indefinitely.value = event.currentTarget.checked}
         />
@@ -321,10 +347,10 @@ function ScheduleEntryFields({ entry, index, pack_doses, dosage_units, container
   )
 }
 
-export function AddSchedule({ schedule_entries, pack_doses }: { schedule_entries: Signal<ScheduleEntry[]>; pack_doses: string[] }) {
+export function AddSchedule({ schedule_entries, pack_doses }: { schedule_entries: Signal<ScheduleEntry[]>; pack_doses: PackDoseWithDetail[] }) {
   function add() {
     const entries = schedule_entries.value
-    const dose_description = pack_doses[entries.length % pack_doses.length] ?? null
+    const dose_description = pack_doses[entries.length % pack_doses.length]?.description ?? null
     schedule_entries.value = [...entries, newScheduleEntry({ ...BLANK_SCHEDULE, dose_description })]
   }
 

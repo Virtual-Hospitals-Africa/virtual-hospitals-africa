@@ -25,7 +25,6 @@ ZA	27/20.1.1/0447	SABAX GENTAMIX 80 mg/50 ml	Adcock Ingram Critical Care (Pty) L
 ZA	27/20.1.1/0495	DOXYCYL CAPSULES	Adcock Ingram Limited	CAPSULE	1 CAPSULE: DOXYCYCLINE HYDROCHLORIDE 50 MG	several clinical drugs fit	Product containing precisely doxycycline 50 milligram/1 each conventional release oral capsule | Product containing precisely doxycycline (as doxycycline hyclate) 50 milligram/1 each conventional release oral capsule
 ZA	27/20.2.2/0338	*FUNGISTOP VAGINAL	Biotech Laboratories (Pty) Ltd	SUPPOSITORY	100 G: CLOTRIMAZOLE 1 G	no clinical drug of this form	
 ZA	27/21.10/0370	LUCRIN DEPOT 3,75*	Abbvie (Pty) Ltd	VIAL	1 VIAL: LEUPRORELIN ACETATE 3.75 MG	several clinical drugs fit	Product containing precisely leuprorelin acetate 3.75 milligram/1 vial powder for conventional release solution for injection | Product containing precisely leuprorelin acetate 3.75 milligram/1 syringe powder for conventional release suspension for injection
-ZA	27/24/0118	MEDSOL RINGER-LACTATE INJECTION BP*	INMED (PTY) LTD	INJECTABLE	100 ML: CALCIUM CHLORIDE 270 MG + POTASSIUM CHLORIDE 400 MG + SODIUM CHLORIDE 6 G + SODIUM LACTATE 3.2 G	no clinical drug of these strengths	
 ZA	27/24/0195	MEDSOL * 5% GLUCOSE IN 0,9% SODIUM CHLORIDE INJ B	INMED (PTY) LTD	SOLUTION	1000 ML: GLUCOSE 55 G + SODIUM CHLORIDE 9 G	no clinical drug of these strengths	
 ZA	27/24/0462	CALCIUM GLUCONATE 10% UNIMED	Unimed Healthcare (Pty) Ltd	SOLUTION	10 ML: CALCIUM GLUCONATE 950 MG	no clinical drug of these strengths	
 ZA	27/24/0551	CALCIUM GLUCONATE ADCO	Adcock Ingram Critical Care (Pty) Ltd	SOLUTION	10 ML: CALCIUM GLUCONATE 960 MG	no clinical drug of these strengths	
@@ -66,9 +65,9 @@ ZA	28/28/0641	MAGNEVIST 15 ml	Bayer (Pty) Ltd û Isando	SOLUTION	1 ML: GADOPENTE
 ZA	28/28/0642	ULTRAVIST 300 75 ml	Bayer (Pty) Ltd û Isando	SOLUTION	1 ML: IOPROMIDE 623.4 MG	no clinical drug of these strengths	
 ZA	28/28/0643	ULTRAVIST 370 200 ml	Bayer (Pty) Ltd û Isando	SOLUTION	1 ML: IOPROMIDE 0.769 G	no clinical drug of these strengths	
 ZA	28/3.1/0268	TRANSACT	Reckitt Benckinser Pharmaceuticals (Pty) Ltd	PATCH	1 PATCH: FLURBIPROFEN 40 MG	no clinical drug of these strengths	
-ZA	28/30.3/0356	TUBERCULIN PPD RT/23 2 TU/0,1 ml	KAHMA BIOTECH (Pty) Ltd	LIQUID	1 ML: TUBERCULIN PURIFIED PROTEIN DERIVATIVE RT 230.4 UG	no clinical drug of these strengths	
+ZA	28/30.3/0356	TUBERCULIN PPD RT/23 2 TU/0,1 ml	KAHMA BIOTECH (Pty) Ltd	LIQUID	1 ML: TUBERCULIN PURIFIED PROTEIN DERIVATIVE RT 23 0.4 UG	no clinical drug of these strengths	
 ZA	28/30.4/0675	PULMOZYME	Roche Products (Pty) Ltd	SOLUTION	2.5 ML: DEOXYRIBONUCLEASE ALPHA 2.5 MG	no clinical drug of these ingredients	
-ZA	28/34/0251	PROMIT 150 mg/ml	Alliance Pharma (Pty) Ltd	SOLUTION	1 ML: DEXTRAN 1150 MG	no clinical drug of these ingredients	
+ZA	28/34/0251	PROMIT 150 mg/ml	Alliance Pharma (Pty) Ltd	SOLUTION	1 ML: DEXTRAN 1 150 MG	no clinical drug of these ingredients	
 ZA	28/5.7.2/0162	KYTRIL 1 mg ORAL	Pharmaco Distribution (Pty) Ltd	LIQUID	1 TABLET: GRANISETRON HYDROCHLORIDE 1 MG + GRANISETRON	a strength not understood	
 ZA	28/5.7/0705	CYCLOID SYRUP/STOOP	ACINO PHARMA (PTY) LTD	SYRUP	5 ML: CYCLIZINE HYDROCHLORIDE 12.5 MG	no clinical drug of these strengths	
 ZA	29/10.2.2/0753	ACC 200	Sandoz South Africa (Pty) Ltd	TABLET	1 TABLET: ACETYLCYSTEINE 200 MG	no clinical drug of these strengths	
@@ -92,7 +91,6 @@ ZA	29/2.6.3/0003	NEURAX	Unimed Healthcare (Pty) Ltd	SOLUTION	2 ML: HYDROXYZINE H
 ZA	29/2.6/0506	XANOR SR 2,0 mg	Viatris Healthcare (Pty) Ltd	TABLET	1 TABLET: ALPRAZOLAM 2 MG	several clinical drugs fit	Product containing precisely alprazolam 2 milligram/1 each conventional release oral tablet | Product containing precisely alprazolam 2 milligram/1 each conventional release orodispersible tablet
 ZA	29/2.6/0603	DIAZEPAM INJECTION 10 mg/2 ml PHARM C	Pharmacorp (Pty) Ltd	INJECTABLE	2 ML: DIAZEPAM 10 MG	several clinical drugs fit	Product containing precisely diazepam 5 milligram/1 milliliter conventional release emulsion for injection | Product containing precisely diazepam 5 milligram/1 milliliter conventional release solution for injection | Product containing precisely diazepam 5 milligram/1 milliliter conventional release suspension for injection | Product containing precisely diazepam 5 milligram/1 milliliter conventional release oral solution
 ZA	29/2.7/0475	PHARMA-Q MORPHINE INJECTION 10 mg	Pharma-Q Holdings (Pty) Ltd	INJECTABLE	1 ML: MORPHINE SULPHATE 10 MG	several clinical drugs fit	Product containing precisely morphine sulfate 10 milligram/1 milliliter conventional release solution for injection | Product containing precisely morphine sulfate 10 milligram/1 milliliter conventional release oral solution
-ZA	29/2.7/0476	PHARMA-Q MORPHINE 15 mg INJECTION	Pharma-Q Holdings (Pty) Ltd	INJECTABLE	1 ML: MORPHINE SULPHATE 15 G	no clinical drug of these strengths	
 ZA	29/20.1.1/0674	VANCOMYCIN-FAULDING 500 mg	Pfizer Laboratories (Pty) Ltd	LIQUID	10 ML: VANCOMYCIN HYDROCHLORIDE 512.6 MG 500 MG	no clinical drug of these strengths	
 ZA	29/20.1.1/0730	ETOCIN GRANULES 125 mg	Unimed Healthcare (Pty) Ltd	LIQUID	5 ML: ERYTHROMYCIN ESTOLATE 179.9 MG	no clinical drug of these strengths	
 ZA	29/20.1.2/0153	XIAPEN S	Viatris South Africa (Pty) Ltd	LIQUID	5 ML: AMPICILLIN TRIHYDRATE 147.95 MG	no clinical drug of these strengths	
@@ -143,7 +141,6 @@ ZA	30/21.8.1/0208	EVOREL 75	Adcock Ingram Limited	PATCH	1 PATCH: ESTRADIOL 4.8 M
 ZA	30/21.8.1/0209	EVOREL 100	Adcock Ingram Limited	PATCH	1 PATCH: ESTRADIOL 6.4 MG	no clinical drug of these strengths	
 ZA	30/24/0133	CARDIOPLEGIC INDUCTION SOLUTION FRESENIUS	Fresenius Kabi Manufacturing SA (Pty) Ltd	SOLUTION	500 ML: POTASSIUM CHLORIDE 3.757 G	no clinical drug of these strengths	
 ZA	30/24/0134	CARDIOPLEGIC MAINTENANCE SOLUTION FRESENIUS	Fresenius Kabi Manufacturing SA (Pty) Ltd	SOLUTION	500 ML: POTASSIUM CHLORIDE 1.375 G	no clinical drug of these strengths	
-ZA	30/28/0159	OMNISCAN 5 ml	GE Healthcare (Pty) Ltd	SOLUTION	5 ML: GADODIAMIDE 287 MG	no clinical drug of these strengths	
 ZA	30/28/0281	OPTIRAY 300-125 ml	Guerbet South Africa (Pty) Ltd	SOLUTION	125 ML: IOVERSOL 79.5 G	no clinical drug of these ingredients	
 ZA	30/28/0282	OPTIRAY 350-125 ml	Guerbet South Africa (Pty) Ltd	SOLUTION	125 ML: IOVERSOL 92.63 G	no clinical drug of these ingredients	
 ZA	30/34/0186	DILUENT FOR BETAFERON	Bayer (Pty) Ltd û Isando	VIAL	3 ML: SODIUM CHLORIDE 10.8 MG	no clinical drug of these strengths	
@@ -170,7 +167,6 @@ ZA	31/2.9/0078	ULTIVA 1 mg	Pharmacare Limited û Woodmead	LIQUID	1 ML: REMIFENTA
 ZA	31/2.9/0079	ULTIVA 2 mg	Pharmacare Limited û Woodmead	LIQUID	1 ML: REMIFENTANIL HYDROCHLORIDE 2 MG	no clinical drug of these strengths	
 ZA	31/2.9/0083	PHARMA-Q PETHIDINE INJECTION 25 mg/1 ml	Pharma-Q Holdings (Pty) Ltd	INJECTABLE	1 ML: PETHIDINE HYDROCHLORIDE 25 MG	no clinical drug of these strengths	
 ZA	31/20.1.1/0155	PHARMA-Q TOBRAMYCIN INJECTION 20 mg/2 ml	Pharma-Q Holdings (Pty) Ltd	INJECTABLE	2 ML: TOBRAMYCIN SULPHATE 20 MG	no clinical drug of these strengths	
-ZA	31/20.2.8/0549	BETA-VIRA TOPICAL CREAM	Adcock Ingram Limited	CREAM	1 G: ACICLOVIR 5 MG	no clinical drug of these strengths	
 ZA	31/21.8.2/0537	Evorel Conti	Adcock Ingram Limited	PATCH	1 PATCH: NORETHISTERONE ACETATE 11.2 MG + OESTRADIOL HEMIHYDRATE 3.2 MG	no clinical drug of these strengths	
 ZA	31/21.8.2/0538	Evorel Sequi	Adcock Ingram Limited	PATCH	1 PATCH: ESTRADIOL 3.20 MG + NORETHISTERONE ACETATE 11.2 MG + OESTRADIOL HEMIHYDRATE 3.2 MG	no clinical drug of these strengths	
 ZA	31/28/0171	VISIPAQUE 270 mg I/ml 20 ml	GE Healthcare (Pty) Ltd	SOLUTION	1 ML: IODIXANOL 550 MG	no clinical drug of these strengths	
@@ -277,7 +273,6 @@ ZA	34/18.8/0448	IMPLANON NXT	Organon South Africa (Pty) Ltd	IMPLANT	1 IMPLANT: E
 ZA	34/2.7/0290	NUROFEN EXPRESS	Reckitt Benckinser Pharmaceuticals (Pty) Ltd	TABLET	1 TABLET: IBUPROFEN LYSINATE 200 MG	several clinical drugs fit	Product containing precisely ibuprofen (as ibuprofen sodium) 200 milligram/1 each conventional release oral tablet | Product containing precisely ibuprofen 200 milligram/1 each conventional release oral tablet
 ZA	34/2.8/0089	IBUMOL	Pharmacare Limited û Woodmead	TABLET	1 TABLET: IBUPROFEN 200 MG + PARACETAMOL 350 MG	no clinical drug of these strengths	
 ZA	34/2.9/0239	PreceDEX	Pfizer Laboratories (Pty) Ltd	SOLUTION	1 ML: DEXMEDETOMIDINE 100 UG	no clinical drug of these ingredients	
-ZA	34/20.1.2/0224	ADCO AMOCLAV 625	Adcock Ingram Limited	TABLET	1 TABLET: AMOXYCILLIN TRIHYDRATE 500 MG + POTASSIUM CLAVULANATE 0.125 MG	no clinical drug of these strengths	
 ZA	34/20.2.8/0032	RELENZA	GlaxoSmithKline South Africa (Pty) Limited	BLISTER	1 BLISTER: ZANAMIVIR 5 MG	no clinical drug of these strengths	
 ZA	34/21.5.1/0208	CLENIL AQ	Safeline Pharmaceuticals (Pty) Ltd	SUSPENSION	100 ML: BECLOMETHASONE DIPROPIONATE 38.50 MG	no clinical drug of these strengths	
 ZA	34/21.8.1/0159	ESTROFEM 1 mg	Novo Nordisk (Pty) Ltd û (Rivonia)	TABLET	1 TABLET: OESTRADIOL HEMIHYDRATE 1 MG	several clinical drugs fit	Product containing precisely estradiol 1 milligram/1 each conventional release oral tablet | Product containing precisely estradiol valerate 1 milligram/1 each conventional release oral tablet
@@ -312,7 +307,6 @@ ZA	35/21.5.1/0377	FLIXOTIDE 50 INHALER CFC-FREE	GlaxoSmithKline South Africa (Pt
 ZA	35/28/0124	AXIM E-Z-HD	Axim Pharmaceuticals (Pty) Ltd	POWDER	100 G: BARIUM SULFATE 98 G	no clinical drug of these strengths	
 ZA	35/28/0125	AXIM E-Z-PAQUE	Axim Pharmaceuticals (Pty) Ltd	POWDER	100 G: BARIUM SULFATE 96.3045 G	no clinical drug of these strengths	
 ZA	35/28/0129	AXIM POLIBAR ACB	Axim Pharmaceuticals (Pty) Ltd	POWDER	100 G: BARIUM SULFATE 96 G	no clinical drug of these strengths	
-ZA	35/28/0389	OMNIPAQUE 300 mg I/ml 500 ml (POLYPROPYLENE BOTTLE)	GE Healthcare (Pty) Ltd	SOLUTION	1 ML: IOHEXOL 300 G	no clinical drug of these strengths	
 ZA	35/30.1/0401	AVAXIM 80	Sanofi-Aventis South Africa (Pty) Ltd	SUSPENSION	0.5 ML: HEPATITISVIRUS 80 ANTIGEN UNITS	a strength not understood	
 ZA	35/30.4/0415	EPREX 6 000 IU/0,6 ML	Janssen Pharmaceutica (Pty) Ltd	SOLUTION	1 ML: EPOETIN ALFA 84 UG	no clinical drug of these strengths	
 ZA	35/5.7.1/0354	LORANO 10	Trinity Pharma (Pty) Ltd	TABLET	1 TABLET: LORATADINE 10 MG + LORATADINE 10 MG	no clinical drug of these strengths	
@@ -412,10 +406,6 @@ ZA	41/18.8/0036	FAMYNOR	Viatris Healthcare (Pty) Ltd	PACK	1 PACK: ETHINYLESTRADI
 ZA	41/19/0303	SPEC OXYTOCIN 5 I.U.	Specpharm (Pty) Ltd	AMPOULE	1 ML: OXYTOCIN 8.33 IU	no clinical drug of these strengths	
 ZA	41/2.1/0098	SOJOURN	Safeline Pharmaceuticals (Pty) Ltd	DOSAGE UNIT	1 DOSAGE UNIT: SEVOFLURANE 99.97 % -	a strength not understood	
 ZA	41/2.1/0807	PE-ISOFLURANE	Pharmaceutical Enterprises (Pty) Ltd	LIQUID	1 ML: ISOFLURANE 1 ML	no clinical drug of these strengths	
-ZA	41/2.11/0255	TENYL 25 ug/h	MC Pharma (Pty) Ltd	PATCH	1 PATCH: FENTANYL 4.8 G	no clinical drug of these strengths	
-ZA	41/2.11/0256	TENYL 50 ug/h	MC Pharma (Pty) Ltd	PATCH	1 PATCH: FENTANYL 9.6 G	no clinical drug of these strengths	
-ZA	41/2.11/0257	TENYL 75 ug/h	MC Pharma (Pty) Ltd	PATCH	1 PATCH: FENTANYL 14.4 G	no clinical drug of these strengths	
-ZA	41/2.11/0258	TENYL 100 ug/h	MC Pharma (Pty) Ltd	PATCH	1 PATCH: FENTANYL 19.2 G	no clinical drug of these strengths	
 ZA	41/2.2/0294	B. BRAUN ETOMIDATE 2 mg/ml	B Braun Medical (Pty) Ltd	EMULSION	10 ML: ETOMIDATE 20 MG	no clinical drug of these ingredients	
 ZA	41/2.7/0589	SOVENOR 5 PATCH	Mundipharma (Pty) Ltd	PATCH	1 PATCH: BUPRENORPHINE 5 MG	no clinical drug of these strengths	
 ZA	41/2.7/0590	SOVENOR 10 PATCH	Mundipharma (Pty) Ltd	PATCH	1 PATCH: BUPRENORPHINE 10 MG	no clinical drug of these strengths	
@@ -433,7 +423,6 @@ ZA	41/21.1/0363	OPTISULIN	Sanofi-Aventis South Africa (Pty) Ltd	SOLUTION	1 ML: I
 ZA	41/21.5/0017	CORTAJECT 500 mg	Viatris Healthcare (Pty) Ltd	VIAL	1 VIAL: HYDROCORTISONE SODIUM SUCCINATE 500 MG	no clinical drug of these strengths	
 ZA	41/26/0162	CIPLA DOCETAXEL 20	Cipla Medpro (Pty) Ltd	VIAL	1 VIAL: DOCETAXEL 20 MG	no clinical drug of these strengths	
 ZA	41/26/0163	CIPLA DOCETAXEL 80	Cipla Medpro (Pty) Ltd	VIAL	5 ML: DOCETAXEL 80 MG	no clinical drug of these strengths	
-ZA	41/26/1097	LOXAT 300	Oethmaan Biosims (Pty) Ltd	VIAL	5 ML: PACLITAXEL 300 MG	no clinical drug of these strengths	
 ZA	41/3.1/0643	DIPOFAST DROPS	ACINO PHARMA (PTY) LTD	DROPS	1 ML: DICLOFENAC POTASSIUM 50 MG	no clinical drug of these strengths	
 ZA	41/3.1/0762	ENBREL 25 mg PS	PFIZER LABORATORIES PFE (PTY) LTD	PRE-FILLED SYRINGE	1 PRE-FILLED SYRINGE: ETANERCEPT 25 MG	no clinical drug of this form	
 ZA	41/3.1/0763	ENBREL 50 mg PS	PFIZER LABORATORIES PFE (PTY) LTD	PRE-FILLED SYRINGE	1 PRE-FILLED SYRINGE: ETANERCEPT 50 MG	no clinical drug of this form	
@@ -455,7 +444,6 @@ ZA	42/18.2/0347	MINIRIN MELT 240 ug	Ferring (Pty) Ltd	SUBLINGUAL TABLET	1 SUBLIN
 ZA	42/19/0383	PABAL	Ferring (Pty) Ltd	AMPOULE	1 AMPOULE: CARBETOCIN 100 UG	no clinical drug of these strengths	
 ZA	42/2.2/0327	ACCORD-MIDAZOLAM 15 mg/3 ml	Accord Healthcare (Pty) Ltd	SOLUTION	3 ML: MIDAZOLAM 15 MG	several clinical drugs fit	Product containing precisely midazolam (as midazolam hydrochloride) 5 milligram/1 milliliter conventional release solution for injection | Product containing precisely midazolam (as midazolam hydrochloride) 5 milligram/1 milliliter conventional release oromucosal solution
 ZA	42/2.2/0328	ACCORD-MIDAZOLAM 50 mg/10 ml	Accord Healthcare (Pty) Ltd	SOLUTION	10 ML: MIDAZOLAM 50 MG	several clinical drugs fit	Product containing precisely midazolam (as midazolam hydrochloride) 5 milligram/1 milliliter conventional release solution for injection | Product containing precisely midazolam (as midazolam hydrochloride) 5 milligram/1 milliliter conventional release oromucosal solution
-ZA	42/2.6.5/0314	SCHIZOROL 0,5	Ascendis Pharma (Pty) Ltd	TABLET	1 TABLET: RISPERIDONE 0.05 MG	no clinical drug of these strengths	
 ZA	42/2.6.5/0320	SCHIZOROL 8	Ascendis Pharma (Pty) Ltd	TABLET	1 TABLET: RISPERIDONE 8 MG	no clinical drug of these strengths	
 ZA	42/20.1.1/0428	SPEC LEVOFLOXACIN 500 IV	Specpharm (Pty) Ltd	SOLUTION	50 ML: LEVOFLOXACIN 500 MG	no clinical drug of these strengths	
 ZA	42/20.1.1/0439	LEVOFLOXACIN SPECPHARM 500 IV	Specpharm (Pty) Ltd	SOLUTION	50 ML: LEVOFLOXACIN 500 MG	no clinical drug of these strengths	
@@ -464,8 +452,6 @@ ZA	42/20.2.2/0471	BINACIL 125 mg	Aurogen South Africa (Pty) Ltd	TABLET	1 TABLET:
 ZA	42/20.2.8/0047	PHARMA-Q ZIDOVUDINE SYRUP 50 mg	Pharma-Q Holdings (Pty) Ltd	SYRUP	5 ML: ZIDOVUDINE 50 MG	several clinical drugs fit	Product containing precisely zidovudine 10 milligram/1 milliliter conventional release solution for infusion | Product containing precisely zidovudine 10 milligram/1 milliliter conventional release oral solution
 ZA	42/20.2.8/0987	ZYNOVIR ORAL SOLUTION 50 mg/5 ml	Aurobindo Pharma (Pty) Ltd	SOLUTION	5 ML: ZIDOVUDINE 50 MG	several clinical drugs fit	Product containing precisely zidovudine 10 milligram/1 milliliter conventional release solution for infusion | Product containing precisely zidovudine 10 milligram/1 milliliter conventional release oral solution
 ZA	42/21.10/0184	FOSTIMON 75 iu POWDER FOR SOLUTION FOR INJECTION	Delfran (Pty) Ltd	SOLUTION	1 VIAL: UROFOLLITROPIN 75 IU	no clinical drug of these strengths	
-ZA	42/21.12/0430	CALOXA 50 mg	Eurolab (Pty) Ltd	TABLET	1 TABLET: BICALUTAMIDE 5 MG	no clinical drug of these strengths	
-ZA	42/21.12/0431	ACCORD-BICALUTAMIDE	Accord Healthcare (Pty) Ltd	TABLET	1 TABLET: BICALUTAMIDE 5 MG	no clinical drug of these strengths	
 ZA	42/21.5.1/0310	METHYLPREDNISOLONE 120 VIATRIS	Viatris South Africa (Pty) Ltd	VIAL	1 VIAL: METHYLPREDNISOLONE HEMISUCCINATE 120 MG	no clinical drug of these strengths	
 ZA	42/26/0006	ERIOX 20	Eurolab (Pty) Ltd	VIAL	1 VIAL: DOCETAXEL 20 MG	no clinical drug of these strengths	
 ZA	42/26/0008	ERIOX 80	Eurolab (Pty) Ltd	VIAL	1 VIAL: DOCETAXEL 80 MG	no clinical drug of these strengths	
@@ -482,7 +468,6 @@ ZA	42/34/0699	XIENCE V	Baroque Pharmaceuticals (Pty) Ltd	STENT	1 STENT: EVEROLIM
 ZA	42/5.4.1/1022	PEXASP 0,25 mg	Pharmacare Limited û Woodmead	TABLET	1 TABLET: PRAMIPEXOLE DIHYDROCHLORIDE 0.25 MG	no clinical drug of these strengths	
 ZA	42/5.4.1/1023	PEXASP 0,125 mg	Pharmacare Limited û Woodmead	TABLET	1 TABLET: PRAMIPEXOLE DIHYDROCHLORIDE 0.125 MG	no clinical drug of these strengths	
 ZA	42/5.4.1/1024	PEXASP 1 mg	Pharmacare Limited û Woodmead	TABLET	1 TABLET: PRAMIPEXOLE DIHYDROCHLORIDE 1 MG	no clinical drug of these strengths	
-ZA	42/7.1.3/0352	TRANDOPRESS 0,5 mg	Pharmacare Limited û Woodmead	CAPSULE	1 CAPSULE: TRANDOLAPRIL 20 MG	no clinical drug of these strengths	
 ZA	42/8.2/1085	CLOSOLVE	Ranbaxy Pharmaceutical (Pty) Ltd	TABLET	1 TABLET: CLOPIDOGREL 75 MG	several clinical drugs fit	Product containing precisely clopidogrel (as clopidogrel besilate) 75 milligram/1 each conventional release oral tablet | Product containing precisely clopidogrel (as clopidogrel hydrochloride) 75 milligram/1 each conventional release oral tablet | Product containing precisely clopidogrel (as clopidogrel bisulfate) 75 milligram/1 each conventional release oral tablet
 ZA	42/8.2/1086	BECLOP	LHC Pharmaceuticals (Pty) Ltd	TABLET	1 TABLET: CLOPIDOGREL 75 MG	several clinical drugs fit	Product containing precisely clopidogrel (as clopidogrel besilate) 75 milligram/1 each conventional release oral tablet | Product containing precisely clopidogrel (as clopidogrel hydrochloride) 75 milligram/1 each conventional release oral tablet | Product containing precisely clopidogrel (as clopidogrel bisulfate) 75 milligram/1 each conventional release oral tablet
 ZA	42/8.3/0480	MIRCERA 50 ug/0,3 ml	Roche Products (Pty) Ltd	PRE-FILLED SYRINGE	0.3 ML: METHOXY POLYETHYLENE GLYCOL-EPOETIN BETA 50 UG	no clinical drug of this form	
@@ -495,7 +480,6 @@ ZA	42/8.5/0598	NEULASTIM	Amgen South Africa (Pty)Ltd	PRE-FILLED SYRINGE	1 PRE-FI
 ZA	43/10.2.2/0510	AMUCO 200 EFFERVESCENT TABLETS	Austell Pharmaceuticals (Pty) Ltd	TABLET	1 EFFERVESCENT TABLET: ACETYLCYSTEINE 200 MG	no clinical drug of these strengths	
 ZA	43/10.2.2/0511	AMUCO 200 OTC	Austell Pharmaceuticals (Pty) Ltd	EFFERVESCENT TABLET	1 EFFERVESCENT TABLET: ACETYLCYSTEINE 200 MG	no clinical drug of these strengths	
 ZA	43/10.2.2/0512	PHOLTEX MUCUS 200	iNova Pharmaceuticals (Pty) Ltd	EFFERVESCENT TABLET	1 EFFERVESCENT TABLET: ACETYLCYSTEINE 200 MG	no clinical drug of these strengths	
-ZA	43/11.10/0086	SALOFALK 1,5 g	Cipla Medpro (Pty) Ltd	SACHET	1 SACHET: MESALAZINE 1.5 MG	no clinical drug of these strengths	
 ZA	43/13.1/0673	STERISCRUB	BARRS PHARMACEUTICAL INDUSTRIES (PTY) LTD	SOLUTION	100 ML: CHLORHEXIDINE GLUCONATE SOLUTION 20 ML	no clinical drug of these strengths	
 ZA	43/13.1/0674	STERISOL	BARRS PHARMACEUTICAL INDUSTRIES (PTY) LTD	SOLUTION	100 ML: CHLORHEXIDINE GLUCONATE SOLUTION 2.50 ML	no clinical drug of these strengths	
 ZA	43/13.1/1104	GAVISCON TROPICAL GRANULES	Reckitt Benckinser Pharmaceuticals (Pty) Ltd	SACHET	1 SACHET: CALCIUM CARBONATE 160 MG + SODIUM ALGINATE 500 MG + SODIUM BICARBONATE 267 MG	no clinical drug of these strengths	
@@ -510,7 +494,6 @@ ZA	43/2.8/0101	COMPRAL EXTRA STRENGTH	Adcock Ingram Limited	TABLET	1 TABLET: ASP
 ZA	43/20.1.1/0310	BACTRICEF 1 g	Pharmacare Limited û Woodmead	VIAL	1 VIAL: CEFEPIME HYDROCHLORIDE 1 G	no clinical drug of these strengths	
 ZA	43/20.1.1/0637	SRATOP 250 mg	Aurogen South Africa (Pty) Ltd	VIAL	1 VIAL: CEFAZOLIN SODIUM 250 MG	no clinical drug of these strengths	
 ZA	43/20.1.1/0640	AURO-CEFAZOLIN 250 mg	Aurogen South Africa (Pty) Ltd	VIAL	1 VIAL: CEFAZOLIN SODIUM 250 MG	no clinical drug of these strengths	
-ZA	43/20.1.6/1139	BANOGON OINTMENT	Pharmacare Limited û Woodmead	OINTMENT	1 G: MUPIROCIN 2 MG	no clinical drug of these strengths	
 ZA	43/21.1/0212	DIABULYN 30/70	Austell Pharmaceuticals (Pty) Ltd	SUSPENSION	1 ML: BIOSYNTHETIC HUMAN INSULIN (30 % SOLUBLE INSULIN AND 70 % ISOPHANE INSULIN) 100 IU	no clinical drug of this form	
 ZA	43/21.13/0829	GLYPRESSIN	Ferring (Pty) Ltd	AMPOULE	1 AMPOULE: TERLIPRESSINE 0.85 MG	no clinical drug of these strengths	
 ZA	43/21.3/0869	THYROGEN	Sanofi-Aventis South Africa (Pty) Ltd	SOLUTION	1 ML: THYROTROPHIN ALFA 0.9 MG	no clinical drug of these strengths	
@@ -537,7 +520,6 @@ ZA	43/5.4.1/1063	PEXOLA ER 0,75 mg	Ingelheim Pharmaceuticals (Pty) Ltd û Fernda
 ZA	43/5.4.1/1064	PEXOLA ER 1,5 mg	Ingelheim Pharmaceuticals (Pty) Ltd û Ferndale	TABLET	1 TABLET: PRAMIPEXOLE DIHYDROCHLORIDE 1.5 MG	no clinical drug of these strengths	
 ZA	43/5.4.1/1065	PEXOLA ER 3,0 mg	Ingelheim Pharmaceuticals (Pty) Ltd û Ferndale	TABLET	1 TABLET: PRAMIPEXOLE DIHYDROCHLORIDE 3 MG	no clinical drug of these strengths	
 ZA	43/5.8/0912	DESELEX D-12	Bayer (Pty) Ltd û Isando	TABLET	1 TABLET: DESLORATADINE 2.5 MG + PSEUDOEPHEDRINE SULPHATE 120 MG	no clinical drug of these ingredients	
-ZA	43/7.1.3/0662	LISO 2,5	Unicorn Pharmaceuticals (Pty) Ltd	TABLET	1 TABLET: LISINOPRIL DIHYDRATE 2.5 MG 0.5 MG	no clinical drug of these strengths	
 ZA	43/8.2/0725	ACTICLOP 75	Activo Health (Pty) Ltd	TABLET	1 TABLET: CLOPIDOGREL 75 MG	several clinical drugs fit	Product containing precisely clopidogrel (as clopidogrel besilate) 75 milligram/1 each conventional release oral tablet | Product containing precisely clopidogrel (as clopidogrel hydrochloride) 75 milligram/1 each conventional release oral tablet | Product containing precisely clopidogrel (as clopidogrel bisulfate) 75 milligram/1 each conventional release oral tablet
 ZA	43/8.2/0763	VASPID	Ascendis Pharma (Pty) Ltd	TABLET	1 TABLET: CLOPIDOGREL 75 MG	several clinical drugs fit	Product containing precisely clopidogrel (as clopidogrel besilate) 75 milligram/1 each conventional release oral tablet | Product containing precisely clopidogrel (as clopidogrel hydrochloride) 75 milligram/1 each conventional release oral tablet | Product containing precisely clopidogrel (as clopidogrel bisulfate) 75 milligram/1 each conventional release oral tablet
 ZA	43/8.3/0675	FERROUS GLUCONATE SYRUP BARRS	BARRS PHARMACEUTICAL INDUSTRIES (PTY) LTD	SYRUP	5 ML: FERROUS GLUCONATE 350 MG	no clinical drug of these strengths	
@@ -547,10 +529,8 @@ ZA	44/10.1/0925	MUCO-GO 200 EFFERVESCENT TABLETS	Cipla Medpro (Pty) Ltd	TABLET	1
 ZA	44/10.1/0927	MUCATAK 200 EFFERVESCENT TABLETS	Cipla Medpro (Pty) Ltd	TABLET	1 TABLET: ACETYLCYSTEINE 200 MG	no clinical drug of these strengths	
 ZA	44/11.4.3/0208	NEXIAM 2,5 mg SACHETS	AstraZeneca Pharmaceuticals (Pty) Ltd	SACHET	1 SACHET: ESOMEPRAZOLE 2.5 MG	no clinical drug of these strengths	
 ZA	44/11.4.3/0209	NEXIAM 5 mg SACHETS	AstraZeneca Pharmaceuticals (Pty) Ltd	SACHET	1 SACHET: ESOMEPRAZOLE 5 MG	no clinical drug of these strengths	
-ZA	44/11.4.3/0338	NEXOMEP 40	Sandoz South Africa (Pty) Ltd	TABLET	1 TABLET: ESOMEPRAZOLE 4 MG	no clinical drug of these strengths	
 ZA	44/11/0888	PENTASA 1 g ENEMA	Ferring (Pty) Ltd	SOLUTION	1 ENEMA: MESALAZINE 1 G	no clinical drug of this form	
 ZA	44/13.9.1/0632	XAMIOL GEL	Adcock Ingram Limited	GEL	1 G: BETAMETHASONE DIPROPIONATE 0.5 MG + CALCIPOTRIOL 50 UG	no clinical drug of this form	
-ZA	44/15.4/1052	GLAUOPT CO	Adcock Ingram Limited	SOLUTION	1 ML: DORZOLAMIDE HYDROCHLORIDE 20 MG + TIMOLOL MALEATE 25 MG	no clinical drug of these strengths	
 ZA	44/16.1/0746	SINAREST 0,05 %	iPharma (Pty) Ltd	SOLUTION	1 ML: OXYMETAZOLINE 0.5 MG	several clinical drugs fit	Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release eye solution | Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release nasal solution
 ZA	44/16.1/0748	OXINAZE 0,05 %	Unimed Healthcare (Pty) Ltd	DROPS	1 ML: OXYMETAZOLINE 0.5 MG	several clinical drugs fit	Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release eye solution | Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release nasal solution | Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release nasal spray
 ZA	44/16.1/0750	ZADIN 0,05 % NASAL SPRAY	Sandoz South Africa (Pty) Ltd	SPRAY	1 ML: OXYMETAZOLINE 0.5 MG	several clinical drugs fit	Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release nasal solution | Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release nasal spray
@@ -578,8 +558,6 @@ ZA	44/20.2.8/0293	AURO-ABACAVIR/LAMIVUDINE 600/300 mg TABLETS	Aurobindo Pharma (
 ZA	44/21.10/0382	MENOPUR 600IU	Ferring (Pty) Ltd	VIAL	1 VIAL: MENOTROPHIN 600 IU	no clinical drug of these ingredients	
 ZA	44/21.10/0383	MENOPUR 1200 iu	Ferring (Pty) Ltd	VIAL	1 VIAL: FOLLOTROPIN FSH 1200 IU + AND LH 1200 IU	no clinical drug of these strengths	
 ZA	44/21.10/0781	PERGOVERIS 150 IU r-hFSH/75 IU r-hLH	Merck (Pty) Ltd	VIAL	1 VIAL: FOLLITROPIN ALFA 150 IU + LUTROPIN ALFA 75 IU	no clinical drug of these ingredients	
-ZA	44/26/0376	PACLITAXEL 300 EUROLAB	Eurolab (Pty) Ltd	VIAL	5 ML: PACLITAXEL 300 MG	no clinical drug of these strengths	
-ZA	44/26/0379	ACCORD-PACLITAXEL 300	Accord Healthcare (Pty) Ltd	VIAL	5 ML: PACLITAXEL 300 MG	no clinical drug of these strengths	
 ZA	44/31/0500	ALDURAZYME	Sanofi-Aventis South Africa (Pty) Ltd	SOLUTION	5 ML: LARONIDASE 500 IU	no clinical drug of these ingredients	
 ZA	44/32.2/0199	PROMUS	Bliss Pharmaceuticals (Pty) Ltd	STENT	1 STENT: EVEROLIMUS 37 UG	no clinical drug of these strengths	
 ZA	44/5.4.1/0987	PRAMIDAS 0,125 mg	Adcock Ingram Limited	TABLET	1 TABLET: PRAMIPEXOLE DIHYDROCHLORIDE 0.125 MG	no clinical drug of these strengths	
@@ -593,7 +571,7 @@ ZA	44/5.4.1/0994	ADCO-PRAMIPEXOLE 1,0 mg	Adcock Ingram Limited	TABLET	1 TABLET: 
 ZA	44/7.1.3/0078	CO EXFORGE 10 mg/160 mg/25 mg	Novartis South Africa (Pty) Ltd	TABLET	1 TABLET: AMLODIPINE BESYLATE 10 MG + VALSARTAN 160 MG + HYDROCHLOROTHIAZIDE 25 MG	no clinical drug of these strengths	
 ZA	44/7.1.3/0501	PERISTAR CO 2/0,625	Adcock Ingram Limited	TABLET	1 TABLET: INDAPAMIDE 0.625 MG + PERINDOPRIL TERT-BUTYLAMINE 2 MG	no clinical drug of these strengths	
 ZA	44/8.2/0284	PLAHIP 75	Unimed Healthcare (Pty) Ltd	TABLET	1 TABLET: CLOPIDOGREL 75 MG	several clinical drugs fit	Product containing precisely clopidogrel (as clopidogrel besilate) 75 milligram/1 each conventional release oral tablet | Product containing precisely clopidogrel (as clopidogrel hydrochloride) 75 milligram/1 each conventional release oral tablet | Product containing precisely clopidogrel (as clopidogrel bisulfate) 75 milligram/1 each conventional release oral tablet
-ZA	45/11.5/1129	FORLAX	ACINO PHARMA (PTY) LTD	SACHET	1 SACHET: MACROGOL 400010 G	no clinical drug of these ingredients	
+ZA	45/11.5/1129	FORLAX	ACINO PHARMA (PTY) LTD	SACHET	1 SACHET: MACROGOL 4000 10 G	no clinical drug of these ingredients	
 ZA	45/16.1/0231	METAZ MOISTURIZING NASAL SPRAY	Zydus Healthcare (Pty) Ltd	SPRAY	1 ML: OXYMETAZOLINE HYDROCHLORIDE 0.5 MG	several clinical drugs fit	Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release nasal solution | Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release nasal spray
 ZA	45/16.1/0232	OXYSPRAY MOISTURIZING	Zydus Healthcare (Pty) Ltd	SPRAY	1 ML: OXYMETAZOLINE HYDROCHLORIDE 0.5 MG	several clinical drugs fit	Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release eye solution | Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release nasal solution | Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release nasal spray
 ZA	45/16.4/0808	SEPTOLETE CHERRY LOZENGE	LHC Pharmaceuticals (Pty) Ltd	LOZENGE	1 LOZENGE: CETYLPYRIDINIUM CHLORIDE 1.2 MG	no clinical drug of these ingredients	
@@ -634,7 +612,6 @@ ZA	46/10.2.1/0840	SEEBRI BREEZHALER	Novartis South Africa (Pty) Ltd	INHALATION	1
 ZA	46/13.9.1/0615	DOVOBET GEL	Adcock Ingram Limited	GEL	1 G: BETAMETHASONE DIPROPIONATE 0.5 MG + CALCIPOTRIOL 50 UG	no clinical drug of this form	
 ZA	46/16.1/0127	SINUTAB ADULT NASAL SPRAY	Johnson & Johnson (Pty) Ltd û East London	SPRAY	1 ML: XYLOMETAZOLINE HYDROCHLORIDE 1 MG	several clinical drugs fit	Product containing precisely xylometazoline hydrochloride 1 milligram/1 milliliter conventional release nasal drops | Product containing precisely xylometazoline hydrochloride 1 milligram/1 milliliter conventional release nasal spray
 ZA	46/16.1/0311	NAZOVIN ADULT METERED-DOSE SPRAY	Cipla Medpro (Pty) Ltd	SPRAY	1 ML: XYLOMETAZOLINE HYDROCHLORIDE 1 MG	several clinical drugs fit	Product containing precisely xylometazoline hydrochloride 1 milligram/1 milliliter conventional release nasal drops | Product containing precisely xylometazoline hydrochloride 1 milligram/1 milliliter conventional release nasal spray
-ZA	46/2.6.5/0362	ZOXADON ODT 0,5 mg	Pharma Dynamics (Pty) Ltd	ORODISPERSIBLE TABLET	1 ORODISPERSIBLE TABLET: RISPERIDONE 0.05 MG	no clinical drug of these strengths	
 ZA	46/2.8/0137	TRIPARC BLACKCURRANT	Pharmacare Limited û Woodmead	SACHET	1 SACHET: ASPIRIN 453.6 MG + CAFFEINE 64.80 MG + PARACETAMOL 324 MG	no clinical drug of these strengths	
 ZA	46/2.8/0138	TRIPARC ORANGE	Pharmacare Limited û Woodmead	SACHET	1 SACHET: ASPIRIN 453.6 MG + CAFFEINE 64.80 MG + PARACETAMOL 324 MG	no clinical drug of these strengths	
 ZA	46/2.8/0139	TRIPARC	Pharmacare Limited û Woodmead	SACHET	1 SACHET: ASPIRIN 453.6 MG + CAFFEINE 64.80 MG + PARACETAMOL 324 MG	no clinical drug of these strengths	
@@ -650,8 +627,6 @@ ZA	46/21.10/0169	GONAPEPTYL DAILY	Ferring (Pty) Ltd	LIQUID	1 ML: TRIPTORELIN ACE
 ZA	46/21.5.1/0587	DULERA INHALER 50/5 mcg	Organon South Africa (Pty) Ltd	INHALATION	1 METERED DOSE: FORMOTEROL FUMARATE 5 MCG + MOMETASONE FUROATE 50 MCG	no clinical drug of these ingredients	
 ZA	46/21.5.1/0588	DULERA INHALER 100/5 mcg	Organon South Africa (Pty) Ltd	INHALATION	1 METERED DOSE: FORMOTEROL FUMARATE 5 MCG + MOMETASONE FUROATE 100 MCG	no clinical drug of these ingredients	
 ZA	46/21.5.1/0589	DULERA INHALER 200/5 mcg	Organon South Africa (Pty) Ltd	INHALATION	1 METERED DOSE: FORMOTEROL FUMARATE 5 MCG + MOMETASONE FUROATE 200 MCG	no clinical drug of these ingredients	
-ZA	46/26/0212	OPLAXIN 50 mg	Accord Healthcare (Pty) Ltd	SOLUTION	1 ML: OXALIPLATIN 50 MG	no clinical drug of these strengths	
-ZA	46/26/0213	OPLAXIN 100 mg	Accord Healthcare (Pty) Ltd	SOLUTION	1 ML: OXALIPLATIN 100 MG	no clinical drug of these strengths	
 ZA	46/26/0262	DOCETAXEL ZYDUS 80	Zydus Healthcare (Pty) Ltd	VIAL	1 VIAL: DOCETAXEL 80 MG	no clinical drug of these strengths	
 ZA	46/26/0263	DOCETAXEL ZYDUS 20	Zydus Healthcare (Pty) Ltd	VIAL	1 VIAL: DOCETAXEL 20 MG	no clinical drug of these strengths	
 ZA	46/26/0264	TAXOCAN 80	Zydus Healthcare (Pty) Ltd	VIAL	1 VIAL: DOCETAXEL 80 MG	no clinical drug of these strengths	
@@ -678,8 +653,6 @@ ZA	46/8.3/0849	RAUTEVENE	Gen-Eye (Pty) Ltd	AMPOULE	1 AMPOULE: IRON 100 MG	no cli
 ZA	47/10.2.2/0317	ASTELAIR 10	Accord Healthcare (Pty) Ltd	TABLET	1 TABLET: MONTELUKAST	a strength not understood	
 ZA	47/15.1/0959	XINOCT	Gen-Eye (Pty) Ltd	SOLUTION	1 ML: CIPROFLOXACIN HYDROCHLORIDE 3.5 MG	no clinical drug of these strengths	
 ZA	47/15.4/1166	KETAGEX EYE DROPS	Soflens (Pty) Ltd	DROPS	1 ML: KETOTIFEN FUMARATE 0.345 MG	no clinical drug of these strengths	
-ZA	47/16.1/0790	OXYMETAZOLINE 0,025 MEDIRITE	Cipla Medpro (Pty) Ltd	SOLUTION	1 ML: OXYMETAZOLINE HYDROCHLORIDE 0.025 MG	no clinical drug of these strengths	
-ZA	47/16.1/0791	OXYMETAZOLINE 0,05 MEDIRITE	Cipla Medpro (Pty) Ltd	SOLUTION	1 ML: OXYMETAZOLINE HYDROCHLORIDE 0.05 MG	no clinical drug of these strengths	
 ZA	47/16.1/0793	OXYMIST 0,05	Cipla Medpro (Pty) Ltd	SOLUTION	1 ML: OXYMETAZOLINE HYDROCHLORIDE 0.5 MG	several clinical drugs fit	Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release eye solution | Product containing precisely oxymetazoline hydrochloride 500 microgram/1 milliliter conventional release nasal solution
 ZA	47/18.1/0948	LIXETIC 10 mg/ml	Dezzo Trading 392 (Pty) Ltd	SOLUTION	1 ML: FUROSEMIDE 10 MG	several clinical drugs fit	Product containing precisely furosemide 10 milligram/1 milliliter conventional release oral solution | Product containing precisely furosemide 10 milligram/1 milliliter conventional release solution for injection
 ZA	47/18.1/0949	FRUSEMIDE DEZZO 10 mg/ml	Dezzo Trading 392 (Pty) Ltd	SOLUTION	1 ML: FUROSEMIDE 10 MG	several clinical drugs fit	Product containing precisely furosemide 10 milligram/1 milliliter conventional release oral solution | Product containing precisely furosemide 10 milligram/1 milliliter conventional release solution for injection
@@ -847,25 +820,21 @@ ZA	52/16.4/0127	OROTHROAT PLUS LEMON LOZENGES	Pharmacare Limited û Woodmead	LOZ
 ZA	52/16.4/0128	OROTHROAT PLUS ORANGE LOZENGES	Pharmacare Limited û Woodmead	LOZENGE	1 LOZENGE: 2.4-DICHLOROBENZYL ALCOHOL 1.2 MG + AMYLMETACRESOL 0.6 MG + AND LIDOCAINE HYDROCHLORIDE 10 MG	no clinical drug of these strengths	
 ZA	52/2.5/0259	LEVESEIZE XR 1500	Ranbaxy (SA) (Pty) Ltd	TABLET	1 TABLET: LEVETIRACETAM 1500 MG	no clinical drug of these strengths	
 ZA	52/2.9/1014	LANPHI 10 MG/ML	Adcock Ingram Critical Care (Pty) Ltd	AMPOULE	1 AMPOULE: NALBUPHINE HYDROCHLORIDE DIHYDRATE 10 MG	no clinical drug of these strengths	
-ZA	52/20.1.1/0785	NECTRAM 1 g	Adcock Ingram Critical Care (Pty) Ltd	VIAL	1 VIAL: CEFTRIAXONE SODIUM 1 MG	no clinical drug of these strengths	
 ZA	52/20.2.3/0306	CO-AFARIS PAED 75/50/150 TABLETS	Macleods Pharmaceuticals SA (Pty) Ltd	TABLET	1 TABLET: ISONIAZID 50 MG + PYRAZINAMIDE 150 MG + RIFAMPICIN 75 MG	no clinical drug of these strengths	
 ZA	52/20.2.3/0307.306	CO-RIPYSO PAED 75/50/150 TABLETS	Macleods Pharmaceuticals SA (Pty) Ltd	TABLET	1 TABLET: ISONIAZID 50 MG + PYRAZINAMIDE 150 MG + RIFAMPICIN 75 MG	no clinical drug of these strengths	
 ZA	52/21.5.1/0177	TRELEGY ELLIPTA	GlaxoSmithKline South Africa (Pty) Limited	DELIVERED DOSE	1 DELIVERED DOSE: FLUTICASONE FUROATE 92 UG + UMECLIDINIUM BROMIDE 55 UG + VILANTEROL TRIFENATATE 22 UG	no clinical drug of these ingredients	
 ZA	52/21.5.1/0178	ELEBRATO ELLIPTA	GlaxoSmithKline South Africa (Pty) Limited	DELIVERED DOSE	1 DELIVERED DOSE: FLUTICASONE FUROATE 92 UG + UMECLIDINIUM BROMIDE 55 UG + VILANTEROL TRIFENATATE 22 UG	no clinical drug of these ingredients	
 ZA	52/26/0203	INNOTERE 80	Innovata Pharmaceuticals	SOLUTION	1 ML: DOCETAXEL 80 MG	no clinical drug of these strengths	
 ZA	52/26/0264	EUROTAX 80 mg	Eurolab (Pty) Ltd	SOLUTION	1 ML: DOCETAXEL 80 MG	no clinical drug of these strengths	
-ZA	52/26/0265	EUROTAX 140 mg	Eurolab (Pty) Ltd	SOLUTION	1 ML: DOCETAXEL 140 MG	no clinical drug of these strengths	
 ZA	52/26/1027	VALTIB 1,0 mg	Accord Healthcare (Pty) Ltd	VIAL	1 VIAL: BORTEZOMIB 1 MG	no clinical drug of these strengths	
 ZA	52/30.1/0581	OCREVUS	Roche Products (Pty) Ltd	SOLUTION	10 ML: OCRELIZUMAB 300 MG	no clinical drug of these ingredients	
 ZA	52/5.7.2/0821.818	ARENTA COMBI PACK	ASTRAL PHARMA (PTY) LTD	CAPSULE	1 125 MG CAPSULE: APREPITANT 125 MG; 1 80 MG CAPSULE: APREPITANT 80 MG	a pack of several kinds of dose	
-ZA	52/8.2/0496	NOXFIBRA 40	Sandoz South Africa (Pty) Ltd	SOLUTION	0.4 ML: ENOXAPARIN SODIUM 20 MG	no clinical drug of these strengths	
 ZA	53/1.2/0467	ILLOVEX XR 300 mg	Pharma Dynamics (Pty) Ltd	TABLET	1 TABLET: VENLAFAXINE 300 MG	no clinical drug of these strengths	
 ZA	53/1.2/0732	SPRAVATO	Janssen Pharmaceutica (Pty) Ltd	NASAL SPRAY DEVICE	1 NASAL SPRAY DEVICE: ESKETAMINE HYDROCHLORIDE 28 MG	no clinical drug of these ingredients	
 ZA	53/13.4.1/0557	GLENCOSOL SPRAY	Glenmark Pharmaceuticals South Africa (Pty) Ltd	SPRAY	1 G: CLOBETASOL PROPIONATE 500 UG	no clinical drug of this form	
 ZA	53/2.9/0717	ADCOPRES	Adcock Ingram Critical Care (Pty) Ltd	VIAL	1 VIAL: DEXMEDETOMIDINE HYDROCHLORIDE 100 MCG	no clinical drug of these ingredients	
 ZA	53/20.1.1/0170	CEFALEXIN 125 SUSPENSION RESMED	Resmed Healthcare	SUSPENSION	5 ML: CEPHALEXIN 125 MG	several clinical drugs fit	Product containing precisely cefalexin anhydrous (as cefalexin) 25 milligram/1 milliliter conventional release oral suspension | Product containing precisely cefalexin 25 milligram/1 milliliter conventional release oral suspension
 ZA	53/20.1.1/0193	MYCIBACT IV	Austell Pharmaceuticals (Pty) Ltd	VIAL	1 VIAL: AZITHROMYCIN DIHYDRATE	a strength not understood	
-ZA	53/20.1.1/0246	UROSEPTIC 3 g	Activo Health (Pty) Ltd	SACHET	1 SACHET: FOSFOMYCIN TROMETAMOL 3 MG	no clinical drug of these strengths	
 ZA	53/20.1.6/0558	CLINDAMYCIN 1 % m/m FOAMGLENMARK	Glenmark Pharmaceuticals South Africa (Pty) Ltd	FOAM	1 G: CLINDAMYCIN PHOSPHATE 10 MG	no clinical drug of this form	
 ZA	53/20.2.8/0141	ZADURNA	Viatris Healthcare (Pty) Ltd	TABLET	1 TABLET: DARUNAVIR ETHANOLATE 400 MG + AND RITONAVIR 50 MG	no clinical drug of these strengths	
 ZA	53/20.2.8/0142.141	DURANAVIR RITONAVIR 450 mg MYLAN	Viatris Healthcare (Pty) Ltd	TABLET	1 TABLET: DARUNAVIR ETHANOLATE 400 MG + RITONAVIR 50 MG	no clinical drug of these strengths	
@@ -877,7 +846,6 @@ ZA	53/26/0080	RUBIDOKS 100 mg	Innovata Pharmaceuticals	VIAL	1 VIAL: DOXORUBICIN 
 ZA	53/26/0081	RUBIDOKS 200 mg	Innovata Pharmaceuticals	VIAL	1 VIAL: DOXORUBICIN HYDROCHLORIDE 200 MG	no clinical drug of these strengths	
 ZA	53/26/0177	PROTECADE 1 mg	Adcock Ingram Critical Care (Pty) Ltd	VIAL	1 VIAL: BORTEZOMIB 1 MG	no clinical drug of these strengths	
 ZA	53/26/0441.437	YULAREB 200 mg	Eli Lilly (S.A.) (Pty) Ltd	TABLET	1 TABLET: ABEMACICLIB 200 MG	no clinical drug of these strengths	
-ZA	53/26/0506	BLITZIMA 100 mg	Adcock Ingram Limited	SOLUTION	50 ML: RITUXIMAB 100 MG	no clinical drug of these strengths	
 ZA	53/3.1/0018	ASCEPRIB IV 600	Austell Pharmaceuticals (Pty) Ltd	SOLUTION	100 ML: IBUPROFEN 600 MG	no clinical drug of these strengths	
 ZA	53/30.1/0061	HUMIRA 20 mg/0,2 ml	Abbvie (Pty) Ltd	SOLUTION	0.2 ML: ADALIMUMAB 40 MG	no clinical drug of these strengths	
 ZA	53/5.7.2/0086	GOMESIS COMBI PACK CAPSULES	Austell Pharmaceuticals (Pty) Ltd	CAPSULE	1 125 MG CAPSULE: APREPITANT 125 MG; 1 80 MG CAPSULE: APREPITANT 80 MG	a pack of several kinds of dose	
@@ -901,9 +869,6 @@ ZA	54/13.4.1/0495	ADEXITYL CREAM	Glenmark Pharmaceuticals South Africa (Pty) Ltd
 ZA	54/13.4.1/0496.495	VANTIGLEN CREAM	Glenmark Pharmaceuticals South Africa (Pty) Ltd	CREAM	1 G: METHYLPREDNISOLONE ACEPONATE 1 MG	no clinical drug of these strengths	
 ZA	54/13.8.1/0522	PSOZEROL	Glenmark Pharmaceuticals South Africa (Pty) Ltd	SUSPENSION	1 G: CALCIPOTRIOL MONOHYDRATE 50 UG + BETAMETHASONE DIPROPIONATE 0.5 MG	no clinical drug of this form	
 ZA	54/13.8.1/0523.522	CALCIPOTRIOL/BETAMETHASONE 0,005%/0,064% TOPICAL SUSPENSION GLENMARK	Glenmark Pharmaceuticals South Africa (Pty) Ltd	SUSPENSION	1 G: CALCIPOTRIOL MONOHYDRATE 50 UG + BETAMETHASONE DIPROPIONATE 0.5 MG	no clinical drug of this form	
-ZA	54/15.4/0388	LOBIMOPT	Trinity Pharma (Pty) Ltd	SOLUTION	1 ML: TIMOLOL MALEATE 5 MG + BIMATOPROST 3 MG	no clinical drug of these strengths	
-ZA	54/15.4/0389.388	TIMPROMAT	Trinity Pharma (Pty) Ltd	SOLUTION	1 ML: TIMOLOL MALEATE 5 MG + BIMATOPROST 3 MG	no clinical drug of these strengths	
-ZA	54/15.4/0390.388	TIMATEAR	Trinity Pharma (Pty) Ltd	SOLUTION	1 ML: TIMOLOL MALEATE 5 MG + BIMATOPROST 3 MG	no clinical drug of these strengths	
 ZA	54/17.1/0866	MERAXT 10 mg/ml	KAHMA BIOTECH (Pty) Ltd	VIAL	1 VIAL: ROCURONIUM BROMIDE 50 MG	no clinical drug of these strengths	
 ZA	54/2.10/0366	BACENTRA INTRATHECAL 0,05 mg/ml	Umsebe Healthcare	SOLUTION	1 ML: BACLOFEN 0.05 MG	no clinical drug of these strengths	
 ZA	54/2.10/0367	BACENTRA INTRATHECAL 0,5 mg/ml	Umsebe Healthcare	SOLUTION	1 ML: BACLOFEN 0.5 MG	no clinical drug of these strengths	
@@ -934,8 +899,6 @@ ZA	54/20.2.8/0219	VEXABAX	Ranbaxy (SA) (Pty) Ltd	TABLET	1 TABLET: ABACAVIR 600 M
 ZA	54/20.2.8/0429	PREVYMIS 240 mg tablets	MSD (Pty) Ltd	TABLET	12 ML: LETERMOVIR 240 MG	no clinical drug of these strengths	
 ZA	54/21.10/0089	GENPROLEX	Aurogen South Africa (Pty) Ltd	SOLUTION	1 ML: LEUPROLIDE ACETATE 5 MG	no clinical drug of these strengths	
 ZA	54/21.10/0090.089	PREULAD	Aurogen South Africa (Pty) Ltd	SOLUTION	1 ML: LEUPROLIDE ACETATE 5 MG	no clinical drug of these strengths	
-ZA	54/21.5.1/0111.109	SEREFLO 50/100 DPI	Cipla Medpro (Pty) Ltd	INHALATION	1 BLISTER: FLUTICASONE PROPIONATE 100 MG + SALMETEROL XINAFOATE 50 UG	no clinical drug of these strengths	
-ZA	54/21.5.1/0112.110	SEREFLO 50/250 DPI	Cipla Medpro (Pty) Ltd	INHALATION	1 BLISTER: FLUTICASONE PROPIONATE 250 MG + SALMETEROL XINAFOATE 50 UG	no clinical drug of these strengths	
 ZA	54/26/0344	VALOMA 1	Juno Pharma SA (Pty) Ltd	VIAL	1 VIAL: BORTEZOMIB 1 MG	no clinical drug of these strengths	
 ZA	54/26/0345	VALOMA 2,5	Juno Pharma SA (Pty) Ltd	VIAL	1 VIAL: BORTEZOMIB 2.5 MG	no clinical drug of these strengths	
 ZA	54/26/0455	NANOGIX 300	Ranbaxy Pharmaceuticals (Pty) Ltd	VIAL	1 VIAL: PACLITAXEL 300 MG	no clinical drug of these strengths	
@@ -989,8 +952,6 @@ ZA	55/20.2.8/0567	DUPIRTA	Viatris Healthcare (Pty) Ltd	SACHET	1 SACHET: LOPINAVI
 ZA	55/20.2.8/0568.567	PEFRILO	Viatris Healthcare (Pty) Ltd	SACHET	1 SACHET: LOPINAVIR 40 MG + RITONAVIR 10 MG	no clinical drug of this form	
 ZA	55/20.2.8/0569.567	GRAPITOVA	Juno Pharma SA (Pty) Ltd	SACHET	1 SACHET: LOPINAVIR 40 MG + RITONAVIR 10 MG	no clinical drug of this form	
 ZA	55/20.2.8/0786	DAPIRING	IPM South Africa NPC	VAGINAL RING	1 VAGINAL RING: DAPIVIRINE 25 MG	no clinical drug of this form	
-ZA	55/21.12/0760	ACEGYNE	Ruby Pharmaceuticals (Pty) Ltd	TABLET	1 TABLET: MISOPROSTOL 200 MG	no clinical drug of these strengths	
-ZA	55/21.12/0761.760	ACEMIFE	Ruby Pharmaceuticals (Pty) Ltd	TABLET	1 TABLET: MISOPROSTOL 200 MG	no clinical drug of these strengths	
 ZA	55/21.13/0343	GYNOFLOR	Adcock Ingram Limited	TABLET	1 TABLET: LACTOBACILLUS ACIDOPHILUS 1×10 CFU ESTRIOL 0.03 MG	no clinical drug of these ingredients	
 ZA	55/21.5.1/0072	HYDROCORTISONE CREAM GLENMARK	Glenmark Pharmaceuticals South Africa (Pty) Ltd	CREAM	1 G: HYDROCORTISONE VALERATE 2 MG	no clinical drug of this form	
 ZA	55/21.5.1/0573	DYMISTA NASAL SPRAY	Viatris Healthcare (Pty) Ltd	SPRAY	1 G: AZELASTINE HYDROCHLORIDE 1 MG + FLUTICASONE PROPIONATE 0.365 MG	no clinical drug of these strengths	
@@ -1010,7 +971,6 @@ ZA	55/5.7.1/0310.309	ALERNOVA 0,5 mg/ml	Trinity Pharma (Pty) Ltd	TABLET	1 TABLET
 ZA	55/5.7.1/0712	ALLERWAY MELTAWAY 5	Dr ReddyÆs Laboratories (Pty) Ltd	TABLET	1 TABLET: LEVOCETIRIZINE DIHYDROCHLORIDE 0.5 MG	no clinical drug of these strengths	
 ZA	55/6.1/0352	HYPOPRESS 0,1 mg/ml	Umsebe Healthcare	SOLUTION	1 ML: PHENYLEPHRINE HYDROCHLORIDE 0.1 MG	no clinical drug of these strengths	
 ZA	55/7.5/0453	CREVAS 15 mg	Pharma Dynamics (Pty) Ltd	TABLET	1 TABLET: ROSUVASTATIN CALCIUM 15 MG	no clinical drug of these strengths	
-ZA	55/8.2/0013	CRUSIA 100	Adcock Ingram Critical Care (Pty) Ltd	SOLUTION	0.1 ML: ENOXAPARIN SODIUM 100 MG	no clinical drug of these strengths	
 ZA	56/1.2/0036	VENLOR XR 300 mg TABLET	Cipla Medpro (Pty) Ltd	TABLET	1 TABLET: VENLAFAXINE HYDROCHLORIDE 300 MG	no clinical drug of these strengths	
 ZA	56/1.2/0039	VENLOR XR 150 mg TABLET	Cipla Medpro (Pty) Ltd	TABLET	1 TABLET: VENLAFAXINE HYDROCHLORIDE 150 MG	no clinical drug of this form	
 ZA	56/1.2/0293	BUPROPION 300 XL DRL	Dr ReddyÆs Laboratories (Pty) Ltd	TABLET	1 TABLET: BUPROPION HYDROCHLORIDE 300 MG	no clinical drug of these strengths	
@@ -1022,9 +982,6 @@ ZA	56/10.3/0143.139	ROCYLTEINE 200 mg	Aurogen South Africa (Pty) Ltd	TABLET	1 TA
 ZA	56/11.10/0649	ZYLAMENE SR 1 200	Zydus Healthcare (Pty) Ltd	LOZENGE	1 LOZENGE: MESALAZINE 1200 MG	no clinical drug of this form	
 ZA	56/13.4.1/0423	MACEPATAN CREAM	Pharmacare Limited û Woodmead	CREAM	100 G: METHYLPREDNISOLONE ACEPONATE 0.1 G	no clinical drug of these strengths	
 ZA	56/13.9.2/0174	LYRECOL 5 %	Trinity Pharma (Pty) Ltd	SOLUTION	1 ML: AMOROLFINE HYDROCHLORIDE	a strength not understood	
-ZA	56/15.4/0782	OPITURAN	Trinity Pharma (Pty) Ltd	SOLUTION	1 ML: TRAVOPROST 40 MG + TIMOLOL MALEATE 5 MG	no clinical drug of these strengths	
-ZA	56/15.4/1205	LATANOPROST/TIMOLOL EYE DROPS	FDC SA (Pty) Ltd	DROPS	1 ML: LATANOPROST 50 MG + TIMOLOL MALEATE 5 MG	no clinical drug of these strengths	
-ZA	56/15.4/1206.1205	VISTROLET	FDC SA (Pty) Ltd	SOLUTION	1 ML: LATANOPROST 50 MG + TIMOLOL MALEATE 5 MG	no clinical drug of these strengths	
 ZA	56/15.4/1207	DORZOLAMIDE EYE DROPS FDC	FDC SA (Pty) Ltd	DROPS	1 ML: DORZOLAMIDE HYDROCHLORIDE	a strength not understood	
 ZA	56/19/0450	OKSITOSE 5	Innovata Pharmaceuticals	VIAL	1 VIAL: OXYTOCIN 5 IU	no clinical drug of these strengths	
 ZA	56/2.1/0426	ZENZIKET 1 mg/ml	Umsebe Healthcare	SOLUTION	1 ML: KETAMINE HYDROCHLORIDE 1 MG	no clinical drug of these strengths	
@@ -1042,7 +999,6 @@ ZA	56/2.9/0940	DEXITHERA 100 µg/ml 4 ml	Abbott Laboratories S.A. (Pty) Ltd	AMPO
 ZA	56/2.9/0941	DEXITHERA 100 µg/ml 10 ml	Abbott Laboratories S.A. (Pty) Ltd	VIAL	1 VIAL: DEXMEDETOMIDINE HYDROCHLORIDE 1000 UG	no clinical drug of these ingredients	
 ZA	56/2.9/0992	INTUDEX	Austell Pharmaceuticals (Pty) Ltd	VIAL	1 VIAL: DEXMEDETOMIDINE HYDROCHLORIDE 200 UG	no clinical drug of these ingredients	
 ZA	56/20.1.1/0531	TIZEG	Ranbaxy Pharmaceuticals (Pty) Ltd	LIQUID	10 ML: TIGECYCLINE 50 MG	no clinical drug of these strengths	
-ZA	56/20.1.1/0646	UTIMYCIN	Trinity Pharma (Pty) Ltd	SACHET	1 SACHET: FOSFOMYCIN TROMETAMOL 3 MG	no clinical drug of these strengths	
 ZA	56/20.1.2/0929	BENPEN 1 MU	Ando Pharma (Pty) Ltd	VIAL	1 VIAL: BENZYLPENICILLIN SODIUM 1000000 IU	no clinical drug of these strengths	
 ZA	56/20.2.2/1092	TERBANE NAIL	Sandoz South Africa (Pty) Ltd	SOLUTION	1 ML: TERBINAFINE HYDROCHLORIDE 78.22 MG	no clinical drug of these strengths	
 ZA	56/20.2.8/0124	VOCABRIA 400 mg SUSPENSION FOR INJECTION	GlaxoSmithKline South Africa (Pty) Limited	SUSPENSION	1 DOSE: CABOTEGRAVIR 400 MG	no clinical drug of these strengths	
@@ -1103,7 +1059,6 @@ ZA	56/7.6/0349	SACUBITRIL VALSARTAN 24/26 mg CIPLA	Cipla Medpro (Pty) Ltd	TABLET
 ZA	56/8.1/0497	TRANMENXIO IV	Biotech Laboratories (Pty) Ltd	AMPOULE	1 AMPOULE: TRANEXAMIC ACID 500 MG	no clinical drug of this form	
 ZA	56/8.1/0639	ZAMICRON INJECTION	Ascendis Pharma (Pty) Ltd	INJECTABLE	1 AMPOULE: TRANEXAMIC ACID 500 MG	no clinical drug of this form	
 ZA	56/8.1/0640.639	STRANAN INJECTION	Austell Pharmaceuticals (Pty) Ltd	INJECTABLE	1 AMPOULE: TRANEXAMIC ACID 500 MG	no clinical drug of this form	
-ZA	56/8.2/0819	IVENOXIN 100	KAHMA BIOTECH (Pty) Ltd	SOLUTION	10 ML: ENOXAPARIN SODIUM 100 MG	no clinical drug of these strengths	
 ZA	560/2.2/0234	TOMEXA 400 µg/4 ml	Pharmacorp (Pty) Ltd	SOLUTION	4 ML: DEXMEDETOMIDINE HYDROCHLORIDE 400 UG	no clinical drug of these ingredients	
 ZA	57/1.2/0370	INIR 80	Dr ReddyÆs Laboratories (Pty) Ltd	CAPSULE	1 CAPSULE: ATOMOXETINE HYDROCHLORIDE	a strength not understood	
 ZA	57/1.2/0762	METHYLPHENIDATE 60 LA BIOTECH	Biotech Laboratories (Pty) Ltd	CAPSULE	1 CAPSULE: METHYLPHENIDATE HYDROCHLORIDE 60 MG	no clinical drug of these strengths	
@@ -1137,7 +1092,6 @@ ZA	57/16.4/0685	ZEPTALOZ ORANGE	Arya Pharma (Pty) Ltd	LOZENGE	1 LOZENGE: AMYLMET
 ZA	57/2.1/0541	KETAMINE 10 EQUITY	Equity Pharmaceutical (Pty) Ltd	AMPOULE	1 AMPOULE: KETAMINE HYDROCHLORIDE 10 MG	no clinical drug of these strengths	
 ZA	57/2.1/0542	KETAMINE 50 EQUITY	Equity Pharmaceutical (Pty) Ltd	AMPOULE	1 AMPOULE: KETAMINE HYDROCHLORIDE 50 MG	no clinical drug of these strengths	
 ZA	57/2.2/0634	ETOMIDATE 2 mg/ml RBC	RBC Pharmaceuticals (PTY) LTD	SOLUTION	1 ML: ETOMIDATE 2 MG	no clinical drug of these ingredients	
-ZA	57/2.5/0210	EIZUREX 300	Hetero Drugs South Africa (Pty) Ltd	TABLET	1 TABLET: OXCARBAZEPINE 3000 MG	no clinical drug of these strengths	
 ZA	57/2.5/0472	Gralise 300	Adcock Ingram Limited	TABLET	1 TABLET: GABAPENTIN 300 MG	no clinical drug of this form	
 ZA	57/2.5/0710	LAMOTRIGINE 5 mg ACCORD	Accord Healthcare (Pty) Ltd	TABLET	1 TABLET: LAMOTRIGINE 5 MG	several clinical drugs fit	Product containing precisely lamotrigine 5 milligram/1 each conventional release chewable tablet | Product containing precisely lamotrigine 5 milligram/1 each conventional release orodispersible tablet
 ZA	57/2.5/0713	LACOPAT 50	Macleods Pharmaceuticals SA (Pty) Ltd	LOZENGE	1 LOZENGE: LACOSAMIDE 50 MG	no clinical drug of this form	
@@ -1148,7 +1102,6 @@ ZA	57/2.8/0669	SKUDEXA GRANULES	LeBasi Pharmaceuticals (Pty) Ltd	SACHET	1 SACHET
 ZA	57/2.8/0670.669	LENIZAK GRANULES	LeBasi Pharmaceuticals (Pty) Ltd	SACHET	1 SACHET: TRAMADOL HYDROCHLORIDE 75 MG + DEXKETOPREFEN TROMETAMOL 25 MG	no clinical drug of this form	
 ZA	57/2.9/0630	EPATADONE 10 mg/ml	Equity Pharmaceutical (Pty) Ltd	SOLUTION	1 ML: METHADONE HYDROCHLORIDE 10 MG	several clinical drugs fit	Product containing precisely methadone hydrochloride 10 milligram/1 milliliter conventional release oral solution | Product containing precisely methadone hydrochloride 10 milligram/1 milliliter conventional release solution for injection
 ZA	57/2.9/0783	DEXSEDATE	Pharma-Q (Pty) Ltd	SOLUTION	1 ML: DEXMEDETOMIDINE HYDROCHLORIDE 100 UG	no clinical drug of these ingredients	
-ZA	57/20.1.1/0118	SUNFOZ	Ranbaxy Pharmaceutical (Pty) Ltd	SACHET	1 SACHET: FOSFOMYCIN TROMETAMOL 3 MG	no clinical drug of these strengths	
 ZA	57/20.1.1/0164	LYMEVOR 300 mg	Trinity Pharma (Pty) Ltd	CAPSULE	1 CAPSULE: LYMECYCLINE 300 MG	no clinical drug of these strengths	
 ZA	57/20.1.1/0165	LYMEDEX 300 mg	Trinity Pharma (Pty) Ltd	CAPSULE	1 CAPSULE: LYMECYCLINE 300 MG	no clinical drug of these strengths	
 ZA	57/20.2.3/0176	FRIPNIT	Pharma Dynamics (Pty) Ltd	TABLET	1 TABLET: RIFAPENTINE 300 MG	no clinical drug of these strengths	
@@ -1252,7 +1205,6 @@ ZA	59/20.1.1/0291	ELTURIN 150 mg ODT	Macleods Pharmaceuticals SA (Pty) Ltd	TABLE
 ZA	59/20.2.2/0660	CLOFUNZO VAGINAL	Biotech Laboratories (Pty) Ltd	SUPPOSITORY	1 G: CLOTRIMAZOLE 10 MG	no clinical drug of this form	
 ZA	59/20.2.3/0187	AKURIT CO KID 75/50/150/ODT	Pharma Dynamics (Pty) Ltd	TABLET	1 TABLET: RIFAMPICIN 75 MG + ISONIAZID 50 MG + PYRAZINMIDE 150 MG	no clinical drug of these strengths	
 ZA	59/20.2.3/0521	PRETOMANID 200 mg PD	Pharma Dynamics (Pty) Ltd	TABLET	1 TABLET: PRETOMANID 200 MG	no clinical drug of these ingredients	
-ZA	59/28/0231	JOPAMIRON 370 (500 ml)	Axim Pharmaceuticals (Pty) Ltd	SOLUTION	1 ML: IOPAMIDOL 185 G	no clinical drug of these strengths	
 ZA	59/30.1/0014	ULTOMIRIS 300 mg	AstraZeneca Pharmaceuticals (Pty) Ltd	SOLUTION	1 ML: RAVULIZUMAB 100 MG	no clinical drug of these ingredients	
 ZA	59/30.1/0015	ULTOMIRIS 1100 mg	AstraZeneca Pharmaceuticals (Pty) Ltd	SOLUTION	1 ML: RAVULIZUMAB 100 MG	no clinical drug of these ingredients	
 ZA	59/7.2/0062	PHENYLCORD 10 mg/ml	Accord Healthcare (Pty) Ltd	VIAL	1 VIAL: PHENYLEPHRINE HYDROCHLORIDE 10 MG	no clinical drug of this form	
@@ -1320,7 +1272,6 @@ ZA	A40/11.10/0512	GAVISCON TABLETS-COOLMINT	Reckitt Benckinser Pharmaceuticals (
 ZA	A40/11.5/0050	SENOKOT DS 15 mg	Reckitt Benckinser Pharmaceuticals (Pty) Ltd	TABLET	1 TABLET: SENNOSIDE& B 15 MG	no clinical drug of these strengths	
 ZA	A40/13.2/0756	SKABI-RID LOTION	MC Pharma (Pty) Ltd	LOTION	1 G: PERMETHRIN 50 MG	no clinical drug of this form	
 ZA	A40/13.4.1/0035	CLOBEX SHAMPOO	Galderma Laboratories S.A. (Pty) Ltd	SHAMPOO	1 G: CLOBETASOL PROPIONATE 0.5 MG	several clinical drugs fit	Product containing precisely clobetasol propionate 500 microgram/1 gram conventional release cutaneous gel | Product containing precisely clobetasol propionate 500 microgram/1 gram conventional release cutaneous cream | Product containing precisely clobetasol propionate 500 microgram/1 gram conventional release cutaneous ointment | Product containing precisely clobetasol propionate 500 microgram/1 gram conventional release cutaneous foam
-ZA	A40/15.1/0048	CEPROLEN EYE DROPS	Epiglo Pharmaceuticals (Pty) Ltd	DROPS	1 ML: CIPROFLOXACIN HYDROCHLORIDE 0.30 G	no clinical drug of these strengths	
 ZA	A40/16.5/0065	CEPACOL ANTI-INFLAMMATORY THROAT SPRAY	Adcock Ingram Limited	SPRAY	15 ML: BENZYDAMINE HYDROCHLORIDE 22.50 MG	several clinical drugs fit	Product containing precisely benzydamine hydrochloride 1.5 milligram/1 milliliter conventional release oromucosal spray | Product containing precisely benzydamine hydrochloride 1.5 milligram/1 milliliter conventional release oromucosal solution
 ZA	A40/18.10/0062	CYSTISTAT	Pharmaco Distribution (Pty) Ltd	SOLUTION	50 ML: SODIUM HYALURONATE 40 MG	no clinical drug of these strengths	
 ZA	A40/18.8/0693	ORALCON	Viatris Healthcare (Pty) Ltd	LIQUID	1 PACK: ETHINYLESTRADIOL A + LEVONORGESTREL A	a strength not understood	
@@ -1423,8 +1374,8 @@ ZA	E/24/110	GLUCOSE 2,5% AND SODIUM CHLORIDE 0,45% ADCO	Adcock Ingram Critical C
 ZA	E/24/1287	SALTIX SALT TABLETS	AQUILA HEALTHCARE (PTY) LTD	TABLET	1 TABLET: DEXTROSE MONOHYDRATE 150 MG + POTASSIUM CHLORIDE 75 MG + SODIUM CHLORIDE 235 MG	no clinical drug of these strengths	
 ZA	E/24/1678	SCRIPTO-LYTE	Adcock Ingram Limited	LIQUID	30 ML: DEXTROSE MONOHYDRATE 3.96 G + POTASSIUM CHLORIDE 335.8 MG + SODIUM CHLORIDE 473.68 MG + SODIUM CITRATE 469.8 MG	no clinical drug of these strengths	
 ZA	E/6.2/35	REMICARD	Adcock Ingram Limited	SOLUTION	1 ML: LIDOCAINE HYDROCHLORIDE 100 MG	no clinical drug of these strengths	
+ZA	E/8.4/141	MACRODEX 6% IN NORMAL SALINE	Alliance Pharma (Pty) Ltd	LIQUID	100 ML: DEXTRAN 70 60 G + SODIUM CHLORIDE 0.9 G	no clinical drug of these strengths	
 ZA	F/10.1/154	PULMOCURE	Alliance Pharma (Pty) Ltd	SYRUP	5 ML: AMMONIUM CHLORIDE 125 MG + DIPHENHYDRAMINE HYDROCHLORIDE 12.5 MG	no clinical drug of these ingredients	
-ZA	F/13.4.1/18	DIPROSONE OINTMENT	Organon South Africa (Pty) Ltd	OINTMENT	1 G: BETAMETHASONE DIPROPIONATE 0.64 G	no clinical drug of these strengths	
 ZA	F/2.5/187	RIVOTRIL 1 mg/ml AMPOULES	Pharmaco Distribution (Pty) Ltd	SOLUTION	1 ML: CLONAZEPAM 1 MG	no clinical drug of these strengths	
 ZA	F/2.5/188	RIVOTRIL 2,5 mg/ml DROPS	Roche Products (Pty) Ltd	DROPS	1 ML: CLONAZEPAM 2.5 MG	no clinical drug of these strengths	
 ZA	F/28/606	UROGRAFIN 30%	Bayer (Pty) Ltd û Isando	SOLUTION	1 ML: MEGLUMINE DIATRIZOATE 0.26 G + SODIUM DIATRIZOATE 0.4 G	no clinical drug of these ingredients	
@@ -1495,7 +1446,6 @@ ZA	M/20.1.1/506	DOXYMYCIN - 100 CAPSULES	Pharmacare Limited û Woodmead	CAPSULE	
 ZA	M/20.1.2/227	CLOXACILLIN FRESENIUS 250 mg	Fresenius Kabi South Africa (Pty) Ltd	VIAL	1 VIAL: CLOXACILLIN SODIUM 250 MG	no clinical drug of this form	
 ZA	M/24/229	RINGER-LACTATE SOLUTION WITH GLUCOSE 5 % ADCO	Adcock Ingram Critical Care (Pty) Ltd	SOLUTION	1000 ML: CALCIUM CHLORIDE DIHYDRATE 0.27 G + GLUCOSE ANHYDROUS 55 G + POTASSIUM CHLORIDE 0.4 G + SODIUM CHLORIDE 6 G + SODIUM LACTATE 3.2 G	no clinical drug of these strengths	
 ZA	M/3.1/0007	FELDENE 5 mg	Pfizer Laboratories (Pty) Ltd	CAPSULE	1 CAPSULE: PIROXICAM 5 MG	no clinical drug of these strengths	
-ZA	M/34/285	SABATANE 0,02 %	Adcock Ingram Critical Care (Pty) Ltd	LIQUID	10000 ML: CHLORHEXIDINE ACETATE 0.2 G	no clinical drug of these strengths	
 ZA	M/4/254	LIGNOCAINE HCl-FRESENIUS 2% 2 ml (AMPOULES)	Fresenius Kabi Manufacturing SA (Pty) Ltd	AMPOULE	2 ML: LIDOCAINE HYDROCHLORIDE 40 MG	several clinical drugs fit	Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release oromucosal spray | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release solution for injection | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release cutaneous solution | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release oromucosal solution
 ZA	M/4/255	LIGNOCAINE HCl 2% 5 ml (AMPOULES) FRESENIUS	Fresenius Kabi Manufacturing SA (Pty) Ltd	AMPOULE	5 ML: LIDOCAINE HYDROCHLORIDE 100 MG	several clinical drugs fit	Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release oromucosal spray | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release solution for injection | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release cutaneous solution | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release oromucosal solution
 ZA	M/5.7.2/190	CLOPAMON SUPPOSITORIES 5 mg	Adcock Ingram Limited	SUPPOSITORY	1 SUPPOSITORY: METOCLOPRAMIDE 5 MG	no clinical drug of this form	
@@ -1561,8 +1511,6 @@ ZA	T/2.7/0039	PYRADOL	Viatris South Africa (Pty) Ltd	LIQUID	5 ML: PARACETAMOL 12
 ZA	T/2.9/0240	SUFENTA 2 ml	Piramal Critical Care South Africa (Pty) Ltd	LIQUID	1 ML: SUFENTANIL CITRATE 0.0075 MG 0.005 MG	no clinical drug of these ingredients	
 ZA	T/2.9/0241	SUFENTA 10 ml	Piramal Critical Care South Africa (Pty) Ltd	LIQUID	1 ML: SUFENTANIL CITRATE 0.0075 MG 0.005 MG	no clinical drug of these ingredients	
 ZA	T/3.1/173	ELMETACIN SOLUTION	ACINO PHARMA (PTY) LTD	SOLUTION	1 G: INDOMETHACIN 10 MG	no clinical drug of these strengths	
-ZA	T/30.2/740	INTRAGAM 2 ml	NATIONAL BIOPRODUCTS INSTITUTE	LIQUID	1 ML: IMMUNOGLOBULIN HUMAN NORMAL 160 G	no clinical drug of these strengths	
-ZA	T/30.2/741	INTRAGAM 5 ml	NATIONAL BIOPRODUCTS INSTITUTE	LIQUID	1 ML: IMMUNOGLOBULIN HUMAN NORMAL 160 G	no clinical drug of these strengths	
 ZA	T/30.2/749	VAZIGAM IM	NATIONAL BIOPRODUCTS INSTITUTE	AMPOULE	2 ML: IMMUNOGLOBULIN HUMAN VARICELLA ZOSTER > 200 IU	no clinical drug of these strengths	
 ZA	T/30.2/750	RHESUGAM IM	NATIONAL BIOPRODUCTS INSTITUTE	AMPOULE	2 ML: ANTI-D (RH0) IMMUNOGLOBULIN 100 UG	no clinical drug of these strengths	
 ZA	T/30.3/597	FEIBA 500 U	Takeda (Pty) Ltd	VIAL	1 VIAL: FACTOR VIII INHIBITOR BYPASSING ACTIVITY 500 U	no clinical drug of these ingredients	
@@ -1582,7 +1530,6 @@ ZA	UX/5.3/179	MESTINON 10 mg	Viatris Healthcare (Pty) Ltd	TABLET	1 TABLET: PYRID
 ZA	V/10.1/266	BREMAX SYRUP*	Abbott Laboratories S.A. (Pty) Ltd	SYRUP	5 ML: TULOBUTEROL HYDROCHLORIDE 1 MG	no clinical drug of these strengths	
 ZA	V/10.2/265	BREMAX TABLETS	Abbott Laboratories S.A. (Pty) Ltd	TABLET	1 TABLET: TULOBUTEROL HYDROCHLORIDE 2 MG	no clinical drug of these strengths	
 ZA	V/11.9/213	GASTRON TABLETS	Pharmacare Limited û Woodmead	TABLET	1 TABLET: LOPERAMIDE HYDROCHLORIDE 2 MG	several clinical drugs fit	Product containing precisely loperamide hydrochloride 2 milligram/1 each conventional release oral tablet | Product containing precisely loperamide hydrochloride 2 milligram/1 each conventional release orodispersible tablet
-ZA	V/16.1/296	ILIADIN KIDS- NOSE DROPS	Procter & Gamble South Africa Trading (Pty) Ltd	DROPS	1 ML: OXYMETAZOLINE HYDROCHLORIDE 0.025 MG	no clinical drug of these strengths	
 ZA	V/18.6/201	SYNAPAUSE VAGINAL CREAM	Pharmacare Limited û Woodmead	CREAM	1 G: OESTRIOL 1 MG	no clinical drug of these strengths	
 ZA	V/2.7/209	PANADO INFANT DROPS	Adcock Ingram Limited	DROPS	0.6 ML: PARACETAMOL 60 MG	several clinical drugs fit	Product containing precisely paracetamol 100 milligram/1 milliliter conventional release oral solution | Product containing precisely paracetamol 100 milligram/1 milliliter conventional release oral suspension
 ZA	V/2.9/308	SUFENTA FORTE	Piramal Critical Care South Africa (Pty) Ltd	LIQUID	1 ML: SUFENTANIL CITRATE 50 MCG	no clinical drug of these ingredients	
@@ -1604,13 +1551,11 @@ ZA	W/15.4/0086	VIVIDRIN EYE DROPS	Soflens (Pty) Ltd	DROPS	1 ML: SODIUM CROMOGLYC
 ZA	W/15.4/430	STOP-ALLERG EYE DROPS	Adcock Ingram Limited	DROPS	1 ML: SODIUM CROMOGLYCATE 20 MG	several clinical drugs fit	Product containing precisely cromoglicate sodium 20 milligram/1 milliliter conventional release eye drops | Product containing precisely cromoglicate sodium 20 milligram/1 milliliter conventional release eye solution
 ZA	W/18.1/118	PROSTOX*	African Medicines (Pty) Ltd trading as Pakmed Self Medication	ELIXIR	10 ML: SODIUM CITRATE 3 G	no clinical drug of these strengths	
 ZA	W/18.1/190	MANNITOL 25% INJECTION FRESENIUS	Fresenius Kabi Manufacturing SA (Pty) Ltd	INJECTABLE	50 ML: MANNITOL 12.5 G	no clinical drug of these strengths	
-ZA	W/18.8/11	MINULETTE	Pfizer Laboratories (Pty) Ltd	TABLET	1 TABLET: ETHINYLESTRADIOL 0.030 MG + GESTODENE 0.75 MG	no clinical drug of these strengths	
 ZA	W/19/455	PRANDIN E2 1 mg	Pfizer Laboratories (Pty) Ltd	VAGINAL GEL	3 G: DINOPROSTONE 1 MG	no clinical drug of these strengths	
 ZA	W/19/456	PRANDIN E2 2 mg	PHARMACIA SOUTH AFRICA (PTY) LTD	VAGINAL GEL	3 G: DINOPROSTONE 2 MG	no clinical drug of these strengths	
 ZA	W/2.10/237	* FENOLACOB 25	Biotech Laboratories (Pty) Ltd	TABLET	1 TABLET: BACLOFEN 25 MG	no clinical drug of these strengths	
 ZA	W/2.8/23	TENSOPYN PAEDIATRIC SYRUP	Cipla Medpro (Pty) Ltd	SYRUP	5 ML: CODEINE PHOSPHATE 4 MG + PARACETAMOL 150 MG	no clinical drug of these strengths	
 ZA	W/21.1/290	PROTOPHANE HM	Novo Nordisk (Pty) Ltd û (Rivonia)	LIQUID	1 ML: ISOPHANE INSULIN 100 IU	no clinical drug of these ingredients	
-ZA	W/21.8.2/98	FEMODENE ED	Bayer (Pty) Ltd û Isando	TABLET	1 TABLET: ETHINYLESTRADIOL 0.030 MG + GESTODENE 0.75 MG	no clinical drug of these strengths	
 ZA	W/24/97	HYDROL	Specpharm (Pty) Ltd	SACHET	1 SACHET: GLUCOSE ANHYDROUS 18.185 G + POTASSIUM CHLORIDE 1.5 G + SODIUM CHLORIDE 2 G + SODIUM CITRATE 2.9 G	no clinical drug of these strengths	
 ZA	W/26/386	ABITREXATE 5g	Teva Pharmaceuticals (Pty) Ltd	VIAL	1 VIAL: METHOTREXATE 5 G	no clinical drug of these strengths	
 ZA	W/28/199	MAGNEVIST 20 ml	Bayer (Pty) Ltd û Isando	SOLUTION	1 ML: GADOPENTETATE DIMEGLUMINE 469.01 MG	no clinical drug of these ingredients	
@@ -1634,7 +1579,6 @@ ZA	X/15.3/92	TOBRADEX EYE OINTMENT	Novartis South Africa (Pty) Ltd	OINTMENT	1 G:
 ZA	X/18.1/58	ADCO FUROSEMIDE 20 mg/2 ml	Adcock Ingram Critical Care (Pty) Ltd	SOLUTION	2 ML: FUROSEMIDE 20 MG	several clinical drugs fit	Product containing precisely furosemide 10 milligram/1 milliliter conventional release oral solution | Product containing precisely furosemide 10 milligram/1 milliliter conventional release solution for injection
 ZA	X/2.7/129	JUNIOR DISPRIN LIQUID PARACETAMOL*	Reckitt Benckinser Pharmaceuticals (Pty) Ltd	LIQUID	5 ML: PARACETAMOL 120 MG	several clinical drugs fit	Product containing precisely paracetamol 24 milligram/1 milliliter conventional release oral solution | Product containing precisely paracetamol 24 milligram/1 milliliter conventional release oral suspension
 ZA	X/2.7/297	PANADO CHILDREN'S CHEWABLE TABLETS 120 mg	Adcock Ingram Limited	TABLET	1 TABLET: PARACETAMOL 120 MG	no clinical drug of this form	
-ZA	X/2.7/392	FEVERPAIN	Shanur Healthcare (Pty) Ltd	LIQUID	5 ML: PARACETAMOL 2.4 G	no clinical drug of these strengths	
 ZA	X/20.1.1/101	SUCCIN*	Abbott Laboratories S.A. (Pty) Ltd	TABLET	1 TABLET: ERYTHROMYCIN ETHYL SUCCINATE 500 MG	several clinical drugs fit	Product containing precisely erythromycin (as erythromycin stearate) 500 milligram/1 each conventional release oral tablet | Product containing precisely erythromycin estolate 500 milligram/1 each conventional release oral tablet | Product containing precisely erythromycin 500 milligram/1 each conventional release oral tablet
 ZA	X/21.10/214	GENOTROPIN 16 I.U. (5,3 mg)	Pfizer Laboratories (Pty) Ltd	SOLUTION	1 ML: SOMATROPIN 16 IU	no clinical drug of these strengths	
 ZA	X/24/183	KALCI - 300	Unimed Healthcare (Pty) Ltd	TABLET	1 TABLET: CALCIUM GLUCONATE 300 MG	no clinical drug of these strengths	
@@ -1671,7 +1615,6 @@ ZA	Z/11.4.1/267	RESMED ALUMINIUM HYDROXIDE GEL BP	Resmed Healthcare	GEL	5 G: ALU
 ZA	Z/11.5/0055	LACSON	Pharmacare Limited û Woodmead	LIQUID	5 ML: LACTULOSE 3.3 G	no clinical drug of these strengths	
 ZA	Z/11.5/136	FRESHEN LIQUILAX	Adcock Ingram Limited	SYRUP	5 ML: LACTULOSE 3.3 G	no clinical drug of these strengths	
 ZA	Z/13.1/389	HYDROGEN PEROXIDE SOLUTION 30 VOLUMES ALCHEMIST	BARRS PHARMACEUTICAL INDUSTRIES (PTY) LTD	SOLUTION	10 ML: HYDROGEN PEROXIDE SOLUTION (130-VOLUME) 2.3077 ML	no clinical drug of these strengths	
-ZA	Z/15.1/202	CILOXAN EYE DROPS	Novartis South Africa (Pty) Ltd	DROPS	1 ML: CIPROFLOXACIN HYDROCHLORIDE 3 G	no clinical drug of these strengths	
 ZA	Z/16.4/352	CORSODYL MOUTHWASH MINT	GlaxoSmithKline Consumer Healthcare SA (Pty) Ltd	LIQUID	10 ML: CHLORHEXIDINE GLUCONATE 20 MG	several clinical drugs fit	Product containing precisely chlorhexidine gluconate 2 milligram/1 milliliter conventional release oromucosal spray | Product containing precisely chlorhexidine gluconate 2 milligram/1 milliliter conventional release oromucosal solution
 ZA	Z/16/40	ANDOLEX	iNova Pharmaceuticals (Pty) Ltd	LIQUID	15 ML: BENZYDAMINE HYDROCHLORIDE 22.5 MG	several clinical drugs fit	Product containing precisely benzydamine hydrochloride 1.5 milligram/1 milliliter conventional release oromucosal spray | Product containing precisely benzydamine hydrochloride 1.5 milligram/1 milliliter conventional release oromucosal solution
 ZA	Z/18.1/138	FRUSEMIDE FRESENIUS 50 mg/5 ml	Fresenius Kabi Manufacturing SA (Pty) Ltd	AMPOULE	5 ML: FUROSEMIDE 50 MG	several clinical drugs fit	Product containing precisely furosemide 10 milligram/1 milliliter conventional release oral solution | Product containing precisely furosemide 10 milligram/1 milliliter conventional release solution for injection
@@ -1697,7 +1640,6 @@ ZA	Z/4/111	PRODOL*	Brunel Laboratoria (Pty) Ltd	SOLUTION	50 ML: BENZOCAINE 500 M
 ZA	Z/4/63	ADCO BUPIVACAINE 0,5 %	Adcock Ingram Critical Care (Pty) Ltd	SOLUTION	10 ML: BUPIVACAINE HYDROCHLORIDE 10 MG	no clinical drug of these strengths	
 ZW	1982/14.2.1/5864	HYDROCORTISONE CREAM	CAPS PVT LTD	CREAM	1 DOSE: HYDROCORTISONE 10 MG	no clinical drug of this form	
 ZW	2000/12.5.1/3731	PHARMA-Q FRUSEMIDE	PHARMA-Q (PTY) LTD T/A COSI PHARMACEUTICALS	SOLUTION	2 ML: FUROSEMIDE 20 MG	several clinical drugs fit	Product containing precisely furosemide 10 milligram/1 milliliter conventional release oral solution | Product containing precisely furosemide 10 milligram/1 milliliter conventional release solution for injection
-ZW	2000/14.17/3648	METROGEL V	INOVA PHARMACEUTICALS PTY LTD	GEL	5 G: METRONIDAZOLE 37.5 G	no clinical drug of these strengths	
 ZW	2000/18.2/3850	AVAXIM	AVENTIS CROP SCIENCE	SUSPENSION	1 DOSE: HEPATITIS A (INACTIVATED) 160 UNITS	no clinical drug of these ingredients	
 ZW	2000/19.2.1/3694	FML LIQUIFILM	ALLERGAN PHARMACEUTICALS (PTY) LTD	SUSPENSION/DROPS	1 ML: FLUOROMETHOLONE 5 MG	no clinical drug of these strengths	
 ZW	2000/2.1/3703	VARIPAN PAEDIATRIC	VARICHEM PHARMACEUTICALS (PVT) LTD	TABLET	1 TABLET: PARACETAMOL 125 MG	no clinical drug of this form	
@@ -1706,7 +1648,6 @@ ZW	2000/20.3.5/3746	ANDOLEX-C LOZENGES	INOVA PHARMACEUTICALS PTY LTD	TROCHE/LOZE
 ZW	2000/22.2.5/3730	BETAPRO DM	ZIMBABWE PHARMACEUTICALS HEALTHCARE	SYRUP	1 DOSE: DEXTROMETHORPHAN 10 MG + PSEUDOEPHEDRINE HYDROCHLORIDE 30 MG + TRIPROLIDINE HYDROCHLORIDE 1.25 MG	no clinical drug of these strengths	
 ZW	2000/22.2.5/3769	BENYLIN DRY COUGH	JOHNSON & JOHNSON (PVT) LTD	SYRUP	5 ML: HYDROCHLORIDE 15 MG	no clinical drug of these strengths	
 ZW	2000/25.1/3786	GLUCOSE	B.BRAUN MELSUNGEN AG	INJECTABLE	100 ML: DEXTROSE 50 G	several clinical drugs fit	Product containing precisely glucose 500 milligram/1 milliliter conventional release solution for injection | Product containing precisely glucose 500 milligram/1 milliliter conventional release oral solution
-ZW	2000/7.5/3802	AMALAR	MICRO LABS LTD	TABLET	1 TABLET: PYRIMETHAMINE 500 MG + SULFADOXINE 25 MG	no clinical drug of these strengths	
 ZW	2001//7.1.2/3883	CLOXACILLIN SODIUM	CAPS PVT LTD	GRANULE, FOR SUSPENSION	5 ML: CLOXACILLIN SODIUM 250 MG	no clinical drug of these strengths	
 ZW	2001/14.1.3/3874	CANDID	GLENMARK PHARMACEUTICALS LTD	LOTION	100 G: CLOTRIMAZOLE 1 G	no clinical drug of this form	
 ZW	2001/14.1.3/3977	FUNGEX	CAPS PVT LTD	CREAM	100 G: UNDECYLENIC ACID ALKYLOLAMIDE 5 G	no clinical drug of these strengths	
@@ -1723,7 +1664,6 @@ ZW	2002/7.13/4029	RELENZA	GLAXO-WELLCOME ZIMBABWE PVT LTD	INHALATION	1 INHALATIO
 ZW	2002/7.5/4068	PLUSCHLO	PLUS FIVE PHARMACEUTICALS PVT LTD	SUSPENSION	1 DOSE: CHLOROQUINE PHOSPHATE 80 MG	no clinical drug of these strengths	
 ZW	2003/1.1/4137	PROPOFOL 1% FRESENIUS	FRESENIUS KABI SOUTH AFRICA (PTY) LTD	EMULSIONS	2 ML: PROPOFOL 10 MG	no clinical drug of these strengths	
 ZW	2003/20.1.1/4101	CEFACLOR	VARICHEM PHARMACEUTICALS (PVT) LTD	GRANULE, FOR SUSPENSION	5 ML: CEFACLOR 125 MG	several clinical drugs fit	Product containing precisely cefaclor 25 milligram/1 milliliter conventional release oral suspension | Product containing precisely cefaclor anhydrous (as cefaclor) 25 milligram/1 milliliter conventional release oral suspension
-ZW	2003/20.2.1/4150	MINESSE	PFIZER LABORATORIES (PTY) LTD, S.A	TABLET, COATED	1 TABLET: ETHINYLOESTRADIOL 60 MCG + GESTODENE 15 MCG	no clinical drug of these strengths	
 ZW	2003/22.1.1/4100	ASMAVENT	CAPS PVT LTD	SUSPENSION	5 ML: SALBUTAMOL SULPHATE 2 MG	no clinical drug of this form	
 ZW	2003/22.2.5/4151	BETAPRO	ZIMBABWE PHARMACEUTICALS HEALTHCARE	TABLET	1 TABLET: PSEUDOEPHEDRINE HYDROCHLORIDE 30 MG + TRIPOLIDINE HYDROCHLORIDE 1.375 MG	no clinical drug of these strengths	
 ZW	2003/7.13/4132	ZIDOVUDINE	CIPLA LTD	SOLUTION	5 ML: ZIDOVUDINE 50 MG	several clinical drugs fit	Product containing precisely zidovudine 10 milligram/1 milliliter conventional release solution for infusion | Product containing precisely zidovudine 10 milligram/1 milliliter conventional release oral solution
@@ -1732,7 +1672,6 @@ ZW	2004/14.17/4268	CANDID V-1	GLENMARK PHARMACEUTICALS LTD	PESSARY	1 DOSE: CLOTR
 ZW	2004/14.17/4328	NYSTATIN	SM PHARMACEUTICALS	PESSARY	1 DOSE: NYSTATIN 1000000 IU	no clinical drug of this form	
 ZW	2004/17.6/4284	INSULIDD N	M. J. BIOPHARMA (PVT) LTD	INJECTABLE	1 ML: INSULIN ISOPHANE 100 IU	no clinical drug of these ingredients	
 ZW	2004/20.2.2/4302	BECLATE AQUANASE	CIPLA LTD	SPRAY, METERED	1 DOSE: BECLOMETHASONE DIPROPIONATE 50 MCG	several clinical drugs fit	Product containing precisely beclometasone dipropionate 50 microgram/1 actuation conventional release powder for inhalation | Product containing precisely beclometasone dipropionate 50 microgram/1 actuation conventional release pressurized solution for inhalation
-ZW	2004/21.2.1/4239	LUSIA-F	MYLAN LABORATORIES LIMITED	TABLET, COATED	1 TABLET: ETHINYLESTRADIOL 0.3 MG + NORGESTREL 0.03 MG	no clinical drug of these strengths	
 ZW	2004/23.2.1/4306	RINGER LACTATE SOLUTION FRESENIUS	FRESENIUS KABI MANUFACTURING S.A PVT LTD,	INJECTABLE	1000 ML: CALCIUM CHLORIDE 0.268 G + POTASSIUM CHLORIDE 0.4 G + SODIUM CHLORIDE 6 G + SODIUM LACTATE 3.25 G	no clinical drug of these strengths	
 ZW	2004/7.2.2/4244	CEFTRIAXONE	MICRO LABS LTD	POWDER/INJECTABLE	1 VIAL: CEFTRIAXONE SODIUM 100 MG	no clinical drug of these strengths	
 ZW	2005/1.2.1/4366	LIGNOX	INDOCO REMEDIES LTD	INJECTABLE	100 ML: LIDOCAINE HYDROCHLORIDE 2 G	several clinical drugs fit	Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release oromucosal spray | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release solution for injection | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release cutaneous solution | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release oromucosal solution
@@ -1768,7 +1707,6 @@ ZW	2011/10.2/4668	LOMOH-40	EMCURE PHARMACEUTICALS LTD	INJECTABLE	1 INJECTION: EN
 ZW	2011/19.10/4662	AQUATEARS LUBRICATING EYE DROPS	CIPLA LTD	SOLUTION/DROPS	1 DOSE: POLYVINYL ALCOHOL 14 MG	no clinical drug of these strengths	
 ZW	2011/7.13/4705	TREZAV PED	MYLAN LABORATORIES LIMITED	TABLET	1 TABLET: LAMIVUDINE 30 MG + NEVIRAPINE 50 MG + ZIDOVUDINE 60 MG	no clinical drug of these strengths	
 ZW	2011/9.3.1/4663	CYTOCRISTIN AQUEOUS	CIPLA LTD	INJECTABLE	1 INJECTION: VINCRISTINE SULPHATE 1 MG	no clinical drug of these strengths	
-ZW	2012/12.2.1/4769	ZINNIA P	MYLAN LABORATORIES LIMITED	TABLET, COATED	1 TABLET: ETHINYL ESTRADIOL 150 MCG + LEVONORGESTREL 30 MCG	no clinical drug of these strengths	
 ZW	2012/9.4/4718	OXOL	VENUS REMEDIES LTD	SOLUTION	25 ML: OXALIPLATIN 50 MG	no clinical drug of these strengths	
 ZW	2013/1.1/4775	NIRFOL	ACULIFE HEALTHCARE PRIVATE LTD	INJECTABLE	1 INJECTION: PROPOFOL 100 ML	no clinical drug of these strengths	
 ZW	2013/12.3.2/4802	REVELOL-XL-50	IPCA LABORATORIES LIMITED	TABLET, COATED	1 TABLET: METOPROLOL SUCCINATE 47.5 MG	no clinical drug of these strengths	
@@ -1783,9 +1721,7 @@ ZW	2014/17.6/4828	NOVOMIX 30 FLEXPEN	NOVO NORDISK PHARMA GULF	INJECTABLE	1 INJEC
 ZW	2014/17.6/4911	LANTUS	SANOFI-AVENTIS SOUTH AFRICA (PTY) LTD	INJECTABLE	1 INJECTION: INSULIN GLARGINE 100 IU	no clinical drug of these strengths	
 ZW	2014/18.2/4902	AVAXIM 80	SANOFI-AVENTIS SOUTH AFRICA (PTY) LTD	SUSPENSION	1 DOSE: HEPATITIS A CULTIVATED ON HUMAN DIPLOID CELLS (INACTIVATED) 0.5 ML	no clinical drug of these ingredients	
 ZW	2014/19.1/4839	NEODEX	AMANTA HEALTHCARE LTD	SOLUTION	1 DOSE: DEXAMETHASONE SODIUM PHOSPHATE 115.5 MG + NEOMYCIN SULPHATE 420 MG	no clinical drug of these ingredients	
-ZW	2014/19.10/4824	DUOTRAV	NOVARTIS SOUTH AFRICA (PTY) LTD	SOLUTION/DROPS	1 DOSE: TIMOLOL MALEATE 40 MG + TRAVOPROST 5 MG	no clinical drug of these strengths	
 ZW	2014/19.10/4961	GANFORT	ALLERGAN PHARMACEUTICALS PTY LTD	SOLUTION/DROPS	1 DOSE: BIMATOPROST 0.3 MG + TIMOLOL MALEATE 6.8 MG	no clinical drug of these strengths	
-ZW	2014/2.2/4850	TRAMACET	JANSSEN PHARMACEUTICA (PTY) LTD	TABLET, COATED	1 TABLET: PARACETAMOL 37.5 MG + TRAMADOL HYDROCHLORIDE 325 MG	no clinical drug of these strengths	
 ZW	2014/23.2.1/4869	0.9% SODIUM CHLORIDE SOLUTION CHLORIDE FOR INFUSION B. BRAUN	B. BRAUN MEDICAL (PTY) LTD	SOLUTION	1000 ML: SODIUM CHLORIDE 6 G	no clinical drug of these strengths	
 ZW	2014/23.2.1/4886	RINGER'S LACTATE B. BRAUN	B. BRAUN MEDICAL (PTY) LTD	SOLUTION	1 DOSE: RINGER'S LACTATE 1000 ML	no clinical drug of these ingredients	
 ZW	2014/31/4881	AFROX COMPRESSED MEDICAL OXYGEN	BOC ZIMBABWE CORNER	GAS	100 ML: OXYGEN 99.5 ML	several clinical drugs fit	Product containing precisely oxygen 995 microliter/1 milliliter conventional release gas for inhalation | Product containing precisely oxygen 1 milliliter/1 milliliter conventional release gas for inhalation
@@ -1797,7 +1733,6 @@ ZW	2014/7.1.2/4931	AUGMENTINE SR	GLAXOSMITHKLINE S.A (PTY) LTD	TABLET	1 TABLET: 
 ZW	2014/7.1.2/4932	AUGUMENTINE BD S	GLAXOSMITHKLINE S.A (PTY) LTD	POWDER, FOR SUSPENSION	1 DOSE: AMOXICILLIN 200 MG + CLAVULANATE POTASSIUM 28.5 MG	no clinical drug of this form	
 ZW	2014/7.21/4891	SANDOZ CO-AMOXICLAV SF	SANDOZ S.A PTY LTD	POWDER, FOR SUSPENSION	1 DOSE: AMOXICILLIN 250 MG + CLAVULANATE POTASSIUM 62.5 MG	no clinical drug of this form	
 ZW	2014/7.5/4944	KOMEFAN 280	MYLAN LABORATORIES LIMITED	TABLET	1 TABLET: ARTEMETHER 40 MG + LUMEFANTRINE 240 MG	no clinical drug of these strengths	
-ZW	2015/12.3.5/5049	TOZAAR-H	TORRENT PHARMACEUTICALS	TABLET, COATED	1 TABLET: HYDROCHLOROTHIAZIDE 50 MG + LOSARTAN POTASSIUM 12.5 MG	no clinical drug of these strengths	
 ZW	2015/13.3/5022	ZOLPIHEXAL 10	SANDOZ S.A PTY LTD	TABLET, COATED	1 TABLET: ZOLPIDEM TARTRATE 10 MG	several clinical drugs fit	Product containing precisely zolpidem tartrate 10 milligram/1 each conventional release oral tablet | Product containing precisely zolpidem tartrate 10 milligram/1 each conventional release sublingual tablet
 ZW	2015/14.1.3/5146	DERMAPAL - WHITFIELD'S OINTMENT	PLUS FIVE PHARMACEUTICALS PVT LTD	OINTMENT	100 G: COMPOUND BENZOIC ACID 6 G	no clinical drug of these ingredients	
 ZW	2015/14.19/5143	DERMAPAL - CALAMINE CREAM	PLUS FIVE PHARMACEUTICALS PVT LTD	CREAM	100 G: CALAMINE 4 G + ZINC OXIDE 3 G	no clinical drug of these strengths	
@@ -1805,20 +1740,12 @@ ZW	2015/14.19/5144	DERMAPAL - CALAMINE CREAM	PLUS FIVE PHARMACEUTICALS PVT LTD	L
 ZW	2015/14.19/5145	DERMAPAL - WINTERGREEN OINTMENT	PLUS FIVE PHARMACEUTICALS PVT LTD	OINTMENT	100 G: METHYL SALICYLATE 50 G	no clinical drug of these ingredients	
 ZW	2015/16.6/4979	ZINCHYDRA	VARICHEM PHARMACEUTICALS (PVT) LTD	TABLET	1 TABLET: ZINC SULPHATE 40 MG	no clinical drug of these strengths	
 ZW	2015/16.6/5036	CROFFESTRA	GLENMARK PHARMACEUTICAL LIMITED	TABLET, COATED	1 TABLET: CROFELEMER 125 MG	no clinical drug of these ingredients	
-ZW	2015/17.7/5028	GALVUS MET	NOVARTIS PHARMA SERVICES AG	TABLET, COATED	1 TABLET: METFORMIN HYDROCHLORIDE 50 MG + VILDAGLIPTIN 500 MG	no clinical drug of these strengths	
-ZW	2015/17.7/5029	GALVUS MET	NOVARTIS PHARMA SERVICES AG	TABLET, COATED	1 TABLET: METFORMIN HYDROCHLORIDE 50 MG + VILDAGLIPTIN 850 MG	no clinical drug of these strengths	
-ZW	2015/17.7/5030	GALVUS MET	NOVARTIS PHARMA SERVICES AG	TABLET, COATED	1 TABLET: METFORMIN HYDROCHLORIDE 50 MG + VILDAGLIPTIN 1000 MG	no clinical drug of these strengths	
 ZW	2015/22.1.3/5062	FLIXOTIDE	GLAXOSMITHKLINE S.A (PTY) LTD	INHALATION	1 INHALATION: FLUTICASONE PROPIONATE 250 UG	several clinical drugs fit	Product containing precisely fluticasone propionate 250 microgram/1 actuation conventional release powder for inhalation | Product containing precisely fluticasone propionate 250 microgram/1 actuation conventional release pressurized suspension for inhalation
-ZW	2015/22.1.4/5095	SERETIDE 25/50 INHAILER	GLAXOSMITHKLINE S.A (PTY) LTD	INHALATION	1 INHALATION: FLUTICASONE PROPIONATE 25 MCG + SALMETEROL XINAFOATE 50 MCG	no clinical drug of these strengths	
-ZW	2015/22.1.4/5096	SERETIDE 25/125 INHAILER	GLAXOSMITHKLINE S.A (PTY) LTD	INHALATION	1 INHALATION: FLUTICASONE PROPIONATE 25 MCG + SALMETEROL XINAFOATE 125 MCG	no clinical drug of these strengths	
-ZW	2015/22.1.4/5097	SERETIDE 25/250 INHAILER	GLAXOSMITHKLINE S.A (PTY) LTD	INHALATION	1 INHALATION: FLUTICASONE PROPIONATE 25 MCG + SALMETEROL XINAFOATE 250 MCG	no clinical drug of these strengths	
 ZW	2015/22.2.2/4964	KOSOREX STRONG	VARICHEM PHARMACEUTICALS (PVT) LTD	SYRUP	1 DOSE: GUAIFENESIN 100 MG	no clinical drug of this form	
 ZW	2015/22.2.5/5004	COVONIA	THORNTON AND ROSE LTD	LINCTUS	5 ML: GLYCERINE 1.36 G	no clinical drug of these strengths	
-ZW	2015/22.2.5/5080	FLUMED	VARICHEM PHARMACEUTICALS (PVT) LTD	TABLET	1 TABLET: CHLORPHENIRAMINE MALEATE 500 MG + PARACETAMOL 2 MG + PHENYLEHRINE HYDROCHLORIDE 10 MG	no clinical drug of these ingredients	
 ZW	2015/5/5011	TELFAST	SANOFI-AVENTIS SOUTH AFRICA (PTY) LTD	SUSPENSION	1 DOSE: FEXOFENADINE HYDROCHLORIDE 6 MG	no clinical drug of these strengths	
 ZW	2015/7.1.1/5086	PROCAINE BENZYLPENICILLIN	KARNATAKA ANTIBIOTICS & PHARMACEUTICALS LTD	POWDER/INJECTABLE	1 INJECTION: PROCAINE BENZYLPENICILLIN 3000000 IU	no clinical drug of these strengths	
 ZW	2015/7.13/4972	ABACAVIR SULPHATE; LAMIVUDINE	MYLAN LABORATORIES LIMITED	TABLET	1 TABLET: ABACAVIR SULPHATE 60 MG + LAMIVUDINE 30 MG	no clinical drug of these strengths	
-ZW	2015/7.13/5068	LAMIVUDINE; NEVIRAPINE; ZIDOVUDINE	AUROBINDO PHARMA LIMITED	TABLET, COATED	1 TABLET: LAMIVUDINE 150 MG + NEVIRAPINE 300 MG + ZIDOVUDINE 200 MG	no clinical drug of these strengths	
 ZW	2015/7.13/5088	ZIDOVUDINE	HETERO LABS LTD	SOLUTION	5 ML: ZIDOVUDINE 50 MG	several clinical drugs fit	Product containing precisely zidovudine 10 milligram/1 milliliter conventional release solution for infusion | Product containing precisely zidovudine 10 milligram/1 milliliter conventional release oral solution
 ZW	2015/7.5/5078	COARTEM	NOVARTIS PHARMA SERVICES AG	TABLET	1 TABLET: ARTEMETHER 80 MG + LUMEFANTRINE 480 MG	no clinical drug of these strengths	
 ZW	2016/1.2.2/5240	METACAIN 2%	GALENTIC PHARMA (INDIA) PVT LTD	GEL	1 DOSE: LIGNOCAINE HYDROCHLORIDE 20 MG	no clinical drug of these strengths	
@@ -1828,29 +1755,19 @@ ZW	2016/14.1.4/5302	BETACIDE ANTISEPTIC	DATLABS PRIVATE LIMITED	GEL	1 DOSE: POVI
 ZW	2016/14.1/5147	ZINC OXIDE	GALENTIC PHARMA (INDIA) PVT LTD	OINTMENT	100 G: ZINC OXIDE 10 G	no clinical drug of these ingredients	
 ZW	2016/16.6/5238	ZINCHYDRA ORANGE	VARICHEM PHARMACEUTICALS (PVT) LTD	TABLET	1 TABLET: ZINC SULPHATE 55 MG	no clinical drug of these strengths	
 ZW	2016/2.2/5157	EMPACOD	TAKEDA (PTY) LTD	TABLET	1 TABLET: CODEINE PHOSPHATE 20 MG + PARACETAMOL 500 MG	no clinical drug of these strengths	
-ZW	2016/2.2/5163	PARATRAM	NEW AVAKASH INTERNATIONAL	TABLET	1 TABLET: PARACETAMOL 37.5 MG + TRAMADOL HYDROCHLORIDE 325 MG	no clinical drug of these strengths	
 ZW	2016/20.3.4/5300	SEPTICIDE MOUTHWASH	DATLABS PRIVATE LIMITED	SOLUTION	100 ML: POVIDONE IODINE 1 G	no clinical drug of these strengths	
 ZW	2016/22.1.4/5268	COMBIWAVE SF 125	GLENMARK PHARMACEUTICAL LIMITED	INHALATION	1 INHALATION: FLUTICASONE PROPIONATE 25 M + SALMETEROL XINAFOATE 50 MCG	a strength not understood	
-ZW	2016/22.1.4/5269	COMBIWAVE SF	GLENMARK PHARMACEUTICAL LIMITED	INHALATION	1 INHALATION: FLUTICASONE PROPIONATE 25 MCG + SALMETEROL XINAFOATE 125 MCG	no clinical drug of these strengths	
 ZW	2016/22.2.1/5236	CORILIEF DRY COUGH SYRUP	VARICHEM PHARMACEUTICALS (PVT) LTD	SYRUP	5 ML: HYDROBROMIDE 15 MG	no clinical drug of these strengths	
-ZW	2016/22.2.5/5281	CORILIEF	VARICHEM PHARMACEUTICALS (PVT) LTD	TABLET, COATED	1 TABLET: DIPHENHYDRAMINE HYDROCHLORIDE 500 MG + PARACETAMOL 12.5 MG + PSEUSOEPHEDRINE HYDROCHLORIDE 22.5 MG	no clinical drug of these strengths	
 ZW	2016/23.2.1/5251	5D	GRANITESIDE CHEMICALS (PVT) LTD	SOLUTION	1 DOSE: GLUCOSE 50 G	no clinical drug of these strengths	
 ZW	2016/23.2.2/5158	POTASSIUM CHLORIDE	B. BRAUN MEDICAL (PTY) LTD	INJECTABLE	1 INJECTION: POTASSIUM CHLORIDE 14.9 G	no clinical drug of these strengths	
 ZW	2016/3.1/5205	NOVAFEN FOR CHILDREN	PHARMANOVA PVT LTD	SUSPENSION	1 DOSE: IBUPROFEN 100 MG	no clinical drug of this form	
 ZW	2016/3.1/5277	DICLOZED	SAKAR HEALTHCARE PVT LTD	INJECTABLE	1 INJECTION: DICLOFENAC SODIUM 75 MG	no clinical drug of this form	
-ZW	2016/7.1.2/5247	CURITAZ 4.5	SANDOZ S.A PTY LTD	SOLUTION	1 DOSE: PIPERACILLIN SODIUM 4 MG + TAZOBACTUM SODIUM 0.5 MG	no clinical drug of these strengths	
 ZW	2016/7.13/5272	LAMIVUDINE; NEVIRAPINE; ZIDOVUDINE	CIPLA LTD	TABLET	1 TABLET: LAMIVUDINE 30 MG + NEVIRAPINE 50 MG + ZIDOVUDINE 60 MG	no clinical drug of these strengths	
 ZW	2016/7.13/5307	ABAMUNE L BABY	CIPLA LTD	CAPSULE	1 CAPSULE: ABACAVIR 60 MG + LAMIVUDINE 30 MG	no clinical drug of these strengths	
 ZW	2016/9.4/5243	PACLITERO 30	HETERO LABS LTD	INJECTABLE	1 INJECTION: PACLITAXEL 30 MG	no clinical drug of these strengths	
 ZW	2016/9.4/5276	DOXOL 80	VENUS REMEDIES LTD	SOLUTION	1 ML: DOCETAXEL 80 MG	no clinical drug of these strengths	
 ZW	2017/1.2.1/5419	LIDOCAINE HYDROCHLORIDE	LINCOLN PHARMACEUTICALS LIMITED	SOLUTION	100 ML: LIDOCAINE HYDROCHLORIDE 2 G	several clinical drugs fit	Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release solution for injection | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release cutaneous solution | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release oromucosal solution
 ZW	2017/1.2.2/5471	LIDOCAINE HYDROCHLORIDE	AMANTA HEALTHCARE LTD	SOLUTION	1 DOSE: LIDOCAINE HYDROCHLORIDE 20 MG	no clinical drug of these strengths	
-ZW	2017/12.3.5/5369	MYPRILIC	MYLAN PHARMACEUTICALS PVT LTD	TABLET	1 TABLET: HYDROCHLOROTHIAZIDE 20 MG + LISINOPRIL 12.5 MG	no clinical drug of these strengths	
-ZW	2017/12.3.5/5370	MYPRILIC	MYLAN PHARMACEUTICALS PVT LTD	TABLET	1 TABLET: HYDROCHLOROTHIAZIDE 10 MG + LISINOPRIL 12.5 MG	no clinical drug of these strengths	
-ZW	2017/12.3.5/5416	DYNAVAL CO	PHARMA DYNAMICS PTY LTD	TABLET, COATED	1 TABLET: HYDROCHLOROTHIAZIDE 80 MG + VALSARTAN 12.5 MG	no clinical drug of these strengths	
-ZW	2017/12.3.5/5418	DYNAVAL	PHARMA DYNAMICS PTY LTD	TABLET, COATED	1 TABLET: HYDROCHLOROTHIAZIDE 160 MG + VALSARTAN 25 MG	no clinical drug of these strengths	
-ZW	2017/12.3.5/5425	HYDROCHLOROTHIAZIDE; LOSARTAN POTASSIUM	NEW AVAKASH INTERNATIONAL	TABLET, COATED	1 TABLET: HYDROCHLOROTHIAZIDE 50 MG + LOSARTAN POTASSIUM 12.5 MG	no clinical drug of these strengths	
-ZW	2017/12.3.5/5432	EXFORGE HCT	NOVARTIS PHARMA SERVICES AG	TABLET, COATED	1 TABLET: AMLODIPINE BESYLATE 5 MG + HYDROCHLOROTHIAZIDE 160 MG + VALSARTAN 25 MG	no clinical drug of these strengths	
 ZW	2017/12.3.5/5433	EXFORGE HCT	NOVARTIS PHARMA SERVICES AG	TABLET, COATED	1 TABLET: AMLODIPINE BESYLATE 10 MG + HYDROCHLOROTHIAZIDE 25 MG + VALSARTAN 160 MG	no clinical drug of these strengths	
 ZW	2017/12.5.1/5360	DICHLOR-12.5	IPCA LABORATORIES LTD	TABLET	1 TABLET: CHLORTHALIDONE 12.5 MG	no clinical drug of these strengths	
 ZW	2017/14.1.1/5355	AXCEL FUSIDIC ACID	KOTRA PHARMA (M) SDN BHD	CREAM	100 G: FUSIDIC ACID 2.1 G	no clinical drug of these strengths	
@@ -1865,11 +1782,8 @@ ZW	2017/17.6/5481	ENDULIN VIAL	MYLAN PHARMACEUTICALS LTD	INJECTABLE	1 INJECTION:
 ZW	2017/19.1/5324	SIMBRINZA	NOVARTIS SOUTH AFRICA (PTY) LTD	SUSPENSION	1 DOSE: BRINZOLAMIDE 10 MG + BRIMONIDINE TARTRATE 2 MG	no clinical drug of these strengths	
 ZW	2017/2.2/5326	IBUCET	VARICHEM PHARMACEUTICALS (PVT) LTD	CAPSULE	1 CAPSULE: IBUPROFEN 200 MG + PARACETAMOL 250 MG	no clinical drug of these strengths	
 ZW	2017/2.2/5387	DOMADOL PLUS	UNICHEM LABORATORIES LIMITED	CAPSULE	1 CAPSULE: PARACETAMOL 325 MG + TRAMADOL HYDROCHLORIDE 37.5 MG	no clinical drug of this form	
-ZW	2017/2.2/5465	PARCODIN	RUSAN PHARMA LTD	TABLET	1 TABLET: CODEINE PHOSPHATE 500 MG + PARACETAMOL 8 MG	no clinical drug of these strengths	
 ZW	2017/21.1.1/5436	SYNTOCINON	NOVARTIS PHARMACEUTICAL CORPORATION	INJECTABLE	1 INJECTION: OXYTOCIN 5 IU	no clinical drug of these strengths	
 ZW	2017/21.6/5415	CELPROTEC	COSPHARM INVESTMENTS (PTY) LTD	TABLET	1 TABLET: MISOPROSTOL 200 MCG	several clinical drugs fit	Product containing precisely misoprostol 200 microgram/1 each conventional release vaginal tablet | Product containing precisely misoprostol 200 microgram/1 each conventional release oral tablet
-ZW	2017/22.1.1/5338	SEROCORT 250 INHALER (CFC FREE)	CIPLA LTD	AEROSOL	1 INHALATION: FLUTICASONE PROPIONATE 25 MCG + SALMETEROL 250 MCG	no clinical drug of these strengths	
-ZW	2017/22.1.4/5430	SEROCORT 125 INHALER (CFC FREE)	CIPLA LTD	AEROSOL	1 INHALATION: FLUTICASONE 25 MCG + SALMETEROL 125 MCG	no clinical drug of these strengths	
 ZW	2017/23.2.1/5499	DARROWS SOLUTION	DATLABS PRIVATE LIMITED	SOLUTION	1 INFUSION: POTASIUM CHLORIDE 2.57 G + SODIUM CHLORIDE 3.96 G + SODIUM LACTATE 5.84 G	no clinical drug of these ingredients	
 ZW	2017/23.3.2/5308	SOL-CART B	B. BRAUN MEDICAL (PTY) LTD	POWDER	1 DOSE: SODIUM HYDROGEN CARBONATE 650 G	no clinical drug of these strengths	
 ZW	2017/7.13/5476	ABACAVIR SULFATE; LAMIVUDINE	MYLAN LABORATORIES LIMITED	TABLET	1 TABLET: ABACAVIR SULFATE 60 MG + LAMIVUDINE 30 MG	no clinical drug of these strengths	
@@ -1889,7 +1803,6 @@ ZW	2018/17.13/5580	BSV-HUMOG	BHARAT SERUMS & VACCINES LTD	POWDER/INJECTABLE	1 IN
 ZW	2018/17.6/5696	RYZODEG FLEXTOUCH	NOVO-NORDISK A/S	INJECTABLE	1 INJECTION: INSULIN ASPART 180 NMOLE + INSULIN DEGLUDEC 420 NMOLE	a strength not understood	
 ZW	2018/19.10. /5720	LATANOPROST; TIMOLOL EYE DROPS	FDC LIMITED	SOLUTION/DROPS	1 DOSE: LATANOPROST 0.05 MG + TIMOLOL 6.8 MG	no clinical drug of these strengths	
 ZW	2018/2.2/5536	IBUCET MENSTRUAL	VARICHEM PHARMACEUTICALS (PVT) LTD	CAPSULE	1 CAPSULE: IBUPROFEN 200 MG + PARACETAMOL 250 MG	no clinical drug of these strengths	
-ZW	2018/21.2.1/5597	LEVONORGESTREL; ETHINYL ESTRADIOL	LUPIN LIMITED	TABLET, COATED	1 TABLET: ETHINYL ESTRADIOL 0.15 MG + LEVONORGESTREL 0.03 MG	no clinical drug of these strengths	
 ZW	2018/21.6/5752	AVERTISO	POPULATION SERVICES INTERNATIONAL, SOUTH AFRICA	TABLET	1 TABLET: MISOPROSTOL 200 MCG	several clinical drugs fit	Product containing precisely misoprostol 200 microgram/1 each conventional release vaginal tablet | Product containing precisely misoprostol 200 microgram/1 each conventional release oral tablet
 ZW	2018/22.1.3/5746	BUNASE 200	MACLEODS PHARMACEUTICALS LTD	SPRAY, METERED	1 DOSE: BUDESONIDE 200 MCG	several clinical drugs fit	Product containing precisely budesonide 200 microgram/1 actuation conventional release powder for inhalation | Product containing precisely budesonide 200 microgram/1 actuation conventional release solution for inhalation
 ZW	2018/22.2.1/5702	PCD DRY COUGH	FDC LIMITED	SYRUP	5 ML: DEXTROMETHORPHAN HYDROBROMIDE 15 MG	no clinical drug of these strengths	
@@ -1900,7 +1813,6 @@ ZW	2018/7.13/5572	LAMIVUDINE; NEVIRAPINE; ZIDOVUDINE	STRIDES ARCOLAB LTD	TABLET	
 ZW	2018/7.13/5671	ZIDOVUDINE	AUROBINDO PHARMA LIMITED	LIQUID	5 ML: ZIDOVUDINE 50 MG	several clinical drugs fit	Product containing precisely zidovudine 10 milligram/1 milliliter conventional release solution for infusion | Product containing precisely zidovudine 10 milligram/1 milliliter conventional release oral solution
 ZW	2018/7.13/5717	PREZISTA	JANSSEN-CILAG INTERNATIONAL NV	TABLET, COATED	1 TABLET: DARUNAVIR 150 MG	no clinical drug of these strengths	
 ZW	2018/7.13/5739	DARUNAVIR; RITONAVIR	MYLAN LABORATORIES LIMITED	TABLET, COATED	1 TABLET: DARUNAVIR 400 MG + RITONAVIR 50 MG	no clinical drug of these strengths	
-ZW	2018/7.3/5639	RIFAMPICIN; ISONIAZID	MACLEODS PHARMACEUTICALS LIMITED	TABLET	1 TABLET: ISONIAZID 75 MG + RIFAMPICIN 50 MG	no clinical drug of these strengths	
 ZW	2018/7.3/5643	ISONIAZID; PYRAZINAMIDE; RIFAMPICIN	MACLEODS PHARMACEUTICALS LTD	TABLET	1 TABLET: ISONIAZID 50 MG + PYRAZINAMIDE 150 MG + RIFAMPICIN 75 MG	no clinical drug of these strengths	
 ZW	2018/7.5/5595	ARTEFAN	AJANTA PHARMA	TABLET	1 TABLET: ARTEMETHER 80 MG + LUMEFANTRINE 480 MG	no clinical drug of these strengths	
 ZW	2018/7.5/5596	ARTEFAN 40/240	AJANTA PHARMA	TABLET	1 TABLET: ARTEMETHER 40 MG + LUMEFANTRINE 240 MG	no clinical drug of these strengths	
@@ -1918,7 +1830,6 @@ ZW	2019/13.4/5928	AZIPRON	REMEDICA LTD	TABLET	1 TABLET: RASAGILINE 1 MG	several 
 ZW	2019/13.7/5819	CAFFEINE CITRATE (1ML)	MACARTHYS LABORATORIES T/A MARTINDALE PHARMA LIMITED	SOLUTION	1 ML: CAFFEINE 10 MG	no clinical drug of these strengths	
 ZW	2019/14.1.3/5782	MICONAZOLE NITRATE	BAL PHARMA LIMITED	CREAM	1 DOSE: MICONAZOLE NITRATE 21 MG	no clinical drug of these strengths	
 ZW	2019/14.1.4/5907	POVICIDE MOUTHWASH AND GARGLE	PLUS FIVE PHARMACEUTICALS PVT LTD	SOLUTION, GARGEL	100 ML: POVIDONE IODINE 1 G	no clinical drug of these strengths	
-ZW	2019/14.19/5905	CALAMINE LOTION	DATLABS PRIVATE LIMITED	LOTION	1 G: CALAMINE 0.15 MG + ZINC OXIDE 0.05 MG	no clinical drug of these strengths	
 ZW	2019/14.2.1/5848	POWERCORT SPRAY	GLENMARK PHARMACEUTICAL LIMITED	SOLUTION	1 DOSE: CLOBETASOL PROPIONATE	a strength not understood	
 ZW	2019/16.1/5831	ACTAN	DATLABS PRIVATE LIMITED	TABLET	1 TABLET: ALUMINIUM HYDROXIDE 360 MG	no clinical drug of these strengths	
 ZW	2019/16.1/5932	GRAYS NYONGOCID	PHARMANOVA PVT LTD	TABLET	1 TABLET: ALUMINIUM HYDROXIDE 216 MG	no clinical drug of these strengths	
@@ -1932,7 +1843,6 @@ ZW	2019/22.1.2/5918	AZMANOL HFA INHALATION AEROSOL (SULBUTAMOL SULPHATE BP)	ZIMB
 ZW	2019/3.1/5778	NORFLEX	INOVA PHARMACEUTICALS PTY LTD	GEL	100 G: BENZYDAMINE HYDROCHLORIDE 3 G	no clinical drug of this form	
 ZW	2019/5/5767	RUPANESE JUNIOR	INOVA PHARMACEUTICALS PTY LTD	LIQUID	1 ML: RUPATADINE FUMARATE 1 MG	no clinical drug of these strengths	
 ZW	2019/7.1.1/5790	RETARPEN	SANDOZ S.A PTY LTD	POWDER/INJECTABLE	1 INJECTION: BENZATHINE BENZYLPENICILLIN 0.6 MIU	no clinical drug of these strengths	
-ZW	2019/7.13/5779	COBICISTAT; DARUNAVIR	MYLAN LABORATORIES LIMITED	TABLET, COATED	1 TABLET: COBICISTAT 800 MG + DARUNAVIR 150 MG	no clinical drug of these strengths	
 ZW	2019/7.13/5894	ALLTERA 50	MYLAN LABORATORIES LIMITED	POWDER/SATCHETS	1 DOSE: LOPINAVIR 40 MG + RITONAVIR 10 MG	no clinical drug of this form	
 ZW	2019/7.3/5940	RIFAMPIN; ISONIAZID; ETHAMBUTOL HYDROCHLORIDE	LUPIN LIMITED	SYRUP	1 DOSE: ETHAMBUTOL HYDROCHLORIDE 275 MG + ISONIAZID 75 MG + RIFAMPICIN 150 MG	no clinical drug of this form	
 ZW	2019/9.3/5908	DOCETAXEL MYLAN	MYLAN LABORATORIES LIMITED (OTL)	INJECTABLE	1 ML: DOCETAXEL 10 MG	no clinical drug of these strengths	
@@ -1950,22 +1860,20 @@ ZW	2020/17.1/6006	REXAZONE	HAEMPHARMA PTY LTD	TABLET	1 TABLET: DEXAMETHASONE 8 M
 ZW	2020/22.2.5/5996	CORILIEF SINUS	VARICHEM PHARMACEUTICALS (PVT) LTD	TABLET	1 TABLET: CHLORPHENIRAMINE MALEATE 2 MG + PARACETAMOL 500 MG + PSEUDOEPHEDRINE HYDROCHLORIDE 30 MG	no clinical drug of these ingredients	
 ZW	2020/22.2.5/6017	CORILIEF DAY AND NIGHT	VARICHEM PHARMACEUTICALS (PVT) LTD	TABLET	1 TABLET: PARACETAMOL 500 MG + PSEUDOEPHEDRINE HYDROCHLORIDE 30 MG + CHLOPHENIRAMINE MALEATE 2 MG + PARACETAMOL 500 MG + PSEUDOEPHEDRINE HYDROCHLORIDE 30 MG	no clinical drug of these ingredients	
 ZW	4/2.9/180	ANADIN	PFIZER LABORATORIES (PTY) LTD, S.A	TABLET	1 TABLET: ASPIRIN 400 MG + CAFFEINE 22.7 MG	no clinical drug of these strengths	
-ZW	5/2.9/388	KIDDY SOOTHING	LEMEX PRODUCTS PVT LTD	SYRUP	5 ML: DIPHENHYDRAMINE HYDROCHLORIDE 120 MG + PARACETAMOL 10 MG	no clinical drug of these strengths	
 ZW	5/2.9/389	KIDDISLEEP SYRUP	LEMEX PRODUCTS PVT LTD	SYRUP	5 ML: DIPHENHYDRAMINE HYDROCHLORIDE 10 MG + PARACETAMOL 120 MG	no clinical drug of these strengths	
 ZW	5/2.9/512	ASPIRIN; CODEINE PHOSPHATE	DATLABS PRIVATE LIMITED	TABLET	1 TABLET: ASPIRIN 400 MG + CODEINE PHOSPHATE 8 MG	no clinical drug of these strengths	
 ZW	6/4/560	KIDDYGUM	LEMEX PRODUCTS PVT LTD	POWDER	100 G: BENZOCAINE 2.6 G	no clinical drug of these strengths	
+ZW	6d810013-751b-44e3-8b6b-70ecfa6d6aa5	CALCIUM-SANDOZ FORTE	NOVARTIS CONSUMER HEALTH	TABLET, EFFERVESCENT	1 TABLET: CALCIUM CARBONATE 0.3 G + CALCIUM LACTATE GLUCONATE 2.94 G	no clinical drug of these ingredients	
 ZW	72/7.2.4/38	DOXYCLIN	CAPS PVT LTD	CAPSULE	1 CAPSULE: DOXYCYCLINE HYDROCHLORIDE 100 MG	several clinical drugs fit	Product containing precisely doxycycline 100 milligram/1 each conventional release oral capsule | Product containing precisely doxycycline (as doxycycline hyclate) 100 milligram/1 each conventional release oral capsule
 ZW	73/13.02.02/0130	DIZAM	CAPS PVT LTD	INJECTABLE	2 ML: DIAZEPAM 10 MG	several clinical drugs fit	Product containing precisely diazepam 5 milligram/1 milliliter conventional release emulsion for injection | Product containing precisely diazepam 5 milligram/1 milliliter conventional release solution for injection | Product containing precisely diazepam 5 milligram/1 milliliter conventional release suspension for injection | Product containing precisely diazepam 5 milligram/1 milliliter conventional release oral solution
 ZW	73/7.2.5/85	EROMEL	DATLABS PRIVATE LIMITED	CAPSULE	1 CAPSULE: ERYTHROMYCIN STEARATE 250 MG	several clinical drugs fit	Product containing precisely erythromycin estolate 250 milligram/1 each conventional release oral capsule | Product containing precisely erythromycin 250 milligram/1 each conventional release oral capsule
 ZW	73/7.25/0125	DALACIN C PALMITATE	PFIZER LABORATORIES (PTY) LTD	GRANULE, FOR SUSPENSION	5 ML: CLINDAMYCIN PALMITATE HYDROCHLORIDE 125 MG	no clinical drug of these strengths	
-ZW	73/7.5/112	DELTAPRIM	ZIMBABWE PHARMACEUTICALS HEALTHCARE	TABLET	1 TABLET: DAPSONE 12.5 MG + PYRIMETHAMINE 100 MG	no clinical drug of these strengths	
 ZW	74/1.1/325	ETHRANE LIQUID	ABBOTT LABS S.A (PTY) LTD	LIQUID	1 DOSE: ENFLURANE 250 ML	no clinical drug of these strengths	
 ZW	74/14.17/0314	GYNO-DAKTARIN	JOHNSON & JOHNSON PVT LTD	CREAM	100 G: MICONAZOLE NITRATE 2 G	several clinical drugs fit	Product containing precisely miconazole nitrate 20 milligram/1 gram conventional release vaginal cream | Product containing precisely miconazole nitrate 20 milligram/1 gram conventional release cutaneous cream
 ZW	74/14.2.2/380	NEODEXONE	CAPS PVT LTD	CREAM	100 G: DEXAMETHASONE SODIUM PHOSPHATE 0.1 G + NEOMYCIN SULPHATE 0.5 G	no clinical drug of these ingredients	
 ZW	74/19.2.2/381	NEODEXONE	CAPS PVT LTD	SOLUTION/DROPS	1 ML: DEXAMETHASONE SODIUM PHOSPHATE 1 MG + NEOMYCIN SULPHATE 5 MG	no clinical drug of these ingredients	
 ZW	75/2.2/440	GRANDPA HEADACHE POWDERS	GROUP LABS S.A PTY LTD	POWDER	1 DOSE: ASPIRIN 453.6 MG + CAFFEINE 64.8 MG + PARACETAMOL 324 MG	no clinical drug of these strengths	
 ZW	75/2.2/553	MR STRONG 500	CAPS PVT LTD	CAPSULE	1 CAPSULE: ASPRIN 500 MG + CAFFEINE 50 MG	no clinical drug of these strengths	
-ZW	75/22.2.5/544	FLUMEL	CAPS PVT LTD	TABLET	1 TABLET: CHLORPHENIRAMINE MALEATE 2 MG + PHENYLEPHRINE HYDROCHLORIDE 500 MG + PARACETAMOL 10 MG	no clinical drug of these ingredients	
 ZW	75/7.5/507	DELTAPRIM PAEDIATRIC	ZIMBABWE PHARMACEUTICALS HEALTHCARE	SYRUP	1 DOSE: DAPSONE 25 MG + PYRIMETHAMINE 3.125 MG	no clinical drug of these strengths	
 ZW	76/14.1.3/638	DAKTARIN	JANSSEN PHARMACEUTICA (PTY) LTD	CREAM	100 G: MICONAZOLE NITRATE 2 G	several clinical drugs fit	Product containing precisely miconazole nitrate 20 milligram/1 gram conventional release vaginal cream | Product containing precisely miconazole nitrate 20 milligram/1 gram conventional release cutaneous cream
 ZW	76/16.9.1/713	TENUATE DOSPAN	ADCOCK INGRAM	TABLET	1 TABLET: DIETHYLPROPION HYDROCHLORIDE 75 MG	no clinical drug of these strengths	
@@ -1973,11 +1881,9 @@ ZW	76/2.2/621	CAFEMOL ADULT	ADCOCK INGRAM	TABLET	1 TABLET: ASPRIN 400 MG + CAFFE
 ZW	76/22.1.2/665	VENTOLIN	GLAXO-WELLCOME ZIMBABWE PVT LTD	AEROSOL	1 INHALATION: SALBUTAMOL SULPHATE 100 MCG	several clinical drugs fit	Product containing precisely salbutamol (as salbutamol sulfate) 100 microgram/1 actuation conventional release pressurized suspension for inhalation | Product containing precisely salbutamol (as salbutamol sulfate) 100 microgram/1 actuation conventional release powder for inhalation
 ZW	76/7.1.1/692	ORAPEN	CAPS PVT LTD	GRANULE, FOR SUSPENSION	5 ML: PHENOXYMETHYLPENICILLIN 125 MG	no clinical drug of this form	
 ZW	77/2.2/837	NORFLEX CO	INOVA PHARMACEUTICALS PTY LTD	TABLET	1 TABLET: ORPHENADRINE CITRATE 35 MG + PARACETAMOL 450 MG	no clinical drug of these ingredients	
-ZW	77/2.2/953	PANADENE	ADCOCK INGRAMS SA (PTY) LTD	TABLET	1 TABLET: CODEINE PHOSPHATE 500 MG + PARACETAMOL 8 MG	no clinical drug of these strengths	
 ZW	78/17.4/1167	PRIMOLUT N	BAYER (PTY) LTD	TABLET	1 TABLET: NORETHISTERONE ENANTHATE 5 MG	several clinical drugs fit	Product containing precisely norethisterone 5 milligram/1 each conventional release oral tablet | Product containing precisely norethisterone acetate 5 milligram/1 each conventional release oral tablet
 ZW	78/22.2.5/1111	ACTIFED COLD TABLETS	GLAXOSMITHKLINE SOUTH AFRICA (PTY) LTD	TABLET	1 TABLET: PSEUDOEPHEDINE HYDROCHLORIDE 30 MG + TRIPROLIDINE HYDROCHLORIDE 1.25 MG	no clinical drug of these strengths	
 ZW	79/13.7/1287	PEPALETS	LEMEX PRODUCTS PVT LTD	TABLET	1 TABLET: CAFFEINE 136.8 MG	no clinical drug of these strengths	
-ZW	79/20.3.5/866	CEPACOL PLUS ORIGINAL LOZENGE	ADCOCK INGRAM LIMITED	TROCHE/LOZENGE	1 LOZENGE: CETYLPYRIDINIUM CHLRORIDE 10 MG + BENZOCAINE 1.4 MG	no clinical drug of these strengths	
 ZW	80/14.1.3/1343	DAKTACORT	JANSSEN PHARMACEUTICA (PTY) LTD	CREAM	1 DOSE: HYDROCORTISONE 10 MG + MICONAZOLE NITRATE 20 MG	no clinical drug of these strengths	
 ZW	80/16.2/1334	VALOID PAEDIATRIC	PHARMACARE LTD	SYRUP	1 ML: CYCLIZINE HYDROCHLORIDE 12.5 MG	no clinical drug of these strengths	
 ZW	81/14.1.3/5860	WHITFIELDS OINTMENT	ZIMBABWE PHARMACEUTICALS HEALTHCARE	OINTMENT	1 DOSE: BENZOIC ACID 60 G + SALICYLIC ACID 30 G	no clinical drug of these strengths	
@@ -1986,7 +1892,6 @@ ZW	81/14.17/1478	INFEX	CAPS PVT LTD	PESSARY	1 DOSE: NYSTATIN 100000 IU	several c
 ZW	81/14.19/5856	ZINC OXIDE OINTMENT	ZIMBABWE PHARMACEUTICALS HEALTHCARE	OINTMENT	1 DOSE: ZINC OXIDE 150 G	no clinical drug of these ingredients	
 ZW	81/14.19/5857	ROSE WATER	ZIMBABWE PHARMACEUTICALS HEALTHCARE	SOLUTION	1 DOSE: ROSE OIL 1 ML	no clinical drug of these ingredients	
 ZW	81/14.5.1/5858	SULPHUR OINTMENT	ZIMBABWE PHARMACEUTICALS HEALTHCARE	OINTMENT	1 DOSE: SULPHUR 100 G	no clinical drug of these ingredients	
-ZW	81/20.3.5/5980	DECALETS	CAPS PVT LTD	TROCHE/LOZENGE	1 LOZENGE: BENZOCAINE 0.25 MG + DEQUALINIUM CHLORIDE 2.5 MG	no clinical drug of these strengths	
 ZW	82/14.1.3/5977	WHITFIELDS OINTMENT	CAPS PVT LTD	OINTMENT	1 DOSE: BENZOIC ACID 60 MG + SALICYLIC ACID 30 MG	no clinical drug of these strengths	
 ZW	82/14.1.4/5875	SOLUTION GENTIAN VIOLET BPC	CAPS PVT LTD	SOLUTION	100 ML: CRYSTAL VIOLET 0.5 G	no clinical drug of these strengths	
 ZW	82/14.15/5853	METHYL SALICYCATE OINTMENT BPC	CAPS PVT LTD	OINTMENT	100 G: METHYL SALICYLATE 50 G	no clinical drug of these ingredients	
@@ -2001,14 +1906,12 @@ ZW	83/16.2/1674	VALOID ADULT	PHARMACARE LTD	SUPPOSITORY	1 SUPPOSITORY: CYCLIZINE
 ZW	83/7.1.1/1707	PROCILLIN	CAPS PVT LTD	INJECTABLE	1 INJECTION: PROCAINE BENZYLPENICILLIN 300 MG	no clinical drug of these strengths	
 ZW	84/22.1.1/1789	BRONCHALIX	CAPS PVT LTD	SYRUP	1 DOSE: CHOLINE THEOPHYLLINATE 5 MG + EPHEDRINE HYDROCHLORIDE 50 MG	no clinical drug of these strengths	
 ZW	85/13.1/1482	GILL ANTI-DANDRUFF SHAMPOO	DATLABS PRIVATE LIMITED	SHAMPOO	100 G: ZINC PYRITHIONE 1 G	no clinical drug of these ingredients	
-ZW	85/18.8/1481	MARVELON 28	ORGANON OSS N. V.	TABLET	1 TABLET: DESOGESTREL 0.015 MG + ETHINYL ESTRADIOL 0.03 MG	no clinical drug of these strengths	
 ZW	86/10.1.3/2017	MEDOX VITAMIN B12	CAPS PVT LTD	TABLET	1 TABLET: CYANOCOBALAMIN 100 MCG	no clinical drug of these strengths	
 ZW	86/24.1.1/2015	MEDOX VITAMIN A	CAPS PVT LTD	TABLET, COATED	1 TABLET: VITAMIN A ACETATE 50 MG	no clinical drug of these strengths	
 ZW	86/7.2.5/2013	EROMEL	DATLABS PRIVATE LIMITED	GRANULE, FOR SUSPENSION	5 ML: ERYTHROMYCIN 125 MG	several clinical drugs fit	Product containing precisely erythromycin estolate 25 milligram/1 milliliter conventional release oral suspension | Product containing precisely erythromycin (as erythromycin ethylsuccinate) 25 milligram/1 milliliter conventional release oral suspension
 ZW	87/13.2.1/2070	EQUEMOTE	CAPS PVT LTD	CAPSULE	1 CAPSULE: SULPIRIDE 50 MG	no clinical drug of these strengths	
 ZW	87/19.1.1/2056	BIOTET	CAPS PVT LTD	OINTMENT	100 G: OXYTETRACYCLINE HYDROCHLORIDE 1 G	no clinical drug of these strengths	
 ZW	87/19.2.2/2054	NEODEXONE	CAPS PVT LTD	OINTMENT	1 DOSE: DEXAMETHASONE 0.5 MG + NEOMYCIN 5 MG	no clinical drug of these ingredients	
-ZW	87/21.2.1/2037	MICROGYNON 30	BAYER (PTY) LTD	TABLET, COATED	1 TABLET: ETHINYLOESTRADIOL 0.15 MG + LEVENORGESTREL 0.03 MG	no clinical drug of these strengths	
 ZW	87/22.1.1/2052	STATUS	CAPS PVT LTD	TABLET	1 TABLET: EPHEDRINE HYDROCHLORIDE 11 MG + THEOPHYLLINE 130 MG	no clinical drug of these strengths	
 ZW	87/3.1/2128	VOLTAREN EMULGEL	GSK CONSUMER HEALTH SA	CREAM	100 G: DICLOFENAC DIETHYLAMINE 1 G	no clinical drug of this form	
 ZW	87/7.2.1/2055	STREPTOSOL	CAPS PVT LTD	INJECTABLE	15 ML: STREPTOMYCIN SULPHATE 5 G	no clinical drug of these strengths	
@@ -2016,7 +1919,6 @@ ZW	87/7.2.5/2065	RYTHROCAPS	CAPS PVT LTD	CAPSULE	1 CAPSULE: ERYTHROMYCIN STEARAT
 ZW	88/14.17/1934	CANESTEN 1	BAYER (PTY) LTD	PESSARY	1 DOSE: CLOTRIMAZOLE 500 MG	several clinical drugs fit	Product containing precisely clotrimazole 500 milligram/1 each conventional release vaginal tablet | Product containing precisely clotrimazole 500 milligram/1 each conventional release vaginal pessary
 ZW	89/1.2.1/2289	LIGNOCAINE AND ADRENALINE	DATLABS PRIVATE LIMITED	INJECTABLE	20 ML: ADRENALINE ACID TARTRATE 0.4 MG + LIGNOCAINE HYDROCHLORIDE 400 MG	no clinical drug of these strengths	
 ZW	89/4/1835	LIGNOCAINE HYDROCHLORIDE	DATLABS PRIVATE LIMITED	INJECTABLE	100 ML: LIGNOCAINE HYDROCHLORIDE 2 G	several clinical drugs fit	Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release oromucosal spray | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release solution for injection | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release cutaneous solution | Product containing precisely lidocaine hydrochloride 20 milligram/1 milliliter conventional release oromucosal solution
-ZW	90/12.5.1/2395	HCT/AMILORIDE CO	DATLABS PRIVATE LIMITED	TABLET	1 TABLET: AMILORIDE HYDROCHLORIDE 50 MG + HYDROCHLOROTHIAZIDE 5 MG	no clinical drug of these strengths	
 ZW	90/14.1.3/2430	NIZORAL	JOHNSON & JOHNSON (PVT) LTD	SHAMPOO	100 G: KETOCONAZOLE 2 G	several clinical drugs fit	Product containing precisely ketoconazole 20 milligram/1 gram conventional release cutaneous gel | Product containing precisely ketoconazole 20 milligram/1 gram conventional release cutaneous cream
 ZW	90/16.1/1919	OTRIVIN	GSK CONSUMER HEALTH SA	SPRAY, METERED	1 ML: XYLOMETAZOLINE HYDROCHLORIDE 1 MG	several clinical drugs fit	Product containing precisely xylometazoline hydrochloride 1 milligram/1 milliliter conventional release nasal drops | Product containing precisely xylometazoline hydrochloride 1 milligram/1 milliliter conventional release nasal spray
 ZW	90/16.1/2370	MAGNESIUM TRISILICATE COMPOUND	LANCASTER INDUSTRIAL PVT LTD	TABLET	1 TABLET: MAGNESIUM TRISILICATE COMPOUND 250 MG	no clinical drug of these ingredients	
@@ -2028,7 +1930,6 @@ ZW	91/12.1/2451	APO-ISDN	APOTEX INC.	TABLET	1 TABLET: ISOSORBIDE DINITRATE 10 MG
 ZW	91/14.1.3/2541	NYSTACID	PHARMACARE LIMITED	OINTMENT	1 G: NYSTATIN 21.875 MG	no clinical drug of these strengths	
 ZW	91/2.1/2507	NOVADOL CHILDREN'S SIZE	PHARMANOVA (PVT) LTD	TABLET	1 TABLET: PARACETAMOL 125 MG	no clinical drug of this form	
 ZW	91/2.2/2466	NOPAYNE	CAPS PVT LTD	TABLET	1 TABLET: ASPIRIN 225 MG + CAFFEINE 30 MG	no clinical drug of these strengths	
-ZW	91/21.2.1/2443	MINULET	PFIZER LABORATORIES (PTY) LTD, S.A	TABLET, COATED	1 TABLET: ETHINYLOESTRADIOL 0.075 MG + GESTODENE 0.03 MG	no clinical drug of these strengths	
 ZW	91/3.1/2477	PANAMOR-75	PHARMACARE LIMITED	INJECTABLE	1 INJECTION: DICLOFENAC SODIUM 75 MG	no clinical drug of this form	
 ZW	91/7.2.1/2506	KANAMYCIN	CAPS PVT LTD	POWDER/INJECTABLE	1 INJECTION: KANAMYCIN SULPHATE 1 G	no clinical drug of these strengths	
 ZW	91/7.2.1/2511	STREPTOMYCIN	CAPS PVT LTD	POWDER	1 DOSE: STREPTOMYCIN SULPHATE 5 G	no clinical drug of these strengths	
@@ -2037,12 +1938,9 @@ ZW	92/14.2.1/2593	BETASONE	VARICHEM PHARMACEUTICALS (PVT) LTD	OINTMENT	100 G: BE
 ZW	92/17.1/2637	DEXONE	CAPS PVT LTD	INJECTABLE	1 ML: DEXAMETHASONE SODIUM PHOSPHATE 5 MG	no clinical drug of these strengths	
 ZW	92/2.1/2657	ANTALGIC PAEDITRIC	CAPS PVT LTD	TABLET	1 TABLET: PARACETAMOL 125 MG	no clinical drug of this form	
 ZW	92/22.1.2/2736	VENTEZE	PHARMACARE LIMITED	AEROSOL	1 INHALATION: SALBUTAMOL SULPHATE 100 MCG	several clinical drugs fit	Product containing precisely salbutamol (as salbutamol sulfate) 100 microgram/1 actuation conventional release pressurized suspension for inhalation | Product containing precisely salbutamol (as salbutamol sulfate) 100 microgram/1 actuation conventional release powder for inhalation
-ZW	92/23.2.1/2664	SODIUM CHLORIDE 0.9% AND DEXTROSE 5%	DATLABS PRIVATE LIMITED	INJECTABLE	100 ML: DEXTROSE 0.9 G + SODIUM CHLORIDE 5 G	no clinical drug of these strengths	
 ZW	92/7.1.1/2748	AMOXEN	VARICHEM PHARMACEUTICALS (PVT) LTD	GRANULE, FOR SUSPENSION	1 DOSE: AMOXICILLIN 125 MG	no clinical drug of this form	
 ZW	93/13.2.3/2791	LITHIUM CARBONATE	CAPS PVT LTD	TABLET	1 TABLET: LITHIUM CARBONATE 500 MG	no clinical drug of these strengths	
 ZW	93/16.1/2818	NEUTRACID	VARICHEM PHARMACEUTICALS (PVT) LTD	TABLET	1 TABLET: MAGNESIUM TRISILICATE 250 MG	no clinical drug of these ingredients	
-ZW	93/2.2/2825	CO-CODAMOL	CAPS PVT LTD	TABLET	1 TABLET: CODEINE PHOSPHATE 500 MG + PARACETAMOL 8 MG	no clinical drug of these strengths	
-ZW	94/16.1/2875	DIGESTIF RENNIE	BAYER (PTY) LTD	TABLET	1 TABLET: CALCIUM CARBONATE 80 MG + MAGNESIUM CARBONATE 680 MG	no clinical drug of these ingredients	
 ZW	94/16/2837	TELAMENT PAEDIATRIC DROPS	TIGER CONSUMER BRANDS	SOLUTION/DROPS	100 ML: SIMETHICONE 5 G	no clinical drug of these strengths	
 ZW	94/23.2.2/2858	SODIUM BICARBONATE	DATLABS PRIVATE LIMITED	INJECTABLE	100 ML: SODIUM BICARBONATE 8.5 G	no clinical drug of these strengths	
 ZW	94/7.2.5/2855	ETROCIN	VARICHEM PHARMACEUTICALS (PVT) LTD	GRANULE, FOR SUSPENSION	5 ML: ERYTHROMICIN 125 MG	several clinical drugs fit	Product containing precisely erythromycin estolate 25 milligram/1 milliliter conventional release oral suspension | Product containing precisely erythromycin (as erythromycin ethylsuccinate) 25 milligram/1 milliliter conventional release oral suspension
@@ -2051,10 +1949,8 @@ ZW	95/13.2.1/5873	ANAFRANIL	NOVARTIS PHARMA SERVICES AG	TABLET, COATED	1 TABLET:
 ZW	95/14.1.3/2916	MICONAZOLE NITRATE	CAPS PVT LTD	CREAM	100 G: MICONAZOLE NITRATE 2 G	several clinical drugs fit	Product containing precisely miconazole nitrate 20 milligram/1 gram conventional release vaginal cream | Product containing precisely miconazole nitrate 20 milligram/1 gram conventional release cutaneous cream
 ZW	95/15.2/2983	ULTRAVIST 300	BAYER (PTY) LTD	INJECTABLE	1 ML: IOPROMIDE 623 MG	no clinical drug of these strengths	
 ZW	95/15.2/2984	ULTRAVIST 370	BAYER (PTY) LTD	INJECTABLE	1 ML: IOPROMIDE 769 MG	no clinical drug of these strengths	
-ZW	95/16.1/2896	DIGESTIF RENNIE (SPEARMINT)	BAYER (PTY) LTD	TABLET	1 TABLET: CALCIUM CARBONATE 80 MG + MAGNESIUM CARBONATE 680 MG	no clinical drug of these ingredients	
 ZW	95/16.1/3023	GRAYS MILK OF MAGNESIA	PHARMANOVA (PVT) LTD	SUSPENSION	1 DOSE: MAGNESIUM HYDROXIDE	a strength not understood	
 ZW	95/17.3/2927	FEMIGEL	MEDI CHALLENGE (PTY) LTD	GEL	1 DOSE: OESTRADIOL HEMIHYDRATE 1.5 MG	no clinical drug of this form	
-ZW	95/2.2/3020	NOVADOL CO	PHARMANOVA (PVT) LTD	TABLET	1 TABLET: CODEINE PHOSPHATE 500 MG + PARACETAMOL 8 MG	no clinical drug of these strengths	
 ZW	95/2.2/3025	PAIN-EEZE	PHARMANOVA (PVT) LTD	TABLET	1 TABLET: ASPIRIN 400 MG + CAFFEINE 24 MG	no clinical drug of these strengths	
 ZW	95/24.4.1/2897	CALSUBA	PHARMACARE LTD	TABLET	1 TABLET: CALCIUM CARBONATE 500 MG	several clinical drugs fit	Product containing precisely calcium (as calcium carbonate) 500 milligram/1 each conventional release chewable tablet | Product containing precisely calcium carbonate 500 milligram/1 each conventional release chewable tablet
 ZW	95/24.4.1/2898	CALSUBA	PHARMACARE LTD	POWDER	1 DOSE: CALCIUM CARBONATE 1000 MG	no clinical drug of these strengths	
@@ -2074,8 +1970,6 @@ ZW	98/10.2/3313	CLEXANE 40	AVENTIS CROP SCIENCE	INJECTABLE	1 INJECTION: ENOXAPAR
 ZW	98/13.2.2/3381	PHARMA-Q DIAZEPAM	PHARMA-Q (PTY) LTD T/A COSI PHARMACEUTICALS	INJECTABLE	2 ML: DIAZEPAM 10 MG	several clinical drugs fit	Product containing precisely diazepam 5 milligram/1 milliliter conventional release emulsion for injection | Product containing precisely diazepam 5 milligram/1 milliliter conventional release solution for injection | Product containing precisely diazepam 5 milligram/1 milliliter conventional release suspension for injection | Product containing precisely diazepam 5 milligram/1 milliliter conventional release oral solution
 ZW	98/14.1.2/3422	SILBECOR	BIOTECH LABS PTY LTD	CREAM	1 DOSE: SILVER SULFADIAZINE 0.01 G	no clinical drug of these strengths	
 ZW	98/14.15/3456	CAMPHORATED OIL	LANCASTER INDUSTRIAL PVT LTD	LINIMENT	100 ML: CAMPHOR 20 G	no clinical drug of these ingredients	
-ZW	98/19.2.2/3375	PYRIMON	FDC LIMITED	SOLUTION/DROPS	100 ML: DEXAMETHASONE 1 G + CHLORAPHENICOL 0.1 G	no clinical drug of these ingredients	
-ZW	98/2.2/3439	GIGAPYN	VARICHEM PHARMACEUTICALS (PVT) LTD	TABLET	1 TABLET: CODEINE PHOSPHATE 500 MG + PARACETAMOL 8 MG	no clinical drug of these strengths	
 ZW	98/4.1/3423	PHARMA-Q MORPHINE	PHARMA-Q (PTY) LTD T/A COSI PHARMACEUTICALS	SOLUTION	1 ML: MORPHINE SULPHATE 10 MG	several clinical drugs fit	Product containing precisely morphine sulfate 10 milligram/1 milliliter conventional release solution for injection | Product containing precisely morphine sulfate 10 milligram/1 milliliter conventional release oral solution
 ZW	98/7.1.1/3391	IMOX	IPCA LABORATORIES LTD	SYRUP	1 DOSE: AMOXICILLIN 125 MG	no clinical drug of this form	
 ZW	98/7.5/3394	ARTEMAX	HAEMOTECH PVT LTD	TABLET	1 TABLET: ARTESUNATE 50 MG	no clinical drug of these strengths	
@@ -2083,15 +1977,12 @@ ZW	99/1.1/3580	ULTANE	ABBVIE (PTY) LTD ABBOTT PLACE	LIQUID	250 ML: SEVOFLURANE 2
 ZW	99/12.3.3/3562	STRIDOPA	STRIDES SHASUN LIMITED	OINTMENT	1 DOSE: METHYLDOPA 250 MG	no clinical drug of this form	
 ZW	99/14.17/3569	GYNO-MICOVAR	VARICHEM PHARMACEUTICALS (PVT) LTD	CREAM	100 G: MICONAZOLE NITRATE 2 G	several clinical drugs fit	Product containing precisely miconazole nitrate 20 milligram/1 gram conventional release vaginal cream | Product containing precisely miconazole nitrate 20 milligram/1 gram conventional release cutaneous cream
 ZW	99/14.17/3632	CANESTEN 1 VC	BAYER (PTY) LTD	CREAM	1 DOSE: CLOTRIMAZOLE 500 MG	no clinical drug of this form	
-ZW	99/16.7/3507	CYTOTEC	PFIZER LABORATORIES (PTY) LTD	TABLET	1 TABLET: MISOPROSTOL 200 MG	no clinical drug of these strengths	
-ZW	99/2.2/3559	BESEMAX	ADCOCK INGRAM LIMITED	TABLET	1 TABLET: OPHENADRINE CITRATE 450 MG + PARACETAMOL 35 MG	no clinical drug of these ingredients	
 ZW	99/22.1.3/3470	FLIXOTIDE 50	GLAXO-WELLCOME ZIMBABWE PVT LTD	INHALATION	1 INHALATION: FLUTICASONE PROPIONATE 50 MCG	several clinical drugs fit	Product containing precisely fluticasone propionate 50 microgram/1 actuation conventional release powder for inhalation | Product containing precisely fluticasone propionate 50 microgram/1 actuation conventional release pressurized suspension for inhalation
 ZW	99/22.2.1/3624	PHOLTEX FORTE	INOVA PHARMACEUTICALS PTY LTD	LINCTUS	5 ML: PHOLCODEINE 15 MG	no clinical drug of these strengths	
 ZW	99/4.1/3539	PHARMA-Q FENTANYL	PHARMA-Q (PTY) LTD T/A COSI PHARMACEUTICALS	SOLUTION	1 INJECTION: FENTANYL CITRATE 100 MCG	no clinical drug of this form	
 ZW	99/7.13/3555	RETROVIR S	GLAXOSMITHKLINE ZIMBABWE (PVT) LTD	SYRUP	5 ML: ZIDOVUDINE 50 MG	several clinical drugs fit	Product containing precisely zidovudine 10 milligram/1 milliliter conventional release solution for infusion | Product containing precisely zidovudine 10 milligram/1 milliliter conventional release oral solution
 ZW	99/7.2.2/3582	VERCAF	RANBAXY LABS LTD	GRANULE, FOR SUSPENSION	1 DOSE: CEFACLOR 125 MG	no clinical drug of this form	
 ZW	99/7.2.2/3583	VERCAF	RANBAXY LABS LTD	GRANULE, FOR SUSPENSION	1 DOSE: CEFACLOR 250 MG	no clinical drug of this form	
-ZW	99fa5352-a6ab-40d0-838e-9361fc22f414	CALCIUM-SANDOZ FORTE	NOVARTIS CONSUMER HEALTH	TABLET, EFFERVESCENT	1 TABLET: CALCIUM CARBONATE 0.3 G + CALCIUM LACTATE GLUCONATE 2.94 G	no clinical drug of these ingredients	
 ZW	C/3.1/198	DEPO MEDROL	PHARMACIA & UPJOHN	INJECTABLE	1 ML: METHYLPREDNISOLONE ACETATE 80 MG	no clinical drug of these strengths	
 ZW	D/2.8/236	VALORON	PFIZER LABS PTY LTD	SOLUTION	1 ML: TILIDINE HYDROCHLORIDE 100 MG	no clinical drug of these ingredients	
 ZW	E/21.8.2/181	EXLUTON TABLETS	ORGANON OSS N. V.	TABLET	1 TABLET: LYNOESTRENOL 0.5 MG	no clinical drug of these ingredients	

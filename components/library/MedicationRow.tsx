@@ -14,7 +14,7 @@ export function MedicationRow({ in_full, lines }: { in_full: MedicationInFull; l
       <span className='flex min-w-0 flex-col text-sm leading-5'>
         <span className='medication-title font-semibold text-gray-900'>{lines.title}</span>
         {lines.detail && <span className='medication-detail text-gray-600'>{lines.detail}</span>}
-        {lines.schedule && <span className='medication-schedule text-gray-600'>{lines.schedule}</span>}
+        {lines.schedule.map((line, index) => <span key={index} className='medication-schedule text-gray-600'>{line}</span>)}
       </span>
     </span>
   )

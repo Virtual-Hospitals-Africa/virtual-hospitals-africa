@@ -60,6 +60,8 @@ type IndexedClinicalDrug = {
 export type ClinicalDrugIndex = {
   clinical_drugs: IndexedClinicalDrug[]
   clinical_drugs_by_base_substance: Map<string, Set<IndexedClinicalDrug>>
+  // The strengths clinical drugs come in of each substance
+  strengths_by_basis: Map<string, Strength[]>
   // The substances each substance is a modification of ("amoxicillin trihydrate" → "amoxicillin")
   modifications: Map<string, string[]>
   // The SNOMED units strengths are stated in, by name ("milligram", "Tablet")
@@ -403,7 +405,12 @@ export async function loadClinicalDrugIndex(trx: TrxOrDb): Promise<ClinicalDrugI
     }
   }
 
-  return { clinical_drugs, clinical_drugs_by_base_substance, modifications, unit_ids }
+  const strengths_by_basis = new Map<string, Strength[]>()
+  for (const { basis_of_strength_substance_id, strengths } of clinical_drugs.flatMap(({ ingredients }) => ingredients)) {
+    getOrSet(strengths_by_basis, basis_of_strength_substance_id, () => []).push(...strengths)
+  }
+
+  return { clinical_drugs, clinical_drugs_by_base_substance, strengths_by_basis, modifications, unit_ids }
 }
 
 function baseSubstances(modifications: Map<string, string[]>, ...substance_ids: string[]): Set<string> {
@@ -532,6 +539,32 @@ function regulatorStrengthInSnomedTerms(
   return { numerator_value: significant(numerator_value / dose_value), numerator_unit_id, denominator_value: 1, denominator_unit_id }
 }
 
+/*
+  The substance a strength is of when there is no clinical drug to say. "FENTANYL CITRATE 0,0785 MG"
+  weighs the citrate, while "FENTANYL CITRATE EQUIVALENT TO FENTANYL 0,05 MG" weighs the fentanyl.
+  Registers are also loose, saying "SALBUTAMOL SULPHATE, 100MCG" of 100 micrograms of salbutamol,
+  which shows in SNOMED having that strength of salbutamol and none such of the sulfate.
+*/
+function regulatorBasisOfStrength(
+  index: ClinicalDrugIndex,
+  { name, strength, equivalent_to, snomed_concept_id }: ParsedDoseWhoseIngredientsAreSnomedConcepts['ingredients'][number],
+  strengths: Strength[] | null,
+): string {
+  const [base] = index.modifications.get(snomed_concept_id) ?? []
+  if (!base) return snomed_concept_id
+
+  // Where both weights are given, "0,125 MG PRAMIPEXOLE DIHYDROCHLORIDE EQUIVALENT TO PRAMIPEXOLE 0,088 MG", the strength is the salt's
+  const weighs_another = typeof equivalent_to === 'object' &&
+    (equivalent_to.strength.value !== strength?.value || equivalent_to.strength.units !== strength.units)
+  if (weighs_another) return snomed_concept_id
+  // "ESTRADIOL (AS ESTRADIOL HEMIHYDRATE) 0,5 MG" is of estradiol
+  if (equivalent_to || /\(AS\b/.test(name)) return base
+
+  const inSnomed = (substance_id: string) =>
+    !!index.strengths_by_basis.get(substance_id)?.some((snomed) => strengths?.some((regulator) => sameStrength(regulator, snomed)))
+  return inSnomed(base) && !inSnomed(snomed_concept_id) ? base : snomed_concept_id
+}
+
 function presentationUnitOf(form: string): string | undefined {
   const [, presentation_unit] = PRESENTATION_UNITS.find(([pattern]) => pattern.test(form.toUpperCase())) ?? []
   return presentation_unit
@@ -539,13 +572,12 @@ function presentationUnitOf(form: string): string | undefined {
 
 export function matchClinicalDrugs(index: ClinicalDrugIndex, medication: ParsedMedicationWhoseIngredientsAreSnomedConcepts): ClinicalDrugMatch {
   const [dose, ...other_doses] = medication.doses
-  const firstModification = (substance_id: string) => index.modifications.get(substance_id)?.find(Boolean) ?? substance_id
 
   const inRegulatorsTerms = (): ClinicalDrugMatch['ingredients_of_doses'] =>
     medication.doses.map((dose) =>
       dose.ingredients.map((ingredient) => ({
         substance_id: ingredient.snomed_concept_id,
-        basis_of_strength_substance_id: firstModification(ingredient.snomed_concept_id),
+        basis_of_strength_substance_id: regulatorBasisOfStrength(index, ingredient, brandStrengths(ingredient.strength, dose, medication.form)),
         strength: regulatorStrengthInSnomedTerms(index, ingredient.strength, dose, medication.form),
       }))
     )

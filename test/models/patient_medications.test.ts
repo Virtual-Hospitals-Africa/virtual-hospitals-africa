@@ -14,6 +14,7 @@ import { patient_medications } from '../../db/models/patient_medications.ts'
 import { parseExpressionExpectingAtom } from '../../shared/s_expression.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
 import assertLength from '../../util/assertLength.ts'
+import { logReadableJson } from '../../util/humanReadableJson.ts'
 
 const CETIRIZINE = '(snomed_concept "Product containing only cetirizine" "medicinal product")'
 
@@ -67,7 +68,11 @@ describeParallel('db/models/patient_medications.ts', () => {
         '"Product containing precisely amoxicillin 25 milligram/1 milliliter conventional release oral suspension" "clinical drug")) ' +
         '(schedule (dosage 10 "mL") (frequency qd)))',
     )
-    assertEquals(medication.lines, { title: 'Amoxicillin', detail: '25 mg/mL conventional release oral suspension', schedule: '10 mL every day' })
+    assertEquals(medication.lines, {
+      title: 'Amoxicillin',
+      detail: '25 mg/mL conventional release oral suspension',
+      schedule: ['10 mL = 250 mg', 'Every day'],
+    })
     assertEquals([medication.in_full.basic_dose_form, medication.in_full.intended_site], ['Suspension', 'Oral'])
   })
 
@@ -130,7 +135,7 @@ describeParallel('db/models/patient_medications.ts', () => {
 
   itParallel('is just its name when only the medicinal product is known', async () => {
     const medication = await readBack(`(taking_medication (medication ${CETIRIZINE}))`)
-    assertEquals(medication.lines, { title: 'Cetirizine', detail: null, schedule: null })
+    assertEquals(medication.lines, { title: 'Cetirizine', detail: null, schedule: [] })
     assertEquals([medication.displays.full, medication.displays.finding], ['Cetirizine', 'Cetirizine'])
   })
 
@@ -155,12 +160,12 @@ describeParallel('db/models/patient_medications.ts', () => {
         strengths: [{ value: 20, units: 'mg', ingredient: { atom: 'snomed_concept', name: 'Clobazam', category: 'substance' } }],
         per: null,
       })
-      assertEquals(medication.lines, { title: 'Clobazam', detail: '20 mg tablet', schedule: '1 tablet' })
+      assertEquals(medication.lines, { title: 'Clobazam', detail: '20 mg tablet', schedule: ['1 tablet'] })
     })
 
     itParallel('is not taken to be in the only strength SNOMED has when none is said', async () => {
       const medication = await readBack(`(taking_medication (medication ${CLOBAZAM} (form (snomed_concept "Tablet" "basic dose form"))))`)
-      assertEquals(medication.lines, { title: 'Clobazam', detail: 'tablet', schedule: null })
+      assertEquals(medication.lines, { title: 'Clobazam', detail: 'tablet', schedule: [] })
     })
   })
 
@@ -174,7 +179,7 @@ describeParallel('db/models/patient_medications.ts', () => {
       assertEquals(medication.lines, {
         title: 'Amoxicillin + clavulanic acid (BETACLAV 375)',
         detail: 'Amoxicillin 250 mg + clavulanic acid 125 mg conventional release oral tablet',
-        schedule: null,
+        schedule: [],
       })
     })
 
@@ -187,7 +192,7 @@ describeParallel('db/models/patient_medications.ts', () => {
         product,
         '(form (snomed_concept "Tablet" "basic dose form")) (strength (snomed_concept "Zolpidem tartrate" "substance") 10 "mg")',
       ))
-      assertEquals(medication.lines, { title: 'Zolpidem (ZOLPIDEM 5 MG CAMOX)', detail: '5 mg tablet', schedule: null })
+      assertEquals(medication.lines, { title: 'Zolpidem (ZOLPIDEM 5 MG CAMOX)', detail: '5 mg tablet', schedule: [] })
       const { form, route, doses } = medication.taking_medication.medication
       assertEquals({ form, route, doses }, { form: null, route: null, doses: brand.doses })
     })
@@ -215,6 +220,10 @@ describeParallel('db/models/patient_medications.ts', () => {
             (medication_id "${medication_id}"))
           ${schedules})
       `
+      const capsuleOf = (value: number) => ({
+        description: `${value} mg capsule`,
+        strengths: [{ value, units: 'mg', ingredient: { atom: 'snomed_concept' as const, name: 'Aprepitant', category: 'substance' as const } }],
+      })
 
       itParallel('records which dose each schedule is of, with its strength, reading them back in order', async () => {
         const pack = await brandNamed('GOMESIS COMBI PACK CAPSULES', APREPITANT)
@@ -223,13 +232,18 @@ describeParallel('db/models/patient_medications.ts', () => {
           `(schedule (dose "125 mg capsule") (dosage 1 "capsule") (duration 1 "day"))
            (schedule (dose "80 mg capsule") (dosage 1 "capsule") (frequency od) (duration 2 "day"))`,
         ))
+        logReadableJson({ medication })
         assertEquals(medication.brand, pack)
-        assertEquals(medication.taking_medication.medication.doses, pack.doses)
+        assertEquals(medication.taking_medication.medication.doses, {
+          type: 'multi',
+          per: null,
+          doses: [capsuleOf(125), capsuleOf(80)],
+        })
         assertEquals(medication.taking_medication.schedules.map(({ dose_description }) => dose_description), ['125 mg capsule', '80 mg capsule'])
         assertEquals(medication.lines, {
           title: 'Aprepitant (GOMESIS COMBI PACK CAPSULES)',
           detail: '125 mg capsule, 80 mg capsule',
-          schedule: '125 mg capsule: 1 capsule for 1 day, then 80 mg capsule: 1 capsule once a day for 2 days',
+          schedule: ['125 mg capsule: 1 capsule for 1 day', 'Then 80 mg capsule: 1 capsule once a day for 2 days'],
         })
       })
 
@@ -239,8 +253,7 @@ describeParallel('db/models/patient_medications.ts', () => {
           pack.medication_id,
           '(schedule (dose "80 mg capsule") (dosage 1 "capsule")) (schedule (dose "80 mg capsule") (dosage 2 "capsule"))',
         ))
-        assert(pack.doses.type === 'multi')
-        assertEquals(medication.taking_medication.medication.doses, { ...pack.doses, doses: [pack.doses.doses[1]] })
+        assertEquals(medication.taking_medication.medication.doses, { type: 'multi', per: null, doses: [capsuleOf(80)] })
         assertEquals(medication.taking_medication.schedules.map(({ dosage }) => dosage?.value), [1, 2])
       })
 

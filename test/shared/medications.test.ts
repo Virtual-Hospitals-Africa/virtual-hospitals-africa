@@ -4,20 +4,23 @@ import { assertEquals } from 'std/assert/assert_equals.ts'
 import { assertThrows } from 'std/assert/assert_throws.ts'
 import { parseExpressionExpectingAtom, sExpressionZodValidator } from '../../shared/s_expression.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
-import { Lang, MedicationPer, MedicationStrength, SingleDose, taking_medication, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
-import type { MedicationContainer } from '../../types.ts'
+import { Lang, MedicationPer, MedicationStrength, taking_medication, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
+import type { MedicationContainer, SingleScheduleDose } from '../../types.ts'
 import {
   activeIngredientsDisplay,
   containersVolumeDisplay,
+  dosageTotalDisplay,
   ingredientStrengthsDisplay,
   isMeasuredDosage,
   MedicationInFull,
   medicationLines,
   medicationShortDisplay,
   perDisplay,
-  scheduleDisplay,
+  scheduleLines,
   schedulesInOrder,
 } from '../../shared/medications.ts'
+
+const NOTHING_KNOWN = { doses: null, container: null }
 
 const CETIRIZINE = '(snomed_concept "Product containing only cetirizine" "medicinal product")'
 
@@ -321,7 +324,7 @@ describe('shared/medications.ts', () => {
       intended_site: null,
       brand: null,
     }
-    const single = (strengths: MedicationStrength[], per: MedicationPer = null): SingleDose => ({ type: 'single', strengths, per })
+    const single = (strengths: MedicationStrength[], per: MedicationPer = null): SingleScheduleDose => ({ type: 'single', strengths, per })
     const AMOXICLAV_DOSE = single([{ value: 200, units: 'mg', ingredient: AMOXICILLIN }, { value: 28.5, units: 'mg', ingredient: CLAVULANIC_ACID }])
     const AMOXICLAV_TABLET: MedicationInFull = {
       ...BARE,
@@ -338,7 +341,7 @@ describe('shared/medications.ts', () => {
           doses: single([{ value: 25, units: 'mg', ingredient: AMOXICILLIN }], { type: 'amount', amount: { value: 1, units: 'mL' } }),
           form: 'Conventional release oral suspension',
         }, [{ dose_description: null, dosage: { value: 10, units: 'mL' }, frequency: 'qd', duration: null, start: null }]),
-        { title: 'Amoxicillin', detail: '25 mg/mL conventional release oral suspension', schedule: '10 mL every day' },
+        { title: 'Amoxicillin', detail: '25 mg/mL conventional release oral suspension', schedule: ['10 mL = 250 mg', 'Every day'] },
       )
     })
 
@@ -358,7 +361,7 @@ describe('shared/medications.ts', () => {
       assertEquals(medicationLines(AMOXICLAV_TABLET, []), {
         title: 'Amoxicillin + clavulanic acid',
         detail: 'Amoxicillin 200 mg + clavulanic acid 28.5 mg conventional release oral tablet',
-        schedule: null,
+        schedule: [],
       })
     })
 
@@ -407,17 +410,34 @@ describe('shared/medications.ts', () => {
         return medicationLines({ ...BARE, ingredients: ['Irinotecan'], brand }, schedules).schedule
       }
       const five_ml_vial = { units: 'vial', volume: { value: 5, units: 'mL' } }
-      assertEquals(schedule(five_ml_vial, { value: 1, units: 'vial' }), '1 vial (5 mL) once a day')
+      assertEquals(schedule(five_ml_vial, { value: 1, units: 'vial' }), ['1 vial (5 mL) once a day'])
       assertEquals(
         schedule(five_ml_vial, { value: 2, units: 'vial' }, { value: 0.5, units: 'vial' }),
-        '2 vials (10 mL) once a day, then 0.5 vials (2.5 mL) once a day',
+        ['2 vials (10 mL) once a day', 'Then ½ vial (2.5 mL) once a day'],
       )
-      assertEquals(schedule(five_ml_vial, { value: 3, units: 'mL' }), '3 mL once a day')
-      assertEquals(schedule(null, { value: 1, units: 'vial' }), '1 vial once a day')
+      assertEquals(schedule(five_ml_vial, { value: 3, units: 'mL' }), ['3 mL once a day'])
+      assertEquals(schedule(null, { value: 1, units: 'vial' }), ['1 vial once a day'])
+    })
+
+    it('has the lines of one schedule after those of another', () => {
+      const twice_daily = { dose_description: null, frequency: 'bd' as const, duration: null, start: null }
+      const lines = medicationLines(AMOXICLAV_TABLET, [
+        { ...twice_daily, dosage: { value: 2, units: 'tablet' }, duration: { value: 5, units: 'day' } },
+        { ...twice_daily, dosage: { value: 1, units: 'tablet' } },
+        { ...twice_daily, dosage: null, frequency: null },
+        { ...twice_daily, dosage: { value: 0.5, units: 'tablet' } },
+      ])
+      assertEquals(lines.schedule, [
+        '2 tablets = amoxicillin 400 mg + clavulanic acid 57 mg',
+        '2 times daily for 5 days',
+        'Then 1 tablet 2 times daily',
+        'Then ½ tablet = amoxicillin 100 mg + clavulanic acid 14.25 mg',
+        '2 times daily',
+      ])
     })
 
     it('is just the title when nothing else is known', () => {
-      assertEquals(medicationLines({ ...BARE, ingredients: ['Cetirizine'] }, []), { title: 'Cetirizine', detail: null, schedule: null })
+      assertEquals(medicationLines({ ...BARE, ingredients: ['Cetirizine'] }, []), { title: 'Cetirizine', detail: null, schedule: [] })
     })
   })
 
@@ -431,18 +451,89 @@ describe('shared/medications.ts', () => {
     })
   })
 
-  describe('scheduleDisplay', () => {
+  describe('dosageTotalDisplay', () => {
+    const strength = (name: string, value: number, units = 'mg'): MedicationStrength => ({
+      value,
+      units,
+      ingredient: { atom: 'snomed_concept', name, category: 'substance' },
+    })
+    const per = (value: number, units: string): MedicationPer => ({ type: 'amount', amount: { value, units } })
+    const total = (value: number, units: string, strengths: MedicationStrength[], of_per: MedicationPer, container: MedicationContainer | null = null) =>
+      dosageTotalDisplay({ dosage: { value, units }, dose_description: null }, { doses: { type: 'single', strengths, per: of_per }, container })
+    const FIVE_ML_VIAL = { units: 'vial', volume: { value: 5, units: 'mL' } }
+    const IRINOTECAN = [strength('Irinotecan', 20)]
+
+    it('is of the volume in a container, even of one', () => {
+      assertEquals(total(0.5, 'vial', IRINOTECAN, per(1, 'mL'), FIVE_ML_VIAL), '½ vial (2.5 mL) = 50 mg')
+      assertEquals(total(1, 'vial', IRINOTECAN, per(1, 'mL'), FIVE_ML_VIAL), '1 vial (5 mL) = 100 mg')
+      assertEquals(total(3, 'mL', IRINOTECAN, per(1, 'mL'), FIVE_ML_VIAL), '3 mL = 60 mg')
+    })
+
+    it('is of each ingredient', () => {
+      const co_amoxiclav = [strength('Amoxicillin', 40), strength('Clavulanic acid', 5.7)]
+      assertEquals(total(5, 'mL', co_amoxiclav, per(1, 'mL')), '5 mL = amoxicillin 200 mg + clavulanic acid 28.5 mg')
+    })
+
+    it('goes by how much the strength is per', () => {
+      assertEquals(total(10, 'mL', [strength('Amoxicillin', 125)], per(5, 'mL')), '10 mL = 250 mg')
+      assertEquals(total(5, 'mL', [strength('Amoxicillin', 125)], per(5, 'mL')), null)
+    })
+
+    it('is left out when it is only the strength', () => {
+      assertEquals(total(1, 'tablet', [strength('Amoxicillin', 500)], null), null)
+      assertEquals(total(1, 'mL', IRINOTECAN, per(1, 'mL')), null)
+    })
+
+    it('stays in the units of the strength, exactly', () => {
+      assertEquals(total(2, 'tablet', [strength('Paracetamol', 500)], null), '2 tablets = 1000 mg')
+      assertEquals(total(3, 'tablet', [strength('Digoxin', 0.1)], null), '3 tablets = 0.3 mg')
+    })
+
+    it('is not known of a container of unknown volume, a rate, a dose measured out of what is counted, or no strength', () => {
+      assertEquals(total(2, 'vial', IRINOTECAN, per(1, 'mL')), null)
+      assertEquals(total(2, 'patch', [strength('Estradiol', 100, 'mcg')], { type: 'time', time: { value: 24, units: 'hour' } }), null)
+      assertEquals(total(2, 'mL', [strength('Cefuroxime', 1500)], null), null)
+      assertEquals(total(2, 'tablet', [], null), null)
+      assertEquals(dosageTotalDisplay({ dosage: { value: 2, units: 'tablet' }, dose_description: null }, NOTHING_KNOWN), null)
+    })
+
+    it('is of the dose of a pack that is taken', () => {
+      const doses = {
+        type: 'multi' as const,
+        per: null,
+        doses: [
+          { description: 'Pink tablet', strengths: [strength('Drospirenone', 3), strength('Ethinylestradiol', 0.02)] },
+          { description: 'Yellow tablet', strengths: [strength('Levomefolic acid', 0.451)] },
+        ],
+      }
+      const dosage = { value: 2, units: 'tablet' }
+      const lines = (dose_description: string | null) =>
+        scheduleLines({ dose_description, dosage, frequency: 'od', duration: null, start: null }, { doses, container: null })
+      assertEquals(lines('Pink tablet'), ['Pink tablet: 2 tablets = drospirenone 6 mg + ethinylestradiol 0.04 mg', 'Once a day'])
+      assertEquals(lines('Yellow tablet'), ['Yellow tablet: 2 tablets = 0.902 mg', 'Once a day'])
+      assertEquals(lines(null), ['2 tablets once a day'])
+    })
+  })
+
+  describe('scheduleLines', () => {
     it('does not pluralise measured units', () => {
       const display = (dosage: TakingMedicationSchedule['dosage'], frequency: 'qd' | 'bd') =>
-        scheduleDisplay({ dose_description: null, dosage, frequency, duration: null, start: null })
-      assertEquals(display({ value: 10, units: 'mL' }, 'qd'), '10 mL every day')
-      assertEquals(display({ value: 2, units: 'tablet' }, 'bd'), '2 tablets 2 times daily')
+        scheduleLines({ dose_description: null, dosage, frequency, duration: null, start: null }, NOTHING_KNOWN)
+      assertEquals(display({ value: 10, units: 'mL' }, 'qd'), ['10 mL every day'])
+      assertEquals(display({ value: 2, units: 'tablet' }, 'bd'), ['2 tablets 2 times daily'])
+    })
+
+    it('says a fraction as it is chosen, unless it is measured', () => {
+      const display = (dosage: TakingMedicationSchedule['dosage']) =>
+        scheduleLines({ dose_description: null, dosage, frequency: null, duration: null, start: null }, NOTHING_KNOWN)
+      assertEquals(display({ value: 0.25, units: 'tablet' }), ['¼ tablet'])
+      assertEquals(display({ value: 0.5, units: 'mL' }), ['0.5 mL'])
     })
 
     it('says which dose of a pack it is of, when there is anything to say of it', () => {
       const pink = { dose_description: 'Pink tablet', dosage: null, frequency: null, duration: null, start: null }
-      assertEquals(scheduleDisplay({ ...pink, dosage: { value: 1, units: 'tablet' }, frequency: 'od' }), 'pink tablet: 1 tablet once a day')
-      assertEquals(scheduleDisplay(pink), null)
+      assertEquals(scheduleLines({ ...pink, dosage: { value: 1, units: 'tablet' }, frequency: 'od' }, NOTHING_KNOWN), ['Pink tablet: 1 tablet once a day'])
+      assertEquals(scheduleLines(pink, NOTHING_KNOWN), [])
     })
 
     it('pluralizes how long it is taken for, and joins one schedule to the next', () => {
@@ -457,17 +548,18 @@ describe('shared/medications.ts', () => {
         intended_site: null,
         brand: null,
       }
-      assertEquals(medicationLines(in_full, schedules).schedule, '2 tablets for 1 week, then 1 tablet for 5 days')
+      assertEquals(medicationLines(in_full, schedules).schedule, ['2 tablets for 1 week', 'Then 1 tablet for 5 days'])
     })
 
     it('says a frequency of every so many units as the frequencies a prescription is written for are said', () => {
       const display = (every: string) =>
-        scheduleDisplay(
+        scheduleLines(
           parsed(`(taking_medication (medication ${CETIRIZINE}) (schedule (dosage 1 "tablet") (frequency (every ${every}))))`).schedules[0],
+          NOTHING_KNOWN,
         )
-      assertEquals(display('8 "hour"'), '1 tablet every 8 hours')
-      assertEquals(display('1 "day"'), '1 tablet every day')
-      assertEquals(display('2 "week"'), '1 tablet every 2 weeks')
+      assertEquals(display('8 "hour"'), ['1 tablet every 8 hours'])
+      assertEquals(display('1 "day"'), ['1 tablet every day'])
+      assertEquals(display('2 "week"'), ['1 tablet every 2 weeks'])
     })
   })
 

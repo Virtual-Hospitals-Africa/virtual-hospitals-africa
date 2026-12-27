@@ -356,6 +356,35 @@
         }
     },
     {
+        "name"      : "GROUP B STRAIN NZ98/",
+        "medication": {
+            "form": "LIQUID",
+            "routes": ["INHALATION", "INJECTION", "ORAL", "TOPICAL"],
+            "doses": [
+                {
+                    "value"      : "0.5",
+                    "form"       : "DOSE",
+                    "units"      : "ML",
+                    "ingredients": [
+                        {
+                            "name"    : "RECOMBINANT NEISSERIA MENINGITIDIS GROUP B NHBA FUSION PROTEIN",
+                            "strength": {"value": "50", "units": "UG"}
+                        },
+                        { "name": "GROUP B NADA PROTEIN", "strength": {"value": "50", "units": "UG"} },
+                        { "name": "GROUP B FHBP FUSION PROTEIN", "strength": {"value": "50", "units": "UG"} },
+                        { "name": "GROUP B STRAIN NZ98/", "strength": {"value": "25425", "units": "UG"} }
+                    ]
+                }
+            ],
+            "country": "ZA",
+            "trade_name": "BEXSERO",
+            "registration_no": "54/30.2/0803",
+            "applicant_name": "GlaxoSmithKline South Africa (Pty) Limited",
+            "manufacturers": "GlaxoSmithKline South Africa (Pty) Limited",
+            "register_says": "EACH 0,5 ml CONTAINS RECOMBINANT neisseria meningitidis GROUP B NHBA FUSION PROTEIN 50,0 ug GROUP B NadA PROTEIN 50,0 ug GROUP B fHbP FUSION PROTEIN 50,0 ug GROUP B STRAIN NZ98/254 25,0 ug"
+        }
+    },
+    {
         "name"      : "VIMCOSA",
         "medication": {
             "form"           : "TABLET",

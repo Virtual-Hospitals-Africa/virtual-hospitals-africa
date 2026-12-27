@@ -84,8 +84,8 @@ describeParallel('db/models/snomed_concept_medicinal_product_brands.ts', () => {
         type: 'multi',
         per: null,
         doses: [
-          { description: '125 mg capsule', strengths: [{ value: 125, units: 'mg', ingredient }] },
-          { description: '80 mg capsule', strengths: [{ value: 80, units: 'mg', ingredient }] },
+          { description: '125 mg capsule', detail: '125 mg capsule', strengths: [{ value: 125, units: 'mg', ingredient }] },
+          { description: '80 mg capsule', detail: '80 mg capsule', strengths: [{ value: 80, units: 'mg', ingredient }] },
         ],
       })
       assertEquals([pack.detail, pack.form, pack.dosage_units, pack.clinical_drug_id, pack.container], [
@@ -100,6 +100,11 @@ describeParallel('db/models/snomed_concept_medicinal_product_brands.ts', () => {
     itParallel('tells its doses apart by color where they are, saying the strengths of each', async () => {
       const pack = await packNamed('TRIPHASIL', 'Product containing only ethinylestradiol and levonorgestrel')
       assertEquals(pack.doses.doses.map(({ description }) => description), ['Brown tablet', 'White tablet', 'Yellow tablet'])
+      assertEquals(pack.doses.doses.map(({ detail }) => detail), [
+        'Brown tablet (ethinylestradiol 30 mcg + levonorgestrel 50 mcg)',
+        'White tablet (ethinylestradiol 40 mcg + levonorgestrel 75 mcg)',
+        'Yellow tablet (ethinylestradiol 30 mcg + levonorgestrel 125 mcg)',
+      ])
       assertEquals(
         pack.detail,
         'Brown tablet (ethinylestradiol 30 mcg + levonorgestrel 50 mcg), ' +

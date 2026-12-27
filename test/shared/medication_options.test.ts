@@ -1,7 +1,14 @@
 import { describe, it } from 'std/testing/bdd.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
-import type { ClinicalDrugOption, MedicinalProductBrand, MedicinalProductDetails, MedicinalProductOption } from '../../types.ts'
-import type { Lang, MedicationStrength, MultiDose, SingleDose, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
+import type {
+  ClinicalDrugOption,
+  MedicinalProductBrand,
+  MedicinalProductDetails,
+  MedicinalProductOption,
+  MultiScheduleDose,
+  SingleScheduleDose,
+} from '../../types.ts'
+import type { Lang, MedicationStrength, TakingMedicationSchedule } from '../../shared/s_expression_schemas.ts'
 import { inverseSExpression } from '../../shared/s_expression_inverse.ts'
 import { parseExpressionExpectingAtom } from '../../shared/s_expression.ts'
 import { assertMatches } from '../../util/assertMatches.ts'
@@ -50,8 +57,8 @@ function mg(value: number): MedicationStrength {
 }
 
 // A strength of amoxicillin there is to choose, of each tablet or of each mL
-const per_unit = (value: number): SingleDose => ({ type: 'single', strengths: [mg(value)], per: null })
-const per_ml = (value: number): SingleDose => ({ type: 'single', strengths: [mg(value)], per: PER_ML })
+const per_unit = (value: number): SingleScheduleDose => ({ type: 'single', strengths: [mg(value)], per: null })
+const per_ml = (value: number): SingleScheduleDose => ({ type: 'single', strengths: [mg(value)], per: PER_ML })
 
 function option(
   form: MedicinalProductOption['form'],
@@ -123,7 +130,7 @@ function brand(name: string, registered: Partial<MedicinalProductBrand> = {}): M
   }
 }
 
-const COMBI_PACK_DOSES: MultiDose = {
+const COMBI_PACK_DOSES: MultiScheduleDose = {
   type: 'multi',
   per: null,
   doses: [
@@ -131,7 +138,12 @@ const COMBI_PACK_DOSES: MultiDose = {
     { description: '80 mg capsule', strengths: [mg(80)] },
   ],
 }
-const COMBI_PACK = brand('combi pack', { form: 'capsule', dosage_units: 'capsule', doses: COMBI_PACK_DOSES })
+// As the brand gives them, where what is recorded of them is only COMBI_PACK_DOSES
+const COMBI_PACK_DOSES_WITH_DETAIL = {
+  ...COMBI_PACK_DOSES,
+  doses: COMBI_PACK_DOSES.doses.map((dose) => ({ ...dose, detail: dose.description })),
+}
+const COMBI_PACK = brand('combi pack', { form: 'capsule', dosage_units: 'capsule', doses: COMBI_PACK_DOSES_WITH_DETAIL })
 
 function details(options: MedicinalProductOption[], of_brand: MedicinalProductBrand | null = null): MedicinalProductDetails {
   return { options, brand: of_brand }
@@ -196,7 +208,7 @@ describe('shared/medication_options.ts', () => {
     })
 
     it('are narrowed by what was chosen, and not by what is implied, which a pack may not be of', () => {
-      const pack_of_tablets = brand('pack of tablets', { form: 'tablet', dosage_units: 'tablet', doses: COMBI_PACK_DOSES })
+      const pack_of_tablets = brand('pack of tablets', { form: 'tablet', dosage_units: 'tablet', doses: COMBI_PACK_DOSES_WITH_DETAIL })
       const sold_as = { brands: [pack_of_tablets], clinical_drugs: [] }
       assertEquals(specificsChosen(ONE_OPTION, NOTHING_CHOSEN), nothing)
       assertEquals(brandsMatching(ONE_OPTION, sold_as, specificsChosen(ONE_OPTION, NOTHING_CHOSEN)), [pack_of_tablets])
@@ -270,6 +282,7 @@ describe('shared/medication_options.ts', () => {
         forms: [],
         routes: [ORAL],
         strengths: [],
+        strength_groups: [],
         form: null,
         route: null,
         strength: null,
@@ -283,6 +296,7 @@ describe('shared/medication_options.ts', () => {
       assertEquals(medicationChoices(details(ONE_OPTION), NOTHING_CHOSEN), {
         forms: [TABLET],
         strengths: [per_unit(10)],
+        strength_groups: [{ label: 'Per tablet', strengths: [per_unit(10)] }],
         routes: [ORAL],
         form: TABLET,
         strength: per_unit(10),
@@ -295,7 +309,7 @@ describe('shared/medication_options.ts', () => {
     it('offers every form, strength and route when nothing is chosen, with nothing in effect', () => {
       const choices = medicationChoices(details(SEVERAL_FORMS), NOTHING_CHOSEN)
       assertEquals(choices.forms, [TABLET, CAPSULE, POWDER])
-      assertEquals(choices.strengths.map(({ strengths: [strength] }) => strength.value), [500, 875, 250])
+      assertEquals(choices.strengths.map(({ strengths: [strength] }) => strength.value), [250, 500, 875])
       assertEquals(choices.routes, [ORAL, PARENTERAL])
       assertEquals([choices.form, choices.strength, choices.route], [null, null, null])
       assertEquals(choices.dosage_units, ['tablet', 'capsule', 'vial'])
@@ -331,8 +345,26 @@ describe('shared/medication_options.ts', () => {
       assertEquals(parenteral.dosage_units, ['vial'])
 
       const oral = medicationChoices(details(SEVERAL_FORMS), { ...NOTHING_CHOSEN, route: 'Oral' })
-      assertEquals(oral.strengths.map(({ strengths: [strength] }) => strength.value), [500, 875, 250])
+      assertEquals(oral.strengths.map(({ strengths: [strength] }) => strength.value), [250, 500, 875])
       assertEquals(oral.strength, null)
+    })
+
+    it('implies the form and route of a strength that comes in only one, still offering the others', () => {
+      const chosen = { ...NOTHING_CHOSEN, strength: strengthsKey([mg(875)]) }
+      const choices = medicationChoices(details(SEVERAL_FORMS), chosen)
+      assertEquals([choices.form, choices.route, choices.strength, choices.dosage_units], [TABLET, ORAL, per_unit(875), ['tablet']])
+      const { forms, routes, strengths } = medicationChoices(details(SEVERAL_FORMS), NOTHING_CHOSEN)
+      assertEquals([choices.forms, choices.routes, choices.strengths], [forms, routes, strengths])
+      assertEquals(specificsChosen(SEVERAL_FORMS, chosen), { form: null, route: null, doses: per_unit(875) })
+    })
+
+    it('implies only the route of a strength whose several forms share it, and neither when they do not', () => {
+      const implied = (value: number) => {
+        const { form, route } = medicationChoices(details(SEVERAL_FORMS), { ...NOTHING_CHOSEN, strength: strengthsKey([mg(value)]) })
+        return { form, route }
+      }
+      assertEquals(implied(500), { form: null, route: ORAL }, 'Both a tablet and a capsule')
+      assertEquals(implied(250), { form: null, route: null }, 'Both an oral capsule and an injected powder')
     })
 
     it('ignores a chosen strength the chosen form does not come in', () => {
@@ -344,6 +376,7 @@ describe('shared/medication_options.ts', () => {
       assertEquals(medicationChoices(details([]), NOTHING_CHOSEN), {
         forms: [],
         strengths: [],
+        strength_groups: [],
         routes: [],
         form: null,
         strength: null,
@@ -359,7 +392,7 @@ describe('shared/medication_options.ts', () => {
       brand(name, { form: 'tablet', dosage_units: 'tablet', doses: { type: 'single', strengths, per: null } })
     const offered = (options: MedicinalProductOption[], chosen = {}) => medicationChoices(details(options), { ...NOTHING_CHOSEN, ...chosen }).strengths
 
-    it('offers the strengths brands are registered in after those of the clinical drugs, each once', () => {
+    it('offers the strengths brands are registered in with those of the clinical drugs, each once', () => {
       const options = withRegisteredStrengths(ONE_OPTION, [
         tablet_brand('twenty', mg(20)),
         tablet_brand('also twenty', mg(20)),
@@ -405,8 +438,9 @@ describe('shared/medication_options.ts', () => {
     it('offers a strength of each tablet apart from the same of each mL, recording the one chosen', () => {
       const solution = { ...option(SOLUTION, ORAL, 10, 'mL'), per: PER_ML }
       const of = details(withRegisteredStrengths([solution], [tablet_brand('ten', mg(10))]))
-      assertEquals(medicationChoices(of, NOTHING_CHOSEN).strengths, [per_ml(10), per_unit(10)])
-      assertEquals(recorded(of, { strength: strengthChoiceKey(per_unit(10)) }), medication({ doses: per_unit(10) }))
+      assertEquals(medicationChoices(of, NOTHING_CHOSEN).strengths, [per_unit(10), per_ml(10)])
+      // Only the tablet comes in it, which no clinical drug is there to say
+      assertEquals(recorded(of, { strength: strengthChoiceKey(per_unit(10)) }), medication({ form: concept(TABLET), doses: per_unit(10) }))
       assertEquals(recorded(of, { strength: strengthChoiceKey(per_ml(10)) }), medication({ snomed_concept: CLINICAL_DRUG('amoxicillin 10mg Solution') }))
     })
 
@@ -434,7 +468,7 @@ describe('shared/medication_options.ts', () => {
 
       it('offers its strengths for the forms dosed in the same units, and for any route', () => {
         const options = withRegisteredStrengths([...SEVERAL_FORMS, liquid], [drops])
-        assertEquals(offered(options, { form: 'Solution' }), [per_ml(50), per_ml(2.5)])
+        assertEquals(offered(options, { form: 'Solution' }), [per_ml(2.5), per_ml(50)])
         assertEquals(offered(options, { form: 'Tablet' }), [per_unit(500), per_unit(875)])
         assertEquals(offered(options, { route: 'Parenteral' }), [per_unit(250), per_ml(2.5)])
       })
@@ -464,7 +498,7 @@ describe('shared/medication_options.ts', () => {
       start: null,
     })
     const taken = (...schedules: TakingMedicationSchedule[]) => ({
-      ...taking(medication({ medication_id: 'combi pack', doses: COMBI_PACK_DOSES })),
+      ...taking(medication({ medication_id: 'combi pack', doses: COMBI_PACK_DOSES_WITH_DETAIL })),
       schedules,
     })
     const dosesRecorded = (...schedules: TakingMedicationSchedule[]) => withoutImplied(taken(...schedules), pack).medication.doses
@@ -547,6 +581,22 @@ describe('shared/medication_options.ts', () => {
         strengthsDisplay(medicationChoices(details([AMOXICLAV_SUSPENSION]), NOTHING_CHOSEN).strengths[0]),
         'Amoxicillin 120 mg + clavulanic acid 8.58 mg per mL',
       )
+    })
+
+    it('are grouped by what they are per, from the least to the most of each', () => {
+      const suspension = (value: number) => ({ ...option(SUSPENSION, ORAL, value, 'mL'), per: PER_ML })
+      const gram = option(POWDER, PARENTERAL, 1, 'vial')
+      const grams = { ...gram, ingredients: [{ ...gram.ingredients[0], strength: { value: 1, units: 'g' } }] }
+      const options = [suspension(100), grams, suspension(25), ...SEVERAL_FORMS]
+      const groupsOf = (chosen: Chosen) =>
+        medicationChoices(details(options), { ...NOTHING_CHOSEN, ...chosen }).strength_groups
+          .map(({ label, strengths }) => [label, strengths.map(strengthsDisplay)])
+
+      assertEquals(groupsOf({}), [
+        ['Per vial, tablet or capsule', ['Amoxicillin 250 mg', 'Amoxicillin 500 mg', 'Amoxicillin 875 mg', 'Amoxicillin 1 g']],
+        ['Per mL', ['Amoxicillin 25 mg/mL', 'Amoxicillin 100 mg/mL']],
+      ])
+      assertEquals(groupsOf({ form: 'Tablet' }), [['Per tablet', ['Amoxicillin 500 mg', 'Amoxicillin 875 mg']]])
     })
 
     it('gives a single ingredient per unit of presentation without a denominator', () => {
