@@ -3,6 +3,7 @@ import { afterAll, before } from 'std/testing/bdd.ts'
 import { assert } from 'std/assert/assert.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import db from '../../db/db.ts'
+import { sessions } from '../../db/models/sessions.ts'
 import { addTestEmployeeWithSession } from '../_helpers/employees.ts'
 import { createTestOrganization } from '../_helpers/organizations.ts'
 import sample from '../../util/sample.ts'
@@ -45,6 +46,52 @@ describeParallel('/login', () => {
         `${route}/?warning=Could%20not%20locate%20your%20account.%20Please%20try%20logging%20in%20once%20more.%20If%20this%20issue%20persists%2C%20please%20contact%20your%20organization%27s%20administrator.`,
       )
       await response.body?.cancel()
+    })
+
+    itParallel("rejects a session paired with another health worker's id", async () => {
+      const organization = await createTestOrganization(db)
+      const attacker = await addTestEmployeeWithSession(db, {
+        role: 'receptionist',
+        organization_id: organization.id,
+      })
+      const victim = await addTestEmployeeWithSession(db, {
+        role: 'doctor',
+        organization_id: organization.id,
+      })
+
+      const response = await fetch(`${route}/app/organizations/${organization.id}/waiting_room?expectedTestError=1`, {
+        redirect: 'manual',
+        headers: {
+          Cookie: `session_id=${attacker.session_id}; health_worker_id=${victim.health_worker.id}`,
+        },
+      })
+      await response.body?.cancel()
+      assertEquals(response.status, 401)
+    })
+
+    itParallel('sends you home and clears your cookies once your session no longer exists', async () => {
+      const organization = await createTestOrganization(db)
+      const mock = await addTestEmployeeWithSession(db, {
+        role: 'nurse',
+        organization_id: organization.id,
+      })
+      const waiting_room = `/app/organizations/${organization.id}/waiting_room`
+
+      // The server caches the health worker while serving this
+      await mock.fetchOk(waiting_room, {}, { cancel_response_body: true })
+
+      await sessions.removeById(db, mock.session_id)
+
+      const response = await mock.fetch(waiting_room, {
+        redirect: 'manual',
+        headers: { accept: 'text/html' },
+      })
+      await response.body?.cancel()
+      assertEquals(response.status, 302)
+      const redirect_location = response.headers.get('location')
+      assert(redirect_location?.startsWith('/?warning=Could%20not%20locate%20your%20account.'), redirect_location || 'no location')
+      const cleared_cookies = response.headers.getSetCookie().map((cookie) => cookie.split('=')[0])
+      assertEquals(new Set(cleared_cookies), new Set(['session_id', 'health_worker_id']))
     })
 
     itParallel('allows admin access to /app', async () => {
