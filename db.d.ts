@@ -819,6 +819,7 @@ export interface MedicationDoses {
   description: string
   id: string
   medication_id: string
+  order: number
   units: string | null
   value: Numeric
 }
@@ -826,12 +827,12 @@ export interface MedicationDoses {
 export interface MedicationIngredients {
   basis_of_strength_substance_id: Int8
   created_at: Generated<Timestamp>
-  denominator_unit_id: Int8 | null
-  denominator_value: Numeric | null
+  denominator_unit_id: Int8
+  denominator_value: Numeric
   id: Generated<string>
-  medication_id: string
-  numerator_unit_id: Int8 | null
-  numerator_value: Numeric | null
+  medication_dose_id: string
+  numerator_unit_id: Int8
+  numerator_value: Numeric
   substance_id: Int8
   updated_at: Generated<Timestamp>
 }

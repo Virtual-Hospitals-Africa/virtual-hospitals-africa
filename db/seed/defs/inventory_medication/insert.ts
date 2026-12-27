@@ -1,3 +1,4 @@
+import { assert } from 'std/assert/assert.ts'
 import { InsertRows, TrxOrDb } from '../../../../types.ts'
 import generateUUID from '../../../../util/uuid.ts'
 import { insertChunks } from '../../../helpers.ts'
@@ -29,7 +30,7 @@ export async function insertMedications(
       clinical_drug_id: medication.clinical_drug_id,
     })
 
-    for (const dose of medication.doses) {
+    for (const [order, dose] of medication.doses.entries()) {
       const medication_dose_id = generateUUID()
       insert_consumables.push({ id: medication_dose_id, name: `${medication.trade_name} ${dose.value} ${dose.form}` })
       insert_medication_doses.push({
@@ -38,7 +39,13 @@ export async function insertMedications(
         value: dose.value,
         units: dose.units,
         description: dose.form,
+        order,
       })
+
+      for (const { substance_id, basis_of_strength_substance_id, strength } of medication.ingredients_of_doses[order]) {
+        assert(strength, `${medication.trade_name} was to be left out, having an ingredient without a strength`)
+        insert_medication_ingredients.push({ medication_dose_id, substance_id, basis_of_strength_substance_id, ...strength })
+      }
 
       for (const ingredient of dose.ingredients) {
         const medication_dose_ingredient_id = generateUUID()
@@ -58,10 +65,6 @@ export async function insertMedications(
     }
 
     insert_medication_availabilities.push({ medication_id, country: medication.country, registration_number: medication.registration_no })
-
-    for (const { substance_id, basis_of_strength_substance_id, strength } of medication.ingredients) {
-      insert_medication_ingredients.push({ medication_id, substance_id, basis_of_strength_substance_id, ...strength })
-    }
   }
 
   await insertChunks(trx, 'consumables', insert_consumables)

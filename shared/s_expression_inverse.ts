@@ -1,6 +1,6 @@
 import { assert } from 'std/assert/assert.ts'
 import compact from '../util/compact.ts'
-import { AnyNode, EventValue, Lang, MedicationPer, TakingMedicationSchedule } from './s_expression_schemas.ts'
+import { AnyNode, EventValue, Lang, MedicationPer, MedicationStrength, TakingMedicationSchedule } from './s_expression_schemas.ts'
 import { AgeDetermination } from '../types.ts'
 import { ALLERGIC_CONDITION, ATTRIBUTE, PATIENT_MANAGEMENT_PROCEDURE, PROCEDURE, TIME_OF_ONSET } from './snomed_concepts.ts'
 import assertLength from '../util/assertLength.ts'
@@ -40,11 +40,18 @@ function medicationToString(node: Lang['medication']): string {
     snomedConceptToString(node.snomed_concept),
     node.form && `(form ${snomedConceptToString(node.form)})`,
     node.route && `(route ${snomedConceptToString(node.route)})`,
-    ...(node.strengths ?? []).map(({ ingredient, value, units }) => `(strength ${snomedConceptToString(ingredient)} ${value} ${quotedText(units)})`),
-    node.per && perToString(node.per),
+    ...(node.doses?.type === 'single' ? node.doses.strengths.map(strengthToString) : []),
+    ...(node.doses?.type === 'multi'
+      ? node.doses.doses.map(({ description, strengths }) => `(dose ${[quotedText(description), ...strengths.map(strengthToString)].join(' ')})`)
+      : []),
+    node.doses?.per && perToString(node.doses.per),
     node.medication_id && `(medication_id ${quotedText(node.medication_id)})`,
   ])
   return `(medication ${parts.join(' ')})`
+}
+
+function strengthToString({ ingredient, value, units }: MedicationStrength): string {
+  return `(strength ${snomedConceptToString(ingredient)} ${value} ${quotedText(units)})`
 }
 
 function perToString(per: NonNullable<MedicationPer>): string {
@@ -52,14 +59,15 @@ function perToString(per: NonNullable<MedicationPer>): string {
   return `(per ${value} ${quotedText(units)})`
 }
 
-function scheduleToString({ dosage, frequency, duration, start }: TakingMedicationSchedule): string {
+function scheduleToString({ dose_description, dosage, frequency, duration, start }: TakingMedicationSchedule): string {
   const parts = compact([
+    dose_description && `(dose ${quotedText(dose_description)})`,
     dosage && `(dosage ${dosage.value} ${quotedText(dosage.units)})`,
     frequency && `(frequency ${typeof frequency === 'string' ? frequency : `(every ${frequency.every.value} ${quotedText(frequency.every.units)})`})`,
     duration && `(duration ${duration.value} ${quotedText(duration.units)})`,
     start && `(start ${quotedText(start)})`,
   ])
-  assert(parts.length, 'A schedule says at least one of its dosage, frequency, duration or start')
+  assert(parts.length, 'A schedule says at least one of its dose, dosage, frequency, duration or start')
   return `(schedule ${parts.join(' ')})`
 }
 

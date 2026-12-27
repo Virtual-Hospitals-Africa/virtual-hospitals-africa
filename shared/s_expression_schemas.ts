@@ -52,14 +52,38 @@ export type MedicationPer =
   | { type: 'time'; time: ExactTimeSpecification }
   | null
 
+// Every dose is the same, as of most medications
+export type SingleDose = {
+  type: 'single'
+  // One per active ingredient, in the order the product names them
+  strengths: MedicationStrength[]
+  // What every strength is per, or null when per unit of presentation (a tablet)
+  per: MedicationPer
+}
+
+// A brand sold as a pack of several kinds of dose, as of pink and yellow tablets, each taken on a schedule of its own
+export type MultiDose = {
+  type: 'multi'
+  // What every strength of every dose is per, or null when per unit of presentation (a tablet)
+  per: MedicationPer
+  doses: {
+    // Tells the doses of the pack apart, "Pink tablet" or "125 mg capsule"
+    description: string
+    // One per active ingredient of this dose
+    strengths: MedicationStrength[]
+  }[]
+}
+
 // The SNOMED categories a (medication) may name, see MEDICATION_CATEGORIES
 export type MedicationCategory = typeof MEDICATION_CATEGORIES[number]
 
-// One way the patient takes a medication. Several when it changed, as with a tapering dose.
+// One way the patient takes a medication. Several when it changed, as with a tapering dose, or for each dose of a pack.
 export type TakingMedicationSchedule = {
   dosage: MedicationMeasurement | null
   frequency: PrescriptionFrequency | { every: ExactTimeSpecification } | null
   duration: Duration | null
+  // Which of a pack's doses is taken, by its description in MultiDose. Null when every dose is the same.
+  dose_description: string | null
   // YYYY-MM-DD
   start: string | null
 }
@@ -126,17 +150,15 @@ type NonQueryableBaseLang = {
   /*
     A medicine as specifically as it is known: a medicinal product ("Product containing only
     amoxicillin"), a medicinal product form ("... in oral dose form") or a clinical drug
-    ("... 500 milligram/1 each conventional release oral capsule"). form, route and strengths
-    are only what the concept does not already say.
+    ("... 500 milligram/1 each conventional release oral capsule"). form, route and doses are
+    only what the concept does not already say.
   */
   medication: {
     snomed_concept: Lang['snomed_concept'] & { category: MedicationCategory }
     form: Lang['snomed_concept'] | null
     route: Lang['snomed_concept'] | null
-    // One per active ingredient, in the order the product names them, or null when none are given
-    strengths: MedicationStrength[] | null
-    // What every strength is per, or null when per unit of presentation (a tablet) or no strengths are given
-    per: MedicationPer
+    // The strengths of what is taken, or null when they are not given
+    doses: SingleDose | MultiDose | null
     medication_id: string | null // medications UUID, the manufactured (brand) medication
   }
 }
@@ -1381,6 +1403,16 @@ export const diagnosis: z.ZodType<Lang['diagnosis']> = z.lazy(() =>
 
   What the strengths are per follows them when they are not per unit of presentation (a tablet):
   (per 1 "mL") for 25 mg/mL, or (per 24 "hour") for a patch's 100 mcg/24 hour.
+
+  A brand sold as a pack of several kinds of dose gives the strengths of each, and every schedule
+  says which of them it is of:
+    (taking_medication
+      (medication (snomed_concept "Product containing only aprepitant" "medicinal product")
+        (dose "125 mg capsule" (strength (snomed_concept "Aprepitant" "substance") 125 "mg"))
+        (dose "80 mg capsule" (strength (snomed_concept "Aprepitant" "substance") 80 "mg"))
+        (medication_id "0b9e4f0e-..."))
+      (schedule (dose "125 mg capsule") (dosage 1 "capsule") (duration 1 "day"))
+      (schedule (dose "80 mg capsule") (dosage 1 "capsule") (duration 2 "day")))
 */
 
 // Read as a number rather than a Decimal: a strength or dosage is only ever stored and displayed
@@ -1453,10 +1485,19 @@ const per_part = z.object({
   }
 })
 
+const dose_description = z.string().refine((description) => !!description.trim(), 'Expected what the dose is, as in "Pink tablet"')
+
+// (dose "Pink tablet" (strength ...) (strength ...)), one of the doses of a pack
+const dose_part = z.object({
+  atom: z.literal('dose'),
+  args: z.tuple([dose_description, strength_part], strength_part),
+}).transform(({ args: [description, ...parts] }) => ({ part: 'dose' as const, dose: { description, strengths: parts.map(({ strength }) => strength) } }))
+
 const medication_part = z.union([
   conceptPart('form'),
   conceptPart('route'),
   strength_part,
+  dose_part,
   per_part,
   textPart('medication_id', z.string().uuid()),
 ])
@@ -1471,18 +1512,20 @@ export const medication: z.ZodType<Lang['medication']> = z.lazy(() =>
       ctx.addIssue({ code: 'custom', message: `A medication is a ${MEDICATION_CATEGORIES.join(', ')}, not a ${snomed_concept.category}` })
       return z.NEVER
     }
-    const repeated = repeatedPart(parts, ['strength'])
+    const repeated = repeatedPart(parts, ['strength', 'dose'])
     if (repeated) {
       ctx.addIssue({ code: 'custom', message: `A medication's ${repeated} is given more than once` })
       return z.NEVER
     }
+    const strengths: SingleDose['strengths'] = []
+    const doses: MultiDose['doses'] = []
+    let per: MedicationPer = null
     const node: Lang['medication'] = {
       atom,
       snomed_concept: { ...snomed_concept, category },
       form: null,
       route: null,
-      strengths: null,
-      per: null,
+      doses: null,
       medication_id: null,
     }
     for (const part of parts) {
@@ -1492,25 +1535,43 @@ export const medication: z.ZodType<Lang['medication']> = z.lazy(() =>
           node[part.part] = part.concept
           break
         case 'strength':
-          node.strengths = [...(node.strengths ?? []), part.strength]
+          strengths.push(part.strength)
+          break
+        case 'dose':
+          doses.push(part.dose)
           break
         case 'per':
-          node.per = part.per
+          per = part.per
           break
         case 'medication_id':
           node.medication_id = part.text
           break
       }
     }
-    if (node.per && !node.strengths) {
+    if (per && !strengths.length && !doses.length) {
       ctx.addIssue({ code: 'custom', message: `A medication says what its strengths are per only when it gives them` })
       return z.NEVER
     }
+    if (strengths.length && doses.length) {
+      ctx.addIssue({ code: 'custom', message: `A medication gives its strengths, or those of each of its doses, but not both` })
+      return z.NEVER
+    }
+    if (doses.length && !node.medication_id) {
+      ctx.addIssue({ code: 'custom', message: `Only a brand is a pack of several kinds of dose` })
+      return z.NEVER
+    }
+    if (new Set(doses.map(({ description }) => description)).size < doses.length) {
+      ctx.addIssue({ code: 'custom', message: `A medication's doses are told apart by their descriptions` })
+      return z.NEVER
+    }
+    if (strengths.length) node.doses = { type: 'single', strengths, per }
+    if (doses.length) node.doses = { type: 'multi', per, doses }
     return node
   })
 ).describe('medication')
 
 const schedule_part = z.union([
+  textPart('dose', dose_description),
   measurementPart('dosage'),
   frequency_part,
   z.object({
@@ -1529,9 +1590,12 @@ const schedule = z.object({
     ctx.addIssue({ code: 'custom', message: `A schedule's ${repeated} is given more than once` })
     return z.NEVER
   }
-  const taking_schedule: TakingMedicationSchedule = { dosage: null, frequency: null, duration: null, start: null }
+  const taking_schedule: TakingMedicationSchedule = { dosage: null, frequency: null, duration: null, dose_description: null, start: null }
   for (const part of parts) {
     switch (part.part) {
+      case 'dose':
+        taking_schedule.dose_description = part.text
+        break
       case 'dosage':
         taking_schedule.dosage = part.measurement
         break
@@ -1584,6 +1648,16 @@ export const taking_medication: z.ZodType<Lang['taking_medication']> = z.lazy(()
           node.notes = part.text
           break
       }
+    }
+    const descriptions: (string | null)[] = medication.doses?.type === 'multi' ? medication.doses.doses.map(({ description }) => description) : [null]
+    const of_no_dose = node.schedules.find(({ dose_description }) => !descriptions.includes(dose_description))
+    if (of_no_dose) {
+      const { dose_description } = of_no_dose
+      ctx.addIssue({
+        code: 'custom',
+        message: dose_description ? `The medication has no dose "${dose_description}"` : 'Each schedule of a pack says which of its doses it is of',
+      })
+      return z.NEVER
     }
     return node
   })

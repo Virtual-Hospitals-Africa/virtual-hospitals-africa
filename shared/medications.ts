@@ -1,10 +1,18 @@
 import compact from '../util/compact.ts'
 import entries from '../util/entries.ts'
 import type { SnomedCategory } from '../db.d.ts'
-import type { ExactTimeSpecification, SnomedConcept, TimeUnit } from '../types.ts'
+import type { ExactTimeSpecification, MedicationContainer, MedicinalProductBrand, SnomedConcept, TimeUnit } from '../types.ts'
 import { assert } from 'std/assert/assert.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
-import type { Lang, MedicationCategory, MedicationMeasurement, MedicationPer, TakingMedicationSchedule } from './s_expression_schemas.ts'
+import type {
+  Lang,
+  MedicationCategory,
+  MedicationMeasurement,
+  MedicationPer,
+  MedicationStrength,
+  MultiDose,
+  TakingMedicationSchedule,
+} from './s_expression_schemas.ts'
 import {
   ALTERNATE_DAYS,
   AS_REQUIRED,
@@ -185,9 +193,6 @@ export function asMedicationCategory({ name, category }: { name: string; categor
   return medication_category
 }
 
-// The units a schedule's duration may be given in
-export const DURATION_UNITS = ['day', 'week', 'month', 'year'] as const satisfies readonly TimeUnit[]
-
 // The units a custom frequency, every so many of them, may be given in
 export const FREQUENCY_UNITS = ['hour', 'day', 'week', 'month'] as const satisfies readonly TimeUnit[]
 
@@ -199,6 +204,7 @@ export type MedicationScheduleRow = {
   // Or the frequency as every so many units, a measurement (8 "hour")
   frequency_every: { value: string | number; units: string } | null
   duration: { value: string | number; units: string } | null
+  dose_description: string | null
   // YYYY-MM-DD
   start_date: string | null
 }
@@ -212,11 +218,14 @@ export function exactTime(measurement: { value: string | number; units: string }
   return { value: Number(measurement.value), units }
 }
 
-export function scheduleFromRow({ dosage, frequency, frequency_every, duration, start_date }: MedicationScheduleRow): TakingMedicationSchedule {
+export function scheduleFromRow(
+  { dosage, frequency, frequency_every, duration, dose_description, start_date }: MedicationScheduleRow,
+): TakingMedicationSchedule {
   return {
     dosage: dosage && { value: Number(dosage.value), units: dosage.units },
     frequency: frequency ? prescriptionFrequencyOfConcept(frequency) : frequency_every && { every: exactTime(frequency_every) },
     duration: duration && exactTime(duration),
+    dose_description,
     start: start_date,
   }
 }
@@ -248,6 +257,19 @@ export function schedulesInOrder<Link extends ScheduleLink>(links: Link[]): Link
   return in_order
 }
 
+// How a medicinal product form is named: "... in oral dose form", or a few "... in conventional release gas for inhalation"
+const PRODUCT_DOSE_FORM = / in (?:(.*) dose form|(conventional release .*))$/i
+
+/*
+  What a medicinal product form's name says of its form. "In oral dose form" says only the route.
+    "Product containing only amoxicillin in oral dose form" -> { form: "oral", route: "Oral" }
+*/
+export function doseFormOfProduct(medicinal_product_form_name: string): { form: string; route: string | null } | null {
+  const [, route, form] = medicinal_product_form_name.match(PRODUCT_DOSE_FORM) ?? []
+  if (route) return { form: route.toLowerCase(), route: route[0].toUpperCase() + route.slice(1) }
+  return form ? { form, route: null } : null
+}
+
 /*
   "Product containing only amoxicillin and clavulanic acid" -> "amoxicillin + clavulanic acid"
   "Product containing only amoxicillin in oral dose form" -> "amoxicillin"
@@ -256,7 +278,7 @@ export function schedulesInOrder<Link extends ScheduleLink>(links: Link[]): Link
 export function activeIngredientsDisplay(medicinal_product_name: string): string {
   return medicinal_product_name
     .replace(/^Product containing (only |precisely )?/i, '')
-    .replace(/ in .* dose form$/i, '')
+    .replace(PRODUCT_DOSE_FORM, '')
     .replaceAll(/,? and /g, ' + ')
     .replaceAll(', ', ' + ')
 }
@@ -315,11 +337,6 @@ export function ingredientStrengthsDisplay(
   return display[0].toUpperCase() + display.slice(1)
 }
 
-// "Product containing only amoxicillin in oral dose form" -> "oral"
-function doseFormDisplay(medicinal_product_form_name: string): string | null {
-  return medicinal_product_form_name.match(/ in (.*) dose form$/i)?.[1].toLowerCase() ?? null
-}
-
 function measurementDisplay({ value, units }: MedicationMeasurement, separator = ''): string {
   return `${value}${separator}${units}`
 }
@@ -336,18 +353,38 @@ function frequencyDisplay(frequency: NonNullable<TakingMedicationSchedule['frequ
   return value === 1 ? `every ${units}` : `every ${pluralized(value, units)}`
 }
 
-// "2 tablets", or "10 mL": what a dose is measured in is not counted, so not pluralized
-function dosageDisplay({ value, units }: MedicationMeasurement): string {
-  return isMeasuredDosage(units) ? `${value} ${units}` : pluralized(value, units)
+// What a number of containers hold together: "10 mL" for 2 vials of 5 mL
+export function containersVolumeDisplay(count: number, { volume }: MedicationContainer): string {
+  // Rounded only past what floating point gets wrong: 3 of 1.7 mL are 5.1 mL, not 5.1000000000000005
+  const total = Number((count * volume.value).toPrecision(12))
+  return `${total} ${volume.units}`
 }
 
-// "1 tablet once a day for 5 days"
-export function scheduleDisplay({ dosage, frequency, duration }: TakingMedicationSchedule): string | null {
-  return compact([
-    dosage && dosageDisplay(dosage),
+/*
+  "2 tablets", or "10 mL": what a dose is measured in is not counted, so not pluralized. One counted
+  in a container of known volume says what that comes to: "2 vials (10 mL)".
+*/
+function dosageDisplay({ value, units }: MedicationMeasurement, container: MedicationContainer | null): string {
+  if (isMeasuredDosage(units)) return `${value} ${units}`
+  const counted = pluralized(value, units)
+  return container?.units === units ? `${counted} (${containersVolumeDisplay(value, container)})` : counted
+}
+
+/*
+  "1 tablet once a day for 5 days", or "1 vial (5 mL) once a day" given the container a brand of
+  known volume comes in. One of a pack's doses says which: "pink tablet: 1 tablet once a day".
+*/
+export function scheduleDisplay(
+  { dose_description, dosage, frequency, duration }: TakingMedicationSchedule,
+  container: MedicationContainer | null = null,
+): string | null {
+  const how_taken = compact([
+    dosage && dosageDisplay(dosage, container),
     frequency && frequencyDisplay(frequency),
     duration && `for ${pluralized(duration.value, duration.units)}`,
-  ]).join(' ') || null
+  ]).join(' ')
+  if (!how_taken) return null
+  return dose_description ? `${lowerFirst(dose_description)}: ${how_taken}` : how_taken
 }
 
 /*
@@ -357,15 +394,15 @@ export function scheduleDisplay({ dosage, frequency, duration }: TakingMedicatio
 export type MedicationInFull = {
   // The active ingredients, as SNOMED names them, in the order the product does: ['Amoxicillin', 'Clavulanic acid']
   ingredients: string[]
-  strengths: Lang['medication']['strengths']
-  per: Lang['medication']['per']
-  // The manufactured dose form, 'Conventional release oral suspension', else the form recorded ('Suspension'), or the route of a medicinal product form ('oral')
+  doses: Lang['medication']['doses']
+  // The manufactured dose form, 'Conventional release oral suspension', else the form recorded ('Suspension') or
+  // registered for the brand ('suspension'), or the route of a medicinal product form ('oral')
   form: string | null
   // For the icon: 'Suspension'
   basic_dose_form: string | null
   // For the icon: 'Oral'
   intended_site: string | null
-  brand_name: string | null
+  brand: MedicinalProductBrand | null
 }
 
 /*
@@ -386,77 +423,57 @@ function ingredientsTitle(ingredients: string[]): string {
 }
 
 // "25 mg/mL" for one ingredient, "Amoxicillin 200 mg + clavulanic acid 28.5 mg" for several
-function strengthsDetail(strengths: Lang['medication']['strengths'], per: Lang['medication']['per']): string | null {
-  if (!strengths?.length) return null
-  if (strengths.length > 1) {
-    return ingredientStrengthsDisplay(strengths.map((strength) => ({ name: strength.ingredient.name, strength })), per)
-  }
-  const per_display = perDisplay(per)
-  return compact([measurementDisplay(strengths[0], ' '), per_display]).join('/')
+function strengthsDetail(strengths: MedicationStrength[], per: MedicationPer): string {
+  const [strength, ...others] = strengths
+  if (others.length) return strengthsDisplay({ strengths, per })
+  return compact([measurementDisplay(strength, ' '), perDisplay(per)]).join('/')
+}
+
+// "Amoxicillin 200 mg + clavulanic acid 28.5 mg", naming the ingredient even when there is only one
+export function strengthsDisplay({ strengths, per }: { strengths: MedicationStrength[]; per: MedicationPer }): string {
+  return ingredientStrengthsDisplay(strengths.map((strength) => ({ name: strength.ingredient.name, strength })), per)
+}
+
+/*
+  What each dose of a pack is: "125 mg capsule, 80 mg capsule", or where its description does not say
+  its strength, "Pink tablet (drospirenone 3 mg + ethinylestradiol 20 mcg), yellow tablet (levomefolate 0.451 mg)"
+*/
+export function packDisplay({ doses, per }: MultiDose): string {
+  const each = doses.map(({ description, strengths }) =>
+    description.startsWith(strengthsDetail(strengths, per)) ? description : `${description} (${lowerFirst(strengthsDisplay({ strengths, per }))})`
+  )
+  return each.map((display, index) => index ? lowerFirst(display) : display).join(', ')
+}
+
+function dosesDetail({ doses, form }: MedicationInFull): string | null {
+  // Its doses' descriptions say the form of each
+  if (doses?.type === 'multi') return packDisplay(doses)
+  return compact([doses && strengthsDetail(doses.strengths, doses.per), form?.toLowerCase()]).join(' ') || null
 }
 
 export function medicationLines(in_full: MedicationInFull, schedules: TakingMedicationSchedule[]): MedicationLines {
   const name = ingredientsTitle(in_full.ingredients)
+  const container = in_full.brand?.container ?? null
   return {
-    title: in_full.brand_name ? `${name} (${in_full.brand_name})` : name,
-    detail: compact([strengthsDetail(in_full.strengths, in_full.per), in_full.form?.toLowerCase()]).join(' ') || null,
-    schedule: compact(schedules.map(scheduleDisplay)).join(', then ') || null,
+    title: in_full.brand ? `${name} (${in_full.brand.name})` : name,
+    detail: dosesDetail(in_full),
+    schedule: compact(schedules.map((schedule) => scheduleDisplay(schedule, container))).join(', then ') || null,
   }
 }
 
-export type MedicationDisplay = {
-  // "10mg", or "500mg/125mg" for a product with several active ingredients
-  strength: string | null
-  // "cetirizine"
-  name: string
-  // "tablet", or "oral" for a medicinal product form
-  form: string | null
-  // "1 tablet once a day for 5 days", with each later schedule after ", then "
-  schedule: string | null
-  // "10mg cetirizine tablet"
-  short: string
-  // "10mg cetirizine tablet, 1 tablet once a day for 5 days"
-  full: string
-}
-
-// A medication as medicationDisplay needs it. Its strengths need not name their ingredients.
-type MedicationForDisplay = Omit<Lang['medication'], 'strengths' | 'per'> & { strengths: MedicationMeasurement[] | null }
-
-type ShortDisplayParts = Pick<MedicationForDisplay, 'snomed_concept' | 'form' | 'strengths'>
-
-function shortDisplayParts({ snomed_concept, form, strengths }: ShortDisplayParts) {
-  return {
-    strength: strengths?.length ? strengths.map((s) => measurementDisplay(s)).join('/') : null,
+/*
+  "10mg cetirizine tablet", a medication in one line going by its record alone, as a log of records
+  shows it. Several ingredients' strengths are "500mg/125mg", and need not name their ingredients.
+*/
+export function medicationShortDisplay(
+  { snomed_concept, form, strengths }: Pick<Lang['medication'], 'snomed_concept' | 'form'> & { strengths: MedicationMeasurement[] | null },
+): string {
+  return compact([
+    strengths?.map((strength) => measurementDisplay(strength)).join('/'),
     // A clinical drug's name says everything about it, so it is shown as named
-    name: snomed_concept.category === 'clinical drug'
+    snomed_concept.category === 'clinical drug'
       ? snomed_concept.name.replace(/^Product containing (only |precisely )?/i, '')
       : activeIngredientsDisplay(snomed_concept.name),
-    form: form?.name.toLowerCase() ??
-      (snomed_concept.category === 'medicinal product form' ? doseFormDisplay(snomed_concept.name) : null),
-  }
-}
-
-// "10mg cetirizine tablet", a medication in one line, as a log of records shows it
-export function medicationShortDisplay(medication: ShortDisplayParts): string {
-  const { strength, name, form } = shortDisplayParts(medication)
-  return compact([strength, name, form]).join(' ')
-}
-
-export function medicationDisplay(
-  node: MedicationForDisplay | { atom: 'taking_medication'; medication: MedicationForDisplay; schedules: TakingMedicationSchedule[] },
-): MedicationDisplay {
-  const medication = node.atom === 'taking_medication' ? node.medication : node
-  const schedules = node.atom === 'taking_medication' ? node.schedules : []
-
-  const { strength, name, form } = shortDisplayParts(medication)
-  const schedule = compact(schedules.map(scheduleDisplay)).join(', then ') || null
-  const short = medicationShortDisplay(medication)
-  return {
-    strength,
-    name,
-    form,
-    schedule,
-    short,
-    full: compact([short, schedule]).join(', '),
-  }
+    form?.name.toLowerCase() ?? (snomed_concept.category === 'medicinal product form' ? doseFormOfProduct(snomed_concept.name)?.form : null),
+  ]).join(' ')
 }

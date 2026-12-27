@@ -1,8 +1,7 @@
 import { Signal, useComputed, useSignal } from '@preact/signals'
-import { useEffect } from 'preact/hooks'
+import { useEffect, useMemo } from 'preact/hooks'
 import { StandardModal, StandardModalForm } from '../StandardModal.tsx'
 import { AddSchedule, ScheduleFields, useSchedules } from './Schedule.tsx'
-import { EnteredMedication, PickedMedication, useOptions } from './shared.ts'
 import { Button } from '../../components/library/Button.tsx'
 import FormGrid from '../../components/library/FormGrid.tsx'
 import { PlusIcon } from '../../components/library/icons/heroicons/mini.tsx'
@@ -10,57 +9,113 @@ import { Select } from '../form/inputs/select.tsx'
 import { TextInput } from '../form/inputs/text.tsx'
 import { TextArea } from '../form/inputs/textarea.tsx'
 import type { SelectedCondition } from '../triage/AdditionalChronicConditionsMultiSelect.tsx'
-import type { CommonConditionAnswers, CommonConditionKey, MedicinalProductBrand } from '../../types.ts'
+import type {
+  CommonConditionAnswers,
+  CommonConditionKey,
+  MedicinalProductDetails,
+  MedicinalProductOfMedication,
+  MedicinalProductSearchResult,
+} from '../../types.ts'
 import type { Lang, SnomedConcept } from '../../shared/s_expression_schemas.ts'
-import { brandsMatching, medicationChoices, mostSpecificMedication, optionsOfBrand, strengthDisplay, strengthsKey } from '../../shared/medication_options.ts'
+import { medicationInFull } from '../../shared/medication_in_full.ts'
+import {
+  brandClinicalDrug,
+  brandsMatching,
+  chosenOf,
+  detailsWithBrand,
+  medicationChoices,
+  narrowed,
+  type SoldAs,
+  soleBrandMatching,
+  specificsChosen,
+  strengthChoiceKey,
+  unmatchedBrand,
+} from '../../shared/medication_options.ts'
+import { MedicationInFull, MedicationLines, medicationLines, strengthsDisplay } from '../../shared/medications.ts'
 import { COMMON_CONDITIONS } from '../../shared/brief_history.ts'
+import capitalize from '../../util/capitalize.ts'
 import cls from '../../util/cls.ts'
 
 const brands_route = '/app/snomed/medicinal-product-brands'
 
-/*
-  The brands a medicinal product is sold as, fetched once per product for as long as the page
-  lives. A medication can be recorded without its brand, so when they can't be fetched there are
-  just none to choose from, and the failure is not cached.
-*/
-const brands_by_product = new Map<string, Promise<MedicinalProductBrand[]>>()
+// How the patient takes a medication
+type Taking = {
+  taking: Lang['taking_medication']
+  // The record of the condition it is taken for, when that was on record before
+  taken_for_record_id: string | null
+}
 
-function fetchBrands(medicinal_product_name: string): Promise<MedicinalProductBrand[]> {
+// A medication with its details entered, all there is to show of it, and what is needed to change it
+export type EnteredMedication = MedicinalProductOfMedication & Taking & {
+  in_full: MedicationInFull
+  lines: MedicationLines
+}
+
+export type MedicationToEnter = {
+  // One for each time the modal is opened, so that its contents start afresh
+  key: string
+  product: MedicinalProductSearchResult
+  // What was entered before, when it is being changed
+  before: Taking & { details: MedicinalProductDetails } | null
+}
+
+const NO_BRANDS: SoldAs = { brands: [], clinical_drugs: [] }
+
+/*
+  Fetched once per product for as long as the page lives. A medication can be recorded without its
+  brand, so when they can't be fetched there are just none to choose from, and the failure is not
+  cached.
+*/
+const brands_by_product = new Map<string, Promise<SoldAs>>()
+
+function fetchBrands(medicinal_product_name: string): Promise<SoldAs> {
   const cached = brands_by_product.get(medicinal_product_name)
   if (cached) return cached
   const fetching = fetch(`${brands_route}?${new URLSearchParams({ name: medicinal_product_name })}`, {
     headers: { accept: 'application/json' },
   })
-    .then(async (response) => {
+    .then(async (response): Promise<SoldAs> => {
       if (!response.ok) throw new Error(`${brands_route} responded ${response.status}: ${await response.text()}`)
-      const { brands } = await response.json()
-      return brands
+      return response.json()
     })
     .catch((error) => {
       console.error(error)
       brands_by_product.delete(medicinal_product_name)
-      return []
+      return NO_BRANDS
     })
   brands_by_product.set(medicinal_product_name, fetching)
   return fetching
 }
 
-// The brands to choose from: none when one was already picked in the search
-function useBrands({ medicinal_product_name, medication_id }: PickedMedication): Signal<MedicinalProductBrand[]> {
-  const brands = useSignal<MedicinalProductBrand[]>([])
+// The brands with the one chosen before among them, which they may lack when they couldn't be fetched
+function including(details_before: MedicinalProductDetails | undefined, { brands, clinical_drugs }: SoldAs): SoldAs {
+  const brand = details_before?.brand
+  if (!brand || brands.some(({ medication_id }) => medication_id === brand.medication_id)) return { brands, clinical_drugs }
+  const clinical_drug = brandClinicalDrug(details_before)
+  return { brands: [...brands, brand], clinical_drugs: clinical_drug ? [...clinical_drugs, clinical_drug] : clinical_drugs }
+}
+
+/*
+  The brands to choose from: none when one was already picked in the search. One chosen before is
+  there from the start, so that it stays chosen while the others are fetched.
+*/
+function useBrands(
+  { type, snomed_concept: { name } }: MedicinalProductSearchResult,
+  details_before: MedicinalProductDetails | undefined,
+): Signal<SoldAs> {
+  const sold_as = useSignal(including(details_before, NO_BRANDS))
   useEffect(() => {
     let current = true
-    brands.value = []
-    if (!medication_id) {
-      fetchBrands(medicinal_product_name).then((fetched) => {
-        if (current) brands.value = fetched
+    if (type === 'medicinal product') {
+      fetchBrands(name).then((fetched) => {
+        if (current) sold_as.value = including(details_before, fetched)
       })
     }
     return () => {
       current = false
     }
-  }, [medicinal_product_name, medication_id])
-  return brands
+  }, [type, name])
+  return sold_as
 }
 
 /*
@@ -86,9 +141,24 @@ export type PatientConditions = {
   existing_conditions: ExistingCondition[]
 }
 
-function takenForOptions(
-  { common_condition_answers, common_condition_record_ids, selected_conditions, existing_conditions }: PatientConditions,
+/*
+  The condition a medication was said to be taken for, by its record. It may be one the page does not
+  list, but one of the common conditions since answered otherwise is no longer one the patient has.
+*/
+function takenForBefore(
+  { common_condition_answers }: PatientConditions,
+  before: Taking | null,
 ): TakenForOption[] {
+  const condition = before?.taking.taken_for?.snomed_concept
+  if (!condition || !before?.taken_for_record_id) return []
+  const { name, category } = condition
+  const common = COMMON_CONDITIONS.find((common_condition) => common_condition.name === name)
+  if (common && common_condition_answers.value[common.key] !== 'Yes') return []
+  return [{ name, category, label: name, record_id: before.taken_for_record_id }]
+}
+
+function takenForOptions(patient_conditions: PatientConditions, before: Taking | null): TakenForOption[] {
+  const { common_condition_answers, common_condition_record_ids, selected_conditions, existing_conditions } = patient_conditions
   const common: TakenForOption[] = COMMON_CONDITIONS
     .filter((condition) => common_condition_answers.value[condition.key] === 'Yes')
     .map((condition) => ({
@@ -104,7 +174,7 @@ function takenForOptions(
   ].map(({ name, category, record_id }) => ({ name, category, label: name, record_id }))
 
   const seen = new Set<string>()
-  return [...common, ...additional].filter(({ name, category }) => {
+  return [...common, ...additional, ...takenForBefore(patient_conditions, before)].filter(({ name, category }) => {
     const key = `${category}:${name}`
     if (seen.has(key)) return false
     seen.add(key)
@@ -112,23 +182,26 @@ function takenForOptions(
   })
 }
 
-/*
-  A detail of the medication. With only one choice it is implied, so shown rather than asked, in an
-  input of the same size so that nothing moves as the choices narrow.
-*/
-function MedicationDetail({ label, className, choices, chosen, onChoose }: {
+// A detail there is no choice of, in an input of the same size so that nothing moves as the choices narrow
+function ImpliedDetail({ label, className, display }: { label: string; className?: string; display: string }) {
+  return <TextInput name={null} label={label} className={className} value={display} inputClassName='truncate' readonly />
+}
+
+// A detail of the medication. With only one choice it is implied, so shown rather than asked, unless told otherwise.
+function MedicationDetail({ id, label, className, choices, chosen, single_is_implied = true, onChoose }: {
+  id?: string
   label: string
   className?: string
   choices: { value: string; display: string }[]
   chosen: string | null
+  single_is_implied?: boolean
   onChoose(value: string | null): void
 }) {
   const [implied, ...others] = choices
-  if (implied && !others.length) {
-    return <TextInput name={null} label={label} className={className} value={implied.display} inputClassName='truncate' readonly />
-  }
+  if (single_is_implied && implied && !others.length) return <ImpliedDetail label={label} className={className} display={implied.display} />
   return (
     <Select
+      id={id}
       name={null}
       label={label}
       className={className}
@@ -148,63 +221,74 @@ function asChoice({ name }: SnomedConcept) {
 /*
   The details of a picked medication. A detail the medicinal product leaves no choice about
   (its only form, say) is shown, not asked. Everything asked is optional. The medication is
-  recorded as the most specific concept what is chosen pins down, see mostSpecificMedication.
+  entered as the most specific concept what is chosen pins down, see narrowed.
 */
-function MedicationModalContents({ picked, patient_conditions, onAdd, onCancel }: {
-  picked: PickedMedication
+function MedicationModalContents({ product: picked, before, patient_conditions, onEntered, onCancel }: Omit<MedicationToEnter, 'key'> & {
   patient_conditions: PatientConditions
-  onAdd(entered: EnteredMedication): void
+  onEntered(medication: EnteredMedication): void
   onCancel(): void
 }) {
-  const all_options = useOptions(picked.medicinal_product_name, picked.medication_id)
-  const brands = useBrands(picked)
+  const sold_as = useBrands(picked, before?.details)
+  const chosen_before = useMemo(() => before && chosenOf(before.taking, before.details), [])
   // The medication_id of the brand chosen here, rather than picked in the search
-  const brand_id = useSignal<string | null>(null)
-  const form = useSignal<string | null>(null)
-  const strength = useSignal<string | null>(null)
-  const route = useSignal<string | null>(null)
-  const taken_for = useSignal('')
-  const notes = useSignal('')
+  const brand_id = useSignal<string | null>(before?.details.brand?.medication_id ?? null)
+  const form = useSignal<string | null>(chosen_before?.form ?? null)
+  const strength = useSignal<string | null>(chosen_before?.strength ?? null)
+  const route = useSignal<string | null>(chosen_before?.route ?? null)
+  const taken_for = useSignal(before?.taking.taken_for?.snomed_concept.name ?? '')
+  const notes = useSignal(before?.taking.notes ?? '')
 
-  const conditions = useComputed(() => takenForOptions(patient_conditions))
+  const conditions = useComputed(() => takenForOptions(patient_conditions, before))
 
   // A brand comes in one form and strength, so choosing one implies them
-  const brand = useComputed(() => brands.value.find(({ medication_id }) => medication_id === brand_id.value) ?? null)
-  const options = useComputed(() => all_options.value && optionsOfBrand(all_options.value, brand.value))
-
+  const details = useComputed((): MedicinalProductDetails => {
+    if (picked.brand) return picked
+    const { brands, clinical_drugs } = sold_as.value
+    const brand = brands.find(({ medication_id }) => medication_id === brand_id.value) ?? null
+    return detailsWithBrand(picked.options, brand, clinical_drugs)
+  })
   const chosen = useComputed(() => ({ form: form.value, strength: strength.value, route: route.value }))
-  // Most brands state their strength, so it isn't asked, and one chosen before the brand no longer applies
-  const strength_stated = useComputed(() => (brand.value ?? picked).strength_stated)
-  const choices = useComputed(() => medicationChoices(options.value ?? [], strength_stated.value ? { ...chosen.value, strength: null } : chosen.value))
+  const choices = useComputed(() => medicationChoices(details.value, chosen.value))
 
   // Narrowed by the form, route and strength chosen, but not by the brand, so that another can be chosen instead
-  const brands_offered = useComputed(() => {
-    const without_brand = medicationChoices(all_options.value ?? [], chosen.value)
-    return brandsMatching(brands.value, all_options.value ?? [], {
-      form: without_brand.form,
-      route: without_brand.route,
-      strengths: without_brand.strength,
-    })
-  })
+  const specifics_chosen = useComputed(() => specificsChosen(picked.options, chosen.value))
+  const brands_offered = useComputed(() => brandsMatching(picked.options, sold_as.value, specifics_chosen.value))
 
-  // Until the options are fetched, or if they can't be, there is no saying what it is dosed in
-  const dosage_units = useComputed(() => options.value && choices.value.dosage_units)
-  const { schedule_entries, schedules } = useSchedules(dosage_units)
+  // Choosing a strength that only one brand comes in chooses the brand, once the brands are fetched
+  const strength_was_chosen = useSignal(false)
+  const sole_brand_id = useComputed(() => soleBrandMatching(picked.options, sold_as.value, specifics_chosen.value)?.medication_id ?? null)
+  useEffect(() => {
+    if (strength_was_chosen.value && sole_brand_id.value) brand_id.value = sole_brand_id.value
+  }, [sole_brand_id.value])
+
+  function chooseBrand(medication_id: string | null) {
+    // Nothing but that brand is of the strength chosen, so without it all the strengths are to be chosen from again
+    if (!medication_id && sole_brand_id.value) strength.value = null
+    brand_id.value = medication_id
+  }
+
+  const dosage_units = useComputed(() => choices.value.dosage_units)
+  const container = useComputed(() => details.value.brand?.container ?? null)
+  const pack = useComputed(() => details.value.brand?.doses.type === 'multi' ? details.value.brand.doses : null)
+  const pack_doses = useComputed(() => pack.value?.doses.map(({ description }) => description) ?? [])
+  const { schedule_entries, schedules } = useSchedules({ dosage_units, container, pack_doses, entered_before: before?.taking.schedules })
 
   // A condition since answered No or removed is no longer one the medication can be taken for
   const taken_for_condition = useComputed(() => conditions.value.find((condition) => condition.name === taken_for.value))
 
-  const taking = useComputed((): Lang['taking_medication'] => {
+  function entered(): EnteredMedication {
     const condition = taken_for_condition.value
-    return {
+    const medication = narrowed({
+      atom: 'medication',
+      snomed_concept: { atom: 'snomed_concept', name: picked.snomed_concept.name, category: 'medicinal product' },
+      form: choices.value.form && { atom: 'snomed_concept', ...choices.value.form },
+      route: choices.value.route && { atom: 'snomed_concept', ...choices.value.route },
+      doses: pack.value ?? choices.value.strength,
+      medication_id: details.value.brand?.medication_id ?? null,
+    }, details.value)
+    const taking: Lang['taking_medication'] = {
       atom: 'taking_medication',
-      medication: mostSpecificMedication(options.value ?? [], {
-        medicinal_product_name: picked.medicinal_product_name,
-        medication_id: picked.medication_id ?? brand.value?.medication_id ?? null,
-        form: choices.value.form,
-        route: choices.value.route,
-        strengths: choices.value.strength,
-      }),
+      medication,
       taken_for: condition
         ? {
           atom: 'condition',
@@ -217,53 +301,64 @@ function MedicationModalContents({ picked, patient_conditions, onAdd, onCancel }
       schedules: schedules.value,
       notes: notes.value.trim() || null,
     }
-  })
+    const in_full = medicationInFull(medication, details.value)
+    return {
+      product: picked,
+      details: details.value,
+      taking,
+      taken_for_record_id: condition?.record_id ?? null,
+      in_full,
+      lines: medicationLines(in_full, taking.schedules),
+    }
+  }
 
-  const { forms, strengths, routes } = choices.value
+  const { forms, strengths, routes, single_is_implied } = choices.value
+  const unmatched_brand = unmatchedBrand(details.value)
 
   return (
     <StandardModalForm
       id='medication-modal'
       title={picked.name}
-      subtitle={picked.description}
-      onSubmit={() =>
-        onAdd({
-          taking: taking.value,
-          taken_for_record_id: taken_for_condition.value?.record_id ?? null,
-          medicinal_product_name: picked.medicinal_product_name,
-        })}
+      subtitle={picked.brand?.detail}
+      onSubmit={() => onEntered(entered())}
       footer={
         <>
           <Button variant='tertiary' className='flex-1' type='button' onClick={onCancel}>
             Cancel
           </Button>
-          <Button
-            id='medication-modal-add'
-            variant='primary'
-            className='flex-1'
-            type='submit'
-            left_icon={<PlusIcon className='h-4 w-4' />}
-          >
-            Add
-          </Button>
+          {before ? <Button id='medication-modal-save' variant='primary' className='flex-1' type='submit'>Save</Button> : (
+            <Button
+              id='medication-modal-add'
+              variant='primary'
+              className='flex-1'
+              type='submit'
+              left_icon={<PlusIcon className='h-4 w-4' />}
+            >
+              Add
+            </Button>
+          )}
         </>
       }
     >
       <FormGrid columns={2}>
-        <MedicationDetail
-          label='Form'
-          choices={forms.map(asChoice)}
-          chosen={form.value}
-          onChoose={(value) => {
-            form.value = value
-            route.value = null
-            strength.value = null
-          }}
-        />
+        {unmatched_brand ? <ImpliedDetail label='Form' display={capitalize(unmatched_brand.form, { just_first: true })} /> : (
+          <MedicationDetail
+            label='Form'
+            choices={forms.map(asChoice)}
+            chosen={form.value}
+            single_is_implied={single_is_implied.form}
+            onChoose={(value) => {
+              form.value = value
+              route.value = null
+              strength.value = null
+            }}
+          />
+        )}
         <MedicationDetail
           label='Route'
           choices={routes.map(asChoice)}
           chosen={route.value}
+          single_is_implied={single_is_implied.route}
           onChoose={(value) => {
             route.value = value
             strength.value = null
@@ -271,15 +366,15 @@ function MedicationModalContents({ picked, patient_conditions, onAdd, onCancel }
         />
 
         {/* A brand picked in the search is described in the title */}
-        {!picked.medication_id && (
+        {!picked.brand && (
           <Select
             id='medication-modal-brand'
             name={null}
             label='Brand'
-            // With its strength stated, it has the room to say it in full
-            className={cls(strength_stated.value && 'col-span-full')}
+            // Its strength isn't asked, so it has the room to say it in full
+            className={cls(details.value.brand && 'col-span-full')}
             disabled={!brands_offered.value.length}
-            onChange={(event) => brand_id.value = event.currentTarget.value || null}
+            onChange={(event) => chooseBrand(event.currentTarget.value || null)}
           >
             <option value=''>Not specified</option>
             {brands_offered.value.map(({ medication_id, name, detail }) => (
@@ -287,17 +382,16 @@ function MedicationModalContents({ picked, patient_conditions, onAdd, onCancel }
             ))}
           </Select>
         )}
-        {!strength_stated.value && (
+        {!details.value.brand && (
           <MedicationDetail
+            id='medication-modal-strength'
             label='Strength'
-            // Without the brand to sit beside
-            className={cls(picked.medication_id && 'col-span-full')}
-            choices={strengths.map((option_strengths) => ({
-              value: strengthsKey(option_strengths),
-              display: strengthDisplay(options.value ?? [], option_strengths),
-            }))}
+            choices={strengths.map((choice) => ({ value: strengthChoiceKey(choice), display: strengthsDisplay(choice) }))}
             chosen={strength.value}
-            onChoose={(value) => strength.value = value}
+            onChoose={(value) => {
+              strength_was_chosen.value = true
+              strength.value = value
+            }}
           />
         )}
 
@@ -305,6 +399,8 @@ function MedicationModalContents({ picked, patient_conditions, onAdd, onCancel }
           id='medication-modal-taken-for'
           name={null}
           label='Taken for'
+          // The first schedule's frequency is beside which dose of the pack it is instead
+          className={cls(pack.value && 'col-span-full')}
           disabled={!conditions.value.length}
           onChange={(event) => taken_for.value = event.currentTarget.value}
         >
@@ -313,38 +409,43 @@ function MedicationModalContents({ picked, patient_conditions, onAdd, onCancel }
             <option key={condition.name} value={condition.name} selected={taken_for.value === condition.name}>{condition.label}</option>
           ))}
         </Select>
-        <ScheduleFields schedule_entries={schedule_entries} dosage_units={dosage_units.value} />
+        <ScheduleFields
+          schedule_entries={schedule_entries}
+          pack_doses={pack_doses.value}
+          dosage_units={dosage_units.value}
+          container={container.value}
+        />
       </FormGrid>
-      <AddSchedule schedule_entries={schedule_entries} />
+      <AddSchedule schedule_entries={schedule_entries} pack_doses={pack_doses.value} />
 
       <TextArea name={null} label='Notes' signal={notes} rows={2} />
     </StandardModalForm>
   )
 }
 
-// Asks for the details of the medication picked while open, closing once it is added or cancelled
-export function MedicationModal({ open, picked, patient_conditions, onAdd }: {
+// Asks for the details of a medication while open, closing once they are entered or it is cancelled
+export function MedicationModal({ open, to_enter, patient_conditions, onEntered }: {
   open: Signal<boolean>
   // Kept while the modal animates closed, so its contents don't vanish first
-  picked: Signal<PickedMedication | null>
+  to_enter: Signal<MedicationToEnter | null>
   patient_conditions: PatientConditions
-  onAdd(entered: EnteredMedication): void
+  onEntered(medication: EnteredMedication): void
 }) {
   return (
     <StandardModal
       open={open.value}
       afterLeave={() => {
-        if (!open.value) picked.value = null
+        if (!open.value) to_enter.value = null
       }}
     >
-      {picked.value && (
+      {to_enter.value && (
         <MedicationModalContents
-          // Contents per pick, so picking another medication starts from blank
-          key={`${picked.value.medicinal_product_name}:${picked.value.medication_id}`}
-          picked={picked.value}
+          key={to_enter.value.key}
+          product={to_enter.value.product}
+          before={to_enter.value.before}
           patient_conditions={patient_conditions}
-          onAdd={(entered) => {
-            onAdd(entered)
+          onEntered={(medication) => {
+            onEntered(medication)
             open.value = false
           }}
           onCancel={() => open.value = false}

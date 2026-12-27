@@ -1,7 +1,11 @@
 import { describeParallel, itParallel } from 'test/_helpers/testParallel.ts'
 import { afterAll } from 'std/testing/bdd.ts'
+import { assert } from 'std/assert/assert.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
+import { assertRejects } from 'std/assert/assert_rejects.ts'
+import type { MedicinalProductBrand } from '../../types.ts'
 import db from '../../db/db.ts'
+import { snomed_concept_medicinal_product_brands } from '../../db/models/snomed_concept_medicinal_product_brands.ts'
 import { addTestEmployee } from '../_helpers/employees.ts'
 import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
 import { createTestOrganization } from 'test/_helpers/organizations.ts'
@@ -40,6 +44,20 @@ function clinicalDrug(name: string) {
   return `(taking_medication (medication (snomed_concept "${name}" "clinical drug")))`
 }
 
+async function brandNamed(name: string, medicinal_product_name: string): Promise<MedicinalProductBrand> {
+  const brands = await snomed_concept_medicinal_product_brands.findAll(db, { medicinal_product_name })
+  const brand = brands.find((candidate) => candidate.name === name)
+  assert(brand, `${name} is a brand of ${medicinal_product_name}`)
+  return brand
+}
+
+function ofBrand({ medication_id }: MedicinalProductBrand, medicinal_product_name: string, recorded = '') {
+  return `
+    (taking_medication
+      (medication (snomed_concept "${medicinal_product_name}" "medicinal product") ${recorded} (medication_id "${medication_id}")))
+  `
+}
+
 describeParallel('db/models/patient_medications.ts', () => {
   afterAll(() => db.destroy())
 
@@ -59,7 +77,7 @@ describeParallel('db/models/patient_medications.ts', () => {
     ))
     assertEquals(medication.lines.title, 'Amoxicillin + clavulanic acid')
     assertEquals(medication.lines.detail, 'Amoxicillin 200 mg + clavulanic acid 28.5 mg conventional release oral tablet')
-    assertEquals(medication.in_full.per, null)
+    assertEquals(medication.in_full.doses?.per, null)
   })
 
   itParallel('names the ingredients of a combination in the order its name does', async () => {
@@ -77,7 +95,7 @@ describeParallel('db/models/patient_medications.ts', () => {
 
   itParallel('gives a patch its release rate', async () => {
     const medication = await readBack(clinicalDrug('Product containing precisely estradiol 100 microgram/24 hour prolonged-release transdermal patch'))
-    assertEquals(medication.in_full.per, { type: 'time', time: { value: 24, units: 'hour' } })
+    assertEquals(medication.in_full.doses?.per, { type: 'time', time: { value: 24, units: 'hour' } })
     assertEquals(medication.lines.detail, '100 mcg/24 h prolonged-release transdermal patch')
   })
 
@@ -113,5 +131,147 @@ describeParallel('db/models/patient_medications.ts', () => {
   itParallel('is just its name when only the medicinal product is known', async () => {
     const medication = await readBack(`(taking_medication (medication ${CETIRIZINE}))`)
     assertEquals(medication.lines, { title: 'Cetirizine', detail: null, schedule: null })
+    assertEquals([medication.displays.full, medication.displays.finding], ['Cetirizine', 'Cetirizine'])
+  })
+
+  itParallel('reads in one line as it does in a list', async () => {
+    const medication = await readBack(clinicalDrug(
+      'Product containing precisely amoxicillin 25 milligram/1 milliliter conventional release oral suspension',
+    ))
+    const one_line = 'Amoxicillin 25 mg/mL conventional release oral suspension'
+    assertEquals([medication.displays.full, medication.displays.finding], [one_line, one_line])
+  })
+
+  describeParallel('of a medicinal product some brands of which are in strengths SNOMED does not have', () => {
+    // The only tablet SNOMED has is of 10 mg
+    const CLOBAZAM = '(snomed_concept "Product containing only clobazam" "medicinal product")'
+
+    itParallel('may be recorded in one of those, without its brand', async () => {
+      const medication = await readBack(
+        `(taking_medication (medication ${CLOBAZAM} (strength (snomed_concept "Clobazam" "substance") 20 "mg")) (schedule (dosage 1 "tablet")))`,
+      )
+      assertEquals(medication.taking_medication.medication.doses, {
+        type: 'single',
+        strengths: [{ value: 20, units: 'mg', ingredient: { atom: 'snomed_concept', name: 'Clobazam', category: 'substance' } }],
+        per: null,
+      })
+      assertEquals(medication.lines, { title: 'Clobazam', detail: '20 mg tablet', schedule: '1 tablet' })
+    })
+
+    itParallel('is not taken to be in the only strength SNOMED has when none is said', async () => {
+      const medication = await readBack(`(taking_medication (medication ${CLOBAZAM} (form (snomed_concept "Tablet" "basic dose form"))))`)
+      assertEquals(medication.lines, { title: 'Clobazam', detail: 'tablet', schedule: null })
+    })
+  })
+
+  describeParallel('a brand', () => {
+    itParallel('reads as the clinical drug it was found to be, even recorded only as its medicinal product', async () => {
+      const product = 'Product containing only amoxicillin and clavulanic acid'
+      const brand = await brandNamed('BETACLAV 375', product)
+      const medication = await readBack(ofBrand(brand, product))
+      assertEquals(medication.brand, brand)
+      assertEquals(medication.in_full.brand, brand)
+      assertEquals(medication.lines, {
+        title: 'Amoxicillin + clavulanic acid (BETACLAV 375)',
+        detail: 'Amoxicillin 250 mg + clavulanic acid 125 mg conventional release oral tablet',
+        schedule: null,
+      })
+    })
+
+    itParallel('not found to be a clinical drug reads by the form and strength it is registered in, recording that strength', async () => {
+      const product = 'Product containing only zolpidem'
+      const brand = await brandNamed('ZOLPIDEM 5 MG CAMOX', product)
+      assertEquals(brand.clinical_drug_id, null)
+      const medication = await readBack(ofBrand(
+        brand,
+        product,
+        '(form (snomed_concept "Tablet" "basic dose form")) (strength (snomed_concept "Zolpidem tartrate" "substance") 10 "mg")',
+      ))
+      assertEquals(medication.lines, { title: 'Zolpidem (ZOLPIDEM 5 MG CAMOX)', detail: '5 mg tablet', schedule: null })
+      const { form, route, doses } = medication.taking_medication.medication
+      assertEquals({ form, route, doses }, { form: null, route: null, doses: brand.doses })
+    })
+
+    itParallel('SNOMED has no such strength of is recorded with what that strength is per', async () => {
+      const product = 'Product containing only clonazepam'
+      const brand = await brandNamed('RIVOTRIL 2,5 mg/ml DROPS', product)
+      assertEquals(brand.clinical_drug_id, null)
+      const medication = await readBack(ofBrand(brand, product))
+      assertEquals(medication.taking_medication.medication.doses, {
+        type: 'single',
+        strengths: [{ value: 2.5, units: 'mg', ingredient: { atom: 'snomed_concept', name: 'Clonazepam', category: 'substance' } }],
+        per: { type: 'amount', amount: { value: 1, units: 'mL' } },
+      })
+      assertEquals(medication.lines.detail, '2.5 mg/mL drops')
+    })
+
+    describeParallel('that is a pack', () => {
+      const APREPITANT = 'Product containing only aprepitant'
+      const takingPack = (medication_id: string, schedules: string) => `
+        (taking_medication
+          (medication (snomed_concept "${APREPITANT}" "medicinal product")
+            (dose "125 mg capsule" (strength (snomed_concept "Aprepitant" "substance") 125 "mg"))
+            (dose "80 mg capsule" (strength (snomed_concept "Aprepitant" "substance") 80 "mg"))
+            (medication_id "${medication_id}"))
+          ${schedules})
+      `
+
+      itParallel('records which dose each schedule is of, with its strength, reading them back in order', async () => {
+        const pack = await brandNamed('GOMESIS COMBI PACK CAPSULES', APREPITANT)
+        const medication = await readBack(takingPack(
+          pack.medication_id,
+          `(schedule (dose "125 mg capsule") (dosage 1 "capsule") (duration 1 "day"))
+           (schedule (dose "80 mg capsule") (dosage 1 "capsule") (frequency od) (duration 2 "day"))`,
+        ))
+        assertEquals(medication.brand, pack)
+        assertEquals(medication.taking_medication.medication.doses, pack.doses)
+        assertEquals(medication.taking_medication.schedules.map(({ dose_description }) => dose_description), ['125 mg capsule', '80 mg capsule'])
+        assertEquals(medication.lines, {
+          title: 'Aprepitant (GOMESIS COMBI PACK CAPSULES)',
+          detail: '125 mg capsule, 80 mg capsule',
+          schedule: '125 mg capsule: 1 capsule for 1 day, then 80 mg capsule: 1 capsule once a day for 2 days',
+        })
+      })
+
+      itParallel('records only the doses that are taken, a dose taken twice being one', async () => {
+        const pack = await brandNamed('GOMESIS COMBI PACK CAPSULES', APREPITANT)
+        const medication = await readBack(takingPack(
+          pack.medication_id,
+          '(schedule (dose "80 mg capsule") (dosage 1 "capsule")) (schedule (dose "80 mg capsule") (dosage 2 "capsule"))',
+        ))
+        assert(pack.doses.type === 'multi')
+        assertEquals(medication.taking_medication.medication.doses, { ...pack.doses, doses: [pack.doses.doses[1]] })
+        assertEquals(medication.taking_medication.schedules.map(({ dosage }) => dosage?.value), [1, 2])
+      })
+
+      itParallel('cannot be taken in a dose the brand does not have', async () => {
+        const [pack, single] = await Promise.all([
+          brandNamed('GOMESIS COMBI PACK CAPSULES', APREPITANT),
+          brandNamed('ZOLPIDEM 5 MG CAMOX', 'Product containing only zolpidem'),
+        ])
+        const ofDose = (medication_id: string, product: string, substance: string) => `
+          (taking_medication
+            (medication (snomed_concept "${product}" "medicinal product")
+              (dose "Pink tablet" (strength (snomed_concept "${substance}" "substance") 5 "mg"))
+              (medication_id "${medication_id}"))
+            (schedule (dose "Pink tablet") (frequency od)))
+        `
+        await assertRejects(() => readBack(ofDose(pack.medication_id, APREPITANT, 'Aprepitant')), Error, 'has no dose Pink tablet')
+        await assertRejects(
+          () => readBack(ofDose(single.medication_id, 'Product containing only zolpidem', 'Zolpidem')),
+          Error,
+          'has no dose Pink tablet',
+        )
+        // Nor is it left unsaid which it is
+        await assertRejects(() => readBack(ofBrand(pack, APREPITANT).replace(/\)\)\s*$/, ') (schedule (frequency od)))')), Error, 'has no dose')
+      })
+    })
+
+    itParallel('is not another form of its product, though that comes in no other', async () => {
+      const product = 'Product containing only benzydamine'
+      const medication = await readBack(ofBrand(await brandNamed('ANDOLEX ANALGESIC LOZENGES', product), product))
+      assertEquals(medication.in_full.form, 'lozenge')
+      assertEquals(medication.in_full.basic_dose_form, 'lozenge')
+    })
   })
 })

@@ -123,6 +123,7 @@ export function BriefHistorySection(
           }),
         )}
         organization_id={organization_id}
+        patient_encounter_id={resolving?.patient_encounter_id ?? null}
       />
     </div>
   )

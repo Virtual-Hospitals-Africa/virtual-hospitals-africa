@@ -1,5 +1,6 @@
 import { TrxOrDb } from '../../../../types.ts'
 import { insertMedications } from './insert.ts'
+import { leftOutTsv, withoutAnimalMedicines, withoutSharedRegistrationNumbers, withoutUnknownStrengths } from './left_out.ts'
 import { performLookups } from './lookup.ts'
 import { seedDataFromJSONSouthAfrica } from './south_africa.ts'
 import { seedDataFromJSONZimbabwe } from './zimbabwe.ts'
@@ -13,12 +14,19 @@ export async function addMedicationSeedDataFromJSON(trx: TrxOrDb) {
   const za_medications = await seedDataFromJSONSouthAfrica()
   console.log(`  Parsed ${za_medications.length} South Africa medications`)
 
-  const medications = [...zw_medications, ...za_medications]
-
-  return insertMedications(
-    trx,
-    await performLookups(trx, medications, {
-      write_failure_files: true,
-    }),
+  const { with_own_number, sharing_a_number } = withoutSharedRegistrationNumbers([...zw_medications, ...za_medications])
+  const { for_people, for_animals, possibly_for_animals } = withoutAnimalMedicines(with_own_number)
+  const looked_up = await performLookups(trx, for_people, { write_failure_files: true })
+  const { with_strengths, without_strengths } = withoutUnknownStrengths(looked_up)
+  console.log(
+    `  Left out ${sharing_a_number.length} sharing a registration number, ${for_animals.length} medicines for animals and ${without_strengths.length} without strengths`,
   )
+
+  Deno.writeTextFileSync(
+    './db/resources/12_inventory_medication_left_out.tsv',
+    leftOutTsv([...sharing_a_number, ...for_animals, ...without_strengths]),
+  )
+  Deno.writeTextFileSync('./db/resources/12_inventory_medication_possibly_for_animals.tsv', leftOutTsv(possibly_for_animals))
+
+  return insertMedications(trx, with_strengths)
 }

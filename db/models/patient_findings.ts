@@ -235,6 +235,7 @@ export type AttributeToInsert = {
   value: Lang['snomed_concept'] | EventValue | null
   measurement?: MedicationMeasurement
   attributes?: AttributeToInsert[]
+  notes?: string | null
 }
 
 // A finding as the insert takes it, as (taking_medication ...) is turned into
@@ -299,7 +300,7 @@ function insertSansDueTo(
 
   // An attribute qualifies the record or attribute it is given on, and in turn by its own attributes
   function collectAttributes(attributes: AttributeToInsert[], qualifies_record_id: string) {
-    for (const { id, root_snomed_concept, specific_snomed_concept, value, measurement, attributes: own_attributes } of attributes) {
+    for (const { id, root_snomed_concept, specific_snomed_concept, value, measurement, attributes: own_attributes, notes = null } of attributes) {
       const attribute_id = id || generateUUID()
       const is_event = value?.atom === 'event'
 
@@ -310,6 +311,7 @@ function insertSansDueTo(
         root_snomed_concept_id: is_event ? EVENT.id : snomedConceptBase(trx, root_snomed_concept),
         specific_snomed_concept_id: snomedConceptBase(trx, specific_snomed_concept),
         value_snomed_concept_id: is_event ? null : maybeSnomedConceptBase(trx, value),
+        notes,
         // Increasing, so repeated attributes (a medication's strengths) read back in the order given.
         // Kysely has no builder for interval arithmetic.
         created_at: sql<Date>`now() + ${attribute_records.length + 1} * interval '1 microsecond'`,

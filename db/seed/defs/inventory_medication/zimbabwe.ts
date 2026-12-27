@@ -4,14 +4,13 @@ import { stripAnsiCode } from 'std/fmt/colors.ts'
 import assertHasProperty from '../../../../util/assertHasProperty.ts'
 import assertLength from '../../../../util/assertLength.ts'
 import compactMap from '../../../../util/compactMap.ts'
-import { exists } from '../../../../util/exists.ts'
-import { groupBy } from '../../../../util/groupBy.ts'
 import { humanReadableJson } from '../../../../util/humanReadableJson.ts'
-import isString from '../../../../util/isString.ts'
 import parseJSON from '../../../../util/parseJSON.ts'
+import uniq from '../../../../util/uniq.ts'
+import { uniqBy } from '../../../../util/uniqBy.ts'
 import generateUUID from '../../../../util/uuid.ts'
 import { positive_decimal } from '../../../../util/validators.ts'
-import { forms_with_singular_doses, ParsedIngredient, ParsedMedication, unaffiliated_form_to_route } from './shared.ts'
+import { forms_with_singular_doses, ParsedIngredient, ParsedMedication, percentageOf, unaffiliated_form_to_route } from './shared.ts'
 
 type ZimbabweMedicationCsvRow = {
   trade_name: string
@@ -24,31 +23,29 @@ type ZimbabweMedicationCsvRow = {
   manufacturers: string
 }
 
-function parseMedicationZimbabwe(
+export function parseMedicationZimbabwe(
   medication: ZimbabweMedicationCsvRow,
 ): ParsedMedication {
   const drug_ingredients = medication.generic_name.split(';').map((ingredient) => ingredient.trim()).filter((ingredient) => ingredient !== 'PLACEBO')
-  const strength_strings = medication.strength.split(';').map((strength) => strength.trim())
+  const strength_strings = splitStrengthsZimbabwe(medication.strength, drug_ingredients.length)
   assertEquals(strength_strings.length, drug_ingredients.length, `Drug has more strengths listed than ingredients`)
 
-  const strengths_raw = strength_strings.map((str) =>
-    getStrengthUnitAndValuesZimbabwe(
-      str,
-      medication.forms,
-    )
-  )
+  const strengths = strength_strings.map(parseSingleStrength)
 
-  const strength_units = compactMap(strengths_raw, ({ strength }) => strength.units)
-  const ingredients: ParsedIngredient[] = strengths_raw.map(({ strength: { value, units } }, i) => {
+  // "200; 40 MG/5ML" and "0.1; 0.5% W/W" say only once what the numbers are of
+  const strength_units = uniq(compactMap(strengths, ({ units }) => units))
+  const measured = strengths.map((strength, i): { ingredient: ParsedIngredient; measure?: DoseMeasure } => {
     const name = drug_ingredients[i]
-    if (units) return { name, strength: { value, units } }
-    assertLength(strength_units, 1)
+    if (strength.unreadable) return { ingredient: { name, strength: null } }
+    if (!strength.units) assertLength(strength_units, 1)
+    const units = strength.units ?? strength_units[0]
+    if (!units.startsWith('%')) return { ingredient: { name, strength: { value: strength.value, units } }, measure: strength.measure }
+
+    const percentage = percentageOf({ value: strength.value, qualifier: units.slice(1) || undefined, form: medication.forms })
+    if (!percentage) return { ingredient: { name, strength: null } }
     return {
-      name,
-      strength: {
-        value,
-        units: strength_units[0],
-      },
+      ingredient: { name, strength: { value: strength.value, units: percentage.units } },
+      measure: { value: '100', units: percentage.dosage_units },
     }
   })
 
@@ -61,98 +58,74 @@ function parseMedicationZimbabwe(
     throw new Error('No routes')
   }
 
-  const dosage_value = exists(strengths_raw[0].dosage_value)
-  const dosage_description = exists(strengths_raw[0].dosage_description)
+  const measures = uniqBy(compactMap(measured, ({ measure }) => measure), ({ value, units }) => `${value} ${units}`)
+  assert(measures.length <= 1, `Strengths are not all per the same amount: ${medication.strength}`)
+  const [measure = { value: '1', units: forms_with_singular_doses.find((f) => medication.forms.includes(f)) || 'DOSE' }] = measures
 
   return {
     ...medication,
     form,
     routes,
     doses: [{
-      value: dosage_value,
-      units: dosage_description,
+      ...measure,
       form,
-      ingredients,
+      ingredients: measured.map(({ ingredient }) => ingredient),
     }],
     country: 'ZW',
   }
 }
 
+type DoseMeasure = { value: string; units: string }
+
+// "200; 40 MG/5ML", or at times "250/200 MG", though not the "240MG/5ML" of a combination given only as a total
+function splitStrengthsZimbabwe(strength: string, ingredient_count: number): string[] {
+  const normalized = strength.toUpperCase()
+    .replace(/I\.U\.?/g, 'IU')
+    // "0,5MG"
+    .replace(/(\d),(?=\d)/g, '$1.')
+    // "100 000IU"
+    .replace(/(\d)((?: 000)+)/g, (_, digit: string, thousands: string) => digit + thousands.replaceAll(' ', ''))
+    // "5X10^6 U" and "5M IU"
+    .replace(/X10\^6\s*(?=I?U\b)/g, 'M')
+    .replace(/(\d)\s*M\s+(?=IU\b)/g, '$1M')
+  const parts = normalized.split(';').map((part) => part.trim())
+  if (parts.length >= ingredient_count) return parts
+  const split_at_slashes = parts.flatMap((part) => part.split(/\/(?=\s*\d+(?:\.\d+)?(?!\s*ML|[\d.]))/)).map((part) => part.trim())
+  return split_at_slashes.length === ingredient_count ? split_at_slashes : parts
+}
+
 const positive_decimal_regex = /\d*(\.\d+)?/
 const text_regex = /[a-zA-Z]+/g
+const PERCENTAGE = /^[\d.]+\s*(?:%|PERCENT)\s*\(?(?<by>W\/?W|M\/M|[WMV]\/V)?\)?$/
+// "1% W/V/20ML", but not "8.1% W/W /5ML", which may be of a weight or of a volume
+const PERCENTAGE_OF_CONTAINER = /^[\d.]+\s*%\s*(?<by>[WM]\/V)\s*\/\s*\d+\s*ML$/
 
-function parseSingleStrength(part: string) {
+type SingleStrength = {
+  value: string
+  // In percent, "%" and what it is by, if said: "%W/V"
+  units?: string
+  measure?: DoseMeasure
+  unreadable?: boolean
+}
+
+function parseSingleStrength(part: string): SingleStrength {
   const [strength, dosage] = part.split('/').map((s) => s.trim())
   assert(strength, `strength is empty for ${part}`)
 
   const value_text = strength.match(positive_decimal_regex)?.[0]
   const value = String(positive_decimal.parse(value_text))
 
-  // Assume percentages are by weight
-  if (part.endsWith('%') || part.endsWith('PERCENT') || part.endsWith('W/W')) {
-    return {
-      value,
-      units: 'G',
-      dosage_value: '100',
-      dosage_description: 'G',
-    }
-  }
-  if (part.endsWith('W/V') || part.endsWith('M/V')) {
-    return {
-      value,
-      units: 'G',
-      dosage_value: '100',
-      dosage_description: 'ML',
-    }
-  }
-  if (part.endsWith('V/V')) {
-    return {
-      value,
-      units: 'ML',
-      dosage_value: '100',
-      dosage_description: 'ML',
-    }
+  if (/%|PERCENT/.test(part)) {
+    const percentage = part.match(PERCENTAGE) ?? part.match(PERCENTAGE_OF_CONTAINER)
+    return percentage ? { value, units: `%${percentage.groups?.by ?? ''}` } : { value, unreadable: true }
   }
 
   const units = strength.match(text_regex)?.[0]
+  const dosage_units = dosage?.match(text_regex)?.[0]
+  if (!dosage || !dosage_units) return { value, units }
 
-  if (!dosage) {
-    return {
-      value,
-      units,
-    }
-  }
-  const dosage_description = dosage.match(text_regex)?.[0]
-  const dosage_value_text = dosage.match(positive_decimal_regex)?.[0] || '1'
-
-  const dosage_value = String(positive_decimal.parse(dosage_value_text))
-
-  return {
-    value,
-    units,
-    dosage_description,
-    dosage_value,
-  }
-}
-
-function getStrengthUnitAndValuesZimbabwe(str: string, form: string) {
-  assert(str)
-  const strength = parseSingleStrength(str.replace('I.U.', 'IU').trim().toUpperCase())
-
-  const dosage_description = strength.dosage_description || forms_with_singular_doses.find((f) => form.includes(f)) || 'DOSE'
-
-  if (isString(strength.dosage_value) && strength.dosage_value.includes('/')) {
-    throw new Error('dosage value includes /')
-  }
-
-  return {
-    strength: {
-      value: strength.value,
-      units: strength.units,
-    },
-    dosage_value: String(strength.dosage_value || 1),
-    dosage_description,
-  }
+  const dosage_value = String(positive_decimal.parse(dosage.match(positive_decimal_regex)?.[0] || '1'))
+  return { value, units, measure: { value: dosage_value, units: dosage_units } }
 }
 
 export async function seedDataFromJSONZimbabwe() {
@@ -187,7 +160,8 @@ export async function seedDataFromJSONZimbabwe() {
   const failed_zimbabwe: any[] = []
   const parsed = compactMap(zimbabwe_medications, (medication) => {
     try {
-      const parsed_medication = parseMedicationZimbabwe(medication)
+      const register_says = `${medication.generic_name}, ${medication.strength}, ${medication.forms}`
+      const parsed_medication: ParsedMedication = { ...parseMedicationZimbabwe(medication), register_says }
       assertHasProperty(parsed_medication, 'registration_no')
       return parsed_medication
     } catch (e) {
@@ -199,17 +173,6 @@ export async function seedDataFromJSONZimbabwe() {
     }
   })
 
-  // Group by registration_no to merge medications with same registration but different doses
-  const grouped: ParsedMedication[] = []
-  for (const medications of groupBy(parsed, 'registration_no').values()) {
-    const first = medications[0]
-    if (medications.length > 1) {
-      grouped.push({ ...first, doses: medications.flatMap((m) => m.doses) })
-    } else {
-      grouped.push(first)
-    }
-  }
-
   Deno.writeTextFileSync('./db/resources/12_inventory_medication_zimbabwe_failed_imports.json', humanReadableJson(failed_zimbabwe))
-  return grouped
+  return parsed
 }

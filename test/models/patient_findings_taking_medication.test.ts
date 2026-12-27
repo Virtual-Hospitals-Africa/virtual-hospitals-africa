@@ -9,6 +9,8 @@ import { insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest
 import { createTestOrganization } from 'test/_helpers/organizations.ts'
 import { patient_findings } from '../../db/models/patient_findings.ts'
 import { patient_medications } from '../../db/models/patient_medications.ts'
+import { snomed_concept_medicinal_product_brands } from '../../db/models/snomed_concept_medicinal_product_brands.ts'
+import { snomed_concept_medicinal_product_options } from '../../db/models/snomed_concept_medicinal_product_options.ts'
 import { satisfyingSExpression } from '../../db/models/s_expression.ts'
 import { normalForm, parseExpressionExpectingAtom } from '../../shared/s_expression.ts'
 import { markAltered } from '../../db/models/patient_records_base.ts'
@@ -123,7 +125,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     assertEquals(medication.s_expression, JUST_CETIRIZINE)
     assertEquals(medication.taking_medication, parseTakingMedication(JUST_CETIRIZINE))
     assertEquals(medication.lines, { title: 'Cetirizine', detail: null, schedule: null })
-    assertEquals(medication.brand_name, null)
+    assertEquals(medication.brand, null)
     assertEquals(medication.taken_for_record_id, null)
   })
 
@@ -276,7 +278,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     assertEquals(nothing_else, [])
   })
 
-  itParallel.only('no longer says a schedule once that schedule is altered, keeping the others', async () => {
+  itParallel('no longer says a schedule once that schedule is altered, keeping the others', async () => {
     const { nurse, patient_id, patient_encounter_id, procedure_id, insertTakingMedication } = await setup()
     const { records: [{ id }] } = await insertTakingMedication(
       `(taking_medication
@@ -313,11 +315,13 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     await insertTakingMedication(AMOXICILLIN_CLAVULANIC_ACID)
     const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(medication.s_expression, normalForm(AMOXICILLIN_CLAVULANIC_ACID))
-    assertEquals(medication.taking_medication.medication.strengths?.map(({ ingredient }) => ingredient.name), ['Amoxicillin', 'Clavulanic acid'])
-    assertEquals(medication.taking_medication.medication.per, { type: 'amount', amount: { value: 1, units: 'mL' } })
+    const { doses } = medication.taking_medication.medication
+    assert(doses?.type === 'single')
+    assertEquals(doses.strengths.map(({ ingredient }) => ingredient.name), ['Amoxicillin', 'Clavulanic acid'])
+    assertEquals(doses.per, { type: 'amount', amount: { value: 1, units: 'mL' } })
     assertEquals(medication.lines.title, 'Amoxicillin + clavulanic acid')
     // Only the suspension comes in these strengths
-    assertEquals(medication.lines.detail, 'Amoxicillin 80 mg + clavulanic acid 11.4 mg per mL suspension')
+    assertEquals(medication.lines.detail, 'Amoxicillin 80 mg + clavulanic acid 11.4 mg per mL conventional release oral suspension')
   })
 
   itParallel('does not record a form or route the medication already says, but reads them back in full', async () => {
@@ -328,7 +332,7 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
 
     const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_encounter_id })
     assertEquals(medication.s_expression, `(taking_medication (medication ${LEVAMLODIPINE}) (schedule (dosage 1 "tablet")))`)
-    assertEquals(medication.lines, { title: 'Levamlodipine', detail: 'tablet', schedule: '1 tablet' })
+    assertEquals(medication.lines, { title: 'Levamlodipine', detail: 'conventional release oral tablet', schedule: '1 tablet' })
     assertEquals([medication.in_full.basic_dose_form, medication.in_full.intended_site], ['Tablet', 'Oral'])
   })
 
@@ -348,6 +352,51 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     assertEquals(await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id }), [])
   })
 
+  itParallel('is used only by a route its dose form is for, though that is for several', async () => {
+    const { nurse, patient_id, insertTakingMedication } = await setup()
+    const drops =
+      'Product containing precisely chloramphenicol 10 milligram/1 milliliter and dexamethasone sodium phosphate 1 milligram/1 milliliter conventional release ear and eye drops'
+    const usedBy = (route: string) =>
+      insertTakingMedication(`
+        (taking_medication
+          (medication
+            (snomed_concept "${drops}" "clinical drug")
+            (route (snomed_concept "${route}" "intended site"))))
+      `)
+    for (const route of ['Oral', 'Parenteral']) {
+      await assertRejects(() => usedBy(route), Error, 'does not come as')
+    }
+    assertEquals(await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id }), [])
+
+    await usedBy('Ocular')
+    const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })
+    assertEquals(medication.in_full.intended_site, 'Ocular')
+  })
+
+  itParallel('cannot be a brand of another medication, or of another clinical drug than its own', async () => {
+    const { nurse, patient_id, insertTakingMedication } = await setup()
+    const product = 'Product containing only amoxicillin and clavulanic acid'
+    const brands = await snomed_concept_medicinal_product_brands.findAll(db, { medicinal_product_name: product })
+    const betaclav = brands.find((brand) => brand.name === 'BETACLAV 375')
+    assert(betaclav?.clinical_drug_id)
+    const [own_clinical_drug, clinical_drugs] = await Promise.all([
+      snomed_concept_medicinal_product_options.getById(db, betaclav.clinical_drug_id),
+      snomed_concept_medicinal_product_options.findAll(db, { medicinal_product_name: product }),
+    ])
+    const other = clinical_drugs.find((option) => option.clinical_drug.snomed_concept_id !== betaclav.clinical_drug_id)
+    assert(other)
+
+    const sold_as_betaclav = (snomed_concept: string) => `(taking_medication (medication ${snomed_concept} (medication_id "${betaclav.medication_id}")))`
+    for (const snomed_concept of [CETIRIZINE, `(snomed_concept "${other.clinical_drug.name}" "clinical drug")`]) {
+      await assertRejects(() => insertTakingMedication(sold_as_betaclav(snomed_concept)), Error, 'BETACLAV 375 is not a brand of')
+    }
+    assertEquals(await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id }), [])
+
+    await insertTakingMedication(sold_as_betaclav(`(snomed_concept "${own_clinical_drug.clinical_drug.name}" "clinical drug")`))
+    const [medication] = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })
+    assertEquals(medication.brand, betaclav)
+  })
+
   itParallel('is dosed only in units that what is known of it allows', async () => {
     const { nurse, patient_id, insertTakingMedication } = await setup()
     const dosed = (medication: string, units: string) =>
@@ -363,6 +412,52 @@ describeParallel('db/models/patient_findings.ts taking_medication', () => {
     await assertRejects(() => dosed(`${CETIRIZINE} ${TABLET}`, 'mL'), Error, 'is dosed in tablet, not mL')
     await assertRejects(() => dosed(CETIRIZINE, 'dose'), Error, 'not dose')
     assertEquals((await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })).length, 3)
+  })
+
+  itParallel('is dosed in the container of its brand or mL, when that is known to hold a certain volume', async () => {
+    const { nurse, patient_id, insertTakingMedication } = await setup()
+    const dosedAs = async (name: string, product: string) => {
+      const medicinal_product_name = `Product containing only ${product}`
+      const brands = await snomed_concept_medicinal_product_brands.findAll(db, { medicinal_product_name })
+      const brand = brands.find((candidate) => candidate.name === name)
+      assert(brand, `${name} is a brand of ${product}`)
+      return (units: string) =>
+        insertTakingMedication(
+          `(taking_medication
+            (medication (snomed_concept "${medicinal_product_name}" "medicinal product") (medication_id "${brand.medication_id}"))
+            (schedule (dosage 2 "${units}")))`,
+        )
+    }
+    const [per_ml, per_vial, unmatched, of_unknown_volume] = await Promise.all([
+      dosedAs('ACCORD IRINOTECAN 100', 'irinotecan'),
+      dosedAs('ALKOXIME 1,5 g', 'cefuroxime'),
+      dosedAs('MIDAZOLAM 50 mg/10 ml PHARMC', 'midazolam'),
+      dosedAs('ABITREXATE 5g', 'methotrexate'),
+    ])
+
+    await per_ml('vial')
+    await per_ml('mL')
+    await per_vial('vial')
+    await per_vial('mL')
+    await unmatched('ampule')
+    await unmatched('mL')
+    await of_unknown_volume('vial')
+
+    await assertRejects(() => per_ml('ampule'), Error, 'is dosed in vial or mL, not ampule')
+    await assertRejects(() => per_vial('g'), Error, 'is dosed in vial or mL, not g')
+    await assertRejects(() => unmatched('vial'), Error, 'is dosed in ampule or mL, not vial')
+    await assertRejects(() => of_unknown_volume('mL'), Error, 'is dosed in vial, not mL')
+
+    const medications = await patient_medications.findAll(db, { health_worker_id: nurse.id, patient_id })
+    assertEquals(medications.map(({ lines, taking_medication }) => [lines.schedule, ...taking_medication.schedules.map(({ dosage }) => dosage)]), [
+      ['2 vials (10 mL)', { value: 2, units: 'vial' }],
+      ['2 mL', { value: 2, units: 'mL' }],
+      ['2 vials (40 mL)', { value: 2, units: 'vial' }],
+      ['2 mL', { value: 2, units: 'mL' }],
+      ['2 ampules (20 mL)', { value: 2, units: 'ampule' }],
+      ['2 mL', { value: 2, units: 'mL' }],
+      ['2 vials', { value: 2, units: 'vial' }],
+    ])
   })
 
   itParallel('relates a medication to the record of the condition it is taken for', async () => {

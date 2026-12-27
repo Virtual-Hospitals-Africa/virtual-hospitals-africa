@@ -34,7 +34,15 @@ import type { CommonConditionKey } from './shared/brief_history.ts'
 import type { VitalAssessment, VitalMeasurement } from './shared/vitals.ts'
 import type { WarningSignKey } from './shared/warning_signs.ts'
 import type { Decimal } from './util/decimal.ts'
-import type { FindingOrConditionHistory, Lang, MedicationPer, QueryableEvidenceNode } from './shared/s_expression_schemas.ts'
+import type {
+  FindingOrConditionHistory,
+  Lang,
+  MedicationMeasurement,
+  MedicationPer,
+  MultiDose,
+  QueryableEvidenceNode,
+  SingleDose,
+} from './shared/s_expression_schemas.ts'
 import type { MedicationInFull, MedicationLines, PrescriptionFrequency } from './shared/medications.ts'
 import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
 import { TriageRoutePatientNextStep } from './shared/triage_route_patient.ts'
@@ -2617,19 +2625,28 @@ export type RenderedSnomedConcept = {
   category: SnomedCategory
 }
 
-export type MedicinalProductOptionIngredient = RenderedSnomedConcept & {
+export type MedicinalProductOptionIngredient = {
+  // Null when it is only known by what its strength is of, as registered
+  snomed_concept_id: string | null
+  name: string
+  category: SnomedCategory
   // The substance the strength is of, as "Clavulanic acid" for "Clavulanate potassium"
   strength_of: { name: string; category: SnomedCategory }
   strength: { value: number; units: string }
 }
 
-// One precise form of a medicinal product, from a clinical drug descended from it
+// One precise form of a medicinal product: a clinical drug descended from it, or a strength only brands of it are registered in
 export type MedicinalProductOption = {
-  clinical_drug: RenderedSnomedConcept
+  // Null for a strength only brands are registered in. Its form is then null and its routes empty when they are not known.
+  clinical_drug: RenderedSnomedConcept | null
   // The medicinal product form the clinical drug is one of, as in "Product containing only amoxicillin in oral dose form"
   medicinal_product_form: RenderedSnomedConcept | null
+  // Its form in full, as in "Conventional release oral suspension"
+  manufactured_dose_form: { name: string; category: SnomedCategory } | null
+  // The basic form that is, as in "Suspension"
   form: { name: string; category: SnomedCategory } | null
-  route: { name: string; category: SnomedCategory } | null
+  // Those its form is for: usually one, but both Ocular and Otic for ear and eye drops
+  routes: { name: string; category: SnomedCategory }[]
   // The active ingredients, ordered by name, each with its own strength in this clinical drug
   ingredients: MedicinalProductOptionIngredient[]
   // What a single dose is counted in, e.g. "tablet" or "mL"
@@ -2638,17 +2655,40 @@ export type MedicinalProductOption = {
   per: MedicationPer
 }
 
-// A manufactured (brand) medication of a medicinal product, in one form and strength
+export type ClinicalDrugOption = MedicinalProductOption & { clinical_drug: RenderedSnomedConcept }
+
+// A manufactured (brand) medication of a medicinal product, in one form and strength, or a pack of several strengths
 export type MedicinalProductBrand = {
   medication_id: string
   // The trade name
   name: string
   // What it is, with each ingredient's strength, and its form, as in "Amoxicillin 50 mg + clavulanic acid 12.5 mg per mL suspension"
   detail: string
-  // Whether the detail says its strength. It does not when a strength is missing for any of its ingredients.
-  strength_stated: boolean
   // The clinical drug it was found to be, when it was found to be one
   clinical_drug_id: string | null
+  // The form it is registered in, as in "suspension"
+  form: string
+  // The strength it is registered in of each ingredient, or of each ingredient of each dose of a pack
+  doses: SingleDose | MultiDose
+  // What a dose is counted in, as its strengths say: "tablet" or "mL". Null when they are a rate, per an amount of time.
+  dosage_units: string | null
+  // What it is supplied in, when that is known to hold a certain volume: a 5 mL vial
+  container: MedicationContainer | null
+}
+
+// A container a dose may be counted in, as well as measured out of
+export type MedicationContainer = {
+  // As a dose is counted in: "vial"
+  units: string
+  // What one of them holds: 5 "mL"
+  volume: MedicationMeasurement
+}
+
+// What a medication may be, going by its concept, and the brand it is sold as when one was picked
+export type MedicinalProductDetails = {
+  // The one clinical drug the brand was found to be, when it was found to be one
+  options: MedicinalProductOption[]
+  brand: MedicinalProductBrand | null
 }
 
 /*
@@ -2656,6 +2696,7 @@ export type MedicinalProductBrand = {
   when the search was for a brand, that brand of it.
 */
 export type MedicinalProductSearchResult =
+  & MedicinalProductDetails
   & {
     // The medicinal product, even for a brand, with its full name as in "Product containing only cetirizine"
     snomed_concept: RenderedSnomedConcept
@@ -2665,9 +2706,15 @@ export type MedicinalProductSearchResult =
     id: string
   }
   & (
-    | { type: 'medicinal product' }
+    | { type: 'medicinal product'; brand: null }
     | { type: 'brand'; brand: MedicinalProductBrand }
   )
+
+// A medication on record as it can be chosen again: the medicinal product it is of, and what it is of that
+export type MedicinalProductOfMedication = {
+  product: MedicinalProductSearchResult
+  details: MedicinalProductDetails
+}
 
 export type RenderedFullSnomedConcept = {
   id: string
@@ -2860,11 +2907,11 @@ export type RenderedPatientMedication =
     taking_medication: Lang['taking_medication']
     // The node in normal form
     s_expression: string
-    // The trade name of the manufactured medication, when one was picked
-    brand_name: string | null
+    // The manufactured medication, when one was picked
+    brand: MedicinalProductBrand | null
     // The record of the condition the patient takes it for, when they said and it still stands
     taken_for_record_id: string | null
-    // With what SNOMED says of its concept filled in
+    // With what its concept and brand say of it filled in
     in_full: MedicationInFull
     // As shown in a list of medications: its title, then its strength and form, then how it is taken
     lines: MedicationLines

@@ -1,4 +1,3 @@
-import type { ComponentChildren } from 'preact'
 import type { EnteredFinding, Maybe, Priority } from '../types.ts'
 import { NoFindings } from '../components/drawer-v4/NoFindings.tsx'
 import { recordChipClassName } from '../components/drawer-v4/recordChipClassName.ts'
@@ -14,12 +13,10 @@ type Selected = {
   entered?: Maybe<EnteredFinding>
 }
 
-export function SelectedChip<Item extends Selected>({ item, click_action, onClick, children }: {
+export function SelectedChip<Item extends Selected>({ item, click_action, onClick }: {
   item: Item
   click_action: 'remove' | 'edit'
   onClick(): void
-  // What to show in the chip when it is more than the item's text, e.g. a medication with the icon of its form
-  children?: ComponentChildren
 }) {
   return (
     <button
@@ -29,7 +26,7 @@ export function SelectedChip<Item extends Selected>({ item, click_action, onClic
       })}
       onClick={onClick}
     >
-      {children || item.entered?.display || item.display || item.name}
+      {item.entered?.display || item.display || item.name}
       {click_action === 'edit' ? <PencilIcon className='-ml-1.5 -mr-2.5 p-0.5' /> : <XMarkIcon className='-ml-1.5 -mr-2.5 p-0.5' />}
     </button>
   )

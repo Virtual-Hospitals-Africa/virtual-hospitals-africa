@@ -11,8 +11,8 @@ import { groupBy } from '../../../../util/groupBy.ts'
 import { humanReadableJson } from '../../../../util/humanReadableJson.ts'
 import parseJSON from '../../../../util/parseJSON.ts'
 import sortBy from '../../../../util/sortBy.ts'
-import { forms_with_singular_doses, ParsedDose, ParsedMedication, unaffiliated_form_to_route } from './shared.ts'
-import { omitUndefinedProperties } from '../../../../util/omitUndefinedProperties.ts'
+import { uniqBy } from '../../../../util/uniqBy.ts'
+import { forms_with_singular_doses, ParsedDose, ParsedIngredient, ParsedMedication, percentageOf, unaffiliated_form_to_route } from './shared.ts'
 
 const date = z.string().regex(/^\d{4}\/\d{2}\/\d{2}$/).transform((d) => d.split('/').join('-'))
 const za_schema = z.object({
@@ -122,9 +122,9 @@ export async function seedDataFromJSONSouthAfrica() {
 
   // deno-lint-ignore no-explicit-any
   const failed_south_africa: any[] = []
-  const parsed = compactMap(uniqueByLicenceNumberWithLongerIngredient(), (medication) => {
+  const parsed = compactMap(uniqueByLicenceNumberWithLongerIngredient(), (medication): ParsedMedication | undefined => {
     try {
-      return parseMedicationSouthAfrica(medication)
+      return { ...parseMedicationSouthAfrica(medication), register_says: medication.ingredient }
     } catch (e) {
       failed_south_africa.push({
         medication,
@@ -146,18 +146,8 @@ export async function seedDataFromJSONSouthAfrica() {
 export function parseMedicationSouthAfrica(
   medication: z.infer<typeof za_schema>,
 ): ParsedMedication {
-  const { text: ingredient_raw, equivalent_to_map } = initialSouthAfricaIngredientMassage(medication.ingredient)
-
-  // Rewrite blister pack format: "EACH BLISTER PACK CONTAINS TWO FORM, EACH CONTAINING X AND ONE FORM CONTAINING Y"
-  // → "EACH FORM CONTAINS X\nEACH FORM CONTAINS Y"
-  const blister_pack_match = ingredient_raw.match(
-    /^EACH BLISTER PACK CONTAINS (?:ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN) ([A-Z]+),? EACH CONTAINING (.+?) AND (?:ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN) ([A-Z]+) CONTAINING (.+)$/i,
-  )
-  const ingredient = blister_pack_match
-    ? `EACH ${blister_pack_match[1].replace(/S$/i, '')} CONTAINS ${blister_pack_match[2]}\nEACH ${blister_pack_match[3].replace(/S$/i, '')} CONTAINS ${
-      blister_pack_match[4]
-    }`
-    : ingredient_raw
+  const { text, equivalent_to_map } = initialSouthAfricaIngredientMassage(medication.ingredient)
+  const ingredient = withEachDoseOfPack(text)
 
   // Split into multiple dose sections on "EACH" boundaries
   // e.g. "EACH BROWN TABLET CONTAINS: ... EACH WHITE TABLET CONTAINS: ..."
@@ -189,7 +179,9 @@ export function parseMedicationSouthAfrica(
     if (inferred) return inferred
     if (dose_sections[0].form_raw) {
       const form = dose_sections[0].form_raw.trim()
-      return getRoutes(form)
+      // A pack of pink and yellow tablets is of tablets
+      const form_of_pack = dose_sections.length > 1 ? form.match(/\b(?:CAPSULE|TABLET)$/)?.[0] : undefined
+      return getRoutes(form_of_pack ?? form)
     }
     const lookup = CLAUDE_GENERATED_PROBABLE_SOUTH_AFRICAN_PRODUCT_FORM_ROUTES[medication.productName]
     if (lookup) return { form: lookup[0], routes: lookup[1] }
@@ -200,10 +192,10 @@ export function parseMedicationSouthAfrica(
   }
   const { form, routes } = getFormRoutes()
 
-  const doses = dose_sections.map((section) => parseSouthAfricaDoseSection(section, form))
+  const section_doses = dose_sections.map((section) => parseSouthAfricaDoseSection(section, form))
 
   // Populate equivalent_to from the extraction map (covers cases where the massage stripped EQUIVALENT TO)
-  for (const dose of doses) {
+  for (const dose of section_doses) {
     for (const ing of dose.ingredients) {
       if (!ing.equivalent_to) {
         const equivalent_to = equivalent_to_map.get(ing.name) ?? null
@@ -213,6 +205,9 @@ export function parseMedicationSouthAfrica(
       }
     }
   }
+
+  // The one volume in a trade name can't be of several containers
+  const doses = section_doses.length === 1 ? section_doses.map((dose) => withVolumeOfTradeName(dose, medication.productName)) : toldApart(section_doses)
 
   return {
     form,
@@ -226,31 +221,63 @@ export function parseMedicationSouthAfrica(
   }
 }
 
+// "TWO CAPSULES, EACH CONTAINING", "ONE CAPSULE OF" and "ONE CAPSULE", each starting what is said of one kind of dose in a pack
+const COUNTED_DOSES = /\b(?:ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN) (CAPSULE|TABLET)S?,?\s+(?:EACH\s+)?(?:(?:CONTAINING|OF)\b\s*:?\s*)?/g
+// "EACH CAPSULE CONTAINS APREPITANT 80 & 125 MG"
+const TWO_STRENGTHS = /^(EACH (?:CAPSULE|TABLET) CONTAINS\s*:?\s*[A-Z ]+?) ([\d.]+)\s*&\s*([\d.]+)\s*(MG|UG|G)$/
+
+/*
+  Each kind of dose in a pack on a line of its own, as others are registered: "EACH BLISTER PACK
+  CONTAINS TWO CAPSULES EACH CONTAINING X ONE CAPSULE CONTAINING Y" is
+  "EACH CAPSULE CONTAINS X" and "EACH CAPSULE CONTAINS Y"
+*/
+function withEachDoseOfPack(text: string): string {
+  const two_strengths = text.match(TWO_STRENGTHS)
+  if (two_strengths) {
+    const [, contains, first, second, units] = two_strengths
+    return [first, second].map((value) => `${contains} ${value} ${units}`).join('\n')
+  }
+
+  const kinds = [...text.matchAll(COUNTED_DOSES)]
+  if (kinds.length < 2 || !/^EACH [A-Z ]+ CONTAINS?\s*:?\s*$/.test(text.slice(0, kinds[0].index))) return text
+  return kinds.map(({ 0: heading, 1: form, index }, i) => {
+    const contents = text.slice(index + heading.length, kinds[i + 1]?.index)
+    return `EACH ${form} CONTAINS ${contents.replace(/[\s,;]*(?:\bAND\s*)?$/, '')}`
+  }).join('\n')
+}
+
+/*
+  The kinds of dose in a pack, each described so as to tell it from the others: "PINK TABLET" as
+  registered, but "125 MG CAPSULE" and "80 MG CAPSULE" where both are registered only as capsules.
+  Of those the strongest comes first, being the dose to start on.
+*/
+function toldApart(doses: ParsedDose[]): ParsedDose[] {
+  const kinds = uniqBy(doses, (dose) => JSON.stringify(dose))
+  if (uniqBy(kinds, 'form').length === kinds.length) return kinds
+  const strongest_first = sortBy(kinds, ({ ingredients: [{ strength }] }) => -Number(strength?.value ?? 0))
+  return strongest_first.map((dose) => {
+    const strengths = compactMap(dose.ingredients, ({ strength }) => strength && `${strength.value} ${strength.units}`)
+    return { ...dose, form: [strengths.join(' + '), dose.form].filter(Boolean).join(' ') }
+  })
+}
+
 type ParsedSouthAfricaIngredient = {
   name: string
   equivalent_to?: string | { name: string; strength: { value: string; units: string } }
   strength: null | { value: string; units: string }
-  dosage_value?: string
-  dosage_description?: string
+  // Its strength's units are "%", what they are of being for its dose to say
+  percentage_qualifier?: string
 }
 
 function parseSouthAfricaPercentIngredient(part: string): ParsedSouthAfricaIngredient | null {
   const percent_regex = /^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(?:%|PERCENT)\s*(W\/W|W\/V|M\/V|M\/M|V\/V)?\s*$/
   const match = part.match(percent_regex)
   if (!match) return null
-  const [, name, value, qualifier] = match
-  // Same logic as Zimbabwe's parseSingleStrength for percentage strengths
-  if (qualifier === 'V/V') {
-    return { name: name.trim(), strength: { value, units: 'ML' }, dosage_value: '100', dosage_description: 'ML' }
-  }
-  if (qualifier === 'W/V' || qualifier === 'M/V') {
-    return { name: name.trim(), strength: { value, units: 'G' }, dosage_value: '100', dosage_description: 'ML' }
-  }
-  // Default (no qualifier, W/W, or bare %): assume by weight
-  return { name: name.trim(), strength: { value, units: 'G' }, dosage_value: '100', dosage_description: 'G' }
+  const [, name, value, percentage_qualifier] = match
+  return { name: name.trim(), strength: { value, units: '%' }, percentage_qualifier }
 }
 
-const unit_pattern = '(?:MILLION\\s+IU|MEGAUNITS|UG\\/ML|IU\\/ML|MG\\/ML|UG\\/CM|UNITS|MCG|MBQ|CCID|MIU|MG|ML|UG|IU|KU|MU|FFU|NG|U|G)'
+const unit_pattern = '(?:MILLION\\s+IU|MEGAUNITS|UG\\/ML|IU\\/ML|MG\\/ML|UG\\/CM|UNITS|MCG|MBQ|CCID|MIU|KIU|MG|ML|UG|IU|KU|MU|FFU|NG|U|G)'
 const value_pattern = '(\\d+(?:.\\d+)*)'
 
 export function parseSouthAfricaIngredient(ingredient_string: string): ParsedSouthAfricaIngredient[] {
@@ -265,7 +292,7 @@ export function parseSouthAfricaIngredient(ingredient_string: string): ParsedSou
   if (/\d+\.?\d*-\d+\.?\d*/.test(ingredient_string)) throw new Error(`Range detected ${ingredient_string}`)
 
   // Split into multiple ingredients if string contains several: "NAME1 10,0 MG NAME2 320,0 MG" → ["NAME1 10,0 MG", "NAME2 320,0 MG"]
-  const split_regex = new RegExp(`(\\d+(?:[.,]\\d+)?\\s*${unit_pattern})\\s+(?=[A-Z])`, 'g')
+  const split_regex = new RegExp(`(\\d+(?:[.,]\\d+)?\\s*${unit_pattern})\\s+(?!EQUIVALENT TO)(?=[A-Z])`, 'g')
   const parts = ingredient_string.replace(split_regex, '$1\n').split('\n').map((s) => s.trim()).filter(Boolean)
   if (parts.length > 1) {
     return parts.flatMap(parseSouthAfricaIngredient)
@@ -299,7 +326,8 @@ export function parseSouthAfricaIngredient(ingredient_string: string): ParsedSou
       return [{ name: before_eq, strength: { value: match3[1], units } }]
     }
 
-    // Fall back to name-only
+    // Fall back to what is said of the salt: "TRIPTORELIN ACETATE 100 UG EQUIVALENT TO TRIPTORELIN 95.6 M"
+    if (new RegExp(`\\s${value_pattern}\\s*${unit_pattern}$`).test(before_eq)) return parseSouthAfricaIngredient(before_eq)
     return [{ name: before_eq || after_eq, strength: null }]
   }
   const percent_match = parseSouthAfricaPercentIngredient(ingredient_string)
@@ -400,31 +428,47 @@ function extractEquivalentToNames(normalizedText: string): Map<string, string | 
   return result
 }
 
+// The micro sign and the Greek small mu, which are both a Greek capital mu once in upper case
+function asciiMicro(text: string) {
+  return text.replaceAll(/[\u00B5\u03BC]/g, 'u')
+}
+
 function initialSouthAfricaIngredientMassage(ingredient: string): { text: string; equivalent_to_map: Map<string, string | EquivalentToEntry> } {
   if (ingredient === 'None') {
     throw new Error('No ingredients')
   }
 
-  const upper = ingredient
+  const upper = asciiMicro(ingredient)
     .toUpperCase()
     .replace('TABLET\n', 'EACH TABLET CONTAINS')
-    .replaceAll(/[\u00B5\u03BC]/g, 'u') // μ → u (micro sign and Greek small mu)
-    .replaceAll(/\?G\b/g, 'ug') // corrupted µG → ug
+    .replaceAll(/\?G\b/g, 'UG') // corrupted µG → UG
+    .replaceAll(/\bMILLILITRES?\b/g, 'ML')
+    .replaceAll(/(?<=\d\s*)MG2\b/g, 'MG') // "5,0 mg2"
     // Fix letter O used as digit 0 in number-like contexts
     .replaceAll(/(\d)\s+(O+)(?=\s|$)/g, (_, d, os) => d + '0'.repeat(os.length)) // "5 OOO" → "5000"
     .replaceAll(/(\d)(O+)(?=\s|,|$)/g, (_, d, os) => d + '0'.repeat(os.length)) // "2OO" → "200"
     .replaceAll(/(\d),O(?=\s|$)/g, '$1') // "500,O" → "500,0"
     .replaceAll(/\bO,(\d)/g, '0.$1') // "O,25" → "0,25"
-    // Join spaced digits: "3 000" → "3000"
-    .replaceAll(/(\d)\s+(\d)/g, '$1$2')
+    // Join spaced digits: "3 000" → "3000", but not those of an isotope to its strength: "RADIUM-224 0,53 NG"
+    .replaceAll(/(?<!-\d*)(\d)\s+(\d)/g, '$1$2')
     // Fix I.U. / I.U → IU
     .replaceAll(/I\.U\.?/g, 'IU')
+    // Heparins are measured in IU of anti-Xa activity: "2850,0 IU AXA"
+    .replaceAll(/\bIU\.?\s+AXA\b/g, 'IU')
+    // "10 IU/ ML" → "10 IU/ML"
+    .replaceAll(/(?<=\d\s*)(IU|MG|UG)\s*\/\s*ML\b/g, '$1/ML')
     // Fix space before comma in numbers: "60 ,0" → "60.0"
     .replaceAll(/(\d)\s+,(\d)/g, '$1.$2')
     // Fix "EQUIVALENT T0" → "EQUIVALENT TO" (0/O confusion in reverse)
     .replaceAll(/\bEQUIVALENT T0/g, 'EQUIVALENT TO')
+    // "EQUVALENT TO", "EQUIVAQLENT TO", "EQUIVALENT TP"
+    .replaceAll(/\bEQU[A-Z]*V[A-Z]*\s+T[OP]\b/g, 'EQUIVALENT TO')
+    // Which of the two salts is dissolved says nothing of what it is: "BETAMETHASONE ACETATE ( IN SUSPENSION)"
+    .replaceAll(/\s*\(\s*IN (?:SOLUTION|SUSPENSION)\s*\)/g, '')
     .replaceAll(/, (\d)/g, ',$1')
     .replaceAll(/(\d+),(\d+)/g, '$1.$2')
+    // A decimal comma with no decimals: "890, UG" → "890 UG"
+    .replaceAll(/(\d),\s*(?=(?:UG|MG|G)\b)/g, '$1 ')
     // Strip unnecessary .0
     .replaceAll(/(\d)\.0\b/g, '$1')
     // Strip trailing parenthetical text: "(SUCCINYLATED)", "(5 MEGAUNITS)", etc.
@@ -444,6 +488,8 @@ function initialSouthAfricaIngredientMassage(ingredient: string): { text: string
       return `${prefix}${vitNum} ${rest}`
     })
     .replaceAll(/STERILE/g, '') // STERILE yields no semantic meaning
+    // As SNOMED names it. Said otherwise, doxorubicin's is closest to a retired name of daunorubicin's.
+    .replaceAll('IN A PEGYLATED LIPOSOMAL FORMULATION', 'PEGYLATED LIPOSOME')
     // An & after a strength starts another ingredient: "TELMISARTAN 80 MG & AMLODIPINE 5 MG". Not so in "SENNOSIDE& B 7.5 MG"
     .replaceAll(new RegExp(`(\\d\\s*${unit_pattern})\\s*&\\s*(?=[A-Z])`, 'g'), '$1\n')
     // Insert space between letter and digit when followed by value+unit at end of string
@@ -459,7 +505,7 @@ function initialSouthAfricaIngredientMassage(ingredient: string): { text: string
   // Handle "EQUIVALENT TO" by keeping the salt form name with the base form's strength
   // Format 1: "SALT EQUIVALENT TO BASE <value> <unit>" → "SALT <value> <unit>"
   const without_equivalent_to = upper
-    .replaceAll(new RegExp(`,?\\s*EQUIVALENT TO\\s+[A-Z][A-Z \\-]*?(?=\\d+(?:\\.\\d+)*\\s*${unit_pattern})`, 'g'), ' ')
+    .replaceAll(new RegExp(`,?\\s*EQUIVALENT TO\\s+[A-Z][A-Z \\-]*?(?=\\d+(?:\\.\\d+)*\\s*(?:%|${unit_pattern}))`, 'g'), ' ')
     // Format 2: "SALT EQUIVALENT TO <value> <unit> [BASE]" → "SALT <value> <unit>"
     // BASE ends with its line: the next is another ingredient
     .replaceAll(new RegExp(`,?\\s*EQUIVALENT TO\\s+(\\d+(?:\\.\\d+)*\\s*${unit_pattern})(?:[ \\t]+[A-Z]+(?:[ \\t]+[A-Z]+)*)?`, 'g'), ' $1')
@@ -520,6 +566,16 @@ function matchHeader(section: string) {
   throw new Error(`Could not match section as header ${section}`)
 }
 
+const AMOUNT_OF_NAME = new RegExp(`^${value_pattern}\\s*(${unit_pattern})\\s+([A-Z][A-Z -]*)$`)
+
+// "30 UG ETHINYL ESTRADIOL AND 50 UG LEVONORGESTREL" as "ETHINYL ESTRADIOL 30 UG" and "LEVONORGESTREL 50 UG"
+function withNamesFirst(line: string): string[] {
+  const amounts = line.trim().replace(/,$/, '').split(/ AND (?=\d)/).map((part) => part.trim().match(AMOUNT_OF_NAME))
+  if (amounts.length < 2) return [line]
+  const names_first = compactMap(amounts, (amount) => amount && `${amount[3]} ${amount[1]} ${amount[2]}`)
+  return names_first.length === amounts.length ? names_first : [line]
+}
+
 function parseSouthAfricaDoseSection(
   { section, dosage_value, dosage_units, form_raw, ingredients: ingredients_str }: {
     section: string
@@ -530,14 +586,20 @@ function parseSouthAfricaDoseSection(
   },
   form: string,
 ): ParsedDose {
-  let value = dosage_value ? String(positive_decimal.parse(dosage_value)) : '1'
-  const dose_form: string = form_raw?.toUpperCase() ||
+  // "EACH GRAM OF CREAM" and "EACH ML SOLUTION" are of one gram and one milliliter, though not in numbers
+  const one_measure = dosage_units ? undefined : form_raw?.toUpperCase().match(/^(?:(?:ONE|I)\s+)?(?<units>ML|G)(?:RAM)?\b(?:\s+OF)?\s*(?<form>.*)$/)?.groups
+  const stated_form = one_measure ? one_measure.form : form_raw?.toUpperCase()
+  const dose_form: string = stated_form ||
     forms_with_singular_doses.find((f) => form.includes(f)) || 'DOSE'
+  const stated_measure: DoseMeasure = {
+    value: dosage_value ? String(positive_decimal.parse(dosage_value)) : '1',
+    units: one_measure?.units ?? dosage_units,
+  }
 
   // Split by newline, comma+space+uppercase, semicolon, or concatenated (unit directly followed by uppercase)
   const raw_parts: string[] = []
 
-  for (const line of ingredients_str.split('\n')) {
+  for (const line of ingredients_str.split('\n').flatMap(withNamesFirst)) {
     const trimmed = line.trim()
     if (!trimmed) continue
     for (const part of trimmed.split(/(?:,\s+(?=[A-Z]))|(?:;\s*)/).map((s) => s.trim()).filter(Boolean)) {
@@ -550,7 +612,7 @@ function parseSouthAfricaDoseSection(
       )
       const separated = rearranged_part.includes('EQUIVALENT TO') ? rearranged_part : rearranged_part
         .replace(/(\d+(?:[.,]\d+)?\s*(?:UNITS|MCG|MBQ|CCID|MIU|MG|ML|UG|IU|KU|MU|FFU|NG|U(?!G)|G))\s* OF (.+)/g, '$2 $1\n')
-        .replace(/(\d+(?:[.,]\d+)?\s*(?:UNITS|MCG|MBQ|CCID|MIU|MG|ML|UG|IU|KU|MU|FFU|NG|U(?!G)|G))\s*(?=[A-Z])/g, '$1\n')
+        .replace(/(\d+(?:[.,]\d+)?\s*(?:UNITS|MCG|MBQ|CCID|MIU|MG|ML|UG|IU|KU|MU|FFU|NG|U(?!G)|G))\s*(?:,\s*(?=[A-Z ()-]+\d))?(?=[A-Z])/g, '$1\n')
       raw_parts.push(...separated.split('\n').map((s) => s.trim()).filter(Boolean))
     }
   }
@@ -568,23 +630,97 @@ function parseSouthAfricaDoseSection(
 
   assertArrayNonEmpty(ingredients, `No ingredients parsed: "${section}"`)
 
-  for (const ing of ingredients) {
-    // if (ing.dosage_description) {
-    //   dosage_description = ing.dosage_description
-    // }
-    if (ing.dosage_value) {
-      value = ing.dosage_value
+  const measured = ingredients.map((ingredient) => measuredIngredient(ingredient, stated_measure, `${dose_form} ${form}`))
+  assertArrayNonEmpty(measured)
+  const [{ measure }, ...others] = measured
+  assert(
+    others.every((other) => sameMeasure(other.measure, measure)),
+    `Ingredients are not all per the same amount: "${section}"`,
+  )
+
+  return {
+    value: measure.value,
+    // A vial of "PROPOFOL 1 % W/V" is not said to hold 100 ML
+    form: CONTAINERS.test(dose_form) && !sameMeasure(measure, stated_measure) ? 'DOSE' : dose_form,
+    ...(measure.units && { units: measure.units }),
+    ingredients: measured.map(({ ingredient }) => ingredient),
+  }
+}
+
+type DoseMeasure = { value: string; units?: string }
+
+const sameMeasure = (a: DoseMeasure, b: DoseMeasure) => a.value === b.value && a.units === b.units
+
+// Whether an unqualified percentage is by weight or by volume, where the dose is stated in one of them
+const PERCENTAGE_OF_MEASURE: Record<string, string> = { G: 'W/W', ML: 'W/V' }
+
+const CONTAINERS = /VIAL|AMPOULE|SYRINGE|CARTRIDGE|\bPEN\b|\bBAG\b|BOTTLE|CONTAINER|CYLINDER/
+
+// An ingredient's strength and what it is in, which is the dose it is stated for unless the strength itself says otherwise
+function measuredIngredient(
+  { percentage_qualifier, ...ingredient }: ParsedSouthAfricaIngredient,
+  stated_measure: DoseMeasure,
+  form: string,
+): { ingredient: ParsedIngredient; measure: DoseMeasure } {
+  const { name, strength } = ingredient
+  // "37 - 7400 MBQ" is not of 7400, nor a vial of "SODIUM CHLORIDE 0.9% 1 ML" of 1 ml of sodium chloride
+  const ends_a_range = /\d\s*%?\s*[-–]$/.test(name)
+  const is_volume_of_percentage = !stated_measure.units && strength?.units === 'ML' && /\d\s*%$/.test(name)
+  if (!strength || ends_a_range || is_volume_of_percentage) return { ingredient: { ...ingredient, strength: null }, measure: stated_measure }
+
+  if (strength.units === '%') {
+    const qualifier = percentage_qualifier ?? (stated_measure.units && PERCENTAGE_OF_MEASURE[stated_measure.units])
+    const percentage = percentageOf({ value: strength.value, qualifier, form })
+    if (!percentage) return { ingredient: { ...ingredient, strength: null }, measure: stated_measure }
+    return {
+      ingredient: { ...ingredient, strength: { value: strength.value, units: percentage.units } },
+      measure: { value: '100', units: percentage.dosage_units },
     }
   }
 
-  if (value.includes('/')) {
-    throw new Error('dosage value has /')
-  }
+  // "50 UG/ML" is per milliliter whatever it is in
+  const per_ml = strength.units.match(/^(?<units>.+)\/ML$/)?.groups
+  if (per_ml) return { ingredient: { ...ingredient, strength: { value: strength.value, units: per_ml.units } }, measure: { value: '1', units: 'ML' } }
 
-  return omitUndefinedProperties({
-    value,
-    form: dose_form,
-    units: dosage_units,
-    ingredients,
-  })
+  return { ingredient, measure: stated_measure }
+}
+
+const AMOUNTS: Record<string, { of: string; multiplier: number }> = {
+  G: { of: 'MG', multiplier: 1000 },
+  MG: { of: 'MG', multiplier: 1 },
+  MCG: { of: 'MG', multiplier: 0.001 },
+  UG: { of: 'MG', multiplier: 0.001 },
+  IU: { of: 'IU', multiplier: 1 },
+}
+
+function sameAmount(a: { value: string; units: string }, b: { value: string; units: string }) {
+  const amount_a = AMOUNTS[a.units]
+  const amount_b = AMOUNTS[b.units]
+  if (!amount_a || !amount_b || amount_a.of !== amount_b.of) return false
+  const value_a = Number(a.value) * amount_a.multiplier
+  const value_b = Number(b.value) * amount_b.multiplier
+  return Math.abs(value_a - value_b) <= 0.001 * value_a
+}
+
+/*
+  Some vials are registered as only "EACH VIAL CONTAINS AMIKACIN 1,0 G", their volume being in the
+  trade name: "AMIKACIN 500 1 g/4 ml EMCURE". It is the vial's when the amount is too. Not so of a
+  concentration ("10 mg/ml"), nor where several ingredients leave open what the amount is of.
+*/
+function withVolumeOfTradeName(dose: ParsedDose, trade_name: string): ParsedDose {
+  const [ingredient, ...others] = dose.ingredients
+  if (dose.units || dose.value !== '1' || !CONTAINERS.test(dose.form) || !ingredient?.strength || others.length) return dose
+
+  const { strength, equivalent_to } = ingredient
+  const contained = [strength, ...(equivalent_to && typeof equivalent_to === 'object' ? [equivalent_to.strength] : [])]
+  const amounts_per_volume = asciiMicro(trade_name).toUpperCase().matchAll(
+    /(?<![\d.,])(?<value>(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?)\s*(?<units>MCG|MG|UG|IU|G)\s*\/\s*(?<volume>\d+(?:[.,]\d+)?)\s*ML\b/g,
+  )
+  const decimal = (value: string) => String(positive_decimal.parse(value.replaceAll(' ', '').replace(',', '.')))
+  for (const { groups } of amounts_per_volume) {
+    if (!groups) continue
+    const amount = { value: decimal(groups.value), units: groups.units }
+    if (contained.some((strength) => sameAmount(strength, amount))) return { ...dose, value: decimal(groups.volume), units: 'ML' }
+  }
+  return dose
 }

@@ -1,5 +1,6 @@
-import { sql } from 'kysely'
+import { ExpressionBuilder, sql } from 'kysely'
 import { TrxOrDb } from '../../../../types.ts'
+import type { DB } from '../../../../db.d.ts'
 import { pMap } from '../../../../util/inParallel.ts'
 import { asText } from '../../../helpers.ts'
 import { ParsedMedication, ParsedMedicationWhoseIngredientsAreSnomedConcepts, ParsedMedicationWithSnomedConceptMedicinalProduct } from './shared.ts'
@@ -7,7 +8,7 @@ import { assert } from 'std/assert/assert.ts'
 import { humanReadableJson } from '../../../../util/humanReadableJson.ts'
 import { HAS_ACTIVE_INGREDIENT, IS_A, IS_MODIFICATION_OF } from '../../../../shared/snomed_concepts.ts'
 import { loadClinicalDrugIndex, matchClinicalDrugs } from './clinical_drugs.ts'
-import sortBy from '../../../../util/sortBy.ts'
+import { toTsv } from './left_out.ts'
 
 export async function lookupDrugIngredientSnomedConceptIds(
   trx: TrxOrDb,
@@ -106,6 +107,89 @@ function medicinalProductOf(trx: TrxOrDb, clinical_drug_id: string) {
 }
 
 /*
+  Medicinal products of the active ingredients given and no others, each of them one given or what
+  it is a modification of ("amoxicillin" for amoxicillin trihydrate). The one of most of the very
+  ingredients given comes first, as procaine benzylpenicillin has its own product and is not to be
+  recorded as benzylpenicillin.
+
+  SNOMED keeps the relationships it has retired, as inactive.
+*/
+function medicinalProductsOfIngredients(trx: TrxOrDb, ingredient_ids: string[], { include_retired }: { include_retired: boolean }) {
+  const activeIngredients = (eb: ExpressionBuilder<DB, 'snomed_inferred_canonical_name_and_category'>) =>
+    eb.selectFrom('snomed_relationship as active_ingredient')
+      .whereRef('active_ingredient.source_id', '=', 'snomed_inferred_canonical_name_and_category.id')
+      .where('active_ingredient.type_id', '=', HAS_ACTIVE_INGREDIENT.id)
+      .$if(!include_retired, (qb) => qb.where('active_ingredient.active', '=', true))
+
+  return trx
+    .selectFrom('snomed_inferred_canonical_name_and_category')
+    .select((eb) => asText(eb, 'snomed_inferred_canonical_name_and_category.id').as('id'))
+    .where('snomed_inferred_canonical_name_and_category.category', '=', 'medicinal product')
+    .where((eb) =>
+      eb.and(ingredient_ids.map((ingredient_id) =>
+        eb(
+          'snomed_inferred_canonical_name_and_category.id',
+          'in',
+          trx.selectFrom('snomed_relationship')
+            .where('type_id', '=', HAS_ACTIVE_INGREDIENT.id)
+            .$if(!include_retired, (qb) => qb.where('active', '=', true))
+            .where((eb_ingredient) =>
+              eb_ingredient.or([
+                eb_ingredient('destination_id', '=', ingredient_id),
+                eb_ingredient(
+                  'destination_id',
+                  'in',
+                  trx.selectFrom('snomed_relationship as modification')
+                    .where('modification.type_id', '=', IS_MODIFICATION_OF.id)
+                    .where('modification.source_id', '=', ingredient_id)
+                    .$if(!include_retired, (qb) => qb.where('modification.active', '=', true))
+                    .select('modification.destination_id'),
+                ),
+              ])
+            )
+            .select('source_id'),
+        )
+      ))
+    )
+    /*
+      Exclude products that have active ingredients other than we specified. There may be fewer than
+      we specified, where two are modifications of one substance: betamethasone sodium phosphate and
+      betamethasone acetate are both betamethasone.
+    */
+    .where((eb) =>
+      eb.not(eb.exists(
+        activeIngredients(eb)
+          .where('active_ingredient.destination_id', 'not in', ingredient_ids)
+          .where(
+            'active_ingredient.destination_id',
+            'not in',
+            trx.selectFrom('snomed_relationship as modification')
+              .where('modification.type_id', '=', IS_MODIFICATION_OF.id)
+              .where('modification.source_id', 'in', ingredient_ids)
+              .$if(!include_retired, (qb) => qb.where('modification.active', '=', true))
+              .select('modification.destination_id'),
+          )
+          .select('active_ingredient.id'),
+      ))
+    )
+    .where((eb) => eb(activeIngredients(eb).select(eb.fn.countAll().as('count')), '<=', ingredient_ids.length))
+    .orderBy((eb) => eb('snomed_inferred_canonical_name_and_category.name', 'ilike', '%Product containing only%'), 'desc')
+    .orderBy(
+      (eb) => activeIngredients(eb).where('active_ingredient.destination_id', 'in', ingredient_ids).select(eb.fn.countAll().as('count')),
+      'desc',
+    )
+    // The least qualified of any still alike, and always the same one
+    .orderBy((eb) => eb.fn('length', ['snomed_inferred_canonical_name_and_category.name']))
+    .orderBy('snomed_inferred_canonical_name_and_category.id')
+}
+
+// Retired relationships are a last resort: some ingredients are known to be of a medicinal product only through them
+async function medicinalProductOfIngredients(trx: TrxOrDb, ingredient_ids: string[]) {
+  return await medicinalProductsOfIngredients(trx, ingredient_ids, { include_retired: false }).executeTakeFirst() ??
+    await medicinalProductsOfIngredients(trx, ingredient_ids, { include_retired: true }).executeTakeFirst()
+}
+
+/*
   Each medication is recorded as the medicinal product of its active ingredients, which is what a
   patient may be searched for as taking, and as the clinical drug it is when that can be told
   precisely, see ./clinical_drugs.ts
@@ -140,48 +224,8 @@ export async function lookupMedicationSnomedConceptIds(
     const ingredient_combination = [...ingredient_concept_ids].sort().join('/')
 
     if (!ingredient_combination_queries.has(ingredient_combination)) {
-      // Find medicinal products that have a HAS_ACTIVE_INGREDIENT relationship
-      // to a descendant-of-or-equal-to each of our ingredient SNOMED concepts
-      let qb = trx
-        .selectFrom('snomed_inferred_canonical_name_and_category')
-        .select((eb) => [
-          asText(eb, 'snomed_inferred_canonical_name_and_category.id').as('id'),
-        ])
-        .where('snomed_inferred_canonical_name_and_category.category', '=', 'medicinal product')
-        .orderBy((eb) => eb('snomed_inferred_canonical_name_and_category.name', 'ilike', '%Product containing only%'), 'desc')
-
-      for (const ingredient_snomed_concept_id of ingredient_concept_ids) {
-        qb = qb.where(
-          'snomed_inferred_canonical_name_and_category.id',
-          'in',
-          trx.selectFrom('snomed_relationship')
-            .where('type_id', '=', HAS_ACTIVE_INGREDIENT.id)
-            .select('source_id')
-            .where((eb) =>
-              eb.or([
-                eb('destination_id', '=', ingredient_snomed_concept_id),
-                eb(
-                  'destination_id',
-                  'in',
-                  eb.selectFrom('snomed_relationship as modification')
-                    .where('modification.type_id', '=', IS_MODIFICATION_OF.id)
-                    .select('modification.destination_id')
-                    .where('modification.source_id', '=', ingredient_snomed_concept_id),
-                ),
-              ])
-            ),
-        )
-      }
-      // Exclude products that have more active ingredients than we specified
-      qb = qb.where(
-        sql<boolean>`(
-          SELECT COUNT(*) FROM snomed_relationship
-          WHERE source_id = snomed_inferred_canonical_name_and_category.id
-            AND type_id = ${HAS_ACTIVE_INGREDIENT.id}
-        ) = ${ingredient_concept_ids.size}`,
-      )
       // Store the promise before awaiting so parallel tasks with the same combination reuse it
-      ingredient_combination_queries.set(ingredient_combination, qb.executeTakeFirst())
+      ingredient_combination_queries.set(ingredient_combination, medicinalProductOfIngredients(trx, [...ingredient_concept_ids]))
     }
 
     const by_ingredients = await ingredient_combination_queries.get(ingredient_combination)!
@@ -201,12 +245,12 @@ export async function lookupMedicationSnomedConceptIds(
       failures.push(medication)
       continue
     }
-    const { clinical_drug_ids, unmatched_because, ingredients } = clinical_drug_match
+    const { clinical_drug_ids, unmatched_because, ingredients_of_doses } = clinical_drug_match
     medications_with_medicinal_products.push({
       ...medication,
       snomed_concept_id: medicinal_product.id,
       clinical_drug_id: unmatched_because ? null : clinical_drug_ids[0],
-      ingredients,
+      ingredients_of_doses,
     })
     if (unmatched_because) {
       clinical_drug_misses.push({
@@ -232,24 +276,20 @@ type ClinicalDrugMiss = {
 
 // One line per medication not known to be precisely one clinical drug, to see what is to be done about them
 function clinicalDrugMissesTsv(misses: ClinicalDrugMiss[]): string {
-  const cell = (value: string) => value.replace(/\s+/g, ' ').trim()
   const header = ['country', 'registration_no', 'trade_name', 'applicant_name', 'form', 'doses', 'unmatched_because', 'candidates']
-  const rows = misses.map(({ medication, unmatched_because, candidates }) =>
-    [
-      medication.country,
-      medication.registration_no,
-      medication.trade_name,
-      medication.applicant_name,
-      medication.form,
-      medication.doses.map(({ value, units, form, ingredients }) =>
-        `${value} ${units ?? form}: ${ingredients.map(({ name, strength }) => strength ? `${name} ${strength.value} ${strength.units}` : name).join(' + ')}`
-      ).join('; '),
-      unmatched_because,
-      candidates.join(' | '),
-    ].map(cell)
-  )
-  const sorted = sortBy(rows, (row) => row.join('\t'))
-  return [header, ...sorted].map((row) => row.join('\t')).join('\n') + '\n'
+  const rows = misses.map(({ medication, unmatched_because, candidates }) => [
+    medication.country,
+    medication.registration_no,
+    medication.trade_name,
+    medication.applicant_name,
+    medication.form,
+    medication.doses.map(({ value, units, form, ingredients }) =>
+      `${value} ${units ?? form}: ${ingredients.map(({ name, strength }) => strength ? `${name} ${strength.value} ${strength.units}` : name).join(' + ')}`
+    ).join('; '),
+    unmatched_because,
+    candidates.join(' | '),
+  ])
+  return toTsv(header, rows)
 }
 
 export async function performLookups(trx: TrxOrDb, medications: ParsedMedication[], opts: { write_failure_files: boolean }) {

@@ -35,23 +35,6 @@
     },
     {
         "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1hkoRbExG6xEsuiFt2oDdpqOnAf7-aWcOtFw3wQFneaK70Zlm-mFiaNpqWcih10qK0BuxhFRBpMtRxADK81gUuDJofeyvbNbwjA_T7DQURSTw",
-            "applicantName": "ASTRAL PHARMA (PTY) LTD",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1giAheW_miQPB03OUETn6nJJWOn0cEdWcQz2nvS6AQY2xwQWXnqMriA5XdpRxe9QOTJYtwVyoPaKcjwG2gTFD2-HJn6S9ZyqdTG-9ZjCIuxHw",
-            "application_no": "520821.818",
-            "licence_no": "52/5.7.2/0821.818",
-            "productName": "ARENTA COMBI PACK",
-            "status": "Registered",
-            "expiryDate": "1900-01-01",
-            "reg_date": "2022-06-04",
-            "ingredient": "Each Capsule contains: Two capsules Aprepitant 80 mg; One capsule Aprepitant 125,mg",
-            "therapeutic_area": null,
-            "api": "None"
-        },
-        "reason"    : "descriptive text TWO CAPSULE APREPITANT 80 MG"
-    },
-    {
-        "medication": {
             "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1jIXfEV5QOOJtp6EFI14Q4Syr0ci3VhRUuFA4_3rGSgdO8FuhRfxQR6aWB6aK6vm6ond9DaWc3xkOSWQinJSjmKHo3xwTJ8G6YXL7mMacrr9Q",
             "applicantName": "Adcock Ingram Limited",
             "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1gHo8Ti2SUuN_-KMr8PHnmT3YeXMfGSajXc6B9PTbhs_gQuzLx73kbomowM4Vv6mBvCaLL90YFymohpwo9YWidVZLdJ5kMxThVwks1vkkezRg",
@@ -355,23 +338,6 @@
             "api": "Pantroprazole Sodium Sesquihydrate equivalent to Pantroprazole"
         },
         "reason": "Could not match section as header EACH TABLET CONATINS: PANTROPRAZOLE SODIUM SESQUIHYDRATE 20 MG"
-    },
-    {
-        "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1i6abQDfJK3_VlZG7noppHzayT6zjuwnRrryhru_xAJzIrsyhobNSJg5ZufsbI6Qn-b01XECFeM4BAaJYbWKLX2GCAN8DOT_Mq3kmo2b7fxMQ",
-            "applicantName": "Austell Pharmaceuticals (Pty) Ltd",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1hj57bMrZipwtOpsCwbV39A83f87Lp2v5B5UXiCZp1nL1pEkP-o5GzS0ZKw1djSUdI4ddE23SVj6bbd8zq7ud9UBrLtFdJ_ESg55rUVi4rYVg",
-            "application_no": "530086",
-            "licence_no": "53/5.7.2/0086",
-            "productName": "GOMESIS COMBI PACK CAPSULES",
-            "status": "Registered",
-            "expiryDate": "1900-01-01",
-            "reg_date": "2022-06-14",
-            "ingredient": "EACH COMBI PACK CONTAINS: ONE CAPSULE OF APREPITANT 125,0 mg, TWO CAPSULES OF APREPITANT 80,0 mg",
-            "therapeutic_area": null,
-            "api": "Aprepitant"
-        },
-        "reason"    : "descriptive text ONE CAPSULE OF APREPITANT 125 MG"
     },
     {
         "medication": {
@@ -966,7 +932,7 @@
             "therapeutic_area": null,
             "api": "None"
         },
-        "reason"    : "Could not match section as header EACH ACTUATION DELIVERS CICLESONIDE 80 ΜG"
+        "reason"    : "Could not match section as header EACH ACTUATION DELIVERS CICLESONIDE 80 UG"
     },
     {
         "medication": {
@@ -983,7 +949,7 @@
             "therapeutic_area": null,
             "api": "None"
         },
-        "reason"    : "Could not match section as header EACH ACTUATION DELIVERSCICLESONIDE 160 ΜG"
+        "reason"    : "Could not match section as header EACH ACTUATION DELIVERSCICLESONIDE 160 UG"
     },
     {
         "medication": {
@@ -1782,7 +1748,7 @@
             "therapeutic_area": null,
             "api": "None"
         },
-        "reason": "Could not match section as header PER METERED DOSE\nSALBUTAMOL SULPHATE EQUVALENT TO 200 UG SALBUTAMOL"
+        "reason"    : "Could not match section as header PER METERED DOSE\nSALBUTAMOL SULPHATE 200 UG"
     },
     {
         "medication": {
@@ -2071,7 +2037,7 @@
             "therapeutic_area": null,
             "api": "None"
         },
-        "reason"    : "Could not match section as header EACH ACTUATION DELIVERS BECLOMETHASONE DIPROPIONATE 50 ΜG"
+        "reason"    : "Could not match section as header EACH ACTUATION DELIVERS BECLOMETHASONE DIPROPIONATE 50 UG"
     },
     {
         "medication": {
@@ -2088,7 +2054,7 @@
             "therapeutic_area": null,
             "api": "None"
         },
-        "reason"    : "Could not match section as header EACH ACTUATION DELIVERS BECLOMETHASONE DIPROPIONATE 50 ΜG"
+        "reason"    : "Could not match section as header EACH ACTUATION DELIVERS BECLOMETHASONE DIPROPIONATE 50 UG"
     },
     {
         "medication": {
@@ -2105,7 +2071,7 @@
             "therapeutic_area": null,
             "api": "None"
         },
-        "reason"    : "Could not match section as header EACH ACTUATION DELIVERS BECLOMETHASONE DIPROPIONATE 200 ΜG"
+        "reason"    : "Could not match section as header EACH ACTUATION DELIVERS BECLOMETHASONE DIPROPIONATE 200 UG"
     },
     {
         "medication": {
@@ -2122,7 +2088,7 @@
             "therapeutic_area": null,
             "api": "None"
         },
-        "reason"    : "Could not match section as header EACH ACTUATION DELIVERS BECLOMETHASONE DIPROPIONATE 250 ΜG"
+        "reason"    : "Could not match section as header EACH ACTUATION DELIVERS BECLOMETHASONE DIPROPIONATE 250 UG"
     },
     {
         "medication": {
@@ -2959,23 +2925,6 @@
     },
     {
         "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1ivO2VPenA_ywaoksdlY4jveXMPSE-2-Ic090VT313_vGsMFUKbD4iqEpY9zOCril8wxOoyh9H1s_qbY6V9-dh0bT7J8KqI5TCW4r4g8cTo6A",
-            "applicantName": "Pharmacare Limited û Woodmead",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1jdQCRGJEpm0ykamQMqwwl-q3BoRvUrbKux_V8MAZ7PZPv33WNY2esz21LcpMnnobvjiM3YhIDifRA-BsFGSRqGOYeyPwzZRxzf1yv5-30CzA",
-            "application_no": "N0040",
-            "licence_no": "N/18.8/0040",
-            "productName": "TRIPHASIL",
-            "status": "Registered",
-            "expiryDate": "1900-01-01",
-            "reg_date": "1981-02-13",
-            "ingredient": "EACH BROWN TABLET CONTAINS: 30, ug ETHINYL ESTRADIOL AND 50 ug LEVONORGESTREL, EACH WHITE TABLET CONTAINS: 40, ug ETHINYL ESTRADIOL AND 75 ug LEVONORGESTREL, EACH YELLOW TABLET CONTAINS: 30 ug ETHINYL ESTRADIOL AND 125 ug LEVONORGESTREL",
-            "therapeutic_area": null,
-            "api": "ETHINYLESTRADIOL, LEVONORGESTREL "
-        },
-        "reason"    : "Just number 30"
-    },
-    {
-        "medication": {
             "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1gU4pgwBpgQA2PiyfKIwKDHd5DYcdoBWDU6xrC2iQLBlJR5_PiWpg9zndeRX-vPnI-AuE7I5ovZDl1Cd2Euj8aHg3Qhs0X_WYhvHzoiSAztVg",
             "applicantName": "Pharmacare Limited û Woodmead",
             "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1jRiUKY1z1nmwLx2ofEUQqj_Bfqu_6wreIASz4L1si9kcxuA2AJWHQ7PJ58SxfStquYHhdkQwkuuqZrdHxrMWMrTNSgjze2ao6NyRxANIjlSw",
@@ -3041,91 +2990,6 @@
             "api": "None"
         },
         "reason"    : "Could not determine form"
-    },
-    {
-        "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1h6_3b9aLB6erNv-FzklUiMxHwOhnlTRUSYE2ZtF3Va8KIQsPEELGuKZGzaW45yJA0mVQL_ztBTSEIWwKv6TlTCBXu8hF8exPwakiGg5xdjuA",
-            "applicantName": "Pharmacare Limited û Woodmead",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1i751fPIzhX0Od5FhGV7WQdQRNbH51Fid5gZSCG5SU9rGTcq-Z-WBhqNv8om4QRimc6vN6DDGa2hZdjteJ_2KBh80hKJvZoBNi-AyVoYObsqg",
-            "application_no": "310577",
-            "licence_no": "31/8.2/0577",
-            "productName": "FRAXIPARINE 0,3 ml",
-            "status": "Registered",
-            "expiryDate": "1900-01-01",
-            "reg_date": "2000-10-10",
-            "ingredient": "EACH 0,3 ml SOLUTION CONTAINS \nNADROPARIN CALCIUM 2850,0 iu axa",
-            "therapeutic_area": null,
-            "api": "None"
-        },
-        "reason"    : "known garbage AXA"
-    },
-    {
-        "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1ilYttWaMWOwK8KNbaoqh4tqKExF5M9daiTIcHjePYB7-Ir5Q6yqNRdZS_VaXJ4f4h70iFygmZsSJdB6e0mX-SghAc6-SAuM4kIot-WSfXjlA",
-            "applicantName": "Pharmacare Limited û Woodmead",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1i33GNyrlPMF4ck9sG9tu0FGm05c5voTYzpCk3i8FibkE1BeR2mBmz_joofqdUhychTdt81Y4OddS6N51N4t3jjyj1Re3y1hLZMQ32rNKxpPQ",
-            "application_no": "310579",
-            "licence_no": "31/8.2/0579",
-            "productName": "FRAXIPARINE 0,6 ml",
-            "status": "Registered",
-            "expiryDate": "1900-01-01",
-            "reg_date": "2000-10-10",
-            "ingredient": "EACH 0,6 ml SOLUTION CONTAINS \nNADROPARIN CALCIUM 5700,0 iu axa",
-            "therapeutic_area": null,
-            "api": "None"
-        },
-        "reason"    : "known garbage AXA"
-    },
-    {
-        "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1jMaPVHF_7IajzCEPTSEf305XchBUn27dEqhbPltrTnE957GbdK76VeNyDz1gLtETZQqnbC9JU3BRFoA2YEsH4DPCJexnp1ncWP_eBrkCGd2A",
-            "applicantName": "Pharmacare Limited û Woodmead",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1gND1f2U4UeBU8rfg7Gt1HYlMdhRoYeiEM1VctlRNs29mJfeqpp9MeOYZdRzjOALru806OiNwhCpO5bSOpwYNs13L3AGhS0Ny8of_5xwgEmNg",
-            "application_no": "310580",
-            "licence_no": "31/8.2/0580",
-            "productName": "FRAXIPARINE 0,8 ml",
-            "status": "Registered",
-            "expiryDate": "1900-01-01",
-            "reg_date": "2000-10-10",
-            "ingredient": "EACH 0,8 ml SOLUTION CONTAINS \nNADROPARIN CALCIUM 7600 iu axa",
-            "therapeutic_area": null,
-            "api": "None"
-        },
-        "reason"    : "known garbage AXA"
-    },
-    {
-        "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1gJrLgZDUULg1Ma1o9jpVwc8Dva2a9aHuv0fz2uLcFGa_uUhIlsy90wWcSF23S0RhDQny5lQFSBMwYBJm4g1LHzdnJGBMWCPKClJa7cA_W2RA",
-            "applicantName": "Pharmacare Limited û Woodmead",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1gIzVuUSKQ55ARvorytyL8j1WUlQ_bbAs93qV0NUhR5WK0grbXIWAjVqvjdZbOxTFA_EPiyEDNIRRDY1uTlJWcKZZ9pHD7McV5-1vVRj4XtwA",
-            "application_no": "310581",
-            "licence_no": "31/8.2/0581",
-            "productName": "FRAXIPARINE 1 ml",
-            "status": "Registered",
-            "expiryDate": "1900-01-01",
-            "reg_date": "2000-10-10",
-            "ingredient": "EACH 1,0 ml SOLUTION CONTAINS \nNADROPARIN CALCIUM 9500,0 iu axa",
-            "therapeutic_area": null,
-            "api": "None"
-        },
-        "reason"    : "known garbage AXA"
-    },
-    {
-        "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1j1obipWz1FnNvv8lYvL3qhnsa9LS3e2gaCVXk7ZOIlY5eC6lHywCW4A922zl48LrLrf4YW2Zoo_wK3NYmx7do_kH5n67NukoPbx4jVG6tjeQ",
-            "applicantName": "Pharmacare Limited û Woodmead",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1j_qb864mOmLscT6lGC6QXVkvdxw3IJPFQj6cQ04QUvSOaOGNYckZNM8rWlf3pL2Xoxy_S9y3mZvnbL2U_qfdG2i6cmeZsLt5yhTwWxc5m1qQ",
-            "application_no": "310576",
-            "licence_no": "31/8.2/0576",
-            "productName": "FRAXIPARINE 0,2 ml",
-            "status": "Registered",
-            "expiryDate": "1900-01-01",
-            "reg_date": "2000-11-10",
-            "ingredient": "EACH 0,2 ml SOLUTION CONTAINS \nNADROPARIN CALCIUM 1900,0 iu axa",
-            "therapeutic_area": null,
-            "api": "None"
-        },
-        "reason"    : "known garbage AXA"
     },
     {
         "medication": {
@@ -5030,23 +4894,6 @@
             "api": "None"
         },
         "reason"    : "Could not match section as header CIPLA MEDPRO (PTY) LTD"
-    },
-    {
-        "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1iaPxiC_u5_Hww0101a75_NnUysqTkFmWsrcMwhOPyk-RO7PuABzOSdYawLGz0YoF41lje9GU6eF9rq49rPu9dqEm7_QKVopMeEU8WHsONR1w",
-            "applicantName": "Ranbaxy (SA) (Pty) Ltd",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1hWiyIusU7986Zu2bZKT0iTEHjIOBdVKoUa-Lvmj0o9zVns22PSMNHe53cIE8qiWyT0ObjSqbnMGuddF75yw-UN5sqZ_FiT6YtmwWkldWnG2Q",
-            "application_no": "520077",
-            "licence_no": "52/15.4/0077",
-            "productName": "XOPTOLAT OPHTHALMIC SOLUTION",
-            "status": "Registered",
-            "expiryDate": "1900-01-01",
-            "reg_date": "2022-12-07",
-            "ingredient": "Each 1,0 millilitre contains LATANOPROST 50,0 ?g and TIMOLOL MALEATE EQUIVALENT TO TIMOLOL 5,0 mg",
-            "therapeutic_area": null,
-            "api": "None"
-        },
-        "reason": "Could not match section as header EACH 1 MILLILITRE CONTAINS LATANOPROST 50 ug AND TIMOLOL MALEATE 5 MG"
     },
     {
         "medication": {
@@ -7702,40 +7549,6 @@
     },
     {
         "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1ijgk9WGqBzP_0t87RERyFNbM69EradbiWNE8yyL-_4yQM5a1huOLj7nQRi1AA8x6FfKlyrryZ6JxkvTK93kwk8iqh8Ry3QEba2vqF1MQhz2w",
-            "applicantName": "Adcock Ingram Limited",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1ihTZVBZVmxZPngTusDx1aYKWXkWgc17uslc2erDFMHRC_O-f35V578apNJdyynNKoT1IesbocqueOdgP78N_1Xm--KjqCxZD9i_OkA3zwT4Q",
-            "application_no": "530447",
-            "licence_no": "53/5.7.2/0447",
-            "productName": "VOMEND COMBI PACK",
-            "status": "Registered",
-            "expiryDate": "2028-06-13",
-            "reg_date": "2023-06-13",
-            "ingredient": "EACH BLISTER PACK CONTAINS TWO CAPSULES EACH CONTAINING APREPITANT 80,0 mg ONE CAPSULE CONTAINING APREPITANT 125,0 mg",
-            "therapeutic_area": null,
-            "api": "None"
-        },
-        "reason"    : "descriptive text TWO CAPSULE"
-    },
-    {
-        "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1irj6qquR_n3PSeQkR35Ka_0H-C4X8iX3jm5hheErRvVBvZx_mg-mqI7hhuyvdm2UFOMNb03iLzXPDyJhvKgIx5OesQOPjwRGTFDvy5qnPDjw",
-            "applicantName": "Adcock Ingram Limited",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1j6TOZnE_EhvrbGKZj1xAtC0p6HFBRTt56E96_U9V0rmdS7cvx1vmtuHL9puM74agwHFHbHiyyRbLK_9k0aMxeVPWlR4M30HFQ-Dxlnghn8zQ",
-            "application_no": "530450.447",
-            "licence_no": "53/5.7.2/0450.447",
-            "productName": "PREPIX COMBI PACK",
-            "status": "Registered",
-            "expiryDate": "2028-06-13",
-            "reg_date": "2023-06-13",
-            "ingredient": "EACH BLISTER PACK CONTAINS TWO CAPSULES EACH CONTAINING APREPITANT 80,0 mg ONE CAPSULE CONTAINING APREPITANT 125,0 mg",
-            "therapeutic_area": null,
-            "api": "None"
-        },
-        "reason"    : "descriptive text TWO CAPSULE"
-    },
-    {
-        "medication": {
             "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1jEF-PE3tTwRSSkWgCTPOH4mur_POrbtSMzc3uIph47oju1h1TTC_UUb05Yd46iWqaJHsGuSTldBFwFgLuyV8fhqhtwxw8t2bxAEs5b4qzkww",
             "applicantName": "GlaxoSmithKline South Africa (Pty) Limited",
             "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1hhpgB1WTrqQTajvAmF1m_vzbP255HfcAzat9bFhGPuZ8hpVZed45d0UdlhD2B1N9uGOnwYCpCz7SZLCT6w5z7WzU9CDDLk_Ls8BW2iv8JUIg",
@@ -8429,7 +8242,7 @@
             "therapeutic_area": null,
             "api": "None"
         },
-        "reason"    : "Could not match section as header EACH 50 ΜG SPRAY CONTAINS FLUTICASONE FUROATE 27.5 ΜG"
+        "reason"    : "Could not match section as header EACH 50 UG SPRAY CONTAINS FLUTICASONE FUROATE 27.5 UG"
     },
     {
         "medication": {
@@ -8872,23 +8685,6 @@
             "api": "Varicella Zoster Virus Glycoprotein A Antigen"
         },
         "reason"    : "No routes for form: \"DOSE\""
-    },
-    {
-        "medication": {
-            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1jDVAud7KtgGoivqlsrSGQwd8-WLJt45Eol_JBmEO0G1Zo8tz23ljXUlzmnnKXS6NF3FJppBvpHvRYGb0FNBpRq03h-XLEAFgYouDgXn_C8-Q",
-            "applicantName": "Equity Pharmaceutical (Pty) Ltd",
-            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1hDMpyaqhja1lgFEYmbwtJwMxNsW0ilBTlajqDFXviEnrMdjq2PlkkagVG21Q3V8W--VAhpLfOH5pvFTfsE_vf1kkaW8uhD08ON1y9neaK4pQ",
-            "application_no": "580149",
-            "licence_no": "58/5.7.2/0149",
-            "productName": "APREPITANT COMBI PACK EQUITY",
-            "status": "Registered",
-            "expiryDate": "2030-08-20",
-            "reg_date": "2025-08-20",
-            "ingredient": "EACH BLISTER PACK CONTAINS: TWO CAPSULES, EACH CONTAINING: APREPITANT 80,0 mg ONE CAPSULE CONTAINING: APREPITANT 125,0 mg",
-            "therapeutic_area": null,
-            "api": "Aprepitant"
-        },
-        "reason"    : "descriptive text TWO CAPSULE,"
     },
     {
         "medication": {

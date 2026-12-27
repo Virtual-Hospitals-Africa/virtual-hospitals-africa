@@ -18,7 +18,8 @@ import { promiseProps } from '../../../../../../../../util/promiseProps.ts'
 import { exists } from '../../../../../../../../util/exists.ts'
 import { BriefHistorySection } from '../../../../../../../../components/triage/BriefHistorySection.tsx'
 import { patient_record_providers } from '../../../../../../../../db/models/patient_record_providers.ts'
-import { assertOr400 } from '../../../../../../../../util/assertOr.ts'
+import { assertOr400, assertOr409 } from '../../../../../../../../util/assertOr.ts'
+import compactMap from '../../../../../../../../util/compactMap.ts'
 import { redirectToRoutePatientIfEmergency, TriagePage } from './_middleware.tsx'
 import { events } from '../../../../../../../../db/models/events.ts'
 import { parseWithSchema, sExpressionZodValidator } from '../../../../../../../../shared/s_expression.ts'
@@ -68,11 +69,15 @@ export const TriageBriefHistorySchema = z.object({
   additional_chronic_conditions: AllergiesSchema.optional(),
   allergies: AllergiesSchema.optional(),
   // The medications the patient says they are taking, each a (taking_medication ...) with the
-  // record of the condition it is taken for, when that condition was on record before
+  // record of the condition it is taken for, when that condition was on record before, and the
+  // record it corrects, when it is a correction
   taking_medications: z.object({
     s_expression: sExpressionZodValidator(taking_medication),
     taken_for_record_id: z.string().uuid().optional(),
+    replaces_record_id: z.string().uuid().optional(),
   }).array().optional(),
+  // The records of medications entered earlier in this encounter that the patient does not take after all
+  removed_medication_ids: z.string().uuid().array().optional(),
 })
 
 function mostRecentRecords({ state }: TriageContext) {
@@ -128,6 +133,26 @@ function existingMedications({ state }: TriageContext) {
   return patient_medications.findAll(trx, { patient_id, health_worker_id })
 }
 
+/*
+  The records of the medications corrected or removed, each to be entered in error. Only those entered
+  in this encounter are the page's to change. One no longer on record was changed by someone else since
+  the page was loaded.
+*/
+async function retractedMedicationIds(
+  { state }: TriageContext,
+  { taking_medications = [], removed_medication_ids = [] }: z.infer<typeof TriageBriefHistorySchema>,
+): Promise<string[]> {
+  const { trx, patient_id, patient_encounter_id, health_worker_id } = state
+  const ids = [...compactMap(taking_medications, ({ replaces_record_id }) => replaces_record_id), ...removed_medication_ids]
+  if (!ids.length) return ids
+  const medications = await patient_medications.getByIds(trx, ids, { patient_id, patient_encounter_id, health_worker_id })
+  assertOr409(
+    medications.length === ids.length,
+    'A medication you changed is no longer on record as it was. Reload the page to see the latest.',
+  )
+  return ids
+}
+
 function selfReportedStatusSExpression(
   condition_snomed_concept: { s_expression: string },
   existence: Existence,
@@ -157,10 +182,11 @@ export const handler = postHandler(
       patient_age_determination,
     } = ctx.state
 
-    const { completed_procedure, most_recent_findings, active_records } = await promiseProps({
+    const { completed_procedure, most_recent_findings, active_records, retracted_medication_ids } = await promiseProps({
       completed_procedure: completedProcedure(ctx),
       most_recent_findings: mostRecentRecords(ctx),
       active_records: activeRecords(ctx),
+      retracted_medication_ids: retractedMedicationIds(ctx, form_values),
     })
 
     const findings_to_insert: InsertableFindingBase[] = []
@@ -220,6 +246,10 @@ export const handler = postHandler(
       completed_procedure || !altered_records.length,
       `With no previously completed procedure, there cannot be record alterations, but there was for ${altered_records[0]?.condition_key}`,
     )
+    assertOr400(
+      completed_procedure || !retracted_medication_ids.length,
+      'With no previously completed procedure, there cannot be medications to change',
+    )
 
     // The answers this submission changes are retracted, the new ones inserted, then what the
     // system did on the retracted ones is reconciled
@@ -228,7 +258,7 @@ export const handler = postHandler(
       employment_id,
       patient_encounter_id,
       patient_age_determination,
-      altered_record_ids: altered_records.map((record) => record.record_id),
+      altered_record_ids: [...altered_records.map((record) => record.record_id), ...retracted_medication_ids],
       ...completed_procedure,
     }, insertFindings)
     const response = await completeAndProceedToNextStep(ctx)
