@@ -2,14 +2,121 @@ import { ExpressionBuilder, sql } from 'kysely'
 import { TrxOrDb } from '../../../../types.ts'
 import type { DB } from '../../../../db.d.ts'
 import { pMap } from '../../../../util/inParallel.ts'
+import compactMap from '../../../../util/compactMap.ts'
+import { groupBy } from '../../../../util/groupBy.ts'
+import sortBy from '../../../../util/sortBy.ts'
+import uniq from '../../../../util/uniq.ts'
 import { asText } from '../../../helpers.ts'
-import { ParsedMedication, ParsedMedicationWhoseIngredientsAreSnomedConcepts, ParsedMedicationWithSnomedConceptMedicinalProduct } from './shared.ts'
+import { namesOfEquivalent, namesOfIngredient } from './ingredient_names.ts'
+import {
+  ParsedIngredient,
+  ParsedMedication,
+  ParsedMedicationWhoseIngredientsAreSnomedConcepts,
+  ParsedMedicationWithSnomedConceptMedicinalProduct,
+} from './shared.ts'
 import { assert } from 'std/assert/assert.ts'
 import { equal } from 'std/assert/equal.ts'
 import { humanReadableJson } from '../../../../util/humanReadableJson.ts'
 import { HAS_ACTIVE_INGREDIENT, IS_A, IS_MODIFICATION_OF } from '../../../../shared/snomed_concepts.ts'
 import { loadClinicalDrugIndex, matchClinicalDrugs } from './clinical_drugs.ts'
 import { toTsv } from './left_out.ts'
+
+type Candidate = { id: string; name: string; category: string; sim: number }
+
+// The substances with one of the names as a term, by that name in lower case. All at once, as looking for terms like a name is slow.
+async function candidatesByTerm(trx: TrxOrDb, names: string[]): Promise<Map<string, Candidate[]>> {
+  if (!names.length) return new Map()
+  const rows = await trx
+    .selectFrom('snomed_description')
+    .innerJoin(
+      'snomed_inferred_canonical_name_and_category',
+      'snomed_inferred_canonical_name_and_category.id',
+      'snomed_description.concept_id',
+    )
+    .where((eb) => eb(eb.fn<string>('lower', ['term']), 'in', uniq(names.map((name) => name.toLowerCase()))))
+    .where('category', '=', 'substance')
+    .select((eb) => [
+      asText(eb, 'snomed_inferred_canonical_name_and_category.id').as('id'),
+      'snomed_inferred_canonical_name_and_category.name',
+      'snomed_inferred_canonical_name_and_category.category',
+      eb.fn<string>('lower', ['term']).as('term'),
+      sql<number>`similarity(term, snomed_inferred_canonical_name_and_category.name)`.as('sim_to_name'),
+    ])
+    .distinct()
+    // Dimeticone over simeticone for "DIMETHICONE", a term of both, and always the same one
+    .orderBy('sim_to_name', 'desc')
+    .orderBy('id')
+    .execute()
+  const by_term = new Map<string, Candidate[]>()
+  for (const [term, concepts] of groupBy(rows, 'term')) by_term.set(term, concepts.map((concept) => ({ ...concept, sim: 1 })))
+  return by_term
+}
+
+// The concept with the term most like the name, and whether it is the very term but for case and punctuation
+async function mostAlike(trx: TrxOrDb, name: string, forms: string[], by_term: Map<string, Candidate[]>) {
+  const candidates: Candidate[] = by_term.get(name.toLowerCase()) ?? await trx
+    .selectFrom('snomed_inferred_canonical_name_and_category')
+    .innerJoin(
+      'snomed_description',
+      'snomed_inferred_canonical_name_and_category.id',
+      'snomed_description.concept_id',
+    )
+    .select((eb) => [
+      asText(eb, 'snomed_inferred_canonical_name_and_category.id').as('id'),
+      'snomed_inferred_canonical_name_and_category.name',
+      'snomed_inferred_canonical_name_and_category.category',
+      sql<number>`max(similarity(term, ${name}))`.as('sim'),
+    ])
+    .where('category', 'in', ['substance', 'medicinal product'])
+    .where(sql<boolean>`term % ${name}`)
+    .groupBy('snomed_inferred_canonical_name_and_category.id')
+    .orderBy(sql<number>`max(similarity(term, ${name}))`, 'desc')
+    .limit(5)
+    .execute()
+
+  // Re-rank with category, name and form boosts
+  const forms_lower = forms.map((f) => f.toLowerCase())
+  const ranked = sortBy(candidates, (candidate) => {
+    let score = Number(candidate.sim)
+    if (candidate.category === 'substance') score += 0.1
+    const concept_name_lower = candidate.name.toLowerCase()
+    // "Lutropin alfa" over "Lutropin, beta subunit", of which it is a term too
+    if (concept_name_lower === name.toLowerCase()) score += 0.05
+    if (forms_lower.some((f) => concept_name_lower.includes(f))) score += 0.15
+    return -score
+  })
+  const best = ranked.at(0)
+  return best && { ...best, exact: Number(best.sim) >= 1 }
+}
+
+/*
+  The concept that has one of the names as a term, the first that any does. Failing that, the one
+  with a term most like the first name, as names are misspelled on the registers.
+*/
+async function conceptNamed(trx: TrxOrDb, names: string[], forms: string[], by_term: Map<string, Candidate[]>) {
+  let most_alike: Awaited<ReturnType<typeof mostAlike>>
+  for (const name of names) {
+    const concept = await mostAlike(trx, name, forms, by_term)
+    if (concept?.exact) return { ...concept, name_matched: name }
+    most_alike ??= concept
+  }
+  return most_alike && { ...most_alike, name_matched: names[0] }
+}
+
+// Of what ingredients are registered as equivalent to. Only what SNOMED has a term for, as these are said loosely: "FREE BASE".
+async function lookupEquivalentSnomedConceptIds(trx: TrxOrDb, equivalents: string[]): Promise<Map<string, string>> {
+  const by_term = await candidatesByTerm(trx, equivalents.flatMap(namesOfEquivalent))
+  const result = new Map<string, string>()
+  for (const equivalent_to of equivalents) {
+    const [substance] = namesOfEquivalent(equivalent_to).flatMap((name) => by_term.get(name.toLowerCase()) ?? [])
+    if (substance) result.set(equivalent_to, substance.id)
+  }
+  return result
+}
+
+function nameOfEquivalent({ equivalent_to }: ParsedIngredient): string | undefined {
+  return typeof equivalent_to === 'object' ? equivalent_to.name : equivalent_to
+}
 
 export async function lookupDrugIngredientSnomedConceptIds(
   trx: TrxOrDb,
@@ -18,49 +125,18 @@ export async function lookupDrugIngredientSnomedConceptIds(
   const result = new Map<string, string>()
   const total = ingredients.length
   console.log(`Looking up SNOMED concepts for ${total} unique ingredient names...`)
+  const by_term = await candidatesByTerm(trx, ingredients.flatMap(({ name }) => namesOfIngredient(name)))
 
   let i = 0
-  await pMap(ingredients, async ({ name, forms }) => {
+  await pMap(ingredients, async ({ name: registered_name, forms }) => {
     i++
     if (i % 100 === 0 || i === 1 || i === total) {
-      console.log(`  SNOMED lookup ${i}/${total}: "${name}"`)
+      console.log(`  SNOMED lookup ${i}/${total}: "${registered_name}"`)
     }
-    const candidates = await trx
-      .selectFrom('snomed_inferred_canonical_name_and_category')
-      .innerJoin(
-        'snomed_description',
-        'snomed_inferred_canonical_name_and_category.id',
-        'snomed_description.concept_id',
-      )
-      .select((eb) => [
-        asText(eb, 'snomed_inferred_canonical_name_and_category.id').as('id'),
-        'snomed_inferred_canonical_name_and_category.name',
-        'snomed_inferred_canonical_name_and_category.category',
-        sql<number>`max(similarity(term, ${name}))`.as('sim'),
-      ])
-      .where('category', 'in', ['substance', 'medicinal product'])
-      .where(sql<boolean>`term % ${name}`)
-      .groupBy('snomed_inferred_canonical_name_and_category.id')
-      .orderBy(sql<number>`max(similarity(term, ${name}))`, 'desc')
-      .limit(5)
-      .execute()
-
-    if (candidates.length === 0) return
-
-    // Re-rank with category and form boosts
-    const forms_lower = forms.map((f) => f.toLowerCase())
-    let best = candidates[0]
-    let best_score = -1
-    for (const candidate of candidates) {
-      let score = Number(candidate.sim)
-      if (candidate.category === 'substance') score += 0.1
-      const concept_name_lower = candidate.name.toLowerCase()
-      if (forms_lower.some((f) => concept_name_lower.includes(f))) score += 0.15
-      if (score > best_score) {
-        best = candidate
-        best_score = score
-      }
-    }
+    const concept = await conceptNamed(trx, namesOfIngredient(registered_name), forms, by_term)
+    if (!concept) return
+    const name = concept.name_matched
+    let best: { id: string; category: string } = concept
 
     // If the best match is a substance, also try "<name> human" to find an immediate IS-A child
     // that is a more specific human variant (e.g. "ALBUMIN" → "Albumin human").
@@ -84,10 +160,10 @@ export async function lookupDrugIngredientSnomedConceptIds(
         .where(sql<boolean>`lower(snomed_inferred_canonical_name_and_category.name) like ${human_name_prefix + '%'}`)
         .limit(1)
         .executeTakeFirst()
-      if (human_child) best = { ...human_child, sim: 1 }
+      if (human_child) best = human_child
     }
 
-    result.set(name, best.id)
+    result.set(registered_name, best.id)
   })
 
   console.log(`  SNOMED lookups complete: ${result.size}/${total} matched`)
@@ -340,6 +416,8 @@ export async function performLookups(trx: TrxOrDb, medications: ParsedMedication
 
   // Look up SNOMED concepts for each ingredient name (with form context for ranking)
   const snomed_by_name = await lookupDrugIngredientSnomedConceptIds(trx, ingredient_lookups)
+  const all_ingredients = medications.flatMap(({ doses }) => doses.flatMap(({ ingredients }) => ingredients))
+  const snomed_by_equivalent = await lookupEquivalentSnomedConceptIds(trx, uniq(compactMap(all_ingredients, nameOfEquivalent)))
 
   // Identify failed lookups
   const failed_names = new Set<string>()
@@ -368,10 +446,14 @@ export async function performLookups(trx: TrxOrDb, medications: ParsedMedication
       ...medication,
       doses: medication.doses.map((dose) => ({
         ...dose,
-        ingredients: dose.ingredients.map((ing) => ({
-          ...ing,
-          snomed_concept_id: snomed_by_name.get(ing.name)!,
-        })),
+        ingredients: dose.ingredients.map((ing) => {
+          const equivalent_to_snomed_concept_id = snomed_by_equivalent.get(nameOfEquivalent(ing) ?? '')
+          return {
+            ...ing,
+            snomed_concept_id: snomed_by_name.get(ing.name)!,
+            ...(equivalent_to_snomed_concept_id && { equivalent_to_snomed_concept_id }),
+          }
+        }),
       })),
     }))
   console.log(`Filtered to ${valid_medications.length}/${medications.length} medications (all ingredients have SNOMED matches)`)

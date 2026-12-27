@@ -1,5 +1,4 @@
 import { TrxOrDb } from '../../../../types.ts'
-import { snomed_concept_medicinal_product_brands } from '../../../models/snomed_concept_medicinal_product_brands.ts'
 import { insertMedications } from './insert.ts'
 import { leftOutTsv, withoutAnimalMedicines, withoutLikelyMistypes, withoutSharedRegistrationNumbers, withoutUnknownStrengths } from './left_out.ts'
 import { performLookups } from './lookup.ts'

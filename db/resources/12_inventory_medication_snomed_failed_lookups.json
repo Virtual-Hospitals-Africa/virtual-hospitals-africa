@@ -28,6 +28,179 @@
         }
     },
     {
+        "name"      : "CAMPHORATED OPIUM TINCTURE",
+        "medication": {
+            "id"             : "84",
+            "trade_name"     : "ADULT COUGH MIXTURE",
+            "generic_name"   : "CAMPHORATED OPIUM TINCTURE",
+            "forms"          : "MIXTURE; ORAL",
+            "strength"       : "6.25 %",
+            "category"       : "P",
+            "registration_no": "82/22.2.5/5882",
+            "applicant_name" : "CAPS PVT LTD",
+            "manufacturers"  : "CAPS PVT LTD HARARE ZIMBABWE;",
+            "form"           : "MIXTURE",
+            "routes"         : ["ORAL"],
+            "doses"          : [
+                {
+                    "value"      : "100",
+                    "units"      : "ML",
+                    "form"       : "MIXTURE",
+                    "ingredients": [
+                        { "name": "CAMPHORATED OPIUM TINCTURE", "strength": {"value": "6.25", "units": "G"} }
+                    ]
+                }
+            ],
+            "country"        : "ZW",
+            "register_says"  : "CAMPHORATED OPIUM TINCTURE, 6.25 %, MIXTURE; ORAL"
+        }
+    },
+    {
+        "name"      : "HYDROCHLORIDE",
+        "medication": {
+            "id": "328",
+            "trade_name": "BENYLIN DRY COUGH",
+            "generic_name": "HYDROCHLORIDE",
+            "forms": "SYRUP; ORAL",
+            "strength": "15MG/5ML",
+            "category": "P",
+            "registration_no": "2000/22.2.5/3769",
+            "applicant_name": "JOHNSON & JOHNSON (PVT) LTD",
+            "manufacturers": "WARNER-LAMBERT (PTY) LTD  SOUTH AFRICA;  ZIMBABWE PHARMACEUTICALS HEALTHCARE BULAWAYO ZIMBABWE;  JOHNSON  ; JOHNSON (PVT) LTD CAPETOWN SOUTH AFRICA;",
+            "form": "SYRUP",
+            "routes": ["ORAL"],
+            "doses": [
+                {
+                    "value"      : "5",
+                    "units"      : "ML",
+                    "form"       : "SYRUP",
+                    "ingredients": [
+                        { "name": "HYDROCHLORIDE", "strength": {"value": "15", "units": "MG"} }
+                    ]
+                }
+            ],
+            "country": "ZW",
+            "register_says": "HYDROCHLORIDE, 15MG/5ML, SYRUP; ORAL"
+        }
+    },
+    {
+        "name"      : "HYDROBROMIDE",
+        "medication": {
+            "id": "346",
+            "trade_name": "BETAFED",
+            "generic_name": "HYDROBROMIDE; PSEUDOEPHEDRINE",
+            "forms": "SYRUP; ORAL",
+            "strength": "15MG; 30MG",
+            "category": "P",
+            "registration_no": "97/22.2.5/3244",
+            "applicant_name": "ZIMBABWE PHARMACEUTICALS HEALTHCARE",
+            "manufacturers": "ECOMED MANUFACTURING (PVT) LTD BULAWAYO ZIMBABWE;  ZIMBABWE PHARMACEUTICALS HEALTHCARE BULAWAYO ZIMBABWE;",
+            "form": "SYRUP",
+            "routes": ["ORAL"],
+            "doses": [
+                {
+                    "value"      : "1",
+                    "units"      : "DOSE",
+                    "form"       : "SYRUP",
+                    "ingredients": [
+                        { "name": "HYDROBROMIDE",    "strength": {"value": "15", "units": "MG"} },
+                        { "name": "PSEUDOEPHEDRINE", "strength": {"value": "30", "units": "MG"} }
+                    ]
+                }
+            ],
+            "country": "ZW",
+            "register_says": "HYDROBROMIDE; PSEUDOEPHEDRINE, 15MG; 30MG, SYRUP; ORAL"
+        }
+    },
+    {
+        "name"      : "COUGH STOP MIXTURE",
+        "medication": {
+            "id": "619",
+            "trade_name": "COUGH STOP MIXTURE",
+            "generic_name": "COUGH STOP MIXTURE",
+            "forms": "SYRUP; ORAL",
+            "strength": "12.5MG/140MG",
+            "category": "P",
+            "registration_no": "89/22.2.5/2297",
+            "applicant_name": "WALLACE LABORATORIES PVT LTD",
+            "manufacturers": "WALLACE LABORATORIES PVT LTD BULAWAYO ZIMBABWE;  PLUS FIVE PHARMACEUTICALS PVT LTD HARARE ZIMBABWE;",
+            "form": "SYRUP",
+            "routes": ["ORAL"],
+            "doses": [
+                {
+                    "value"      : "140",
+                    "units"      : "MG",
+                    "form"       : "SYRUP",
+                    "ingredients": [
+                        { "name": "COUGH STOP MIXTURE", "strength": {"value": "12.5", "units": "MG"} }
+                    ]
+                }
+            ],
+            "country": "ZW",
+            "register_says": "COUGH STOP MIXTURE, 12.5MG/140MG, SYRUP; ORAL"
+        }
+    },
+    {
+        "name"      : "ORAL)",
+        "medication": {
+            "id": "735",
+            "trade_name": "DOLIO SABIN ONE AND THREE (ORAL)",
+            "generic_name": "POLIOMYELITIS VIRUS TYPES 1,3 (LIVE, INACTIVATED; ORAL)",
+            "forms": "VACCINE",
+            "strength": "10^6; 10^5.8CCID50",
+            "category": "PP",
+            "registration_no": "2016/18.2/5223",
+            "applicant_name": "GLAXOSMITHKLINE S.A (PTY) LTD",
+            "manufacturers": "GLAXOSMITHKLINE BIOLOGICALS S. A. WAVRE BELGIUM;  GLAXOSMITHKLINE  BIOLOGICALS RIXENSART BELGIUM;",
+            "form": "VACCINE",
+            "routes": ["ORAL", "INJECTION"],
+            "doses": [
+                {
+                    "value"      : "1",
+                    "units"      : "VACCINE",
+                    "form"       : "VACCINE",
+                    "ingredients": [
+                        {
+                            "name"    : "POLIOMYELITIS VIRUS TYPES 1,3 (LIVE, INACTIVATED",
+                            "strength": {"value": "10", "units": "CCID"}
+                        },
+                        { "name": "ORAL)", "strength": {"value": "10", "units": "CCID"} }
+                    ]
+                }
+            ],
+            "country": "ZW",
+            "register_says": "POLIOMYELITIS VIRUS TYPES 1,3 (LIVE, INACTIVATED; ORAL), 10^6; 10^5.8CCID50, VACCINE"
+        }
+    },
+    {
+        "name"      : "UNDECYLENIC ACID ALKYLOLAMIDE",
+        "medication": {
+            "id"             : "942",
+            "trade_name"     : "FUNGEX",
+            "generic_name"   : "UNDECYLENIC ACID ALKYLOLAMIDE",
+            "forms"          : "CREAM; TOPICAL",
+            "strength"       : "5% W/W",
+            "category"       : "P",
+            "registration_no": "2001/14.1.3/3977",
+            "applicant_name" : "CAPS PVT LTD",
+            "manufacturers"  : "CAPS PVT LTD HARARE ZIMBABWE;",
+            "form"           : "CREAM",
+            "routes"         : ["TOPICAL"],
+            "doses"          : [
+                {
+                    "value"      : "100",
+                    "units"      : "G",
+                    "form"       : "CREAM",
+                    "ingredients": [
+                        { "name": "UNDECYLENIC ACID ALKYLOLAMIDE", "strength": {"value": "5", "units": "G"} }
+                    ]
+                }
+            ],
+            "country"        : "ZW",
+            "register_says"  : "UNDECYLENIC ACID ALKYLOLAMIDE, 5% W/W, CREAM; TOPICAL"
+        }
+    },
+    {
         "name"      : "DARROW'S HALF STRENGTH (WITH DEXTROSE)",
         "medication": {
             "id"             : "1,037",
@@ -53,6 +226,122 @@
             ],
             "country"        : "ZW",
             "register_says"  : "DARROW'S HALF STRENGTH (WITH DEXTROSE), 10% M/V, INJECTABLE; IV (INFUSION)"
+        }
+    },
+    {
+        "name"      : "TYPE 2",
+        "medication": {
+            "id"             : "1,111",
+            "trade_name"     : "IMOVAX POLIO VACCINE",
+            "generic_name"   : "POLIO VIRUS (TYPE 1; TYPE 2; TYPE 3)",
+            "forms"          : "VACCINE",
+            "strength"       : "40; 8; 32 D UNITS",
+            "category"       : "PP",
+            "registration_no": "2016/18.2/5185",
+            "applicant_name" : "SANOFI-AVENTIS SOUTH AFRICA (PTY) LTD",
+            "manufacturers"  : "SANOFI PASTEUR S. A VAL-DE-REUIL FRANCE;  SANOFI PASTEUR S. A MARCY-LÉTOILE FRANCE;",
+            "form"           : "VACCINE",
+            "routes"         : ["ORAL", "INJECTION"],
+            "doses"          : [
+                {
+                    "value"      : "1",
+                    "units"      : "VACCINE",
+                    "form"       : "VACCINE",
+                    "ingredients": [
+                        { "name": "POLIO VIRUS (TYPE 1", "strength": {"value": "40", "units": "D"} },
+                        { "name": "TYPE 2",              "strength": {"value": "8",  "units": "D"} },
+                        { "name": "TYPE 3)",             "strength": {"value": "32", "units": "D"} }
+                    ]
+                }
+            ],
+            "country"        : "ZW",
+            "register_says"  : "POLIO VIRUS (TYPE 1; TYPE 2; TYPE 3), 40; 8; 32 D UNITS, VACCINE"
+        }
+    },
+    {
+        "name"      : "TYPE 3)",
+        "medication": {
+            "id"             : "1,111",
+            "trade_name"     : "IMOVAX POLIO VACCINE",
+            "generic_name"   : "POLIO VIRUS (TYPE 1; TYPE 2; TYPE 3)",
+            "forms"          : "VACCINE",
+            "strength"       : "40; 8; 32 D UNITS",
+            "category"       : "PP",
+            "registration_no": "2016/18.2/5185",
+            "applicant_name" : "SANOFI-AVENTIS SOUTH AFRICA (PTY) LTD",
+            "manufacturers"  : "SANOFI PASTEUR S. A VAL-DE-REUIL FRANCE;  SANOFI PASTEUR S. A MARCY-LÉTOILE FRANCE;",
+            "form"           : "VACCINE",
+            "routes"         : ["ORAL", "INJECTION"],
+            "doses"          : [
+                {
+                    "value"      : "1",
+                    "units"      : "VACCINE",
+                    "form"       : "VACCINE",
+                    "ingredients": [
+                        { "name": "POLIO VIRUS (TYPE 1", "strength": {"value": "40", "units": "D"} },
+                        { "name": "TYPE 2",              "strength": {"value": "8",  "units": "D"} },
+                        { "name": "TYPE 3)",             "strength": {"value": "32", "units": "D"} }
+                    ]
+                }
+            ],
+            "country"        : "ZW",
+            "register_says"  : "POLIO VIRUS (TYPE 1; TYPE 2; TYPE 3), 40; 8; 32 D UNITS, VACCINE"
+        }
+    },
+    {
+        "name"      : "MAINTELYTE (WITH GLUCOSE)",
+        "medication": {
+            "id"             : "1,355",
+            "trade_name"     : "MAINTALYTE WITH GLUCOSE",
+            "generic_name"   : "MAINTELYTE (WITH GLUCOSE)",
+            "forms"          : "INJECTABLE; IV (INFUSION)",
+            "strength"       : "10% W/V",
+            "category"       : "PP",
+            "registration_no": "98/23.3.1/3467",
+            "applicant_name" : "AUTOSTERILE",
+            "manufacturers"  : "AUTOSTERILE HARARE ZIMBABWE;",
+            "form"           : "INJECTABLE",
+            "routes"         : ["IV (INFUSION)"],
+            "doses"          : [
+                {
+                    "value"      : "100",
+                    "units"      : "ML",
+                    "form"       : "INJECTABLE",
+                    "ingredients": [
+                        { "name": "MAINTELYTE (WITH GLUCOSE)", "strength": {"value": "10", "units": "G"} }
+                    ]
+                }
+            ],
+            "country"        : "ZW",
+            "register_says"  : "MAINTELYTE (WITH GLUCOSE), 10% W/V, INJECTABLE; IV (INFUSION)"
+        }
+    },
+    {
+        "name"      : "RINGER'S LACTATE",
+        "medication": {
+            "id"             : "1,832",
+            "trade_name"     : "RINGER'S LACTATE B. BRAUN",
+            "generic_name"   : "RINGER'S LACTATE",
+            "forms"          : "SOLUTION",
+            "strength"       : "1000 ML",
+            "category"       : "PP",
+            "registration_no": "2014/23.2.1/4886",
+            "applicant_name" : "B. BRAUN MEDICAL (PTY) LTD",
+            "manufacturers"  : "B. BRAUN MELSUNGEN AG  GERMANY;  B. BRAUN MEDICAL BARCELONA SPAIN;",
+            "form"           : "SOLUTION",
+            "routes"         : ["INJECTION", "ORAL", "INHALATION", "TOPICAL"],
+            "doses"          : [
+                {
+                    "value"      : "1",
+                    "units"      : "DOSE",
+                    "form"       : "SOLUTION",
+                    "ingredients": [
+                        { "name": "RINGER'S LACTATE", "strength": {"value": "1000", "units": "ML"} }
+                    ]
+                }
+            ],
+            "country"        : "ZW",
+            "register_says"  : "RINGER'S LACTATE, 1000 ML, SOLUTION"
         }
     },
     {
@@ -90,6 +379,68 @@
         }
     },
     {
+        "name"      : "PINE WHITE COMPOUND EXTRACT",
+        "medication": {
+            "id": "1,981",
+            "trade_name": "STERNS",
+            "generic_name": "AMMONIUM CHLORIDE; EUCALYPTUS OIL; HONEY;  HOREHOUND; MENTHOL; PINE WHITE COMPOUND EXTRACT; TAR",
+            "forms": "SYRUP; ORAL",
+            "strength": "1.15G; 115MG; 6.2G; 0.5G; 68MG; 1G; 33MG",
+            "category": "HR",
+            "registration_no": "76/22.2.5/630",
+            "applicant_name": "ADCOCK INGRAMS SA (PTY) LTD",
+            "manufacturers": "DATLABS PRIVATE LIMITED BULAWAYO ZIMBABWE;  ADCOCK INGRAMS SA (PTY) LTD JOHANNESBURG SOUTH AFRICA;  ADCOCK INGRAM LTD JOHANNESBURG SOUTH AFRICA;  ADCOCK INGRAM LTD GERM SOUTH AFRICA;",
+            "form": "SYRUP",
+            "routes": ["ORAL"],
+            "doses": [
+                {
+                    "value"      : "1",
+                    "units"      : "DOSE",
+                    "form"       : "SYRUP",
+                    "ingredients": [
+                        { "name": "AMMONIUM CHLORIDE",           "strength": {"value": "1.15", "units": "G" } },
+                        { "name": "EUCALYPTUS OIL",              "strength": {"value": "115",  "units": "MG"} },
+                        { "name": "HONEY",                       "strength": {"value": "6.2",  "units": "G" } },
+                        { "name": "HOREHOUND",                   "strength": {"value": "0.5",  "units": "G" } },
+                        { "name": "MENTHOL",                     "strength": {"value": "68",   "units": "MG"} },
+                        { "name": "PINE WHITE COMPOUND EXTRACT", "strength": {"value": "1",    "units": "G" } },
+                        { "name": "TAR",                         "strength": {"value": "33",   "units": "MG"} }
+                    ]
+                }
+            ],
+            "country": "ZW",
+            "register_says": "AMMONIUM CHLORIDE; EUCALYPTUS OIL; HONEY;  HOREHOUND; MENTHOL; PINE WHITE COMPOUND EXTRACT; TAR, 1.15G; 115MG; 6.2G; 0.5G; 68MG; 1G; 33MG, SYRUP; ORAL"
+        }
+    },
+    {
+        "name"      : "WHITE LINIMENT",
+        "medication": {
+            "id"             : "2,275",
+            "trade_name"     : "WHITE EMBROCATION",
+            "generic_name"   : "WHITE LINIMENT",
+            "forms"          : "LINIMENT; TOPICAL",
+            "strength"       : "250ML",
+            "category"       : "HR",
+            "registration_no": "81/14.15/5861",
+            "applicant_name" : "ZIMBABWE PHARMACEUTICALS HEALTHCARE",
+            "manufacturers"  : "ZIMBABWE PHARMACEUTICALS HEALTHCARE BULAWAYO ZIMBABWE;",
+            "form"           : "LINIMENT",
+            "routes"         : ["TOPICAL"],
+            "doses"          : [
+                {
+                    "value"      : "1",
+                    "units"      : "DOSE",
+                    "form"       : "LINIMENT",
+                    "ingredients": [
+                        { "name": "WHITE LINIMENT", "strength": {"value": "250", "units": "ML"} }
+                    ]
+                }
+            ],
+            "country"        : "ZW",
+            "register_says"  : "WHITE LINIMENT, 250ML, LINIMENT; TOPICAL"
+        }
+    },
+    {
         "name"      : "DHA AND EPA",
         "medication": {
             "form"           : "CAPSULE",
@@ -109,6 +460,56 @@
             "applicant_name" : "Abbott Laboratories S.A. (Pty) Ltd",
             "manufacturers"  : "Abbott Laboratories S.A. (Pty) Ltd",
             "register_says"  : "EACH CAPSULE CONTAINS \nDHA and EPA 840,0 mg"
+        }
+    },
+    {
+        "name"      : "CAMPHOR OIL RECTIFIED",
+        "medication": {
+            "form": "OINTMENT",
+            "routes": ["TOPICAL"],
+            "doses": [
+                {
+                    "value"      : "100",
+                    "form"       : "OINTMENT",
+                    "units"      : "G",
+                    "ingredients": [
+                        { "name": "CAMPHOR",               "strength": {"value": "14.85", "units": "G"} },
+                        { "name": "CAMPHOR OIL RECTIFIED", "strength": {"value": "0.99",  "units": "G"} },
+                        { "name": "MENTHOL",               "strength": {"value": "3.04",  "units": "G"} }
+                    ]
+                }
+            ],
+            "country": "ZA",
+            "trade_name": "LCC MCO MENTHOL CAMPHOR/LCC MENTOL KANFER",
+            "registration_no": "Z/10.2.2/87",
+            "applicant_name": "Adcock Ingram Limited",
+            "manufacturers": "Adcock Ingram Limited",
+            "register_says": "EACH 100 g OINTMENT CONTAINS \nCAMPHOR 14,85 g\nCAMPHOR OIL , RECTIFIED 0,99 g\nMENTHOL 3,04 g"
+        }
+    },
+    {
+        "name"      : "CAMPHOR OIL",
+        "medication": {
+            "form"           : "OINTMENT",
+            "routes"         : ["TOPICAL"],
+            "doses"          : [
+                {
+                    "value"      : "100",
+                    "form"       : "OINTMENT",
+                    "units"      : "G",
+                    "ingredients": [
+                        { "name": "CAMPHOR",     "strength": {"value": "14.85", "units": "G"} },
+                        { "name": "CAMPHOR OIL", "strength": {"value": "0.99",  "units": "G"} },
+                        { "name": "MENTHOL",     "strength": {"value": "3.04",  "units": "G"} }
+                    ]
+                }
+            ],
+            "country"        : "ZA",
+            "trade_name"     : "LCC MCO MENTHOL CAMPHOR OINTMENT -CINNAMON",
+            "registration_no": "30/10.2.2/0502",
+            "applicant_name" : "Adcock Ingram Limited",
+            "manufacturers"  : "Adcock Ingram Limited",
+            "register_says"  : "EACH 100 g OINTMENT CONTAINS \nCAMPHOR 14,85 g\nCAMPHOR OIL 0,99 g\nMENTHOL 3,04 g"
         }
     },
     {
@@ -185,6 +586,36 @@
         }
     },
     {
+        "name"      : "PROTEIN HYDROLYSATE",
+        "medication": {
+            "form": "SOLUTION",
+            "routes": ["INJECTION", "ORAL", "INHALATION", "TOPICAL"],
+            "doses": [
+                {
+                    "value"      : "1",
+                    "form"       : "SOLUTION",
+                    "units"      : "ML",
+                    "ingredients": [
+                        {"name": "FACTOR XIII 10 -", "strength": null},
+                        {"name": "PLASMINOGEN 0.04 -", "strength": null},
+                        {
+                            "name"         : "PROTEIN HYDROLYSATE",
+                            "equivalent_to": "FIBRINOGEN 70 -",
+                            "strength"     : {"value": "110", "units": "MG"}
+                        },
+                        {"name": "PLASMAFIBRONECTIN 2 -", "strength": null}
+                    ]
+                }
+            ],
+            "country": "ZA",
+            "trade_name": "TISSEEL LYO 1,0 H",
+            "registration_no": "31/30.3/0368",
+            "applicant_name": "Baxter Healthcare South Africa (Pty) Ltd",
+            "manufacturers": "Baxter Healthcare South Africa (Pty) Ltd",
+            "register_says": "EACH 1,0 ml SOLUTION CONTAINS \nFACTOR XIII 10,0 - 50,0 u\nPLASMINOGEN 0,04 -0,12 mg\nPROTEIN HYDROLYSATE EQUIVALENT TO FIBRINOGEN 70,0 - 110,0 mg ; PLASMAFIBRONECTIN 2,0 - 9,0 mg"
+        }
+    },
+    {
         "name"      : "MIGLYOL 812 - NEUTRALOEL",
         "medication": {
             "form"           : "SUSPENSION",
@@ -206,6 +637,108 @@
             "applicant_name" : "Bayer (Pty) Ltd û Isando",
             "manufacturers"  : "Bayer (Pty) Ltd û Isando",
             "register_says"  : "EACH 47 ml SUSPENSION CONTAINS \nLECITHIN 0,50 g\nMIGLYOL 812 - NEUTRALOEL 35,09 g"
+        }
+    },
+    {
+        "name"      : "800 MG",
+        "medication": {
+            "form": "LIQUID",
+            "routes": ["INHALATION", "INJECTION", "ORAL", "TOPICAL"],
+            "doses": [
+                {
+                    "value"      : "15",
+                    "form"       : "DOSE",
+                    "units"      : "ML",
+                    "ingredients": [
+                        {"name": "800 MG", "strength": null},
+                        {
+                            "name"         : "PROTEIN SUCCINYLATE",
+                            "equivalent_to": "ELEMENTAL IRON (FE3)",
+                            "strength"     : {"value": "40", "units": "MG"}
+                        }
+                    ]
+                }
+            ],
+            "country": "ZA",
+            "trade_name": "FERPLEX",
+            "registration_no": "51/8.3/0488",
+            "applicant_name": "Adcock Ingram Limited",
+            "manufacturers": "Adcock Ingram Limited",
+            "register_says": "Each 15,0 ml contains: 800.0 mg Protein succinylate equivalent to elemental iron (Fe3) 40,0 mg"
+        }
+    },
+    {
+        "name"      : "PROTEIN SUCCINYLATE",
+        "medication": {
+            "form": "LIQUID",
+            "routes": ["INHALATION", "INJECTION", "ORAL", "TOPICAL"],
+            "doses": [
+                {
+                    "value"      : "15",
+                    "form"       : "DOSE",
+                    "units"      : "ML",
+                    "ingredients": [
+                        {"name": "800 MG", "strength": null},
+                        {
+                            "name"         : "PROTEIN SUCCINYLATE",
+                            "equivalent_to": "ELEMENTAL IRON (FE3)",
+                            "strength"     : {"value": "40", "units": "MG"}
+                        }
+                    ]
+                }
+            ],
+            "country": "ZA",
+            "trade_name": "FERPLEX",
+            "registration_no": "51/8.3/0488",
+            "applicant_name": "Adcock Ingram Limited",
+            "manufacturers": "Adcock Ingram Limited",
+            "register_says": "Each 15,0 ml contains: 800.0 mg Protein succinylate equivalent to elemental iron (Fe3) 40,0 mg"
+        }
+    },
+    {
+        "name"      : "DANOFLOXACIN",
+        "medication": {
+            "form"           : "SOLUTION",
+            "routes"         : ["INJECTION", "ORAL", "INHALATION", "TOPICAL"],
+            "doses"          : [
+                {
+                    "value"      : "1",
+                    "form"       : "SOLUTION",
+                    "units"      : "ML",
+                    "ingredients": [
+                        { "name": "DANOFLOXACIN", "strength": {"value": "25", "units": "MG"} }
+                    ]
+                }
+            ],
+            "country"        : "ZA",
+            "trade_name"     : "DANOVET 2,5 %",
+            "registration_no": "07/21.9/02",
+            "applicant_name" : "Cipla Medpro (Pty) Ltd",
+            "manufacturers"  : "Cipla Medpro (Pty) Ltd",
+            "register_says"  : "EACH 1,0 ml SOLUTION CONTAINS DANOFLOXACIN 25,0 mg"
+        }
+    },
+    {
+        "name"      : "INVERT SUGAR",
+        "medication": {
+            "form"           : "SYRUP",
+            "routes"         : ["ORAL"],
+            "doses"          : [
+                {
+                    "value"      : "5",
+                    "form"       : "SYRUP",
+                    "units"      : "ML",
+                    "ingredients": [
+                        { "name": "INVERT SUGAR", "strength": {"value": "3", "units": "G"} }
+                    ]
+                }
+            ],
+            "country"        : "ZA",
+            "trade_name"     : "EMEX",
+            "registration_no": "W/5.7.2/205",
+            "applicant_name" : "Cipla Medpro (Pty) Ltd",
+            "manufacturers"  : "Cipla Medpro (Pty) Ltd",
+            "register_says"  : "EACH 5 ml SYRUP CONTAINS \nINVERT SUGAR 3 g"
         }
     },
     {
@@ -231,6 +764,28 @@
         }
     },
     {
+        "name"      : "DAPIVIRINE",
+        "medication": {
+            "form"           : "VAGINAL RING",
+            "routes"         : ["VAGINAL"],
+            "doses"          : [
+                {
+                    "value"      : "1",
+                    "form"       : "VAGINAL RING",
+                    "ingredients": [
+                        { "name": "DAPIVIRINE", "strength": {"value": "25", "units": "MG"} }
+                    ]
+                }
+            ],
+            "country"        : "ZA",
+            "trade_name"     : "DAPIRING",
+            "registration_no": "55/20.2.8/0786",
+            "applicant_name" : "IPM South Africa NPC",
+            "manufacturers"  : "IPM South Africa NPC",
+            "register_says"  : "EACH VAGINAL RING CONTAINS \nDAPIVIRINE 25,0 mg"
+        }
+    },
+    {
         "name"      : "HUMAN NEONATAL DERMAL FIBROBLASTS A",
         "medication": {
             "form"           : "DRESSING",
@@ -248,6 +803,29 @@
             "applicant_name" : "MC Pharma (Pty) Ltd",
             "manufacturers"  : "MC Pharma (Pty) Ltd",
             "register_says"  : "EACH DRESSING CONTAINS \nHUMAN NEONATAL DERMAL FIBROBLASTS A"
+        }
+    },
+    {
+        "name"      : "SODIUM HYDROGEN SULPHATE",
+        "medication": {
+            "form"           : "VIAL",
+            "routes"         : ["INJECTION"],
+            "doses"          : [
+                {
+                    "value"      : "1",
+                    "form"       : "VIAL",
+                    "ingredients": [
+                        { "name": "SODIUM HYDROGEN SULPHATE", "strength": {"value": "20", "units": "MG"} },
+                        { "name": "TIN DICHLORIDE",           "strength": {"value": "4",  "units": "MG"} }
+                    ]
+                }
+            ],
+            "country"        : "ZA",
+            "trade_name"     : "RED BLOOD CELL LABELLING KIT",
+            "registration_no": "W/35/9",
+            "applicant_name" : "NTP Radioisotopes SOC Ltd û Building P2000",
+            "manufacturers"  : "NTP Radioisotopes SOC Ltd û Building P2000",
+            "register_says"  : "EACH VIAL CONTAINS \nSODIUM HYDROGEN SULPHATE 20 mg\nTIN DICHLORIDE 4 mg"
         }
     },
     {
@@ -277,6 +855,28 @@
             "applicant_name": "Octapharma South Africa (Pty) Ltd",
             "manufacturers": "Octapharma South Africa (Pty) Ltd",
             "register_says": "EACH 1,0 ml SOLUTION CONTAINS: HUMAN COAGULATION FACTOR II 14 – 38 IU HUMAN COAGULATION FACTOR VII 9 – 24 IU HUMAN COAGULATION FACTOR IX 20 – 31 IU HUMAN COAGULATION FACTOR X 18 – 30 IU PROTIEN C 13 – 31 IU PROTIEN S 12 – 32 IU TOTAL PROTIEN 31 – 41 mg"
+        }
+    },
+    {
+        "name"      : "HEMOGLOBIN GLUTAMER-250",
+        "medication": {
+            "form"           : "INFUSION BAG",
+            "routes"         : ["INJECTION"],
+            "doses"          : [
+                {
+                    "value"      : "1",
+                    "form"       : "INFUSION BAG",
+                    "ingredients": [
+                        { "name": "HEMOGLOBIN GLUTAMER-250", "strength": {"value": "30", "units": "G"} }
+                    ]
+                }
+            ],
+            "country"        : "ZA",
+            "trade_name"     : "HEMOPURE",
+            "registration_no": "34/30.4/0261",
+            "applicant_name" : "OPK Biotech South Africa (Pty) Ltd",
+            "manufacturers"  : "OPK Biotech South Africa (Pty) Ltd",
+            "register_says"  : "EACH INFUSION BAG CONTAINS \nHEMOGLOBIN GLUTAMER-250 30,0 g"
         }
     },
     {
@@ -356,6 +956,35 @@
         }
     },
     {
+        "name"      : "22.26 MG",
+        "medication": {
+            "form": "DROPS",
+            "routes": ["OPHTHALMIC"],
+            "doses": [
+                {
+                    "value"      : "1",
+                    "form"       : "DOSE",
+                    "units"      : "ML",
+                    "ingredients": [
+                        {"name": "22.26 MG", "strength": null},
+                        { "name": "DORZOLAMIDE HYDROCHLORIDE 20 MG", "strength": {"value": "6.83", "units": "MG"} },
+                        {
+                            "name"         : "AND TIMOLOL MALEATE",
+                            "strength"     : {"value": "5", "units": "MG"},
+                            "equivalent_to": "TIMOLOL"
+                        }
+                    ]
+                }
+            ],
+            "country": "ZA",
+            "trade_name": "DORZOLAMIDE CO EYE DROPS PHARMA-Q",
+            "registration_no": "48/15.4/0796",
+            "applicant_name": "Pharma-Q Holdings (Pty) Ltd",
+            "manufacturers": "Pharma-Q Holdings (Pty) Ltd",
+            "register_says": "Each 1,0 ml contains 22,26 mg DORZOLAMIDE HYDROCHLORIDE EQUIVALENT TO DORZOLAMIDE 20,0 mg 6,83 mg and TIMOLOL MALEATE EQUIVALENT TO TIMOLOL 5,0 mg"
+        }
+    },
+    {
         "name"      : "GROUP B STRAIN NZ98/",
         "medication": {
             "form": "LIQUID",
@@ -404,6 +1033,56 @@
             "applicant_name" : "Macleods Pharmaceuticals SA (Pty) Ltd",
             "manufacturers"  : "Macleods Pharmaceuticals SA (Pty) Ltd",
             "register_says"  : "EACH TABLET CONTAINS VIMCOSA 100 mg"
+        }
+    },
+    {
+        "name"      : "RIAMILOVIR SODIUM DIHYDRATE",
+        "medication": {
+            "form"           : "CAPSULE",
+            "routes"         : ["ORAL", "RECTAL", "VAGINAL"],
+            "doses"          : [
+                {
+                    "value"      : "1",
+                    "form"       : "CAPSULE",
+                    "ingredients": [
+                        { "name": "RIAMILOVIR SODIUM DIHYDRATE", "strength": {"value": "250", "units": "MG"} }
+                    ]
+                }
+            ],
+            "country"        : "ZA",
+            "trade_name"     : "RIAMILOVIR 250 PHARMACENTRIX",
+            "registration_no": "55/20.2.8/0440",
+            "applicant_name" : "Pharmacentrix (Pty) Ltd",
+            "manufacturers"  : "Pharmacentrix (Pty) Ltd",
+            "register_says"  : "EACH CAPSULE CONTAINS RIAMILOVIR SODIUM DIHYDRATE 250,0 mg"
+        }
+    },
+    {
+        "name"      : "RAW)",
+        "medication": {
+            "form": "SOLUTION",
+            "routes": ["INJECTION", "ORAL", "INHALATION", "TOPICAL"],
+            "doses": [
+                {
+                    "value"      : "1",
+                    "form"       : "SOLUTION",
+                    "units"      : "ML",
+                    "ingredients": [
+                        {"name": "TINCTURE FROM PAPAVER SOMNIFERUM L.,SUCCUS SICCUS (OPIUM", "strength": null},
+                        {
+                            "name"         : "RAW)",
+                            "strength"     : {"value": "10", "units": "MG"},
+                            "equivalent_to": { "name": "MORPHINE", "strength": {"value": "10", "units": "MG"} }
+                        }
+                    ]
+                }
+            ],
+            "country": "ZA",
+            "trade_name": "DORPIZOL 10 mg/ml",
+            "registration_no": "56/11.10/1062",
+            "applicant_name": "Key Oncologics (Pty) Ltd",
+            "manufacturers": "Key Oncologics (Pty) Ltd",
+            "register_says": "EACH 1,0 ml SOLUTION CONTAINS TINCTURE FROM Papaver somniferum L.,SUCCUS SICCUS (OPIUM, RAW) EQUIVALENT TO MORPHINE 10,0 mg "
         }
     },
     {

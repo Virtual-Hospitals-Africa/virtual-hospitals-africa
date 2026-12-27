@@ -53,7 +53,7 @@ function registrations(
       eb.selectFrom('medication_availabilities')
         .whereRef('medication_availabilities.medication_id', '=', 'medications.id')
         .where('medication_availabilities.country', '=', country)
-        .$if(!!registration_number, qb => qb.where('medication_availabilities.registration_number', '=', registration_number))
+        .$if(!!registration_number, (qb) => qb.where('medication_availabilities.registration_number', '=', registration_number))
         .select(sql.lit(1).as('available')),
     )
 
@@ -61,7 +61,7 @@ function registrations(
     .selectFrom('medications')
     .innerJoin('snomed_medicinal_product_generics as brand_of', 'brand_of.id', 'medications.snomed_concept_id')
     .$if(!all_countries && !registration, (qb) => qb.where(isAvailable(SERVER_COUNTRY, null)))
-    .$if(!!registration, qb => qb.where(isAvailable(registration!.country, registration!.number)))
+    .$if(!!registration, (qb) => qb.where(isAvailable(registration!.country, registration!.number)))
     .$if(!!without_clinical_drug, (qb) => qb.where('medications.clinical_drug_id', 'is', null))
     .$if(!!medicinal_product_id || !!medicinal_product_name, (qb) =>
       qb.where(

@@ -15,6 +15,7 @@ import {
   HAS_PRESENTATION_STRENGTH_NUMERATOR_VALUE,
   IS_MODIFICATION_OF,
 } from '../../../../shared/snomed_concepts.ts'
+import { withoutWater } from './ingredient_names.ts'
 import { MedicationIngredientInSnomedTerms, ParsedDoseWhoseIngredientsAreSnomedConcepts, ParsedMedicationWhoseIngredientsAreSnomedConcepts } from './shared.ts'
 
 /*
@@ -64,6 +65,8 @@ export type ClinicalDrugIndex = {
   strengths_by_basis: Map<string, Strength[]>
   // The substances each substance is a modification of ("amoxicillin trihydrate" → "amoxicillin")
   modifications: Map<string, string[]>
+  // The names of those that are a modification of another
+  modification_names: Map<string, string>
   // The SNOMED units strengths are stated in, by name ("milligram", "Tablet")
   unit_ids: Map<string, string>
 }
@@ -171,19 +174,20 @@ function sameStrength(a: Strength, b: Strength) {
   return a.numerator_kind === b.numerator_kind && a.denominator_kind === b.denominator_kind && close(a.ratio, b.ratio)
 }
 
-// The SNOMED basic dose forms a regulator's form could be
+// The SNOMED basic dose forms a regulator's form could be. Never a lyophilisate, all of which are to be put on the tongue.
 function basicDoseFormsFor(form: string): Set<string> | null {
   const f = form.toUpperCase()
   const forms = (...names: string[]) => new Set(names)
   if (/EFFERVESCENT/.test(f) && /TABLET/.test(f)) return forms('Effervescent tablet', 'Tablet')
-  if (/VAGINAL TABLET|PESSARY|VAGINAL SUPPOSITORY/.test(f)) return forms('Pessary', 'Tablet', 'Insert')
+  if (/VAGINAL TABLET/.test(f)) return forms('Pessary', 'Tablet', 'Insert')
+  if (/PESSARY|VAGINAL SUPPOSITORY/.test(f)) return forms('Pessary', 'Insert')
   if (/TABLET|CAPLET/.test(f)) return forms('Tablet', 'Coated tablet', 'Film-coated tablet', 'Effervescent tablet')
   if (/CAPSULE FOR INHALATION/.test(f)) return forms('Capsule', 'Hard capsule', 'Powder')
   if (/CAPSULE/.test(f)) return forms('Capsule', 'Hard capsule', 'Soft capsule', 'Coated capsule')
   if (/GRANULE|SUSPENSION/.test(f)) {
     return forms('Suspension', 'Granules', 'Coated granules', 'Effervescent granules', 'Powder', 'Pressurized suspension')
   }
-  if (/POWDER|SACHET|SATCHET/.test(f)) return forms('Powder', 'Lyophilisate', 'Granules', 'Effervescent powder', 'Effervescent granules')
+  if (/POWDER|SACHET|SATCHET/.test(f)) return forms('Powder', 'Granules', 'Effervescent powder', 'Effervescent granules')
   if (/CREAM/.test(f)) return forms('Cream')
   if (/OINTMENT/.test(f)) return forms('Ointment')
   if (/GEL|JELLY/.test(f)) return forms('Gel')
@@ -201,7 +205,7 @@ function basicDoseFormsFor(form: string): Set<string> | null {
   if (/RING/.test(f)) return forms('Ring')
   if (/SYSTEM|IUD/.test(f)) return forms('System', 'Insert')
   if (/SOLUTION|LIQUID|SYRUP|ELIXIR|LINCTUS|MIXTURE|DROPS|INJECT|INFUSION|AMPOULE|VIAL|CONCENTRATE|^ML|SYRINGE|CARTRIDGE|ENEMA|DEPOT/.test(f)) {
-    return forms('Solution', 'Suspension', 'Emulsion', 'Syrup', 'Elixir', 'Powder', 'Lyophilisate', 'Pressurized solution')
+    return forms('Solution', 'Suspension', 'Emulsion', 'Syrup', 'Elixir', 'Powder', 'Pressurized solution')
   }
   return null
 }
@@ -218,6 +222,9 @@ const RELEASE_KEYWORDS: [RegExp, RegExp][] = [
   [/EYE|OPHTHALMIC/, /eye|ocular/],
 ]
 const UNCONVENTIONAL = /prolonged-release|modified-release|orodispersible|dispersible|chewable|effervescent|gastro-resistant|nasal|eye/
+
+// What SNOMED has as modifications of another substance, though so much of one is not so much of the other as with a salt
+const OF_ITS_OWN_STRENGTH = /^peg|^povidone iodine$/i
 
 function getOrSet<K, V>(map: Map<K, V>, key: K, value: () => V): V {
   const existing = map.get(key)
@@ -299,13 +306,19 @@ export async function loadClinicalDrugIndex(trx: TrxOrDb): Promise<ClinicalDrugI
 
   const modification_rows = await trx
     .selectFrom('snomed_relationship')
+    .innerJoin('snomed_inferred_canonical_name_and_category as modification', 'modification.id', 'snomed_relationship.source_id')
     .where('type_id', '=', IS_MODIFICATION_OF.id)
     .where('active', '=', true)
-    .select((eb) => [asText(eb, 'source_id').as('source_id'), asText(eb, 'destination_id').as('destination_id')])
+    .select((eb) => [asText(eb, 'source_id').as('source_id'), asText(eb, 'destination_id').as('destination_id'), 'modification.name'])
     .execute()
 
   const modifications = new Map<string, string[]>()
-  for (const { source_id, destination_id } of modification_rows) getOrSet(modifications, source_id, () => []).push(destination_id)
+  const modification_names = new Map<string, string>()
+  for (const { source_id, destination_id, name } of modification_rows) {
+    if (OF_ITS_OWN_STRENGTH.test(name)) continue
+    getOrSet(modifications, source_id, () => []).push(destination_id)
+    modification_names.set(source_id, name)
+  }
 
   // Each ingredient of a clinical drug is one relationship group, holding its substances and strengths
   type Group = { substances: Map<string, string>; units: Map<string, { id: string; name: string }>; values: Map<string, number> }
@@ -410,7 +423,7 @@ export async function loadClinicalDrugIndex(trx: TrxOrDb): Promise<ClinicalDrugI
     getOrSet(strengths_by_basis, basis_of_strength_substance_id, () => []).push(...strengths)
   }
 
-  return { clinical_drugs, clinical_drugs_by_base_substance, strengths_by_basis, modifications, unit_ids }
+  return { clinical_drugs, clinical_drugs_by_base_substance, strengths_by_basis, modifications, modification_names, unit_ids }
 }
 
 function baseSubstances(modifications: Map<string, string[]>, ...substance_ids: string[]): Set<string> {
@@ -419,6 +432,8 @@ function baseSubstances(modifications: Map<string, string[]>, ...substance_ids: 
 
 type BrandIngredient = {
   substance_id: string
+  // The substance its strength is registered as being of, when that is another
+  equivalent_to_id?: string
   base_substance_ids: Set<string>
   // What the ingredient's strength could be in SNOMED's terms. Null when it has none, or none we can read.
   strengths: Strength[] | null
@@ -453,15 +468,30 @@ function brandStrengths(
 
 type Assignment = { brand: BrandIngredient; ingredient: IndexedIngredient; strength: StrengthInSnomedTerms }
 
+/*
+  Whether a strength is of another salt than the one labelled: 50 mg of metoprolol tartrate is not
+  50 mg of metoprolol succinate. It may be of what both are salts of, or be of any salt where the
+  label says none. How much water a salt is with is not always labelled.
+*/
+function isOfAnotherSalt({ modifications, modification_names }: ClinicalDrugIndex, { substance_id, equivalent_to_id }: BrandIngredient, basis_id: string) {
+  if (basis_id === substance_id || basis_id === equivalent_to_id) return false
+  const labelled_is_of = modifications.get(substance_id) ?? []
+  const basis_is_of = modifications.get(basis_id) ?? []
+  if (labelled_is_of.includes(basis_id) || basis_is_of.includes(substance_id)) return false
+  if (!labelled_is_of.some((base) => basis_is_of.includes(base))) return false
+  return withoutWater(modification_names.get(substance_id) ?? '') !== withoutWater(modification_names.get(basis_id) ?? '')
+}
+
 // Pairs each of the brand's ingredients with one of the clinical drug's, alike in substance and strength
-function assign(brand: BrandIngredient[], ingredients: IndexedIngredient[]): Assignment[] | null {
+function assign(index: ClinicalDrugIndex, brand: BrandIngredient[], ingredients: IndexedIngredient[]): Assignment[] | null {
   const [first, ...rest] = brand
   if (!first) return ingredients.length ? null : []
   for (const ingredient of ingredients) {
     if (![...first.base_substance_ids].some((substance_id) => ingredient.base_substance_ids.has(substance_id))) continue
+    if (isOfAnotherSalt(index, first, ingredient.basis_of_strength_substance_id)) continue
     const strength = ingredient.strengths.find((snomed) => first.strengths?.some((regulator) => sameStrength(regulator, snomed)))
     if (!strength) continue
-    const others = assign(rest, ingredients.filter((other) => other !== ingredient))
+    const others = assign(index, rest, ingredients.filter((other) => other !== ingredient))
     if (others) return [{ brand: first, ingredient, strength }, ...others]
   }
   return null
@@ -471,6 +501,16 @@ function assign(brand: BrandIngredient[], ingredients: IndexedIngredient[]): Ass
 function ofRouteInName(clinical_drug: IndexedClinicalDrug, { trade_name }: ParsedMedicationWhoseIngredientsAreSnomedConcepts) {
   const route = trade_name.toLowerCase().match(/\b(?:vaginal|nasal)\b/)?.[0]
   return !route || clinical_drug.name.includes(route)
+}
+
+// What is a solution or suspension already is no powder to make one of, as what a vial or ampoule contains may be
+function isPowderOfALiquid(
+  { basic_dose_form }: IndexedClinicalDrug,
+  { trade_name }: ParsedMedicationWhoseIngredientsAreSnomedConcepts,
+  dose: ParsedDoseWhoseIngredientsAreSnomedConcepts,
+) {
+  const text = `${trade_name} ${dose.form}`.toUpperCase()
+  return basic_dose_form === 'Powder' && /\b(?:SOLUTION|SUSPENSION)\b/.test(text) && !/POWDER|GRANULE|SACHET|INHAL/.test(text)
 }
 
 // Narrows clinical drugs alike in ingredients, strength and form by what the medication says of itself
@@ -539,6 +579,18 @@ function regulatorStrengthInSnomedTerms(
   return { numerator_value: significant(numerator_value / dose_value), numerator_unit_id, denominator_value: 1, denominator_unit_id }
 }
 
+type ParsedIngredientInSnomed = ParsedDoseWhoseIngredientsAreSnomedConcepts['ingredients'][number]
+
+// Where both weights are given, "0,125 MG PRAMIPEXOLE DIHYDROCHLORIDE EQUIVALENT TO PRAMIPEXOLE 0,088 MG", the strength is the salt's
+function weighsAnother({ equivalent_to, strength }: ParsedIngredientInSnomed): boolean {
+  return typeof equivalent_to === 'object' &&
+    (equivalent_to.strength.value !== strength?.value || equivalent_to.strength.units !== strength.units)
+}
+
+function equivalentSubstance(ingredient: ParsedIngredientInSnomed): string | undefined {
+  return weighsAnother(ingredient) ? undefined : ingredient.equivalent_to_snomed_concept_id
+}
+
 /*
   The substance a strength is of when there is no clinical drug to say. "FENTANYL CITRATE 0,0785 MG"
   weighs the citrate, while "FENTANYL CITRATE EQUIVALENT TO FENTANYL 0,05 MG" weighs the fentanyl.
@@ -547,16 +599,17 @@ function regulatorStrengthInSnomedTerms(
 */
 function regulatorBasisOfStrength(
   index: ClinicalDrugIndex,
-  { name, strength, equivalent_to, snomed_concept_id }: ParsedDoseWhoseIngredientsAreSnomedConcepts['ingredients'][number],
+  ingredient: ParsedIngredientInSnomed,
   strengths: Strength[] | null,
 ): string {
+  const { name, equivalent_to, snomed_concept_id } = ingredient
+  if (weighsAnother(ingredient)) return snomed_concept_id
+  // "POTASSIUM IODATE EQUIVALENT TO 50 MG IODINE", which is no salt of it
+  const equivalent = equivalentSubstance(ingredient)
+  if (equivalent) return equivalent
+
   const [base] = index.modifications.get(snomed_concept_id) ?? []
   if (!base) return snomed_concept_id
-
-  // Where both weights are given, "0,125 MG PRAMIPEXOLE DIHYDROCHLORIDE EQUIVALENT TO PRAMIPEXOLE 0,088 MG", the strength is the salt's
-  const weighs_another = typeof equivalent_to === 'object' &&
-    (equivalent_to.strength.value !== strength?.value || equivalent_to.strength.units !== strength.units)
-  if (weighs_another) return snomed_concept_id
   // "ESTRADIOL (AS ESTRADIOL HEMIHYDRATE) 0,5 MG" is of estradiol
   if (equivalent_to || /\(AS\b/.test(name)) return base
 
@@ -593,6 +646,7 @@ export function matchClinicalDrugs(index: ClinicalDrugIndex, medication: ParsedM
 
   const brand = dose.ingredients.map((ingredient): BrandIngredient => ({
     substance_id: ingredient.snomed_concept_id,
+    equivalent_to_id: equivalentSubstance(ingredient),
     base_substance_ids: baseSubstances(index.modifications, ingredient.snomed_concept_id),
     strengths: brandStrengths(ingredient.strength, dose, medication.form),
   }))
@@ -615,7 +669,7 @@ export function matchClinicalDrugs(index: ClinicalDrugIndex, medication: ParsedM
 
   const isPerPresentation = ({ denominator_kind }: Strength) => denominator_kind === 'presentation'
   const assigned = with_ingredients.flatMap((clinical_drug) => {
-    const assignments = assign(brand, clinical_drug.ingredients)
+    const assignments = assign(index, brand, clinical_drug.ingredients)
     if (!assignments) return []
     const by_presentation_only = assignments.every(({ brand, ingredient }) =>
       ingredient.strengths.every((snomed) => isPerPresentation(snomed) || !brand.strengths?.some((regulator) => sameStrength(regulator, snomed)))
@@ -626,11 +680,14 @@ export function matchClinicalDrugs(index: ClinicalDrugIndex, medication: ParsedM
   // The form must agree when it is known: a cream is never an oral tablet
   const ofForm = (form: string) => {
     const basic_dose_forms = basicDoseFormsFor(form)
-    return assigned.filter(({ clinical_drug }) => !basic_dose_forms || !clinical_drug.basic_dose_form || basic_dose_forms.has(clinical_drug.basic_dose_form))
+    return assigned.filter(({ clinical_drug }) =>
+      ofRouteInName(clinical_drug, medication) && !isPowderOfALiquid(clinical_drug, medication, dose) &&
+      (!basic_dose_forms || !clinical_drug.basic_dose_form || basic_dose_forms.has(clinical_drug.basic_dose_form))
+    )
   }
   const of_medication_form = ofForm(medication.form)
   // A form taken from the trade name can be mistaken where the dose's is not: ADVIL LIQUI-GELS are capsules
-  const of_dose_form = basicDoseFormsFor(dose.form) ? ofForm(dose.form).filter(({ clinical_drug }) => ofRouteInName(clinical_drug, medication)) : []
+  const of_dose_form = basicDoseFormsFor(dose.form) ? ofForm(dose.form) : []
   const of_form = of_medication_form.length ? of_medication_form : of_dose_form
 
   const stated = new Set(brand.map(({ substance_id }) => substance_id))
@@ -656,7 +713,8 @@ export function matchClinicalDrugs(index: ClinicalDrugIndex, medication: ParsedM
     unmatched_because: null,
     ingredients_of_doses: [only.assignments.map(({ brand, ingredient, strength }) => ({
       substance_id: brand.substance_id,
-      basis_of_strength_substance_id: ingredient.basis_of_strength_substance_id,
+      // Said to be of erythromycin, it is not of erythromycin estolate though SNOMED may have that strength of it
+      basis_of_strength_substance_id: brand.equivalent_to_id ?? ingredient.basis_of_strength_substance_id,
       strength: {
         numerator_value: strength.numerator_value,
         numerator_unit_id: strength.numerator_unit_id,

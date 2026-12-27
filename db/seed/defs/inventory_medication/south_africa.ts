@@ -12,7 +12,16 @@ import { humanReadableJson } from '../../../../util/humanReadableJson.ts'
 import parseJSON from '../../../../util/parseJSON.ts'
 import sortBy from '../../../../util/sortBy.ts'
 import { uniqBy } from '../../../../util/uniqBy.ts'
-import { forms_with_singular_doses, ParsedDose, ParsedIngredient, ParsedMedication, percentageOf, unaffiliated_form_to_route } from './shared.ts'
+import {
+  FORMS_BY_WEIGHT,
+  forms_with_singular_doses,
+  ParsedDose,
+  ParsedIngredient,
+  ParsedMedication,
+  percentageOf,
+  unaffiliated_form_to_route,
+  withoutRepeats,
+} from './shared.ts'
 
 const date = z.string().regex(/^\d{4}\/\d{2}\/\d{2}$/).transform((d) => d.split('/').join('-'))
 const za_schema = z.object({
@@ -104,14 +113,42 @@ function inferFormRoutesFromProductName(productName: string): FormRoutes | null 
   if (upper.includes('SUPPOSITORY')) return { form: 'SUPPOSITORY', routes: ['RECTAL', 'VAGINAL'] }
   if (upper.includes('VAGINAL')) return { form: 'SUPPOSITORY', routes: ['VAGINAL'] }
   if (upper.includes('PATCH')) return { form: 'PATCH', routes: ['TOPICAL'] }
-  if (upper.includes('GEL')) return { form: 'GEL', routes: ['TOPICAL'] }
+  // Not GELUSIL, ANGELIQ or GELOFUSINE
+  if (/GELS?\b/.test(upper)) return { form: 'GEL', routes: ['TOPICAL'] }
   if (upper.includes('LOTION')) return { form: 'LOTION', routes: ['TOPICAL'] }
   if (upper.includes('SHAMPOO')) return { form: 'SHAMPOO', routes: ['TOPICAL'] }
   if (upper.includes('SOLUTION')) return { form: 'SOLUTION', routes: ['INJECTION', 'ORAL'] }
   if (upper.includes('DROPS')) return { form: 'DROPS', routes: ['TOPICAL', 'ORAL'] }
-  if (upper.includes('ORAL')) return { form: 'LIQUID', routes: ['ORAL'] }
+  // Not CORALAN
+  if (/\bORAL\b/.test(upper)) return { form: 'LIQUID', routes: ['ORAL'] }
 
   return null
+}
+
+// Forms that say what a medication is, unlike a "SOLUTION", which may be a spray, or a "CAPSULE" in an inhaler
+const TELLING_FORM = /\b(TABLET|CAPSULE|CREAM|OINTMENT|LOTION|GEL|SUPPOSITORY|PESSARY|SACHET|LOZENGE|PATCH|SHAMPOO)S?$/
+
+/*
+  The form the register states over one the trade name suggests, where they differ: RUBRAGEL MINTS
+  are tablets and TRAVOGEN VAGINAL is a cream. A part of the body in the name is still where it goes.
+*/
+function withStatedForm(inferred: FormRoutes, stated_form: string | undefined, { trade_name, units }: { trade_name: string; units?: string }): FormRoutes {
+  const upper = trade_name.toUpperCase()
+  // Sprays are not weighed: "100 G MUPIROCIN CALCIUM 2,15 G" is BANDERM NASAL, an ointment
+  if (upper.includes('NASAL') && units === 'G' && !stated_form) return { form: 'OINTMENT', routes: ['NASAL'] }
+
+  if (inferred.form === 'INHALATION' || inferred.form === 'VACCINE') return inferred
+  // An enema may be a suspension as well as a solution
+  if (inferred.form === 'SOLUTION' && stated_form === 'SUSPENSION') return { form: stated_form, routes: inferred.routes }
+  // GASTROGEL is a suspension, as is one of ALUMINIUM HYDROXIDE GEL
+  const form = stated_form?.match(TELLING_FORM)?.[1] ??
+    (inferred.form === 'GEL' && !/(?<!HYDROXIDE )\bGELS?\b/.test(upper) && stated_form === 'SUSPENSION' ? stated_form : undefined)
+  if (!form || form === inferred.form) return inferred
+  // A sachet of ANDROGEL is still of gel
+  if (form === 'SACHET' && FORMS_BY_WEIGHT.test(inferred.form)) return inferred
+
+  const route = upper.match(/\b(NASAL|RECTAL|VAGINAL)\b/)?.[0]
+  return { form, routes: route ? [route] : unaffiliated_form_to_route[form] ?? inferred.routes }
 }
 
 export async function seedDataFromJSONSouthAfrica() {
@@ -176,7 +213,12 @@ export function parseMedicationSouthAfrica(
 
   function getFormRoutes(): FormRoutes {
     const inferred = inferFormRoutesFromProductName(medication.productName)
-    if (inferred) return inferred
+    if (inferred) {
+      return withStatedForm(inferred, dose_sections[0].form_raw?.trim().toUpperCase(), {
+        trade_name: medication.productName,
+        units: dose_sections[0].dosage_units,
+      })
+    }
     if (dose_sections[0].form_raw) {
       const form = dose_sections[0].form_raw.trim()
       // A pack of pink and yellow tablets is of tablets
@@ -428,10 +470,14 @@ function extractEquivalentToNames(normalizedText: string): Map<string, string | 
   return result
 }
 
-// The micro sign and the Greek small mu, which are both a Greek capital mu once in upper case
+// The micro sign and the Greek small mu, which are both a Greek capital mu once in upper case, and "╡", which the micro sign was corrupted to
 function asciiMicro(text: string) {
-  return text.replaceAll(/[\u00B5\u03BC]/g, 'u')
+  return text.replaceAll(/[\u00B5\u03BC\u2561]/g, 'u')
 }
+
+// What is said of an ingredient after a comma, and is no other ingredient: "DEXTROSE, ANHYDROUS 50 G"
+const QUALIFIER_AFTER_COMMA =
+  /\s*,\s*(?=(?:ANHYDROUS|MONOHYDRATE|DIHYDRATE|MONOBASIC|FRACTIONATED|COMPRESSED|RECTIFIED|INDUSTRIAL|HUMAN RECOMBINANT|BIO-SYNTHETIC|CALCIUM SALTS)\b)/g
 
 function initialSouthAfricaIngredientMassage(ingredient: string): {
   text: string
@@ -454,8 +500,10 @@ function initialSouthAfricaIngredientMassage(ingredient: string): {
     .replaceAll(/(\d)(O+)(?=\s|,|$)/g, (_, d, os) => d + '0'.repeat(os.length)) // "2OO" → "200"
     .replaceAll(/(\d),O(?=\s|$)/g, '$1') // "500,O" → "500,0"
     .replaceAll(/\bO,(\d)/g, '0.$1') // "O,25" → "0,25"
-    // Join spaced digits: "3 000" → "3000", but not those of a name to its strength: "RADIUM-224 0,53 NG", "DEXTRAN 70 60 G"
-    .replaceAll(/(?<!(?:-|\b(?:DEXTRAN|MACROGOL|POLYSORBATE|METHYLCELLULOSE|PROTEIN DERIVATIVE RT)\s+)\d*)(\d)\s+(\d)/g, '$1$2')
+    .replaceAll(QUALIFIER_AFTER_COMMA, ' ')
+    .replaceAll('ERYTHROMYCINSULFAFURAZOLE', 'ERYTHROMYCIN\nSULFAFURAZOLE')
+    // Join spaced digits: "3 000" → "3000", but not those of a name to its strength: "RADIUM-224 0,53 NG", "DEXTRAN 70 60 G", "VITAMIN B12 3,6 UG"
+    .replaceAll(/(?<!(?:-|\bVITAMIN [BDK]|\b(?:DEXTRAN|MACROGOL|POLYSORBATE|METHYLCELLULOSE|PROTEIN DERIVATIVE RT)\s+)\d*)(\d)\s+(\d)/g, '$1$2')
     // Fix I.U. / I.U → IU
     .replaceAll(/I\.U\.?/g, 'IU')
     // Heparins are measured in IU of anti-Xa activity: "2850,0 IU AXA"
@@ -630,7 +678,7 @@ function parseSouthAfricaDoseSection(
       )
       const separated = rearranged_part.includes('EQUIVALENT TO') ? rearranged_part : rearranged_part
         .replace(/(\d+(?:[.,]\d+)?\s*(?:UNITS|MCG|MBQ|CCID|MIU|MG|ML|UG|IU|KU|MU|FFU|NG|U(?!G)|G))\s* OF (.+)/g, '$2 $1\n')
-        .replace(/(\d+(?:[.,]\d+)?\s*(?:UNITS|MCG|MBQ|CCID|MIU|MG|ML|UG|IU|KU|MU|FFU|NG|U(?!G)|G))\s*(?:,\s*(?=[A-Z ()-]+\d))?(?=[A-Z])/g, '$1\n')
+        .replace(/(\d+(?:[.,]\d+)?\s*(?:UNITS|MCG|MBQ|CCID|MIU|MG|ML|UG|IU|KU|MU|FFU|NG|U(?!G|NITS)|G))\s*(?:,\s*(?=[A-Z ()-]+\d))?(?=[A-Z])/g, '$1\n')
       raw_parts.push(...separated.split('\n').map((s) => s.trim()).filter(Boolean))
     }
   }
@@ -661,7 +709,7 @@ function parseSouthAfricaDoseSection(
     // A vial of "PROPOFOL 1 % W/V" is not said to hold 100 ML
     form: CONTAINERS.test(dose_form) && !sameMeasure(measure, stated_measure) ? 'DOSE' : dose_form,
     ...(measure.units && { units: measure.units }),
-    ingredients: measured.map(({ ingredient }) => ingredient),
+    ingredients: withoutRepeats(measured.map(({ ingredient }) => ingredient)),
   }
 }
 
@@ -671,6 +719,8 @@ const sameMeasure = (a: DoseMeasure, b: DoseMeasure) => a.value === b.value && a
 
 // Whether an unqualified percentage is by weight or by volume, where the dose is stated in one of them
 const PERCENTAGE_OF_MEASURE: Record<string, string> = { G: 'W/W', ML: 'W/V' }
+
+const PERCENT_SOLUTION = /^(?<name>.+?) SOLUTION \(?(?<percentage>\d+(?:\.\d+)?)\s*%\)?(?:\s*[MW]\/V)?$/
 
 const CONTAINERS = /VIAL|AMPOULE|SYRINGE|CARTRIDGE|\bPEN\b|\bBAG\b|BOTTLE|CONTAINER|CYLINDER/
 
@@ -685,6 +735,16 @@ function measuredIngredient(
   const ends_a_range = /\d\s*%?\s*[-–]$/.test(name)
   const is_volume_of_percentage = !stated_measure.units && strength?.units === 'ML' && /\d\s*%$/.test(name)
   if (!strength || ends_a_range || is_volume_of_percentage) return { ingredient: { ...ingredient, strength: null }, measure: stated_measure }
+
+  // 5.7 ml of "CHLORHEXIDINE GLUCONATE SOLUTION 20 %" is 1.14 g of it
+  const solution = strength.units === 'ML' && name.match(PERCENT_SOLUTION)?.groups
+  if (solution) {
+    const grams = Number(strength.value) * Number(solution.percentage) / 100
+    return {
+      ingredient: { ...ingredient, name: solution.name, strength: { value: String(Number(grams.toPrecision(6))), units: 'G' } },
+      measure: stated_measure,
+    }
+  }
 
   if (strength.units === '%') {
     const qualifier = percentage_qualifier ?? (stated_measure.units && PERCENTAGE_OF_MEASURE[stated_measure.units])

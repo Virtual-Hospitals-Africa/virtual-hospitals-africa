@@ -12,7 +12,8 @@ import {
   withoutUnknownStrengths,
 } from '../../db/seed/defs/inventory_medication/left_out.ts'
 import { LIKELY_MISTYPES } from '../../db/seed/defs/inventory_medication/likely_mistypes.ts'
-import { performLookups } from '../../db/seed/defs/inventory_medication/lookup.ts'
+import { lookupDrugIngredientSnomedConceptIds, performLookups } from '../../db/seed/defs/inventory_medication/lookup.ts'
+import { KNOWN_AS, namesOfIngredient } from '../../db/seed/defs/inventory_medication/ingredient_names.ts'
 import db from '../../db/db.ts'
 
 import {
@@ -23,6 +24,7 @@ import {
 } from '../../shared/snomed_concepts.ts'
 import { assertMatches } from '../../util/assertMatches.ts'
 import parseJSON from '../../util/parseJSON.ts'
+import uniq from '../../util/uniq.ts'
 
 describe('seed', () => {
   afterAll(() => db.destroy())
@@ -1153,6 +1155,107 @@ describe('seed', () => {
     })
   })
 
+  describe('takes the form', () => {
+    const formOf = (productName: string, ingredient: string) => {
+      const { form, routes } = southAfrican(productName, ingredient)
+      return { form, routes }
+    }
+
+    it('the register states over one the trade name suggests', () => {
+      assertEquals(formOf('RUBRAGEL MINTS', 'EACH TABLET CONTAINS MAGNESIUM OXIDE 220 mg').form, 'TABLET')
+      assertEquals(formOf('CORALAN 5 mg', 'EACH TABLET CONTAINS IVABRADINE 5,0 mg').form, 'TABLET')
+      assertEquals(formOf('ORAL REHYDRATION SALTS', 'EACH SACHET CONTAINS SODIUM CHLORIDE 1,3 g').form, 'SACHET')
+      assertEquals(formOf('GASTROGEL', 'EACH 10,0 ml SUSPENSION CONTAINS MAGNESIUM CARBONATE 500,0 mg').form, 'SUSPENSION')
+      assertEquals(formOf('RESMED ALUMINIUM HYDROXIDE GEL BP', 'EACH 5 g SUSPENSION CONTAINS ALUMINIUM HYDROXIDE GEL 2 g').form, 'SUSPENSION')
+      assertEquals(formOf('ASACOL ENEMA', 'EACH 50,0 ml SUSPENSION CONTAINS MESALAZINE 2,0 g'), { form: 'SUSPENSION', routes: ['RECTAL'] })
+    })
+
+    it('with the route the trade name gives', () => {
+      assertEquals(formOf('TRAVOGEN VAGINAL', 'EACH 1 g CREAM CONTAINS ISOCONAZOLE NITRATE 10,0 mg'), { form: 'CREAM', routes: ['VAGINAL'] })
+      assertEquals(formOf('BANDERM NASAL', '100 G\nMUPIROCIN CALCIUM 2,15 G'), { form: 'OINTMENT', routes: ['NASAL'] })
+    })
+
+    it('the trade name suggests where the register states none as telling', () => {
+      assertEquals(formOf('ONBREZ BREEZHALER', 'EACH CAPSULE CONTAINS INDACATEROL 150,0 ug').form, 'INHALATION')
+      assertEquals(formOf('PEVARYL SPRAY', 'EACH 100 g SOLUTION CONTAINS ECONAZOLE NITRATE 1,0 g').form, 'SPRAY')
+      assertEquals(formOf('ANDROGEL', 'EACH 5,0 g SACHET CONTAINS TESTOSTERONE 50,0 mg').form, 'GEL')
+      assertEquals(formOf('VOLTAREN EMULGEL', 'EACH 100 g CONTAINS DICLOFENAC SODIUM 1,0 g').form, 'GEL')
+    })
+  })
+
+  describe('looks an ingredient up', () => {
+    async function namesFound(names: string[]) {
+      const ids = await lookupDrugIngredientSnomedConceptIds(db, names.map((name) => ({ name, forms: [] })))
+      const concepts = await db.selectFrom('snomed_inferred_canonical_name_and_category')
+        .where('id', 'in', [...ids.values()])
+        .select(['id', 'name'])
+        .execute()
+      return names.map((name) => concepts.find(({ id }) => String(id) === ids.get(name))?.name)
+    }
+
+    it('as what it is a salt or hydrate of, over another substance with a like name', async () => {
+      assertEquals(
+        await namesFound([
+          'CALCIUM FOLINATE PENTAHYDRATE',
+          'ANHYDROUS SODIUM SULPHATE',
+          'TULOBUTEROL HYDROCHLORIDE',
+          'LEVOBUPIVACAINE HYDROCHLORIDE MONOHYDRATE',
+          'LUTROPIN ALFA  (R-HLH)',
+        ]),
+        ['Calcium folinate', 'Sodium sulfate', 'Tulobuterol', 'Levobupivacaine hydrochloride', 'Lutropin alfa'],
+      )
+    })
+
+    it('as the salt it says it is of, and not without its isotope', async () => {
+      assertEquals(
+        await namesFound(['ROSUVASTATIN (AS ROSUVASTATIN CALCIUM)', 'CASPOFUNGIN (AS ACETATE)', 'SODIUM IODIDE (131 I)']),
+        ['Rosuvastatin calcium', 'Caspofungin acetate', 'Sodium iodide (131-I)'],
+      )
+    })
+
+    it('misspelled', async () => {
+      assertEquals(await namesFound(['ASPRIN', 'EMPAGLIFLOZEN', 'ASORBIC ACID']), ['Aspirin', 'Empagliflozin', 'Ascorbic acid'])
+    })
+
+    it('not at all when SNOMED is known not to have it, or its name says nothing of what it is', () => {
+      assertEquals(['DAPIVIRINE', 'CAMPHORATED OPIUM TINCTURE', 'HYDROCHLORIDE', 'ANHYDROUS', '800 MG'].flatMap(namesOfIngredient), [])
+    })
+
+    it('by terms SNOMED has', async () => {
+      const terms = uniq(Object.values(KNOWN_AS))
+      const described = await db.selectFrom('snomed_description')
+        .innerJoin('snomed_inferred_canonical_name_and_category', 'snomed_inferred_canonical_name_and_category.id', 'snomed_description.concept_id')
+        .where('category', '=', 'substance')
+        .where('term', 'in', terms)
+        .select('term')
+        .distinct()
+        .execute()
+      assertEquals(terms.filter((term) => !described.some((description) => description.term === term)), [])
+    })
+  })
+
+  describe('reads as one ingredient', () => {
+    const ingredientsOf = (ingredient: string) => asRegistered(southAfrican('ANY', ingredient))
+
+    it('one said twice over', () => {
+      assertEquals(ingredientsOf('EACH TABLET CONTAINS \nARIPIPRAZOLE 5,0 mg\nARIPIPRAZOLE 5,0 mg'), ['ARIPIPRAZOLE 5 MG in 1 TABLET'])
+    })
+
+    it('one with what kind it is after a comma', () => {
+      assertEquals(ingredientsOf('EACH 1 000 ml CONTAINS \nDEXTROSE, ANHYDROUS 50,0 g\nSODIUM CHLORIDE 9,0 g'), [
+        'DEXTROSE ANHYDROUS 50 G + SODIUM CHLORIDE 9 G in 1000 ML DOSE',
+      ])
+    })
+
+    it('one in units, a numbered vitamin, and one in micrograms whose micro sign is corrupted', () => {
+      assertEquals(ingredientsOf('EACH VIAL CONTAINS \nBOTULINUM NEUROTOXIN TYPE 50,0 UNITS'), ['BOTULINUM NEUROTOXIN TYPE 50 UNITS in 1 VIAL'])
+      assertEquals(ingredientsOf('EACH TABLET CONTAINS \nVITAMIN B12 3,6 ug\nVITAMIN B6 1,2 mg'), ['VITAMIN B12 3.6 UG + VITAMIN B6 1.2 MG in 1 TABLET'])
+      assertEquals(ingredientsOf('Each 1,0 ml of solution contains TRAVOPROST 40,0 ╡g TIMOLOL MALEATE EQUIVALENT TO TIMOLOL 5,0 mg'), [
+        'TRAVOPROST 40 UG + TIMOLOL MALEATE 5 MG in 1 ML SOLUTION',
+      ])
+    })
+  })
+
   describe('records strengths as SNOMED states them', () => {
     it('per what the dose is one of', async () => {
       await assertStrengths([
@@ -1240,6 +1343,67 @@ describe('seed', () => {
       assertEquals(fungistop.strengths, ['0.01 gram per 1 gram'])
       assertEquals(angeliq.strengths, ['2 milligram per 1 Tablet', '1 milligram per 1 Tablet'])
       assertEquals(advil.clinical_drug, 'Product containing precisely ibuprofen 200 milligram/1 each conventional release oral capsule')
+    })
+
+    it('of no other salt than the one labelled', async () => {
+      await assertStrengthsOf([
+        // SNOMED has 50 mg of metoprolol tartrate
+        [zimbabwean('METOPROLOL', 'METOPROLOL SUCCINATE', '50MG', 'TABLET; ORAL'), ['Metoprolol succinate']],
+        // and filgrastim and iodine in these strengths, which these are not mere salts of
+        [southAfrican('PELGRAZ', 'EACH 0,6 ml SYRINGE CONTAINS \nPEGFILGRASTIM 6,0 mg'), ['Pegfilgrastim']],
+        [southAfrican('BETADINE', 'EACH 100 ml SOLUTION CONTAINS \nPOVIDONE-IODINE 10,0 g'), ['Povidone iodine']],
+      ])
+    })
+
+    it('of what it is registered as equivalent to, be it a salt of that or not', async () => {
+      await assertStrengthsOf([
+        [southAfrican('BLOK-IOD', 'EACH TABLET CONTAINS \nPOTASSIUM IODATE 84,5 mg EQUIVALENT TO 50 mg IODINE'), ['Iodine']],
+        [
+          southAfrican('ILOSONE', 'EACH 5 ml SUSPENSION CONTAINS \nERYTHROMYCIN ESTOLATE EQUIVALENT TO ERYTHROMYCIN 125 mg'),
+          ['Erythromycin'],
+        ],
+        [
+          southAfrican('LEUCOVORIN', 'EACH 10,0 ml SOLUTION CONTAINS \nCALCIUM FOLINATE PENTAHYDRATE EQUIVALENT TO LEUCOVORIN ANHYDROUS 100,0 mg'),
+          ['Folinic acid'],
+        ],
+        [southAfrican('MEROPENEM', 'EACH VIAL CONTAINS \nMEROPENEM TRIHYDRATE EQUIVALENT TO MEROPENEM ANHYDROUS 500,0 mg'), ['Meropenem']],
+        [
+          southAfrican('PEDIAZOLE', 'EACH 5 ml SUPENSION CONTAINS \nERYTHROMYCIN ETHYL SUCCINATE EQUIVALENT TO 200 mg ERYTHROMYCINSULFAFURAZOLE 600 mg'),
+          ['Erythromycin', 'Sulfafurazole'],
+        ],
+      ])
+    })
+
+    it('of the drug in a solution of so many percent', async () => {
+      await assertStrengths([
+        [
+          southAfrican(
+            'SAVLON',
+            'EACH 100 ml LIQUID CONTAINS \nCETRIMIDE SOLUTION 40 % 37,5 ml\nCHLORHEXIDINE GLUCONATE SOLUTION 20 % 5,7 ml',
+          ),
+          ['0.15 gram per 1 Milliliter', '0.0114 gram per 1 Milliliter'],
+        ],
+      ])
+    })
+
+    it('with no clinical drug of another form than the one registered', async () => {
+      const [ondansetron, doxorubicin, doxorubicin_powder, clotrimazole] = await recorded([
+        // SNOMED has 4 mg of it to put on the tongue
+        southAfrican('EMISTOP 4 mg', 'EACH AMPOULE CONTAINS \nONDANSETRON HYDROCHLORIDE EQUIVALENT TO ONDANSETRON 4,0 mg'),
+        // and 10 mg of this as a powder
+        zimbabwean('DOXORUBICIN', 'DOXORUBICIN HYDROCHLORIDE', '10MG', 'SOLUTION; INJECTION'),
+        zimbabwean('DOXORUBICIN', 'DOXORUBICIN HYDROCHLORIDE', '10MG', 'POWDER/INJECTABLE; INJECTION'),
+        // and 100 mg of this as a vaginal tablet
+        zimbabwean('CANDID', 'CLOTRIMAZOLE', '100MG', 'PESSARY; VAGINAL'),
+      ])
+      assertEquals(ondansetron.clinical_drug, null)
+      assertEquals(ondansetron.strengths, ['4 milligram per 1 Ampule'])
+      assertEquals(doxorubicin.clinical_drug, null)
+      assertEquals(
+        doxorubicin_powder.clinical_drug,
+        'Product containing precisely doxorubicin hydrochloride 10 milligram/1 vial powder for conventional release solution for injection',
+      )
+      assertEquals(clotrimazole.clinical_drug, null)
     })
 
     it('with the clinical drug of a solution, or else of a powder, when the volume of a vial is known', async () => {

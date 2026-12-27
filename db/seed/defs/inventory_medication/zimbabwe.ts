@@ -10,7 +10,7 @@ import uniq from '../../../../util/uniq.ts'
 import { uniqBy } from '../../../../util/uniqBy.ts'
 import generateUUID from '../../../../util/uuid.ts'
 import { positive_decimal } from '../../../../util/validators.ts'
-import { forms_with_singular_doses, ParsedIngredient, ParsedMedication, percentageOf, unaffiliated_form_to_route } from './shared.ts'
+import { forms_with_singular_doses, ParsedIngredient, ParsedMedication, percentageOf, unaffiliated_form_to_route, withoutRepeats } from './shared.ts'
 
 type ZimbabweMedicationCsvRow = {
   trade_name: string
@@ -69,7 +69,7 @@ export function parseMedicationZimbabwe(
     doses: [{
       ...measure,
       form,
-      ingredients: measured.map(({ ingredient }) => ingredient),
+      ingredients: withoutRepeats(measured.map(({ ingredient }) => ingredient)),
     }],
     country: 'ZW',
   }

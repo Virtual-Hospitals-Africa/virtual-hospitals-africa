@@ -1,3 +1,5 @@
+import { uniqBy } from '../../../../util/uniqBy.ts'
+
 export type ParsedIngredient = {
   name: string
   equivalent_to?: string | {
@@ -21,7 +23,13 @@ export type ParsedDoseBase<Ingredient> = {
 }
 
 export type ParsedDose = ParsedDoseBase<ParsedIngredient>
-export type ParsedDoseWhoseIngredientsAreSnomedConcepts = ParsedDoseBase<ParsedIngredient & { snomed_concept_id: string }>
+export type ParsedDoseWhoseIngredientsAreSnomedConcepts = ParsedDoseBase<
+  ParsedIngredient & {
+    snomed_concept_id: string
+    // The substance it is registered as equivalent to, when SNOMED has that
+    equivalent_to_snomed_concept_id?: string
+  }
+>
 
 export type ParsedMedicationBase<Dose> = {
   form: string
@@ -264,6 +272,11 @@ export const forms_with_singular_doses = [
   'INHALATION',
   'PELLET',
 ]
+
+// The registers at times list an ingredient twice over: "ARIPIPRAZOLE 5,0 mg ARIPIPRAZOLE 5,0 mg"
+export function withoutRepeats(ingredients: ParsedIngredient[]): ParsedIngredient[] {
+  return uniqBy(ingredients, ({ name, strength }) => JSON.stringify([name, strength]))
+}
 
 export const LIQUID_FORMS = /SOLUTION|DROPS|SUSPENSION|INJECT|INFUSION|LIQUID|LIQUER|SYRUP|ELIXIR|MIXTURE|LINCTUS|EMULSION|LOTION/
 export const FORMS_BY_WEIGHT = /CREAM|OINTMENT|GEL|JELLY|POWDER|PASTE|SHAMPOO/

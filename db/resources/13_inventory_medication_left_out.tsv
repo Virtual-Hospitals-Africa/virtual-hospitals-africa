@@ -170,6 +170,7 @@ ZA	29/34/0392	QUIT	Pharmacare Limited û Woodmead	EACH METERED DOSE SPRAY CONTAI
 ZA	30/13.1/0418	ISO-SWAB	Alliance Pharma (Pty) Ltd	EACH SWAB CONTAINS ISOPROPYL ALCOHOL 0,350 ml	The strength is per swab, which can not be put in the units SNOMED has
 ZA	30/21.10/0100	ZOLADEX 10,8 mg	AstraZeneca Pharmaceuticals (Pty) Ltd	EACH DEPOT CONTAINS GOSERELIN ACETATE EQUIVALENT TO 10,8 mg GOSERELIN	The strength is per depot, which can not be put in the units SNOMED has
 ZA	30/28/0159	OMNISCAN 5 ml	GE Healthcare (Pty) Ltd	EACH 5 ml SOLUTION CONTAINS : GADODIAMIDE 287 mg	Likely mistyped: gadodiamide 287 mg per 5 mL, likely per mL
+ZA	31/11.4.3/0287	RANITIDINE INJECTION PHARMA-Q	Pharma-Q Holdings (Pty) Ltd	EACH 1,0 ml SOLUTION CONTAINS RANITIDINE HYDROCHLORIDE EQUIVALENT TO RANITIDINE 50 mg/ 2 ml	Likely mistyped: ranitidine 50 mg per 2 mL in each 1 mL, likely 25 mg
 ZA	31/20.2.8/0549	BETA-VIRA TOPICAL CREAM	Adcock Ingram Limited	EACH 1 g CREAM CONTAINS ACICLOVIR 5,0 mg	Likely mistyped: aciclovir 5 mg per g, likely 5%
 ZA	32/18.6/0206	LOMEXIN DUAL-PAC	ACINO PHARMA (PTY) LTD	EACH DUAL-PACK CONTAINS FENTICONAZOLE NITRATE A	No strength could be read for FENTICONAZOLE NITRATE A
 ZA	32/7.3/0537	MAXALT RPD 10	Organon South Africa (Pty) Ltd	EACH WAFER CONTAINS RIZATRIPTAN BENZOATE EQUIVALENT TO RIZATRIPTAN 10 mg	The strength is per wafer, which can not be put in the units SNOMED has
@@ -207,6 +208,8 @@ ZA	44/20.1.1/1036	NAROCEF 2g	Gulf Drug Company (Pty) Ltd	Each vial contains: Cef
 ZA	44/26/0376	PACLITAXEL 300 EUROLAB	Eurolab (Pty) Ltd	EACH 5,0 ml VIAL CONTAINS PACLITAXEL 300,0 mg	Likely mistyped: paclitaxel 300 mg per 5 mL, likely per 50 mL
 ZA	44/26/0379	ACCORD-PACLITAXEL 300	Accord Healthcare (Pty) Ltd	EACH 5,0 ml VIAL CONTAINS PACLITAXEL 300,0 mg	Likely mistyped: paclitaxel 300 mg per 5 mL, likely per 50 mL
 ZA	44/32.2/0199	PROMUS	Bliss Pharmaceuticals (Pty) Ltd	EACH STENT CONTAINS EVEROLIMUS 37,0 ug	The strength is per stent, which can not be put in the units SNOMED has
+ZA	44/34/0393	SOLVENT FOR CIPLA-DOCETAXEL-20	Cipla Medpro (Pty) Ltd	EACH VIAL CONTAINS ALCOHOL, 95% 0,1525 ml	No strength could be read for ALCOHOL,95%
+ZA	44/34/0394	SOLVENT FOR CIPLA DOCETAXEL 80	Cipla Medpro (Pty) Ltd	EACH VIAL CONTAINS ALCOHOL, 95% 0,1525 ml	No strength could be read for ALCOHOL,95%
 ZA	45/2.5/0743	PHARMACARE PHENYTOIN	Pharmacare Limited û Woodmead	EACH CAPSULES CONTAINS;PHENYTOIN SODIUM	No strength could be read for PHENYTOIN SODIUM
 ZA	45/3.1/0903	CECOXELA 200 mg	Viatris South Africa (Pty) Ltd	EACH CAPSULE CONTAINS: CELECOXIB 200,0 m	No strength could be read for CELECOXIB 200 M
 ZA	46/2.6.5/0362	ZOXADON ODT 0,5 mg	Pharma Dynamics (Pty) Ltd	EACH ORODISPERSIBLE TABLET CONTAINS : RISPERIDONE 0,05 mg	Likely mistyped: risperidone 0.05 mg per tablet, likely 0.5 mg
@@ -232,11 +235,13 @@ ZA	53/26/0506	BLITZIMA 100 mg	Adcock Ingram Limited	EACH 50,0 ml SOLUTION CONTAI
 ZA	54/15.4/0388	LOBIMOPT	Trinity Pharma (Pty) Ltd	EACH 1,0 ml SOLUTION CONTAINS TIMOLOL MALEATE EQUIVALENT TO TIMOLOL 5,0 mg BIMATOPROST 3,0 mg	Likely mistyped: bimatoprost 3 mg per mL, likely 0.3 mg
 ZA	54/15.4/0389.388	TIMPROMAT	Trinity Pharma (Pty) Ltd	EACH 1,0 ml SOLUTION CONTAINS TIMOLOL MALEATE EQUIVALENT TO TIMOLOL 5,0 mg BIMATOPROST 3,0 mg	Likely mistyped: bimatoprost 3 mg per mL, likely 0.3 mg
 ZA	54/15.4/0390.388	TIMATEAR	Trinity Pharma (Pty) Ltd	EACH 1,0 ml SOLUTION CONTAINS TIMOLOL MALEATE EQUIVALENT TO TIMOLOL 5,0 mg BIMATOPROST 3,0 mg	Likely mistyped: bimatoprost 3 mg per mL, likely 0.3 mg
+ZA	54/20.2.8/0429	PREVYMIS 240 mg tablets	MSD (Pty) Ltd	EACH 12 ml VIAL CONTAINS LETERMOVIR 240,0 mg	Likely mistyped: tablets registered as a vial of 12 mL
 ZA	54/21.5.1/0111.109	SEREFLO 50/100 DPI	Cipla Medpro (Pty) Ltd	EACH BLISTER CONTAINS FLUTICASONE PROPIONATE EQUIVALENT TO FLUTICASONE 100,0 mg SALMETEROL XINAFOATE EQUIVALENT TO SALMETEROL 50,0 ug	Likely mistyped: fluticasone 100 mg per blister, likely ug
 ZA	54/21.5.1/0112.110	SEREFLO 50/250 DPI	Cipla Medpro (Pty) Ltd	EACH BLISTER CONTAINS FLUTICASONE PROPIONATE EQUIVALENT TO FLUTICASONE 250,0 mg SALMETEROL XINAFOATE EQUIVALENT TO SALMETEROL 50,0 ug	Likely mistyped: fluticasone 250 mg per blister, likely ug
 ZA	55/13.1/0858	ZHLORAPREP STERILE CLEAR	Zimbili Pharma cc	Each 1,0 ml Solution contains: Chlorhexidine Gluconate 20,0 mg ; Isopropyl Alcohol	No strength could be read for ISOPROPYL ALCOHOL
 ZA	55/21.12/0760	ACEGYNE	Ruby Pharmaceuticals (Pty) Ltd	EACH TABLET CONTAINS MISOPROSTOL 200,0 mg	Likely mistyped: misoprostol 200 mg per tablet, likely ug
 ZA	55/21.12/0761.760	ACEMIFE	Ruby Pharmaceuticals (Pty) Ltd	EACH TABLET CONTAINS MISOPROSTOL 200,0 mg	Likely mistyped: misoprostol 200 mg per tablet, likely ug
+ZA	55/21.13/0343	GYNOFLOR	Adcock Ingram Limited	EACH TABLET CONTAINS LACTOBACILLUS ACIDOPHILUS 1×10 CFU ESTRIOL 0,03 mg	Likely mistyped: 1x10 CFU of Lactobacillus acidophilus per tablet, likely 10 to a power that was lost
 ZA	55/5.4/0555	SOLIFENACIN 10 mg UNICHEM	Unichem SA (Pty) Ltd	Each Tablet contains: Solifenacin Succinate equivalent to Solifenacin	No strength could be read for SOLIFENACIN SUCCINATE
 ZA	55/8.2/0013	CRUSIA 100	Adcock Ingram Critical Care (Pty) Ltd	Each 0,1 ml Solution contains: Enoxaparin Sodium 100,0 mg	Likely mistyped: enoxaparin 100 mg per 0.1 mL, likely per 1 mL
 ZA	56/13.9.2/0174	LYRECOL 5 %	Trinity Pharma (Pty) Ltd	EACH 1,0 ml SOLUTION CONTAINS AMOROLFINE HYDROCHLORIDE	No strength could be read for AMOROLFINE HYDROCHLORIDE
@@ -253,8 +258,10 @@ ZA	57/1.2/0370	INIR 80	Dr ReddyÆs Laboratories (Pty) Ltd	Each Capsule contains:
 ZA	57/13.4.1/0040	CLOBETASOL CREAM SHALINA	Pharmadyne Healthcare (Pty) Ltd	EACH 1,0 g CREAM CONTAINS CLOBETASOL PRO	No strength could be read for CLOBETASOL PRO
 ZA	57/2.5/0210	EIZUREX 300	Hetero Drugs South Africa (Pty) Ltd	EACH TABLET CONTAINS OXCARBAZEPINE 3000,0 mg	Likely mistyped: oxcarbazepine 3000 mg per tablet, likely 300 mg
 ZA	57/20.1.1/0118	SUNFOZ	Ranbaxy Pharmaceutical (Pty) Ltd	EACH SACHET CONTAINS FOSFOMYCIN TROMETAMOL 3,0 mg	Likely mistyped: fosfomycin 3 mg per sachet, likely g
+ZA	57/21.10/0739	SOGROYA 10 mg/1,5 ml	Novo Nordisk (Pty) Ltd û (Rivonia)	EACH 1,5 ml SOLUTION CONTAINS SOMAPACITAN 10,0 ml	Likely mistyped: somapacitan 10 mL per 1.5 mL, likely mg
 ZA	57/5.7.2/0158	MOTIVOM 10 ODT	Activo Health (Pty) Ltd	Each Tablet contains: Domperidone	No strength could be read for DOMPERIDONE
 ZA	57/7.1.13/0340	TENSITEV 40/5	Teva Pharmaceuticals (Pty) Ltd	Each Tablet contains: Telmisartan 40,0 mg, Amlodipine Besilate equivalent to Amlodipine	No strength could be read for AMLODIPINE BESILATE
+ZA	5721.10/0738	SORROYA 5 mg/1,5 ml	Novo Nordisk (Pty) Ltd û (Rivonia)	EACH 1,5 ml SOLUTION CONTAINS SOMAPACITAN 5,0 ml	Likely mistyped: somapacitan 5 mL per 1.5 mL, likely mg
 ZA	59/2.11/0299	ANEDEX 500 mg/5 ml	Zydus Healthcare (Pty) Ltd	EACH 5,0 ml SOLUTION CONTAINS: SUGAMMADEX SODIUM EQUIVALENT TO	No strength could be read for SUGAMMADEX SODIUM
 ZA	59/28/0231	JOPAMIRON 370 (500 ml)	Axim Pharmaceuticals (Pty) Ltd	EACH 1,0 ml SOLUTION CONTAINS: IOPAMIDOL EQUIVALENT TO IODINE 185,0 g	Likely mistyped: iodine 185 g per mL, likely per 500 mL
 ZA	83/2.6/63	FINADYNE INJECTION	Intervet South Africa (Pty) Ltd	EACH 1 ml CONTAINS FLUNIXIN MEGLUMINE EQUIVALENT TO FLUNIXIN 50 mg	For animals: registered by an animal health company
@@ -311,18 +318,25 @@ ZA	A05/22.6.2/10	ALIZINE	Virbac RSA (Pty) Ltd	EACH 1,0 ml SOLUTION CONTAINS AGLE
 ZA	A05/3.1.1/03	PETCAM	Kyron Animal Health (Pty) Ltd	EACH 1,0 ml SUSPENSION CONTAINS MELOXICAM 1,5 mg	For animals: registered by an animal health company
 ZA	A05/3.1.1/04	RIMADYL AQUEOUS INJECTION	Zoetis South Africa (Pty) Ltd	EACH 1,0 ml SOLUTION CONTAINS CARPROFEN 50,0 mg	For animals: registered by an animal health company
 ZA	A38/5.7.2/0625	EMEND COMBI PACK	MSD (Pty) Ltd	EACH PACK CONTAINS APREPITANT A	No strength could be read for APREPITANT A
+ZA	A40/13.4.1/0035	CLOBEX SHAMPOO	Galderma Laboratories S.A. (Pty) Ltd	EACH 1,0 g CREAM CONTAINS CLOBETASOL PROPIONATE 0,5 mg	Likely mistyped: a shampoo registered as a cream
 ZA	A40/15.1/0048	CEPROLEN EYE DROPS	Epiglo Pharmaceuticals (Pty) Ltd	EACH 1,00 ml SOLUTION CONTAINS CIPROFLOXACIN HYDROCHLORIDE EQUIVALENT TO CIPROFLOXACIN 0,30 g	Likely mistyped: ciprofloxacin 0.3 g per mL, likely 0.3%
 ZA	A40/18.8/0693	ORALCON	Viatris Healthcare (Pty) Ltd	EACH PACK CONTAINS ETHINYLESTRADIOL A LEVONORGESTREL A	No strength could be read for ETHINYLESTRADIOL A, LEVONORGESTREL A
 ZA	A40/18.8/0743	TRIGESTREL	Viatris Healthcare (Pty) Ltd	EACH PACK CONTAINS ETHINYLESTRADIOL A LEVONORGESTREL A	No strength could be read for ETHINYLESTRADIOL A, LEVONORGESTREL A
+ZA	A40/20.1.1/0212	CEFUROXIME 125 mg/5 ml OETHMAAN	Oethmaan Biosims (Pty) Ltd	EACH 5,0 ml SUSPENSION CONTAINS CEFUROXIME AXETIL EQUIVALENT TO CEFUROXIME 125,0 ml	Likely mistyped: cefuroxime 125 mL per 5 mL, likely mg
+ZA	A40/20.1.1/0522	TOBI 300 mg/5 ml	Viatris South Africa (Pty) Ltd	EACH 5,0 ml SOLUTION CONTAINS TOBRAMYCIN 300,0 ml	Likely mistyped: tobramycin 300 mL per 5 mL, likely mg
 ZA	B/2.8/1099	GERTGES PAIN POWDERS	Gulf Drug Company (Pty) Ltd	EACH INDIVIDUALLY WRAPPED POWDER CONTAINS :ASPIRIN 750 mg, CAFFEINE CITRATE 150 mg	The register does not say what the strength is per
 ZA	B/2.9/1113	GRAND-PA HEADACHE POWDERS	GlaxoSmithKline Consumer Healthcare SA (Pty) Ltd	EACH POWDER CONTAINS ASPIRIN 453,6 mg CAFFEINE 64,8 mg PARACETAMOL 324 mg	The register does not say what the strength is per
 ZA	C/26/163	LASPAR	Pharmacare Limited û Woodmead	EACH 9 ml VIAL CONTAINS L-ASPARAGINASE 10 000 ku	The strength is per ml, which can not be put in the units SNOMED has
+ZA	F/13.4.1/176	DERMOVATE CREAM	SEKPHARMA (PTY) LTD	EACH 100 g OINTMENT CONTAINS CLOBETASOL PROPIONATE 0,05 g	Likely mistyped: a cream registered as an ointment
 ZA	F/13.4.1/18	DIPROSONE OINTMENT	Organon South Africa (Pty) Ltd	1 G BETAMETHASONE DIPROPIONATE 0,64 G	Likely mistyped: betamethasone dipropionate 0.64 g per g, likely mg
+ZA	F/24/64	REHYDRATION SOLUTION FRESENIUS	Fresenius Kabi Manufacturing SA (Pty) Ltd	EACH 1 000 ml SOLUTION CONTAINS DEXTROSE, ANHYDROUS 50 g GLUCOSE 50 g SODIUM CHLORIDE 4,5 g	Likely mistyped: both 50 g of dextrose and 50 g of glucose, likely one and the same
 ZA	H/18.8/10	BIPHASIL	Pharmacare Limited û Woodmead	EACH TABLET CONTAINS ETHINYLESTRADIOL A LEVONORGESTREL A	No strength could be read for ETHINYLESTRADIOL A, LEVONORGESTREL A
 ZA	J/21.8.2/212	TRISEQUENS	Novo Nordisk (Pty) Ltd û (Rivonia)	EACH TABLET CONTAINS ESTRADIOL A NORETHISTERONE ACETATE A	No strength could be read for ESTRADIOL A, NORETHISTERONE ACETATE A
 ZA	K/21.8.2/289	POSTOVAL*	AKROMED PRODUCTS (PTY) LTD	EACH TABLET CONTAINS NORGESTREL A OESTRADIOL VALERATE A	No strength could be read for NORGESTREL A, OESTRADIOL VALERATE A
+ZA	L/2.6/52	URBANOL 5 mg CAPSULES	Equity Pharmaceutical (Pty) Ltd	EACH TABLET CONTAINS CLOBAZAM 5,0 mg	Likely mistyped: capsules registered as a tablet
 ZA	M/34/285	SABATANE 0,02 %	Adcock Ingram Critical Care (Pty) Ltd	EACH 1 0000 ml CONTAINS CHLORHEXIDINE ACETATE 0,2 g	Likely mistyped: chlorhexidine 0.2 g per "1 0000 ml", likely per 1000 mL
 ZA	N/13.4.1/82	MYLOCORT LOTION	Pharmacare Limited û Woodmead	EACH 100,0 ml CONTAINS: HYDROCORTIOSNE ACETATE	No strength could be read for HYDROCORTIOSNE ACETATE
+ZA	Q/20.2.6/0103	ANAEROBYL INJECTION 500 mg	Medicine Developers International (Pty) Ltd	EACH TABLET CONTAINS METRONIDAZOLE 500,0 mg	Likely mistyped: an injection registered as a tablet
 ZA	R/2.9/238	ADCO-DOL PAIN RELIEF POWDERS	Adcock Ingram Limited	EACH POWDER CONTAINS ASPIRIN 500 mg CAFFEINE 32,5 mg PARACETAMOL 325 mg	The register does not say what the strength is per
 ZA	T/30.2/740	INTRAGAM 2 ml	NATIONAL BIOPRODUCTS INSTITUTE	EACH 1 ml LIQUID CONTAINS IMMUNOGLOBULIN HUMAN NORMAL 160 g	Likely mistyped: immunoglobulin 160 g per mL, likely mg
 ZA	T/30.2/741	INTRAGAM 5 ml	NATIONAL BIOPRODUCTS INSTITUTE	EACH 1 ml LIQUID CONTAINS IMMUNOGLOBULIN HUMAN NORMAL 160 g	Likely mistyped: immunoglobulin 160 g per mL, likely mg
@@ -330,6 +344,7 @@ ZA	U/21.10/163	ZOLADEX 3,6 mg	AstraZeneca Pharmaceuticals (Pty) Ltd	EACH INJECTI
 ZA	V/16.1/296	ILIADIN KIDS- NOSE DROPS	Procter & Gamble South Africa Trading (Pty) Ltd	EACH 1 ml DROPS OR METERED SPRAY CONTAINS OXYMETAZOLINE HYDROCHLORIDE 0.025 mg	Likely mistyped: oxymetazoline 0.025 mg per mL, likely 0.025%
 ZA	W/18.8/11	MINULETTE	Pfizer Laboratories (Pty) Ltd	EACH TABLET CONTAINS ETHINYLESTRADIOL 0,030 mg GESTODENE 0,75 mg	Likely mistyped: gestodene 0.75 mg per tablet, likely 0.075 mg
 ZA	W/21.8.2/98	FEMODENE ED	Bayer (Pty) Ltd û Isando	EACH TABLET CONTAINS ETHINYLESTRADIOL 0,030 mg GESTODENE 0,75 mg	Likely mistyped: gestodene 0.75 mg per tablet, likely 0.075 mg
+ZA	W/3.1/52	PANAMOR - 75 INJECTION	Pharmacare Limited û Woodmead	EACH 3 ml AMPOULE CONTAINS DICLOFENAC SODIUM 75 ml	Likely mistyped: diclofenac 75 mL per 3 mL, likely mg
 ZA	W/35/0031	SODIUM IODIDE-I-131 THERAPY CAPSULES	NTP Radioisotopes SOC Ltd û Building P2000	EACH CAPSULE CONTAINS SODIUM IODIDE (131 I) 37 -7400 MBq	No strength could be read for SODIUM IODIDE (131 I) 37 -
 ZA	W/35/124	123 I-CAPSULES*	iThemba LABS	EACH CAPSULE CONTAINS IODINE-123 5 - 20 mbq	No strength could be read for IODINE-123 5 -
 ZA	X/2.7/392	FEVERPAIN	Shanur Healthcare (Pty) Ltd	EACH 5 ml CONTAINS PARACETAMOL 2,4 g	Likely mistyped: paracetamol 2.4 g per 5 mL, likely per 100 mL
@@ -381,7 +396,6 @@ ZW	2014/2.2/4850	TRAMACET	JANSSEN PHARMACEUTICA (PTY) LTD	PARACETAMOL; TRAMADOL 
 ZW	2014/2.2/4884	MYPRODOL	ADCOCK INGRAM LIMITED	CODEINE PHOSPHATE; IBUPROFEN; PARACETAMOL, 250; 200; 10 MG, CAPSULE; ORAL	Likely mistyped: strengths in another order than ingredients, giving codeine 250 mg
 ZW	2014/2.2/4885	BETAPYN	ADCOCK INGRAM LIMITED	CAFFEINE; CODEINE PHOSPHATE; DOXYLAMINE SUCCINATE; PARACETAMOL, 450; 50; 5; 10 MG, TABLET; ORAL	Likely mistyped: strengths in another order than ingredients, giving caffeine 450 mg and codeine 50 mg
 ZW	2014/21.2.1/4923	CONTROL-L	MYLAN LABORATORIES LIMITED	ETHINYL ESTRADIOL; FERROUS FUMARATE; LEVONORGESTREL, 0.15; 0.03; 75MG, TABLET, COATED; ORAL	Likely mistyped: strengths in another order than ingredients, giving ethinylestradiol 0.15 mg
-ZW	2014/23.2.1/4886	RINGER'S LACTATE B. BRAUN	B. BRAUN MEDICAL (PTY) LTD	RINGER'S LACTATE, 1000 ML, SOLUTION	The register does not say what the strength is per
 ZW	2014/7.1.1/4866	PHENOXYMETHYLPENICILLIN	MILAN LABORATORIES	PHENOXYMETHYLPENICILLIN, 250 MG, POWDER, FOR SUSPENSION; ORAL	The register does not say what the strength is per
 ZW	2014/7.1.2/4905	AUGUMENTIN ES	GLAXOSMITHKLINE S.A (PTY) LTD	AMOXICILLIN; CLAVULANATE POTASSIUM, 600; 42.9MG, POWDER, FOR SUSPENSION; ORAL	The register does not say what the strength is per
 ZW	2014/7.1.2/4907	SANDOZ CO-AMOXICLAV S	SANDOZ S.A PTY LTD	AMOXYCILLIN; CLAVULANIC ACID, 125; 31.25MG, POWDER, FOR SUSPENSION; ORAL	The register does not say what the strength is per
@@ -427,6 +441,7 @@ ZW	2017/19.1/5324	SIMBRINZA	NOVARTIS SOUTH AFRICA (PTY) LTD	BRINZOLAMIDE; BRIMON
 ZW	2017/2.2/5465	PARCODIN	RUSAN PHARMA LTD	CODEINE PHOSPHATE; PARACETAMOL, 500; 8MG, TABLET; ORAL	Likely mistyped: strengths in another order than ingredients, giving codeine 500 mg
 ZW	2017/21.1.1/5436	SYNTOCINON	NOVARTIS PHARMACEUTICAL CORPORATION	OXYTOCIN, 5IU, INJECTABLE; INJECTION	The strength is per injection, which can not be put in the units SNOMED has
 ZW	2017/22.1.1/5338	SEROCORT 250 INHALER (CFC FREE)	CIPLA LTD	FLUTICASONE PROPIONATE; SALMETEROL, 25; 250MCG, AEROSOL; INHALATION	Likely mistyped: strengths in another order than ingredients, giving salmeterol 250 ug
+ZW	2017/22.1.3/5392	BUDESONIDE	GLENMARK PHARMACEUTICAL LIMITED	BUDESMA, 200MCG, SUSPENSION	The register does not say what the strength is per
 ZW	2017/22.1.4/5430	SEROCORT 125 INHALER (CFC FREE)	CIPLA LTD	FLUTICASONE; SALMETEROL, 25; 125MCG, AEROSOL; INHALATION	Likely mistyped: strengths in another order than ingredients, giving salmeterol 125 ug
 ZW	2017/23.2.1/5499	DARROWS SOLUTION	DATLABS PRIVATE LIMITED	POTASIUM CHLORIDE; SODIUM CHLORIDE; SODIUM LACTATE, 2.57; 3.96; 5.84G, SOLUTION; INFUSION	The strength is per infusion, which can not be put in the units SNOMED has
 ZW	2017/23.3.2/5308	SOL-CART B	B. BRAUN MEDICAL (PTY) LTD	SODIUM HYDROGEN CARBONATE, 650G OR 760G, POWDER; ORAL	The register does not say what the strength is per
@@ -451,9 +466,12 @@ ZW	2019/14.1.3/5782	MICONAZOLE NITRATE	BAL PHARMA LIMITED	MICONAZOLE NITRATE, 21
 ZW	2019/14.19/5905	CALAMINE LOTION	DATLABS PRIVATE LIMITED	CALAMINE; ZINC OXIDE, 0.15; 0.05MG/G, LOTION; TOPICAL	Likely mistyped: calamine 0.15 mg per g, likely g
 ZW	2019/14.2.1/5848	POWERCORT SPRAY	GLENMARK PHARMACEUTICAL LIMITED	CLOBETASOL PROPIONATE, 0.05%W/WMG, SOLUTION	No strength could be read for CLOBETASOL PROPIONATE
 ZW	2019/19.10. /5897	OCUDOR-T	FDC LIMITED	DORZOLAMIDE HYDROCHLORIDE; TIMOLOL MALEATE, 20MG/5MG, SOLUTION	The register does not say what the strength is per
+ZW	2019/19.9/5827	ALLERCROM	FDC LIMITED	SODIUM CROMOGLYCATE, 2.0 %V/V, SOLUTION/DROPS; OPHTHALMIC	Likely mistyped: cromoglicate 2% by volume, likely by weight
 ZW	2019/7.1.1/5790	RETARPEN	SANDOZ S.A PTY LTD	BENZATHINE BENZYLPENICILLIN, 0.6MIU, POWDER/INJECTABLE; INJECTION	The strength is per injection, which can not be put in the units SNOMED has
 ZW	2019/7.13/5779	COBICISTAT; DARUNAVIR	MYLAN LABORATORIES LIMITED	COBICISTAT; DARUNAVIR, 800; 150MG, TABLET, COATED; ORAL	Likely mistyped: strengths in another order than ingredients, giving cobicistat 800 mg
 ZW	2019/7.3/5940	RIFAMPIN; ISONIAZID; ETHAMBUTOL HYDROCHLORIDE	LUPIN LIMITED	ETHAMBUTOL HYDROCHLORIDE; ISONIAZID; RIFAMPICIN, 275; 75; 150MG, SYRUP; ORAL	The register does not say what the strength is per
+ZW	2020/9.3.2/6038	NAPRODOX 50	NAPROD LIFE SCIENCES PVT LTD	DOXORUBICIN HYDROCHLORIDE, 50 MG, SOLUTION; INJECTION	The strength is per injection, which can not be put in the units SNOMED has
+ZW	2020/9.3.2/6039	NAPRODOX 10	NAPROD LIFE SCIENCES PVT LTD	DOXORUBICIN HYDROCHLORIDE, 10MG, SOLUTION; INJECTION	The strength is per injection, which can not be put in the units SNOMED has
 ZW	5/2.9/388	KIDDY SOOTHING	LEMEX PRODUCTS PVT LTD	DIPHENHYDRAMINE HYDROCHLORIDE; PARACETAMOL, 120; 10MG/5ML, SYRUP; ORAL	Likely mistyped: strengths in another order than ingredients, giving diphenhydramine 120 mg per 5 mL
 ZW	73/7.5/112	DELTAPRIM	ZIMBABWE PHARMACEUTICALS HEALTHCARE	DAPSONE; PYRIMETHAMINE, 12.5; 100MG, TABLET; ORAL	Likely mistyped: strengths in another order than ingredients, giving pyrimethamine 100 mg
 ZW	74/1.1/325	ETHRANE LIQUID	ABBOTT LABS S.A (PTY) LTD	ENFLURANE, 250ML, LIQUID; ORAL	The register does not say what the strength is per
@@ -482,6 +500,8 @@ ZW	91/3.1/2477	PANAMOR-75	PHARMACARE LIMITED	DICLOFENAC SODIUM, 75MG, INJECTABLE
 ZW	91/7.2.1/2506	KANAMYCIN	CAPS PVT LTD	KANAMYCIN SULPHATE, 1G, POWDER/INJECTABLE; INJECTION	The strength is per injection, which can not be put in the units SNOMED has
 ZW	91/7.2.1/2511	STREPTOMYCIN	CAPS PVT LTD	STREPTOMYCIN SULPHATE, 5G, POWDER; ORAL	The register does not say what the strength is per
 ZW	92/23.2.1/2664	SODIUM CHLORIDE 0.9% AND DEXTROSE 5%	DATLABS PRIVATE LIMITED	DEXTROSE; SODIUM CHLORIDE, 0.9; 5%, INJECTABLE; IV (INFUSION)	Likely mistyped: strengths in another order than ingredients, giving glucose 0.9%
+ZW	92/23.2.2/2656	WATER FOR INJECTION	CAPS PVT LTD	WATER FOR INJECTION, 10ML, INJECTABLE; INJECTION	The strength is per injection, which can not be put in the units SNOMED has
+ZW	92/23/2668	WATER FOR INJECTIONS	DATLABS PRIVATE LIMITED	WATER FOR INJECTION, 1000ML, INJECTABLE; IV (INFUSION)	The strength is per infusion, which can not be put in the units SNOMED has
 ZW	92/7.1.1/2748	AMOXEN	VARICHEM PHARMACEUTICALS (PVT) LTD	AMOXICILLIN, 125MG, GRANULE, FOR SUSPENSION; ORAL	The register does not say what the strength is per
 ZW	93/2.2/2825	CO-CODAMOL	CAPS PVT LTD	CODEINE PHOSPHATE; PARACETAMOL, 500; 8MG, TABLET; ORAL	Likely mistyped: strengths in another order than ingredients, giving codeine 500 mg
 ZW	94/16.1/2875	DIGESTIF RENNIE	BAYER (PTY) LTD	CALCIUM CARBONATE; MAGNESIUM CARBONATE, 80; 680 MG, TABLET; ORAL	Likely mistyped: strengths in another order than ingredients, giving magnesium carbonate 680 mg

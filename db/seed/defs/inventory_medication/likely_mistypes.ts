@@ -13,7 +13,7 @@ const swapped = (trade_name: string, giving: string): LikelyMistype => ({
 const mistyped = (trade_name: string, mistype: string): LikelyMistype => ({ trade_name, mistype })
 
 /*
-  Medications whose strength is likely mistyped on the register of their country, by registration
+  Medications whose strength or form is likely mistyped on the register of their country, by registration
   number. These are not imported, as any strength a brand is registered in is one that can be chosen.
 
   Found by comparing each strength to those of other brands and of SNOMED's clinical drugs, and to
@@ -86,6 +86,27 @@ export const LIKELY_MISTYPES: Record<'ZA' | 'ZW', Record<string, LikelyMistype>>
     '55/8.2/0013': mistyped('CRUSIA 100', 'enoxaparin 100 mg per 0.1 mL, likely per 1 mL'),
     '56/8.2/0819': mistyped('IVENOXIN 100', 'enoxaparin 100 mg per 10 mL, likely per 1 mL'),
     '52/8.2/0496': mistyped('NOXFIBRA 40', 'enoxaparin 20 mg per 0.4 mL, likely 40 mg'),
+    '31/11.4.3/0287': mistyped('RANITIDINE INJECTION PHARMA-Q', 'ranitidine 50 mg per 2 mL in each 1 mL, likely 25 mg'),
+
+    // Milliliters for milligrams
+    'A40/20.1.1/0522': mistyped('TOBI 300 mg/5 ml', 'tobramycin 300 mL per 5 mL, likely mg'),
+    'A40/20.1.1/0212': mistyped('CEFUROXIME 125 mg/5 ml OETHMAAN', 'cefuroxime 125 mL per 5 mL, likely mg'),
+    'W/3.1/52': mistyped('PANAMOR - 75 INJECTION', 'diclofenac 75 mL per 3 mL, likely mg'),
+    '5721.10/0738': mistyped('SORROYA 5 mg/1,5 ml', 'somapacitan 5 mL per 1.5 mL, likely mg'),
+    '57/21.10/0739': mistyped('SOGROYA 10 mg/1,5 ml', 'somapacitan 10 mL per 1.5 mL, likely mg'),
+
+    // Cut short
+    '55/21.13/0343': mistyped('GYNOFLOR', '1x10 CFU of Lactobacillus acidophilus per tablet, likely 10 to a power that was lost'),
+
+    // Said twice over
+    'F/24/64': mistyped('REHYDRATION SOLUTION FRESENIUS', 'both 50 g of dextrose and 50 g of glucose, likely one and the same'),
+
+    // Another form than the trade name says
+    'Q/20.2.6/0103': mistyped('ANAEROBYL INJECTION 500 mg', 'an injection registered as a tablet'),
+    'L/2.6/52': mistyped('URBANOL 5 mg CAPSULES', 'capsules registered as a tablet'),
+    'F/13.4.1/176': mistyped('DERMOVATE CREAM', 'a cream registered as an ointment'),
+    'A40/13.4.1/0035': mistyped('CLOBEX SHAMPOO', 'a shampoo registered as a cream'),
+    '54/20.2.8/0429': mistyped('PREVYMIS 240 mg tablets', 'tablets registered as a vial of 12 mL'),
   },
   ZW: {
     '99/16.7/3507': mistyped('CYTOTEC', 'misoprostol 200 mg per tablet, likely ug'),
@@ -93,6 +114,7 @@ export const LIKELY_MISTYPES: Record<'ZA' | 'ZW', Record<string, LikelyMistype>>
     '2019/14.19/5905': mistyped('CALAMINE LOTION', 'calamine 0.15 mg per g, likely g'),
     '85/18.8/1481': mistyped('MARVELON 28', 'desogestrel 0.015 mg per tablet, likely 0.15 mg'),
     '2016/7.1.2/5247': mistyped('CURITAZ 4.5', 'piperacillin 4 mg, likely g'),
+    '2019/19.9/5827': mistyped('ALLERCROM', 'cromoglicate 2% by volume, likely by weight'),
 
     // Pain and fever
     '93/2.2/2825': swapped('CO-CODAMOL', 'codeine 500 mg'),

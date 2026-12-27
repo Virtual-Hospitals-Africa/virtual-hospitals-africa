@@ -205,6 +205,23 @@
     },
     {
         "medication": {
+            "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1icijRVi-P0EYSKiMqeBLO7qvEx18R3HRIaaFQkBBNnmhIo5-qq3d9AqSUmt6RPzJtrbUFmQacpsGomFc1op3u-H35rYuzh7UFmXfp7ibvpFw",
+            "applicantName": "Adcock Ingram Critical Care (Pty) Ltd",
+            "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1g2HPXLyGCwTzd1tTZyw7fbXu0mIDQZclmc_79sYiqXx2gbgosFCfIW96kwaVKLiWRqZFY2RdYSUT9cHmwde_bW29Xf9yU2YjLVT9WXWj5C4Q",
+            "application_no": "360508",
+            "licence_no": "36/22.1/0508",
+            "productName": "CERNEVIT",
+            "status": "Registered",
+            "expiryDate": "1900-01-01",
+            "reg_date": "2005-07-29",
+            "ingredient": "EACH 5,0 ml VIAL CONTAINS \nBIOTIN 0,069 mg\nDEXPANTHENOL 16,15 mg\nFOLIC ACID 0,414 mg\nNICOTINAMIDE 46,00 mg\nVITAMIN 3500,0 iu\nVITAMIN B1 5,80 mg\nVITAMIN B12 0,006 mg\nVITAMIN B2 5,67 mg\nVITAMIN B6 5,50",
+            "therapeutic_area": null,
+            "api": "None"
+        },
+        "reason"    : "No unit match"
+    },
+    {
+        "medication": {
             "secureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1jQJGYRIAAnTiLM7e123KmHxvzlM86QbDfV2VoXf4KZrPLmxhHNxGdxrYH2r2EbCbWzQJDHReys8ssj5zZT_iJeXhPJaM3bDnHoVePYDKeA5w",
             "applicantName": "ALCON LABORATORIES (SA) (PTY) LTD",
             "appSecureId": "CfDJ8JZt5E2q6SJAoUYxRcwyi1gHghOERHWFAnQQR--2wj765GWvFsO4JPYTalcJEe0qqy8NsQkmZzlRLab191I4TaGzzZhdq0paxqTm8lxThB_D0RbJCgCTPWhiwiLgVGsFgQ",
