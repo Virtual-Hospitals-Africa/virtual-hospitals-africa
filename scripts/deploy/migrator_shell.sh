@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 #
 # Open an interactive bash in the vha-migrator container on the prod box, connected to the prod
-# database. If vha-migrator is already running there, opens another shell in it.
+# database. If vha-migrator is already running the chosen image there, opens another shell in it; if
+# it's running a different one, says so and stops.
 #
 # Usage: bash scripts/deploy/migrator_shell.sh [tag]
 #
-#   tag  a <commit>-migrator image tag; defaults to the most recently pushed one.
+#   tag  a <commit>-migrator image tag; without one, lists those in ECR to pick from.
 #        Push one with scripts/deploy/push_migrator.sh.
 #
 # Needs VHA_AWS_IP, ~/.ssh/vha.pem, AWS CLI credentials for the VHA account, and .env.prod in the
@@ -56,26 +57,78 @@ remote() {
   ssh -i "$SSH_KEY" "ec2-user@$VHA_AWS_IP" "$@"
 }
 
-if [[ -n "$(remote "docker ps -q --filter name=^${CONTAINER}\$")" ]]; then
-  echo "==> $CONTAINER is already running; opening another shell in it"
-  exec ssh -t -i "$SSH_KEY" "ec2-user@$VHA_AWS_IP" "docker exec -it $CONTAINER bash"
-fi
+# Lists the migrator images in ECR, newest first, and sets TAG to the one picked
+select_tag() {
+  local images head pushed_at tag commit subject notes choice
+  local tags=() any_from_head=""
 
-TAG="${1:-}"
-if [[ -z "$TAG" ]]; then
   # The CLI applies --query to each page of results, so sort across pages here
-  TAG=$(aws ecr describe-images --region "$REGION" --repository-name "$ECR_REPOSITORY" \
+  images=$(aws ecr describe-images --region "$REGION" --repository-name "$ECR_REPOSITORY" \
     --filter tagStatus=TAGGED \
     --query 'imageDetails[].[imagePushedAt, imageTags[0]]' \
     --output text |
     awk -F'\t' '$2 ~ /-migrator$/ && $2 !~ /^pr-/' |
-    sort | tail -1 | cut -f2)
-  [[ -n "$TAG" ]] || die "No migrator image in ECR. Push one with scripts/deploy/push_migrator.sh"
-  if [[ "$TAG" != "$(git rev-parse HEAD)"* ]]; then
-    echo "==> Note: the latest migrator image, $TAG, isn't built from your HEAD"
-  fi
-fi
+    sort -r)
+  [[ -n "$images" ]] || die "No migrator image in ECR. Push one with scripts/deploy/push_migrator.sh"
+
+  head=$(git rev-parse HEAD)
+  echo "Migrator images, most recently pushed first:"
+  while IFS=$'\t' read -r pushed_at tag; do
+    tags+=("$tag")
+    # <commit>-migrator or <commit>-dirty-<time>-migrator
+    commit="${tag%%-*}"
+    subject=$(git log -1 --format=%s "$commit" -- 2>/dev/null) || subject="(commit not in your local git; try git fetch)"
+    notes=""
+    [[ "$tag" != *-dirty-* ]] || notes+=" [uncommitted changes]"
+    if [[ "$commit" == "$head" ]]; then
+      notes+=" [your HEAD]"
+      any_from_head=1
+    fi
+    [[ "$tag" != "$RUNNING_TAG" ]] || notes+=" [running on the box]"
+    printf '%3d) %s  pushed %s  %s%s\n' \
+      "${#tags[@]}" "${commit:0:9}" "${pushed_at:0:10} ${pushed_at:11:5}" "$subject" "$notes"
+  done <<<"$images"
+  [[ -n "$any_from_head" ]] ||
+    echo "None is built from your HEAD. Push one with scripts/deploy/push_migrator.sh"
+
+  while true; do
+    read -rp "Which one? [1] " choice || die "Nothing selected."
+    choice="${choice:-1}"
+    if [[ "$choice" =~ ^[1-9][0-9]{0,3}$ ]] && ((choice <= ${#tags[@]})); then
+      TAG="${tags[choice - 1]}"
+      return
+    fi
+    echo "Enter a number from 1 to ${#tags[@]}."
+  done
+}
+
+# Empty when no migrator is running. ssh gets no stdin, so it can't swallow the answer to the prompt.
+running_image=$(remote "docker ps -q --filter name=^${CONTAINER}\$ | xargs -r docker inspect --format '{{.Config.Image}}'" </dev/null)
+RUNNING_TAG="${running_image##*:}"
+
+TAG="${1:-}"
+[[ -n "$TAG" ]] || select_tag
 IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:$TAG"
+
+if [[ "$RUNNING_TAG" == "$TAG" ]]; then
+  echo "==> $CONTAINER is already running $TAG; opening another shell in it"
+  exec ssh -t -i "$SSH_KEY" "ec2-user@$VHA_AWS_IP" "docker exec -it $CONTAINER bash"
+elif [[ -n "$RUNNING_TAG" ]]; then
+  # Not removed automatically: a migration or seed could be running in it
+  cat >&2 <<EOF
+ERROR: $CONTAINER is already running a different image on the box.
+  running:  $RUNNING_TAG
+  selected: $TAG
+
+See what's running in it:
+  ssh -i $SSH_KEY ec2-user@$VHA_AWS_IP docker top $CONTAINER
+If that's only idle shells, remove it and rerun this script:
+  ssh -i $SSH_KEY ec2-user@$VHA_AWS_IP docker rm -f $CONTAINER
+Or open another shell in it as it is:
+  bash scripts/deploy/migrator_shell.sh $RUNNING_TAG
+EOF
+  exit 1
+fi
 
 echo "==> Sending $(cut -d= -f1 <<<"$migrator_env" | paste -sd' ' -) from .env.prod to the box"
 remote "umask 077 && cat > $REMOTE_ENV_FILE" <<<"$migrator_env"

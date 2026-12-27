@@ -47,5 +47,5 @@ deno task db:migrate latest
 deno task db:seed load
 ```
 
-`migrator_shell.sh` uses the most recently pushed migrator unless you pass a tag.
+`migrator_shell.sh` lists the pushed migrators with their commit messages for you to pick from, unless you pass a tag. If the box is already running a different one, it stops and tells you how to remove it.
 
