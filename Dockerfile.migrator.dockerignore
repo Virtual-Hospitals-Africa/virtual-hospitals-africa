@@ -9,5 +9,12 @@ logs/
 
 .env*
 
-db/resources
-!db/resources/claude_generated_probable_product_form_routes_south_africa.ts
+# Local-only dump (gitignored); the image ships db/dumps/snomed
+db/dumps/latest
+
+# The raw SNOMED release (3.5 GB extracted). The SNOMED tables come from db/dumps/snomed.
+db/resources/extracted
+db/resources/*.zip
+
+# Reference documents, not read by any seed
+db/resources/*.pdf

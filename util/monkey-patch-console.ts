@@ -12,7 +12,7 @@ export const monkeyPatchConsole = once(function monkeyPatchConsole() {
   if (console.log !== original_log) return
   if (NO_MONKEY_PATCH_CONSOLE) return
   console.log = (...args: unknown[]) => {
-    let line_number = getFileLineNumber(2)
+    let line_number: string = getFileLineNumber(2)
     // Total hack (but this whole thing is a hack!) if debugLog is called print the line debugLog was called from
     if (
       line_number.includes('db/helpers.ts') ||

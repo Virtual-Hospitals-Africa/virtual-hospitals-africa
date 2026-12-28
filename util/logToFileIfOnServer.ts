@@ -20,7 +20,7 @@ export function logToFileIfOnServer(to_log: any, opts?: LogOpts) {
   const subdirectory = opts?.subdirectory || ''
   const file_prefix = opts?.file_prefix || ''
   const filename = opts?.filename || file_prefix + generateUUID()
-  const extension = opts?.extension || filename.includes('.') ? '' : '.json'
+  const extension = opts?.extension || (filename.includes('.') ? '' : '.json')
   if (subdirectory) assert(subdirectory.startsWith('/'))
   const directory = `./logs${subdirectory}`
   const file_name = `${directory}/${filename}${extension}`

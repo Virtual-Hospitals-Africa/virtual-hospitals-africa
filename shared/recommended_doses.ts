@@ -1,7 +1,7 @@
 import z from 'zod'
 import { ParsedDose } from '../backend/recommended_doses/shared.ts'
 import { positive_decimal, positive_integer } from '../util/validators.ts'
-import { PrescriptionFrequencies } from './prescription.ts'
+import { PrescriptionFrequencies } from './medications.ts'
 import keys from '../util/keys.ts'
 
 export const PatientCaseSchema = z.object({

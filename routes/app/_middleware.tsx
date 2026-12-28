@@ -90,7 +90,7 @@ export function getLoggedInHealthWorker(
     const health_worker_id = getHealthWorkerCookie(ctx.req)
     assert(health_worker_id)
 
-    const { health_worker, present_encounter } = await promiseProps({
+    const { health_worker, present_encounter, update_session } = await promiseProps({
       present_encounter: traceTime(
         'present_encounter',
         () =>
@@ -115,8 +115,10 @@ export function getLoggedInHealthWorker(
       ),
     })
 
+    // Both cookies come from the client, and the health worker may be cached after being removed from the
+    // database, so only a session that exists for this health worker shows they are who they say they are
     if (
-      health_worker && (
+      update_session.session_found && health_worker && (
         !require_employment || health_workers.isEmployed(health_worker)
       )
     ) {

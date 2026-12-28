@@ -19,6 +19,7 @@ import { assertMatches } from '../../../../../util/assertMatches.ts'
 import { z } from 'zod'
 import { brief_history } from '../../../../../db/models/brief_history.ts'
 import { patient_findings } from '../../../../../db/models/patient_findings.ts'
+import { patient_medications } from '../../../../../db/models/patient_medications.ts'
 import { satisfyingSExpression } from '../../../../../db/models/s_expression.ts'
 import { COMMON_CONDITIONS } from '../../../../../shared/brief_history.ts'
 import { patient_evaluations } from '../../../../../db/models/patient_evaluations.ts'
@@ -586,6 +587,167 @@ describeParallel('triage/brief_history', () => {
   })
 
   describeParallel('POST', () => {
+    itParallel(
+      'records the medications the patient says they are taking, relating one to the condition it is taken for, and lists them on returning to the page',
+      async () => {
+        const metformin_for_diabetes = '(taking_medication (medication (snomed_concept "Product containing only metformin" "medicinal product")) ' +
+          '(taken_for (snomed_concept "Diabetes mellitus" "disorder")) ' +
+          '(schedule (dosage 1 "tablet") (frequency bd)))'
+        const cetirizine = '(taking_medication (medication (snomed_concept "Product containing only cetirizine" "medicinal product")))'
+
+        const { nurse, patient_id, getStep } = await setupTriageNewPatient({
+          patient_demographics: randomDemographics('ZA', 'female'),
+          warning_signs: asWarningSignsAdult([], { pregnant: false }),
+          brief_history: {
+            common_conditions: {
+              diabetes: { existence: 'Yes' },
+              pregnancy: { existence: 'No' },
+            },
+            // Diabetes is answered on this page, so it has no record yet
+            taking_medications: [{ s_expression: metformin_for_diabetes }, { s_expression: cetirizine }],
+          },
+        })
+
+        // The medications are not findings of the page like the conditions are
+        const findings = await patient_findings.findAll(db, { patient_id, include_negative: true })
+        assertEquals(findings.filter((finding) => finding.specific_snomed_concept_category === 'medicinal product'), [])
+        const diabetes = findings.find((finding) => finding.specific_snomed_concept_name === 'Diabetes mellitus')!
+
+        const medications = sortBy(
+          await patient_medications.findAll(db, { patient_id, health_worker_id: nurse.health_worker.id }),
+          (medication) => medication.lines.title,
+        )
+        assertMatches(medications, [
+          { s_expression: cetirizine, taken_for_record_id: null },
+          { s_expression: metformin_for_diabetes, taken_for_record_id: diabetes.id },
+        ])
+
+        // Recorded under the same procedure as the conditions
+        assertEquals(
+          new Set(medications.map((medication) => medication.as_part_of_procedure?.id)),
+          new Set([diabetes.as_part_of_procedure?.id]),
+        )
+
+        const $ = await getStep('brief_history')
+        const listedIn = (list: string) =>
+          $(`${list} [id^=medication-]`).toArray().map((medication) =>
+            ['title', 'detail', 'schedule'].map((line) => $(medication).find(`.medication-${line}`).text())
+          ).sort()
+        assertEquals(listedIn('#medications-self-reported'), [
+          ['Cetirizine', '', ''],
+          ['Metformin', '', '1 tablet 2 times daily'],
+        ])
+        assertEquals(listedIn('#patient-drawer-history'), listedIn('#medications-self-reported'))
+        // Listed, not resubmitted
+        assertEquals($('input[name="taking_medications"]').length, 0)
+      },
+    )
+
+    itParallel(
+      'relates a medication to the record of a condition submitted before, as the page names it',
+      async () => {
+        const metformin_for_diabetes = '(taking_medication (medication (snomed_concept "Product containing only metformin" "medicinal product")) ' +
+          '(taken_for (snomed_concept "Diabetes mellitus" "disorder")))'
+        const common_conditions = { diabetes: { existence: 'Yes' as const }, pregnancy: { existence: 'No' as const } }
+
+        const { nurse, patient_id, postStep } = await setupTriageNewPatient({
+          patient_demographics: randomDemographics('ZA', 'female'),
+          warning_signs: asWarningSignsAdult([], { pregnant: false }),
+          brief_history: { common_conditions },
+        })
+        const findings = await patient_findings.findAll(db, { patient_id })
+        const diabetes = findings.find((finding) => finding.specific_snomed_concept_name === 'Diabetes mellitus')!
+
+        await postStep({
+          brief_history: {
+            common_conditions,
+            taking_medications: [{ s_expression: metformin_for_diabetes, taken_for_record_id: diabetes.id }],
+          },
+        })
+
+        const [medication, ...no_more] = await patient_medications.findAll(db, { patient_id, health_worker_id: nurse.health_worker.id })
+        assertEquals(no_more, [])
+        assertEquals(medication.taken_for_record_id, diabetes.id)
+        // Under the procedure the conditions were recorded under
+        assertEquals(medication.as_part_of_procedure?.id, diabetes.as_part_of_procedure?.id)
+      },
+    )
+
+    describeParallel('changing the medications of this encounter', () => {
+      const common_conditions = { diabetes: { existence: 'No' as const }, pregnancy: { existence: 'No' as const } }
+      const taking = (medication: string, schedule = '') =>
+        `(taking_medication (medication (snomed_concept "Product containing only ${medication}" "medicinal product"))${schedule && ` ${schedule}`})`
+
+      async function takingMetforminAndCetirizine() {
+        const triage = await setupTriageNewPatient({
+          patient_demographics: randomDemographics('ZA', 'female'),
+          warning_signs: asWarningSignsAdult([], { pregnant: false }),
+          brief_history: {
+            common_conditions,
+            taking_medications: [{ s_expression: taking('metformin') }, { s_expression: taking('cetirizine') }],
+          },
+        })
+
+        function onRecord() {
+          return patient_medications.findAll(db, { patient_id: triage.patient_id, health_worker_id: triage.nurse.health_worker.id })
+        }
+
+        async function sExpressionsOnRecord() {
+          return (await onRecord()).map((medication) => medication.s_expression).sort()
+        }
+
+        const [metformin, cetirizine] = sortBy(await onRecord(), (medication) => medication.lines.title).reverse()
+        assertEquals([metformin.lines.title, cetirizine.lines.title], ['Metformin', 'Cetirizine'])
+        return { ...triage, metformin, cetirizine, sExpressionsOnRecord }
+      }
+
+      type Triage = Pick<Awaited<ReturnType<typeof setupTriageNewPatient>>, 'nurse' | 'triageRoute'>
+
+      async function statusOfSubmitting({ nurse, triageRoute }: Triage, changes: Record<string, unknown>) {
+        const response = await nurse.fetch(triageRoute('brief_history'), {
+          method: 'POST',
+          body: asFormData({ common_conditions, ...changes }),
+          redirect: 'manual',
+        })
+        await response.body?.cancel()
+        return response.status
+      }
+
+      itParallel('replaces one corrected, leaving the others', async () => {
+        const { postStep, metformin, sExpressionsOnRecord } = await takingMetforminAndCetirizine()
+        const corrected = taking('metformin', '(schedule (dosage 2 "tablet") (frequency bd))')
+        await postStep({
+          brief_history: { common_conditions, taking_medications: [{ s_expression: corrected, replaces_record_id: metformin.id }] },
+        })
+        assertEquals(await sExpressionsOnRecord(), [taking('cetirizine'), corrected])
+      })
+
+      itParallel('removes one, with nothing else to record', async () => {
+        const { postStep, metformin, sExpressionsOnRecord } = await takingMetforminAndCetirizine()
+        await postStep({ brief_history: { common_conditions, removed_medication_ids: [metformin.id] } })
+        assertEquals(await sExpressionsOnRecord(), [taking('cetirizine')])
+      })
+
+      itParallel('responds 409 for one already replaced, recording nothing', async () => {
+        const triage = await takingMetforminAndCetirizine()
+        const corrected = taking('metformin', '(schedule (frequency od))')
+        const replacing = (s_expression: string) => ({ taking_medications: [{ s_expression, replaces_record_id: triage.metformin.id }] })
+        assertEquals(await statusOfSubmitting(triage, replacing(corrected)), 302)
+        assertEquals(await statusOfSubmitting(triage, replacing(taking('metformin', '(schedule (frequency bd))'))), 409)
+        assertEquals(await triage.sExpressionsOnRecord(), [taking('cetirizine'), corrected])
+      })
+
+      itParallel('responds 409 for one from an earlier encounter, recording nothing', async () => {
+        const initial = await takingMetforminAndCetirizine()
+        await patient_encounters.close(db, { patient_encounter_id: initial.patient_encounter_id })
+        const { nurse, shcp, clinic, patient_id } = initial
+        const returning = await setupTriageReturningPatient({ nurse, shcp, clinic, patient_id })
+        await returning.postStep({ warning_signs: asWarningSignsAdult([], { pregnant: false }) })
+        assertEquals(await statusOfSubmitting(returning, { removed_medication_ids: [initial.metformin.id] }), 409)
+        assertEquals(await initial.sExpressionsOnRecord(), [taking('cetirizine'), taking('metformin')])
+      })
+    })
+
     itParallel(
       'inserts positive & negative findings, redirecting to the measure_vitals page',
       async () => {

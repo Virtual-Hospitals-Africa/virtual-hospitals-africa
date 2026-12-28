@@ -34,8 +34,15 @@ import type { CommonConditionKey } from './shared/brief_history.ts'
 import type { VitalAssessment, VitalMeasurement } from './shared/vitals.ts'
 import type { WarningSignKey } from './shared/warning_signs.ts'
 import type { Decimal } from './util/decimal.ts'
-import type { FindingOrConditionHistory, Lang, QueryableEvidenceNode } from './shared/s_expression_schemas.ts'
-import type { PrescriptionFrequency } from './shared/prescription.ts'
+import type {
+  FindingOrConditionHistory,
+  Lang,
+  MedicationMeasurement,
+  MedicationPer,
+  MedicationStrength,
+  QueryableEvidenceNode,
+} from './shared/s_expression_schemas.ts'
+import type { MedicationInFull, MedicationLines, PrescriptionFrequency } from './shared/medications.ts'
 import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
 import { TriageRoutePatientNextStep } from './shared/triage_route_patient.ts'
 import { AppliedDose, Medicine, ParsedPatientCase } from './shared/recommended_doses.ts'
@@ -2498,18 +2505,12 @@ export type RenderedChiefComplaint = {
   }
 }
 
-// Medications may be either self-reported/history findings or medications we've
-// prescribed (which are rendered as procedures), so the field is a union of both.
-export type RenderedMedicationHistoryItem =
-  | RenderedFindingRelativeToHealthWorker
-  | RenderedProcedureRelativeToHealthWorker
-
 export type RenderedPatientHistory = {
   pre_existing_conditions: RenderedFindingRelativeToHealthWorker[]
   allergies: RenderedFindingRelativeToHealthWorker[]
   family_history: RenderedFindingRelativeToHealthWorker[]
   major_surgeries: RenderedFindingRelativeToHealthWorker[]
-  medications: RenderedMedicationHistoryItem[]
+  medications: RenderedPatientMedication[]
   lifestyle: RenderedFindingRelativeToHealthWorker[]
   documents?: RenderedFindingRelativeToHealthWorker[]
   lab_results?: RenderedFindingRelativeToHealthWorker[]
@@ -2645,6 +2646,97 @@ export type RenderedSnomedConcept = {
   category: SnomedCategory
 }
 
+export type MedicinalProductOptionIngredient = {
+  // Null when it is only known by what its strength is of, as registered
+  snomed_concept_id: string | null
+  name: string
+  category: SnomedCategory
+  // The substance the strength is of, as "Clavulanic acid" for "Clavulanate potassium"
+  strength_of: { name: string; category: SnomedCategory }
+  strength: { value: number; units: string }
+}
+
+// One precise form of a medicinal product: a clinical drug descended from it, or a strength only brands of it are registered in
+export type MedicinalProductOption = {
+  // Null for a strength only brands are registered in. Its form is then null and its routes empty when they are not known.
+  clinical_drug: RenderedSnomedConcept | null
+  // The medicinal product form the clinical drug is one of, as in "Product containing only amoxicillin in oral dose form"
+  medicinal_product_form: RenderedSnomedConcept | null
+  // Its form in full, as in "Conventional release oral suspension"
+  manufactured_dose_form: { name: string; category: SnomedCategory } | null
+  // The basic form that is, as in "Suspension"
+  form: { name: string; category: SnomedCategory } | null
+  // Those its form is for: usually one, but both Ocular and Otic for ear and eye drops
+  routes: { name: string; category: SnomedCategory }[]
+  // The active ingredients, ordered by name, each with its own strength in this clinical drug
+  ingredients: MedicinalProductOptionIngredient[]
+  // What a single dose is counted in, e.g. "tablet" or "mL"
+  dosage_units: string | null
+  // What the ingredients' strengths are per (1 mL, 24 hour), or null when per unit of presentation (a tablet)
+  per: MedicationPer
+}
+
+export type ClinicalDrugOption = MedicinalProductOption & { clinical_drug: RenderedSnomedConcept }
+
+// A manufactured (brand) medication of a medicinal product, in one form and strength, or a pack of several strengths
+export type MedicinalProductBrand = {
+  medication_id: string
+  // The trade name
+  name: string
+  // What it is, with each ingredient's strength, and its form, as in "Amoxicillin 50 mg + clavulanic acid 12.5 mg per mL suspension"
+  detail: string
+  // The clinical drug it was found to be, when it was found to be one
+  clinical_drug_id: string | null
+  // The form it is registered in, as in "suspension"
+  form: string
+  // The strength it is registered in of each ingredient, or of each ingredient of each dose of a pack
+  doses: ScheduleDoseWithDetail
+  // What a dose is counted in, as its strengths say: "tablet" or "mL". Null when they are a rate, per an amount of time.
+  dosage_units: string | null
+  // What it is supplied in, when that is known to hold a certain volume: a 5 mL vial
+  container: MedicationContainer | null
+}
+
+// A container a dose may be counted in, as well as measured out of
+export type MedicationContainer = {
+  // As a dose is counted in: "vial"
+  units: string
+  // What one of them holds: 5 "mL"
+  volume: MedicationMeasurement
+}
+
+// What a medication may be, going by its concept, and the brand it is sold as when one was picked
+export type MedicinalProductDetails = {
+  // The one clinical drug the brand was found to be, when it was found to be one
+  options: MedicinalProductOption[]
+  brand: MedicinalProductBrand | null
+}
+
+/*
+  One thing a health worker may pick when searching for a medication: a medicinal product, or,
+  when the search was for a brand, that brand of it.
+*/
+export type MedicinalProductSearchResult =
+  & MedicinalProductDetails
+  & {
+    // The medicinal product, even for a brand, with its full name as in "Product containing only cetirizine"
+    snomed_concept: RenderedSnomedConcept
+    // "Cetirizine", or for a brand "Cetirizine sold as ZYRTEC"
+    name: string
+    // The medicinal product's SNOMED id, or the brand's medication_id
+    id: string
+  }
+  & (
+    | { type: 'medicinal product'; brand: null }
+    | { type: 'brand'; brand: MedicinalProductBrand }
+  )
+
+// A medication on record as it can be chosen again: the medicinal product it is of, and what it is of that
+export type MedicinalProductOfMedication = {
+  product: MedicinalProductSearchResult
+  details: MedicinalProductDetails
+}
+
 export type RenderedFullSnomedConcept = {
   id: string
   name: string
@@ -2690,7 +2782,7 @@ export type RenderedFullSnomedConcept = {
 
 export type RenderedAttribute = IntermediateBaseRecord & {
   displays: RecordDisplays
-  value: RecordValueSnomedConcept | RecordValueEvent
+  value: RecordValueSnomedConcept | RecordValueEvent | RecordValueMeasurement
 }
 
 export type RecordValueEvent = { type: 'event'; datetime: Date | string }
@@ -2828,6 +2920,24 @@ export type RenderedMeasurementRelativeToHealthWorker =
     value: RecordValueMeasurement
   }
 
+// A medication on the patient's record, read back as the (taking_medication ...) it was inserted as
+export type RenderedPatientMedication =
+  & RenderedFindingRelativeToHealthWorker
+  & {
+    patient_encounter_employee_id: string
+    taking_medication: Lang['taking_medication']
+    // The node in normal form
+    s_expression: string
+    // The manufactured medication, when one was picked
+    brand: MedicinalProductBrand | null
+    // The record of the condition the patient takes it for, when they said and it still stands
+    taken_for_record_id: string | null
+    // With what its concept and brand say of it filled in
+    in_full: MedicationInFull
+    // As shown in a list of medications: its title, then its strength and form, then how it is taken
+    lines: MedicationLines
+  }
+
 export type RenderedBriefHistoryRelativeToHealthWorker =
   & RenderedFindingRelativeToHealthWorker
   & {
@@ -2848,6 +2958,11 @@ export type Alert = {
 }
 
 export type Existence = 'Yes' | 'No' | 'Unknown'
+
+// The brief history page's answers as they stand, whether or not yet submitted
+export type CommonConditionAnswers = {
+  [c in CommonConditionKey]?: Maybe<Existence>
+}
 
 export type MostRecentBriefHistoryFindings = {
   [c in CommonConditionKey]?: RenderedBriefHistoryRelativeToHealthWorker
@@ -3438,11 +3553,6 @@ export type RecommendedMedicineGroup = {
   }[]
 }
 
-export type RecommendedMedicineOptionWithPermissions = {
-  option: RecommendedMedicineOption
-  permissions: TaskPermissions
-}
-
 export type PerSize = 'kg' | 'm2' | { kg: number }
 
 export type TimeUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year'
@@ -3454,6 +3564,11 @@ export type TimeSpecification = {
 
 export type ExactTimeSpecification = TimeSpecification & {
   value: number
+}
+
+export type RecommendedMedicineOptionWithPermissions = {
+  option: RecommendedMedicineOption
+  permissions: TaskPermissions
 }
 
 export type MedicineGroupWithPermissions = {
@@ -3501,3 +3616,34 @@ export type HypotheticalDueToMatch = {
   s_expression: string
   history: FindingOrConditionHistory
 }
+// Every dose is the same, as of most medications
+export type SingleScheduleDose = {
+  type: 'single'
+  // What every strength is per, or null when per unit of presentation (a tablet)
+  per: MedicationPer
+  // One per active ingredient, in the order the product names them
+  strengths: MedicationStrength[]
+}
+
+// A brand sold as a pack of several kinds of dose, as of pink and yellow tablets, each taken on a schedule of its own
+export type MultiScheduleDose = {
+  type: 'multi'
+  // What every strength of every dose is per, or null when per unit of presentation (a tablet)
+  per: MedicationPer
+  doses: {
+    // Tells the doses of the pack apart, "Pink tablet" or "125 mg capsule"
+    description: string
+    // One per active ingredient of this dose
+    strengths: MedicationStrength[]
+  }[]
+}
+
+export type ScheduleDose = SingleScheduleDose | MultiScheduleDose
+
+// One of the doses of a pack, with what it is in full: "Pink tablet (drospirenone 3 mg + ethinylestradiol 0.02 mg)"
+export type PackDoseWithDetail = MultiScheduleDose['doses'][number] & { detail: string }
+
+// As a brand is registered in. That of a single dose is the brand's own detail.
+export type ScheduleDoseWithDetail =
+  | SingleScheduleDose
+  | (Omit<MultiScheduleDose, 'doses'> & { doses: PackDoseWithDetail[] })

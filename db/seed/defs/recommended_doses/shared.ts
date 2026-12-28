@@ -1,5 +1,5 @@
 // import type { DurationUnits, Prescriber } from '../../../../db.d.ts'
-// import type { PrescriptionFrequency } from '../../../../shared/prescription.ts'
+// import type { PrescriptionFrequency } from '../../../../shared/medications.ts'
 // import { Maybe, NonEmptyArray } from '../../../../types.ts'
 
 // // ─── Types for EML recommended-dose ETL ──────────────────────────────────────

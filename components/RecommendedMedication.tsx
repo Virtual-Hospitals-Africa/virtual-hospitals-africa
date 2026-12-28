@@ -1,5 +1,5 @@
 import { JSX } from 'preact'
-import { PrescriptionFrequencies } from '../shared/prescription.ts'
+import { PrescriptionFrequencies } from '../shared/medications.ts'
 import type { AppliedDose } from '../shared/recommended_doses.ts'
 import { AwareCircle } from './library/Aware.tsx'
 import { TimeSpecification } from '../types.ts'

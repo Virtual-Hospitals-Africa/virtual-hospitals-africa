@@ -58,7 +58,7 @@
   ;; The pad-soaking time cannot be expressed; heavy vaginal bleeding in the postpartum patient stands for it.
   ;; Scoped by the box header: "postnatal patient (within 6 weeks of delivery)".
   (and (clinical_finding (snomed_concept "Postpartum state" "finding"))
-       (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 weeks))
+       (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 week))
        (clinical_finding (snomed_concept "Heavy episode of vaginal bleeding" "finding")))
 )
 
@@ -68,7 +68,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Postpartum state" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 week))
     (active (condition (snomed_concept "Postpartum hemorrhage" "disorder")))
   )
 )
@@ -79,7 +79,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Postpartum state" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 week))
     (clinical_finding (snomed_concept "Third degree perineal laceration" "disorder"))
   )
 )
@@ -90,7 +90,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Postpartum state" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 week))
     (clinical_finding (snomed_concept "Fourth degree perineal laceration" "disorder"))
   )
 )
@@ -102,9 +102,9 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Postpartum state" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 week))
     (clinical_finding (snomed_concept "Seizure" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 1 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 1 week))
   )
 )
 ;; Shock/systolic BP < 80
@@ -114,7 +114,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Postpartum state" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 week))
     (clinical_finding (snomed_concept "Shock" "disorder"))
   )
 )
@@ -125,7 +125,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Postpartum state" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 week))
     (< (measurement (snomed_concept "Systolic blood pressure" "observable entity") mmHg) 80)
   )
 )
@@ -136,7 +136,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Postpartum state" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 week))
     (clinical_finding (snomed_concept "Pallor of skin of face" "finding"))
     (or (>= (measurement (snomed_concept "Respiratory rate" "observable entity") bpm) 30)
         (clinical_finding (snomed_concept "Dizziness" "finding"))
@@ -151,7 +151,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Postpartum state" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 week))
     (clinical_finding (snomed_concept "Generally unwell" "finding"))
     (>= (measurement (snomed_concept "Body temperature" "observable entity") °C) 38)
   )
@@ -163,7 +163,7 @@
   Urgent
   (and
     (clinical_finding (snomed_concept "Postpartum state" "finding"))
-    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 weeks))
+    (<= (onset (clinical_finding (snomed_concept "Postpartum state" "finding"))) (time_ago 6 week))
     (>= (measurement (snomed_concept "Pulse, function" "observable entity") bpm) 100)
   )
 )

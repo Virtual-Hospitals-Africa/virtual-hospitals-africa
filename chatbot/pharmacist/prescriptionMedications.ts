@@ -4,7 +4,7 @@
 // import { assert } from 'std/assert/assert.ts'
 // import { conversations } from '../../db/models/conversations.ts'
 // import omit from '../../util/omit.ts'
-// import { scheduleDisplay, strengthDisplay } from '../../shared/prescription.ts'
+// import { scheduleDisplay, strengthDisplay } from '../../shared/medications.ts'
 
 // export type PharmacistStateData = {
 //   prescription_id: string

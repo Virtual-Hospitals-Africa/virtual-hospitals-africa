@@ -84,19 +84,20 @@ function StillPresentRow({ finding, answer, onYes, onNo, onOpenDetails }: {
 /*
   Shown on the warning signs page of a later encounter, above the follow ups, asking about each
   symptom-like finding still active from an earlier one. Every row must be answered before the
-  page is submitted.
+  page is submitted, and before the panel can be closed.
 
   Yes opens the finding modal to record the finding afresh in this encounter: nothing is resolved
   and the earlier finding is not altered. No marks the earlier finding resolved.
 
   Portalled into the side panel column like FollowUpsPanel, so its buttons sit outside the form.
 */
-export function StillPresentPanel({ findings, answers, onYes, onNo, onOpenDetails }: {
+export function StillPresentPanel({ findings, answers, onYes, onNo, onOpenDetails, onClose }: {
   findings: StillPresentFinding[]
   answers: StillPresentAnswer[]
   onYes(finding: StillPresentFinding): void
   onNo(finding: StillPresentFinding): void
   onOpenDetails(sign: CheckedWarningSign): void
+  onClose(): void
 }) {
   const host = sidePanelHost()
   if (!host || !findings.length) return null
@@ -122,6 +123,11 @@ export function StillPresentPanel({ findings, answers, onYes, onNo, onOpenDetail
           />
         ))}
       </ul>
+      <div className='shrink-0 flex justify-end px-5 pb-4 pt-2 border-t border-gray-100'>
+        <Button type='button' size='sm' variant='secondary' id='still-present-close' disabled={unanswered > 0} onClick={onClose}>
+          Close
+        </Button>
+      </div>
     </div>,
     host,
   )

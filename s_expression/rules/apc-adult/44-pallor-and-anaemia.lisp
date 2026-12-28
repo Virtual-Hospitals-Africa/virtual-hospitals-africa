@@ -59,7 +59,7 @@
         (clinical_finding (snomed_concept "Anemia" "disorder")))
     (active (condition (snomed_concept "Fever" "finding")))
     (clinical_finding (snomed_concept "History of travel with high risk of exposure to communicable disease" "situation"))
-    (<= (onset (clinical_finding (snomed_concept "History of travel with high risk of exposure to communicable disease" "situation"))) (time_ago 3 months))
+    (<= (onset (clinical_finding (snomed_concept "History of travel with high risk of exposure to communicable disease" "situation"))) (time_ago 3 month))
   )
 )
 ;; Hb < 6: not representable (no haemoglobin observable/unit)

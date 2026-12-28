@@ -1,6 +1,6 @@
 import { assert } from 'std/assert/assert.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
-import { DefiniteDuration, Duration, MonthNum, ParsedDate, ParsedDateTime, Time } from '../types.ts'
+import { DefiniteDuration, Duration, ExactTimeSpecification, MonthNum, ParsedDate, ParsedDateTime, Time } from '../types.ts'
 import isDate from './isDate.ts'
 import isString from './isString.ts'
 import isObjectLike from './isObjectLike.ts'
@@ -514,6 +514,53 @@ export function durationBetween(
     duration: days,
     duration_unit: 'days',
   }
+}
+
+/*
+  How long it is from the start to the end, both days included, in the largest units it is a whole
+  number of: from 1 to 7 December is 1 week, from 15 January to 14 April is 3 months, from 1 to 10
+  December is 10 days. Null unless both are YYYY-MM-DD and the end is on or after the start.
+*/
+export function inclusiveDuration(start_date: string, end_date: string): ExactTimeSpecification | null {
+  if (!isISODateString(start_date) || !isISODateString(end_date)) return null
+  const days = differenceInDays(end_date, start_date) + 1
+  if (days < 1) return null
+
+  const start = new Date(start_date)
+  const day_after_end = new Date(end_date)
+  day_after_end.setUTCDate(day_after_end.getUTCDate() + 1)
+  if (day_after_end.getUTCDate() === start.getUTCDate()) {
+    const months = (day_after_end.getUTCFullYear() - start.getUTCFullYear()) * 12 + day_after_end.getUTCMonth() - start.getUTCMonth()
+    return months % 12 ? { value: months, units: 'month' } : { value: months / 12, units: 'year' }
+  }
+  return days % 7 ? { value: days, units: 'day' } : { value: days / 7, units: 'week' }
+}
+
+/*
+  The last day of what lasts that long from its start, both days included, as inclusiveDuration
+  counts: a week from 1 December ends on the 7th. A month from 31 January runs to where February does.
+*/
+export function inclusiveEndDate(start_date: string, { value, units }: ExactTimeSpecification): string {
+  assert(isISODateString(start_date))
+  const day_after_end = new Date(start_date)
+  switch (units) {
+    case 'day':
+    case 'week':
+      day_after_end.setUTCDate(day_after_end.getUTCDate() + value * (units === 'week' ? 7 : 1))
+      break
+    case 'month':
+    case 'year': {
+      const day_of_month = day_after_end.getUTCDate()
+      day_after_end.setUTCMonth(day_after_end.getUTCMonth() + value * (units === 'year' ? 12 : 1))
+      // Past the end of a month without that day, so back to its last
+      if (day_after_end.getUTCDate() !== day_of_month) day_after_end.setUTCDate(0)
+      break
+    }
+    default:
+      throw new Error(`Not a whole number of days: ${value} ${units}`)
+  }
+  day_after_end.setUTCDate(day_after_end.getUTCDate() - 1)
+  return day_after_end.toISOString().slice(0, 10)
 }
 
 export function isISODateString(date: unknown): date is string {

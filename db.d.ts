@@ -75,7 +75,6 @@ export type MedicationFrequency =
   | 'bm'
   | 'bw'
   | 'hs'
-  | 'mane'
   | 'nocte'
   | 'od'
   | 'pm'
@@ -86,7 +85,6 @@ export type MedicationFrequency =
   | 'q24h'
   | 'q2h'
   | 'q30'
-  | 'q30h'
   | 'q3h'
   | 'q48h'
   | 'q4h'
@@ -819,8 +817,22 @@ export interface MedicationDoses {
   description: string
   id: string
   medication_id: string
+  order: number
   units: string | null
   value: Numeric
+}
+
+export interface MedicationIngredients {
+  basis_of_strength_substance_id: Int8
+  created_at: Generated<Timestamp>
+  denominator_unit_id: Int8
+  denominator_value: Numeric
+  id: Generated<string>
+  medication_dose_id: string
+  numerator_unit_id: Int8
+  numerator_value: Numeric
+  substance_id: Int8
+  updated_at: Generated<Timestamp>
 }
 
 export interface MedicationRecalls {
@@ -834,6 +846,7 @@ export interface MedicationRecalls {
 
 export interface Medications {
   applicant_name: string
+  clinical_drug_id: Int8 | null
   created_at: Generated<Timestamp>
   form: string
   form_route: Generated<string>
@@ -1179,6 +1192,11 @@ export interface PatientMeasurements {
   value: Numeric
 }
 
+export interface PatientMedications {
+  id: string
+  medication_id: string | null
+}
+
 export interface PatientPrescriptionMedications {
   id: string
   medication_id: string
@@ -1253,6 +1271,7 @@ export interface PatientRecordRelations {
 export interface PatientRecords {
   created_at: Generated<Timestamp>
   id: Generated<string>
+  notes: string | null
   patient_encounter_id: string
   patient_id: string
   root_snomed_concept_id: Int8
@@ -1996,6 +2015,7 @@ export interface DB {
   medication_dose_ingredient_strengths: MedicationDoseIngredientStrengths
   medication_dose_ingredients: MedicationDoseIngredients
   medication_doses: MedicationDoses
+  medication_ingredients: MedicationIngredients
   medication_recalls: MedicationRecalls
   medications: Medications
   message_draft_targets: MessageDraftTargets
@@ -2034,6 +2054,7 @@ export interface DB {
   patient_insurance: PatientInsurance
   patient_kin: PatientKin
   patient_measurements: PatientMeasurements
+  patient_medications: PatientMedications
   patient_prescription_medication_schedules: PatientPrescriptionMedicationSchedules
   patient_prescription_medications: PatientPrescriptionMedications
   patient_prescription_redemption_codes: PatientPrescriptionRedemptionCodes

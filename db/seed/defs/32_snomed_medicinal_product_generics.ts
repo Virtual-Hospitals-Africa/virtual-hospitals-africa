@@ -4,7 +4,7 @@ import { asText } from '../../helpers.ts'
 import { chunk } from '../../../util/chunk.ts'
 import capitalize from '../../../util/capitalize.ts'
 import { HAS_ACTIVE_INGREDIENT } from '../../../shared/snomed_concepts.ts'
-import { activeIngredientsDisplay } from '../../models/snomed_concept_medicinal_product.ts'
+import { activeIngredientsDisplay } from '../../../shared/medications.ts'
 
 /*
   One row per medicinal product named for exactly its active ingredients ("Product containing only cetirizine"),

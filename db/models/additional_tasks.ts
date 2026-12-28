@@ -147,7 +147,7 @@ async function modifiersOf(
     assertHasProperty(node, 'specific_snomed_concept')
     const snomed_concept = node.specific_snomed_concept
     const row = await trx.selectNoFrom((eb) => [
-      jsonArrayFrom(snomed_predefined_attributes.baseQuery(trx, { snomed_concept })).as('predefined_attributes'),
+      jsonArrayFrom(snomed_predefined_attributes.attributesInAnyGroup(trx, { snomed_concept })).as('predefined_attributes'),
       jsonArrayFrom(snomed_relevant_qualifiers.baseQuery(trx, { snomed_concept })).as('relevant_qualifiers'),
       eb.exists(snomed_onset_required.baseQuery(trx, { snomed_concept })).$castTo<boolean>().as('onset_required'),
     ]).executeTakeFirstOrThrow()

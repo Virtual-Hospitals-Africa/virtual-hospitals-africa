@@ -379,6 +379,25 @@ class BaseModel<
 
     return result.id
   }
+  // The id as a subquery, for search terms that identify at most one row, so there is nothing to make distinct.
+  // Compared with =, postgres raises an error if there turn out to be several.
+  selectSingleId(
+    trx: TrxOrDbOrQueryCreator,
+    search_terms: SearchTerms,
+  ): IdSelection {
+    return this.searchQuery(
+      trx,
+      search_terms,
+      (qb) =>
+        qb.clearSelect()
+          // deno-lint-ignore no-explicit-any
+          .select(`${this.top_level_table}.id` as any) as unknown as SelectQueryBuilder<
+            Tables,
+            SelectingFrom,
+            IntermediateResult
+          >,
+    ) as unknown as IdSelection
+  }
   distinctIds(
     trx: TrxOrDbOrQueryCreator,
     search_terms: SearchTerms,

@@ -31,3 +31,21 @@ deno task start
 deno task test
 ```
 
+# Migrating production
+
+Deploys don't run migrations. Run them from a migrator container on the prod box. You'll need Docker running, AWS CLI credentials, `~/.ssh/vha.pem`, `.env.prod` in the repo root, and `VHA_AWS_IP` set to the prod box's address.
+
+```shell
+# Build the migrator from your current commit and push it to ECR
+bash scripts/deploy/push_migrator.sh
+
+# Open a shell in it on the prod box, connected to the prod database
+bash scripts/deploy/migrator_shell.sh
+
+# Then, inside the container
+deno task db:migrate latest
+deno task db:seed load
+```
+
+`migrator_shell.sh` lists the pushed migrators with their commit messages for you to pick from, unless you pass a tag. If the box is already running a different one, it stops and tells you how to remove it.
+

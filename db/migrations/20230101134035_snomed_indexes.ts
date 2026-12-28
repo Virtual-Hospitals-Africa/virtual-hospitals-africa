@@ -9,6 +9,14 @@ export async function up(db: Kysely<DB>) {
     .columns(['type_id', 'value', 'source_id'])
     .execute()
 
+  // For a concept's concrete values, as its predefined attributes read them, once per search result
+  await db.schema
+    .createIndex('idx_snomed_rcv_source')
+    .ifNotExists()
+    .on('snomed_relationship_concrete_values')
+    .column('source_id')
+    .execute()
+
   // For subqueries filtering on type_id + source_id and returning destination_id
   await db.schema
     .createIndex('idx_snomed_rel_type_source_dest')

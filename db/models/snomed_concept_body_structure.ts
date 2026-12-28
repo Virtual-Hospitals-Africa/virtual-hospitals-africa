@@ -1,6 +1,7 @@
 import { sql } from 'kysely'
 import { TrxOrDbOrQueryCreator } from '../../types.ts'
 import { base, identity } from './_base.ts'
+import { snomed_inferred_canonical_name_and_category } from './snomed_inferred_canonical_name_and_category.ts'
 import { assertOr400 } from '../../util/assertOr.ts'
 import { jsonArrayFrom } from '../helpers.ts'
 import { SnomedCategory } from '../../db.d.ts'
@@ -36,21 +37,17 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, terms: SearchTerms) {
       ))
     .$if(!!terms.descendant_of_snomed_concept_name, (qb) => {
       assert(terms.descendant_of_snomed_concept_category)
-      return qb
-        .innerJoin(
-          'snomed_inferred_canonical_name_and_category as named_ancestor',
-          (join) =>
-            join
-              .on('named_ancestor.name', '=', terms.descendant_of_snomed_concept_name!)
-              .on('named_ancestor.category', '=', terms.descendant_of_snomed_concept_category!),
-        )
-        .innerJoin(
-          'snomed_concept_active_descendants_realized as named_ancestor_filter',
-          (join) =>
-            join
-              .onRef('named_ancestor_filter.descendant_id', '=', 'snomed_concept_body_structure.id')
-              .onRef('named_ancestor_filter.ancestor_id', '=', 'named_ancestor.id'),
-        )
+      const named_ancestor_id = snomed_inferred_canonical_name_and_category.selectSingleId(trx, {
+        name: terms.descendant_of_snomed_concept_name!,
+        category: terms.descendant_of_snomed_concept_category,
+      })
+      return qb.innerJoin(
+        'snomed_concept_active_descendants_realized as named_ancestor_filter',
+        (join) =>
+          join
+            .onRef('named_ancestor_filter.descendant_id', '=', 'snomed_concept_body_structure.id')
+            .on('named_ancestor_filter.ancestor_id', '=', named_ancestor_id),
+      )
     })
     .select((eb) => [
       'snomed_inferred_canonical_name_and_category.id',

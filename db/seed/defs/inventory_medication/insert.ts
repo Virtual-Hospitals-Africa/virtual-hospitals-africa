@@ -1,3 +1,4 @@
+import { assert } from 'std/assert/assert.ts'
 import { InsertRows, TrxOrDb } from '../../../../types.ts'
 import generateUUID from '../../../../util/uuid.ts'
 import { insertChunks } from '../../../helpers.ts'
@@ -13,6 +14,7 @@ export async function insertMedications(
   const insert_medication_dose_ingredients: InsertRows<'medication_dose_ingredients'> = []
   const insert_medication_dose_ingredient_strengths: InsertRows<'medication_dose_ingredient_strengths'> = []
   const insert_medication_availabilities: InsertRows<'medication_availabilities'> = []
+  const insert_medication_ingredients: InsertRows<'medication_ingredients'> = []
 
   for (const medication of medications_with_medicinal_products) {
     const medication_id = generateUUID()
@@ -25,9 +27,10 @@ export async function insertMedications(
       form: medication.form,
       routes: medication.routes,
       snomed_concept_id: medication.snomed_concept_id,
+      clinical_drug_id: medication.clinical_drug_id,
     })
 
-    for (const dose of medication.doses) {
+    for (const [order, dose] of medication.doses.entries()) {
       const medication_dose_id = generateUUID()
       insert_consumables.push({ id: medication_dose_id, name: `${medication.trade_name} ${dose.value} ${dose.form}` })
       insert_medication_doses.push({
@@ -36,7 +39,13 @@ export async function insertMedications(
         value: dose.value,
         units: dose.units,
         description: dose.form,
+        order,
       })
+
+      for (const { substance_id, basis_of_strength_substance_id, strength } of medication.ingredients_of_doses[order]) {
+        assert(strength, `${medication.trade_name} was to be left out, having an ingredient without a strength`)
+        insert_medication_ingredients.push({ medication_dose_id, substance_id, basis_of_strength_substance_id, ...strength })
+      }
 
       for (const ingredient of dose.ingredients) {
         const medication_dose_ingredient_id = generateUUID()
@@ -64,4 +73,5 @@ export async function insertMedications(
   await insertChunks(trx, 'medication_dose_ingredients', insert_medication_dose_ingredients)
   await insertChunks(trx, 'medication_dose_ingredient_strengths', insert_medication_dose_ingredient_strengths)
   await insertChunks(trx, 'medication_availabilities', insert_medication_availabilities)
+  await insertChunks(trx, 'medication_ingredients', insert_medication_ingredients)
 }

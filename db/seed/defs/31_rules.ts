@@ -3,8 +3,8 @@ import { define } from '../define.ts'
 import { TASKS } from '../../../shared/tasks.ts'
 import { assert } from 'std/assert/assert.ts'
 import { sql } from 'kysely'
-import { snomedConceptId } from '../../models/s_expression_snomed_concepts.ts'
-import { inverseSExpression } from '../../../shared/s_expression_inverse.ts'
+import { snomed_inferred_canonical_name_and_category } from '../../models/snomed_inferred_canonical_name_and_category.ts'
+import { inverseSExpression, isSnomedConceptValue } from '../../../shared/s_expression_inverse.ts'
 import { InsertRows, TrxOrDb } from '../../../types.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import { ALL_RULES, DueToEntry, DueToInsert, dueToInsert } from '../../../shared/rules.ts'
@@ -27,6 +27,8 @@ export default define([
   'system_diagnosis_rules',
   'system_priority_evaluations',
 ], async (trx: TrxOrDb) => {
+  const snomedConceptId = (snomed_concept: Lang['snomed_concept']) => snomed_inferred_canonical_name_and_category.selectSingleId(trx, snomed_concept)
+
   // Step 1: Collect all due_to inserts keyed by s_expression, merging age_determinations
   const due_to_map = new Map<string, DueToEntry>()
 
@@ -123,7 +125,7 @@ export default define([
         due_to_id,
         root_snomed_concept_id: snomedConceptId(attribute.root_snomed_concept),
         specific_snomed_concept_id: snomedConceptId(attribute.specific_snomed_concept),
-        value_snomed_concept_id: attribute.value.atom === 'snomed_concept' ? snomedConceptId(attribute.value) : null,
+        value_snomed_concept_id: isSnomedConceptValue(attribute.value) ? snomedConceptId(attribute.value) : null,
       })),
     ]
   })

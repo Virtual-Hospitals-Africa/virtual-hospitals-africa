@@ -7,7 +7,6 @@ import {
   NO_QUALIFIER,
   OBSOLETE,
   QUALIFIER_VALUE,
-  RESOLVED,
   SELF_REPORTED_QUALIFIER,
   UNKNOWN_QUALIFIER,
 } from '../../shared/snomed_concepts.ts'
@@ -16,6 +15,7 @@ import { AgeDetermination, TrxOrDbOrQueryCreator } from '../../types.ts'
 import { arrayIsEmpty } from '../../util/arraySize.ts'
 import { buildExpression } from './s_expression.ts'
 import { MarkerAuthor, markSuperseded } from './patient_records_base.ts'
+import { resolutionsOf } from './record_resolutions.ts'
 
 import { base, identity } from './_base.ts'
 
@@ -221,8 +221,9 @@ export const patient_record_satisfying_due_tos = base({
 
     A tag counts while its record is still valid and has not been retired by a still-valid
     evaluation of it. What retires it depends on what the evaluation says:
-      - RESOLVED evaluates a Yes: the condition has since resolved. It was true, so the record
-        still meets (history (condition X)) and this encounter's clauses, but no active one.
+      - A resolution (see record_resolutions: a RESOLVED evaluation of a Yes, or the Yes's own
+        Resolved event): the condition has since resolved. It was true, so the record still meets
+        (history (condition X)) and this encounter's clauses, but no active one.
       - OBSOLETE evaluates a No: X has since been reported. The No is no longer true, so it
         counts for no history, retiring (no (history (condition X))), (no (active (condition X)))
         and (no (clinical_finding X)) alike.
@@ -266,9 +267,7 @@ export const patient_record_satisfying_due_tos = base({
           ]),
           eb.and([
             eb('due_to.history', '=', 'active'),
-            eb.not(eb.exists(
-              evaluationsMarking(trx, { record_id: eb.ref('patient_records_aggregated.id'), concept_ids: [RESOLVED.id] }),
-            )),
+            eb.not(eb.exists(resolutionsOf(trx, eb.ref('patient_records_aggregated.id')))),
           ]),
         ])
       )
@@ -433,10 +432,14 @@ function contradictionCandidates(
   the finding with those qualifiers and attributes, so only a Yes that has them contradicts it.
   Self reported is how the answer was given, not what it says, so it is left out; so are nested
   qualifiers and event attributes, which no No records today.
+
+  `history` is how the Yes must stand: a new Yes contradicts the No even when it was resolved as
+  recorded ("cough, gone since the 8th" still says there was a cough), so it is evaluated 'ever'; an
+  earlier Yes a new No resolves must still be 'active', so a resolved one is not resolved again.
 */
 function positiveFormOfNo(
   { no_specific, no_qualifiers }: ContradictionCandidate,
-  { including_possible }: { including_possible: boolean },
+  { including_possible, history }: { including_possible: boolean; history: 'active' | 'ever' },
 ): string | QueryableSingleNode {
   const specific: Concept = { atom: 'snomed_concept', ...no_specific }
   const qualifiers: Lang['qualifier'][] = []
@@ -455,7 +458,8 @@ function positiveFormOfNo(
   }
 
   if (!qualifiers.length && !attributes.length) {
-    return `(active (condition ${asConceptSExpression(no_specific)}${including_possible ? ' possible' : ''}))`
+    const condition = `(condition ${asConceptSExpression(no_specific)}${including_possible ? ' possible' : ''})`
+    return history === 'active' ? `(active ${condition})` : `(history ${condition})`
   }
 
   return {
@@ -467,7 +471,7 @@ function positiveFormOfNo(
     attributes,
     excluding: [],
     exact: false,
-    history: 'active',
+    history,
     existence: 'Yes',
   }
 }
@@ -494,7 +498,10 @@ async function markContradicted(
     marker: existence === 'Yes' ? 'OBSOLETE' : 'RESOLVED',
     superseded: candidates.map((candidate) => {
       const yes_record_id = existence === 'Yes' ? candidate.inserted_record_id : candidate.earlier_record_id
-      const positive_form = positiveFormOfNo(candidate, { including_possible: existence === 'No' })
+      const positive_form = positiveFormOfNo(candidate, {
+        including_possible: existence === 'No',
+        history: existence === 'Yes' ? 'ever' : 'active',
+      })
       return {
         record_id: candidate.earlier_record_id,
         by_record_id: candidate.inserted_record_id,

@@ -1,11 +1,11 @@
 import { ComponentChild } from 'preact'
-import { useSignal } from '@preact/signals'
+import { type Signal, useComputed, useSignal } from '@preact/signals'
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
 import { YesNoQuestion } from '../form/inputs/yes_no.tsx'
 import { Button } from '../../components/library/Button.tsx'
 import { LocalTime } from '../LocalTime.tsx'
 import { showAlertMessage } from '../alert/AlertListener.tsx'
-import type { ActiveConditionRecord, Existence, Maybe } from '../../types.ts'
+import type { ActiveConditionRecord, CommonConditionAnswers, CommonConditionKey, Existence, Maybe } from '../../types.ts'
 
 /*
   One brief history condition. A No to a condition an earlier encounter recorded present says it
@@ -15,19 +15,20 @@ import type { ActiveConditionRecord, Existence, Maybe } from '../../types.ts'
   resolved staying so. Any other answer is just the radio's value, sent with the page.
 */
 export function CommonConditionQuestion({
-  name,
+  condition_key,
+  answers,
   label,
   required,
-  value: initial_value,
   most_recent_finding,
   earlier_active_records = [],
   findings_route,
   stack_on_mobile,
 }: {
-  name: string
+  condition_key: CommonConditionKey
+  // The answers to every common condition, of which this question gives one
+  answers: Signal<CommonConditionAnswers>
   label: string
   required: boolean
-  value?: Maybe<Existence>
   most_recent_finding?: ComponentChild
   stack_on_mobile?: boolean
   // The records from earlier encounters keeping the condition active, most recent first
@@ -35,7 +36,10 @@ export function CommonConditionQuestion({
   // Where to post a record's resolution; absent outside an encounter (the tutorial)
   findings_route?: Maybe<string>
 }) {
-  const value = useSignal(initial_value)
+  const name = `common_conditions.${condition_key}.existence`
+  // Computed so that answering one question doesn't render the others
+  const value = useComputed(() => answers.value[condition_key])
+  const answer = (existence: Existence | null) => answers.value = { ...answers.value, [condition_key]: existence }
   const confirming = useSignal(false)
   const saving_record_id = useSignal<string | null>(null)
   const resolved_record_ids = useSignal<string[]>([])
@@ -50,7 +54,7 @@ export function CommonConditionQuestion({
       radios_key.value++
       return
     }
-    value.value = existence
+    answer(existence)
   }
 
   function close() {
@@ -70,7 +74,7 @@ export function CommonConditionQuestion({
       if (!response.ok) throw new Error(`resolved responded ${response.status}: ${await response.text()}`)
       resolved_record_ids.value = [...resolved_record_ids.value, record.id]
       if (!unresolved().length) {
-        value.value = 'No'
+        answer('No')
         radios_key.value++
         confirming.value = false
       }

@@ -1,7 +1,7 @@
 import { assert } from 'std/assert/assert.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 
-import { PrescriptionFrequency } from '../../shared/prescription.ts'
+import { PrescriptionFrequency } from '../../shared/medications.ts'
 import assertHasProperty from '../../util/assertHasProperty.ts'
 import assertLength from '../../util/assertLength.ts'
 import { combine } from '../../util/combine.ts'
@@ -230,7 +230,7 @@ export class DosageParser {
       frequency: 'nocte' as const,
       duration: { value: 1, units: 'day' },
     }))
-    this.lookFor(/^mane$/i, () => ({ frequency: 'mane' }))
+    this.lookFor(/^mane$/i, () => ({ frequency: 'am' }))
 
     this.lookFor('alternate days', () => ({ frequency: 'qod' }))
     this.lookFor('12 hourly with meals', () => ({ frequency: 'bd', special_instructions: 'with meals' }))

@@ -7,7 +7,7 @@ import * as schemas from './s_expression_schemas.ts'
 
 import isObjectLike from '../util/isObjectLike.ts'
 import z from 'zod'
-import { inverseSExpression } from './s_expression_inverse.ts'
+import { inverseSExpression, quotedText } from './s_expression_inverse.ts'
 import { positive_decimal, snomed_concept_id } from '../util/validators.ts'
 import { assertEquals } from 'std/assert/assert_equals.ts'
 import { Values } from '../types.ts'
@@ -417,6 +417,9 @@ export function fastNormalize([atom, ...rest]: Exclude<SExpressionSimpleNode, st
     if (atom === 'diagnosis' && index === 1) {
       return item
     }
+    if (atom === 'frequency' && index === 0) {
+      return item
+    }
     if (atom === 'time_ago' && index === 1) {
       return item
     }
@@ -428,7 +431,7 @@ export function fastNormalize([atom, ...rest]: Exclude<SExpressionSimpleNode, st
       assert(isString(item))
       return item
     }
-    if (isString(item)) return `"${item}"`
+    if (isString(item)) return quotedText(String(item))
     throw new Error(`Unable to normalize ${item}`)
   }).join(' ')
   return `(${atom} ${terms})`

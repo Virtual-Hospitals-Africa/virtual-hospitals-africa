@@ -91,6 +91,12 @@ const labelled = (s_expression: string, label: string) => {
 
 // A Yes finding
 export const yes = (c: string) => labelled(`(clinical_finding ${c})`, `Yes ${nameOf(c)}`)
+// A Yes finding recorded with the date it resolved (a week ago), as the finding modal records one
+export const yesResolved = (c: string) =>
+  labelled(
+    `(clinical_finding ${c} (event (snomed_concept "Resolved" "qualifier value") "${new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()}"))`,
+    `Yes ${nameOf(c)} resolved last week`,
+  )
 // A No finding
 export const no = (c: string) => labelled(`(no (clinical_finding ${c}))`, `No ${nameOf(c)}`)
 

@@ -16,12 +16,7 @@ export async function up(db: Kysely<DB>) {
     .addPrimaryKeyConstraint('ancestor_descendant', ['ancestor_id', 'descendant_id'])
     .execute()
 
-  await db.schema
-    .createIndex('idx_snomed_concept_active_descendants_realized_ancestor_id')
-    .on('snomed_concept_active_descendants_realized')
-    .column('ancestor_id')
-    .execute()
-
+  // Lookups by ancestor_id are served by the primary key
   await db.schema
     .createIndex('idx_snomed_concept_active_descendants_realized_descendant_id')
     .on('snomed_concept_active_descendants_realized')
