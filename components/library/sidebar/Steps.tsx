@@ -81,6 +81,12 @@ const STEP_ICONS: Record<string, StepIcon> = {
 
 const DEFAULT_STEP_ICON = ClipboardDocumentIcon
 
+const COMPACT_STEP_TITLES: Record<string, string> = {
+  clinical_notes: 'Notes',
+  request_review: 'Review',
+  close_visit: 'Close',
+}
+
 type WorkflowNavLink = {
   step: string
   route: string
@@ -150,7 +156,8 @@ export function WorkflowStepsMobileNav(
         {steps.map((link) => {
           const active = link === active_step
           const Icon = STEP_ICONS[link.step] ?? DEFAULT_STEP_ICON
-          const label = link.title.replaceAll(' & ', '\u00A0& ')
+          const title = (compact && COMPACT_STEP_TITLES[link.step]) || link.title
+          const label = title.replaceAll(' & ', '\u00A0& ')
           return (
             <li key={link.step} className='flex min-w-[72px] flex-1 shrink-0 snap-start'>
               <a

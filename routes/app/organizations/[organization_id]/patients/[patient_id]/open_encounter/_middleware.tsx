@@ -440,11 +440,9 @@ export function OpenEncounterWorkflowLayoutCtx({ ctx, next_step_text, buttons, c
   buttons?: ComponentChild
   children: ComponentChildren
 }): JSX.Element {
-  const id = last(ctx.route!.split('/'))!
-
   return (
     <OpenEncounterWorkflowLayout
-      id={id}
+      id={ctx.state.step}
       ContainerTag='form'
       next_step_text={next_step_text}
       buttons={buttons}

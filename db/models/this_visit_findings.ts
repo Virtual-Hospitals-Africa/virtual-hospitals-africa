@@ -18,25 +18,35 @@ import isString from '../../util/isString.ts'
 import { priorityOrder } from '../../shared/sats.ts'
 import sortBy from '../../util/sortBy.ts'
 
+// The two halves of a blood pressure are inserted together, so they have the same procedure and time
+export function takenTogether(
+  a: Pick<RenderedFindingRelativeToHealthWorker, 'as_part_of_procedure' | 'created_at'>,
+  b: Pick<RenderedFindingRelativeToHealthWorker, 'as_part_of_procedure' | 'created_at'>,
+) {
+  return a.as_part_of_procedure.id === b.as_part_of_procedure.id &&
+    new Date(a.created_at).getTime() === new Date(b.created_at).getTime()
+}
+
 function* findAndCombineBloodPressure(
   records: RenderedFindingRelativeToHealthWorker[],
 ) {
-  let blood_pressure_systolic: RenderedFindingRelativeToHealthWorker | undefined
-  let blood_pressure_diastolic: RenderedFindingRelativeToHealthWorker | undefined
+  const systolics: RenderedFindingRelativeToHealthWorker[] = []
+  const diastolics: RenderedFindingRelativeToHealthWorker[] = []
 
   for (const record of records) {
     if (record.specific_snomed_concept_id === VITAL_MEASUREMENTS_SNOMED_CONCEPTS.blood_pressure_systolic.id) {
-      blood_pressure_systolic = record
+      systolics.push(record)
       continue
     }
     if (record.specific_snomed_concept_id === VITAL_MEASUREMENTS_SNOMED_CONCEPTS.blood_pressure_diastolic.id) {
-      blood_pressure_diastolic = record
+      diastolics.push(record)
       continue
     }
     yield record
   }
 
-  if (blood_pressure_systolic) {
+  for (const blood_pressure_systolic of systolics) {
+    const blood_pressure_diastolic = diastolics.find((diastolic) => takenTogether(blood_pressure_systolic, diastolic))
     assert(blood_pressure_diastolic)
     assert(blood_pressure_systolic.value)
     assert(blood_pressure_systolic.value.type === 'measurement')
@@ -55,8 +65,6 @@ function* findAndCombineBloodPressure(
     const record = structuredClone(blood_pressure_systolic)
     record.displays = { finding, value, full }
     yield record
-    blood_pressure_systolic = undefined
-    blood_pressure_diastolic = undefined
   }
 }
 

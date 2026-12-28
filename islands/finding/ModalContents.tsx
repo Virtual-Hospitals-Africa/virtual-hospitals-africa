@@ -28,6 +28,11 @@ function isPainLevel(attribute: Lang['attribute']): attribute is SnomedConceptAt
   return attribute.specific_snomed_concept.name === PAIN_LEVEL.name && isSnomedConceptValue(attribute.value)
 }
 
+function eventDatetime({ attributes }: { attributes: Lang['attribute'][] }, { name }: { name: string }): string | null {
+  const value = attributes.find((attribute) => attribute.specific_snomed_concept.name === name)?.value
+  return typeof value === 'object' && value.atom === 'event' ? value.datetime : null
+}
+
 export function FindingModalContents(
   { metadata, selected_finding_site, entered, just_checked, onSave, onChange, onClose }: {
     metadata: FindingModalMetadata
@@ -46,7 +51,10 @@ export function FindingModalContents(
     selected_finding_site && parseWithSchema(`(finding_site ${asConceptSExpression(selected_finding_site)})`, finding_site_schema)
   )
 
-  const dates = useSignal<{ onset: string | null; resolved: string | null } | null>(null)
+  const dates = useSignal<{ onset: string | null; resolved: string | null }>({
+    onset: eventDatetime(node, TIME_OF_ONSET),
+    resolved: eventDatetime(node, RESOLVED),
+  })
   let initial_finding_sites = node.attributes.filter(isFindingSite)
   if (!initial_finding_sites.length && search_within_finding_site) {
     initial_finding_sites = [search_within_finding_site]
@@ -93,7 +101,7 @@ export function FindingModalContents(
         })),
       ],
       attributes: compact([
-        dates.value?.onset && {
+        dates.value.onset && {
           atom: 'attribute' as const,
           root_snomed_concept: {
             atom: 'snomed_concept' as const,
@@ -111,7 +119,7 @@ export function FindingModalContents(
             location: null,
           },
         },
-        dates.value?.resolved && {
+        dates.value.resolved && {
           atom: 'attribute' as const,
           root_snomed_concept: {
             atom: 'snomed_concept' as const,

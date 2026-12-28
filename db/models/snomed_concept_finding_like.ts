@@ -9,6 +9,7 @@ type SearchTerms = {
   snomed_concept_id?: IdSelectable
   search?: string
   chronic?: boolean
+  category?: SnomedCategory
 }
 
 export const FINDING_LIKE_CATEGORIES: SnomedCategory[] = [
@@ -117,6 +118,10 @@ function baseQuery(trx: TrxOrDbOrQueryCreator, terms: SearchTerms) {
       // fresh bind parameters, so Postgres would not recognize it as the one already selected and
       // would compute the similarity and the rule boost a second time for every concept
       .orderBy('best_similarity', 'desc')
+  }
+
+  if (terms.category) {
+    query = query.where('snomed_inferred_canonical_name_and_category.category', '=', terms.category)
   }
 
   if (terms.chronic) {

@@ -25,6 +25,7 @@ export type PresentDiagnosis = {
   id: string
   certainty: 'definite' | 'probable' | 'equivocal' | 'possible' | 'improbable'
   rule_id: string | null
+  patient_encounter_id: string
 }
 
 export function presentDiagnosis(
@@ -32,25 +33,30 @@ export function presentDiagnosis(
     id: string
     value: JsonValue
     rule_id: string | null
+    patient_encounter_id: string
   } | undefined,
 ): PresentDiagnosis | undefined {
   if (!present_diagnosis) return
   assert(isObjectLike(present_diagnosis.value))
   assert(isKeyOf(present_diagnosis.value.name, concept_to_certainty_qualifier_map))
   const certainty = concept_to_certainty_qualifier_map[present_diagnosis.value.name]
-  return { id: present_diagnosis.id, certainty, rule_id: present_diagnosis.rule_id }
+  const { id, rule_id, patient_encounter_id } = present_diagnosis
+  return { id, certainty, rule_id, patient_encounter_id }
 }
 
 /*
   Whether a diagnosis at the rule's certainty should be inserted over the one present.
+  One a health worker made during this encounter stands, whatever the rules then find.
   While possible is a "higher" certainty than improbable, improbable is the result of having
   ruled the possible diagnosis out, so a possible one is not inserted anew over it.
 */
 export function replacesPresentDiagnosis(
+  { patient_encounter_id }: { patient_encounter_id: string },
   present_diagnosis: PresentDiagnosis | undefined,
   rule_effect: ApplicableRuleEffectSystemDiagnosisRule,
 ): boolean {
   if (!present_diagnosis) return true
+  if (!present_diagnosis.rule_id && present_diagnosis.patient_encounter_id === patient_encounter_id) return false
   switch (present_diagnosis.certainty) {
     case 'definite':
       return false
@@ -89,14 +95,38 @@ export function diagnosisNodeOf(highest: DiagnosisRule) {
   })
 }
 
-// The latest diagnosis of the concept the patient has, in any encounter
-export function latestDiagnosis(
+// The latest diagnosis of the concept a health worker made during the encounter, at any certainty
+function latestDiagnosisByHealthWorker(
+  trx: TrxOrDbOrQueryCreator,
+  patient: { patient_id: string; patient_encounter_id: string },
+  { rule_effect: { snomed_concept } }: DiagnosisRule,
+): Promise<PresentDiagnosis | undefined> {
+  return EXPRESSION_BUILDERS.evaluation(
+    trx,
+    patient,
+    diagnosisToEvaluation({ snomed_concept: { atom: 'snomed_concept', ...snomed_concept } }),
+  )
+    .where('patient_records_aggregated.patient_encounter_id', '=', patient.patient_encounter_id)
+    .where('patient_records_aggregated.specific_snomed_concept_id', '=', snomed_concept.id)
+    .where('patient_evaluations.rule_id', 'is', null)
+    .select(['patient_records_aggregated.value', 'patient_records_aggregated.patient_encounter_id', 'patient_evaluations.rule_id'])
+    .orderBy('patient_records_aggregated.created_at', 'desc')
+    .limit(1)
+    .executeTakeFirst()
+    .then(presentDiagnosis)
+}
+
+// What a health worker diagnosed of the concept during the encounter or, failing that, its latest diagnosis in any encounter
+export async function latestDiagnosis(
   trx: TrxOrDbOrQueryCreator,
   patient: { patient_id: string; patient_encounter_id: string },
   highest: DiagnosisRule,
 ): Promise<PresentDiagnosis | undefined> {
+  const by_health_worker = await latestDiagnosisByHealthWorker(trx, patient, highest)
+  if (by_health_worker) return by_health_worker
+
   return EXPRESSION_BUILDERS.evaluation(trx, patient, diagnosisNodeOf(highest))
-    .select(['patient_records_aggregated.value', 'patient_evaluations.rule_id'])
+    .select(['patient_records_aggregated.value', 'patient_records_aggregated.patient_encounter_id', 'patient_evaluations.rule_id'])
     .orderBy('patient_records_aggregated.created_at', 'desc')
     .limit(1)
     .executeTakeFirst()
@@ -180,7 +210,7 @@ async function diagnosesPresent(
 ): Promise<string[]> {
   const present = await pMap(diagnosisRulesByConcept(rules), async ({ highest, rules }) => {
     const latest = await latestDiagnosis(trx, patient, highest)
-    return replacesPresentDiagnosis(latest, highest.rule_effect) ? [] : rules.map((rule) => rule.id)
+    return replacesPresentDiagnosis(patient, latest, highest.rule_effect) ? [] : rules.map((rule) => rule.id)
   })
   return present.flat()
 }

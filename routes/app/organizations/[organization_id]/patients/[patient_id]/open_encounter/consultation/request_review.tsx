@@ -1,19 +1,86 @@
-import { OpenEncounterWorkflowPostContext } from '../../../../../../../../types.ts'
+import { ReviewActions } from '../../../../../../../../components/consultation/ReviewActions.tsx'
+import { AdviceCard, JoinedCall, OutcomeCard } from '../../../../../../../../components/consultation/ReviewCards.tsx'
+import { StepHeading } from '../../../../../../../../components/consultation/StepHeading.tsx'
+import { StepButton } from '../../../../../../../../components/consultation/StepButton.tsx'
+import { reviewers } from '../../../../../../../../db/models/dummy/reviewers.ts'
+import ReviewerSearch from '../../../../../../../../islands/consultation/ReviewerSearch.tsx'
+import ReviewTracker from '../../../../../../../../islands/consultation/ReviewTracker.tsx'
+import { patientFirstName } from '../../../../../../../../shared/consultation/patient_first_name.ts'
+import { REVIEW_TYPE_TITLES, reviewProgress } from '../../../../../../../../shared/consultation/reviews.ts'
+import { OpenEncounterWorkflowGetContext, OpenEncounterWorkflowPostContext } from '../../../../../../../../types.ts'
+import { exists } from '../../../../../../../../util/exists.ts'
+import redirect from '../../../../../../../../util/redirect.ts'
 import { completeAndProceedToNextStep, OpenEncounterWorkflowPage } from '../_middleware.tsx'
 
 export const handler = {
-  // deno-lint-ignore require-await
   async POST(ctx: OpenEncounterWorkflowPostContext) {
-    const completing_step = completeAndProceedToNextStep(ctx)
-    return completing_step
+    const asked_for = await reviewers.fromQuery(ctx.state.trx, ctx.url.searchParams)
+    const next_step = await completeAndProceedToNextStep(ctx)
+    return redirect(exists(next_step.headers.get('Location')), asked_for?.request)
   },
 }
 
 export default OpenEncounterWorkflowPage(
-  function RequestReviewPage(
-    _ctx,
+  async function RequestReviewPage(
+    ctx: OpenEncounterWorkflowGetContext,
   ) {
-    return <p>TODO</p>
+    const { trx, encounter, organization, open_encounter_pathname } = ctx.state
+    const request_review_route = `${open_encounter_pathname}/consultation/request_review`
+    const asked_for = await reviewers.fromQuery(trx, ctx.url.searchParams)
+
+    if (!asked_for) {
+      return {
+        buttons: <StepButton id='skip-review' type='submit' variant='tertiary'>Skip</StepButton>,
+        children: (
+          <div className='flex flex-col gap-2'>
+            <StepHeading title='Request a review' />
+            <ReviewerSearch search_route='/app/dummy/reviewers' reviewers_route={request_review_route} suggested={await reviewers.suggested(trx)} />
+          </div>
+        ),
+      }
+    }
+
+    const { request, reviewer } = asked_for
+    const now = new Date()
+    const { outcome } = reviewProgress(request, reviewer, now)
+    const actions = (
+      <ReviewActions
+        request={request}
+        outcome={outcome}
+        request_review_route={request_review_route}
+        waiting_room_route={`${open_encounter_pathname}/move-to-waiting-room`}
+      />
+    )
+
+    if (request.joined_at) {
+      return {
+        buttons: actions,
+        children: (
+          <div className='flex flex-col gap-2'>
+            <StepHeading title='Review' />
+            <JoinedCall reviewer={reviewer} joined_at={request.joined_at} />
+            <AdviceCard reviewer={reviewer} />
+          </div>
+        ),
+      }
+    }
+
+    return {
+      buttons: actions,
+      children: (
+        <div className='flex flex-col gap-2'>
+          <StepHeading title={REVIEW_TYPE_TITLES[request.type]} />
+          <ReviewTracker request={request} reviewer={reviewer} server_now={now.toISOString()} />
+          <OutcomeCard
+            request={request}
+            reviewer={reviewer}
+            outcome={outcome}
+            patient_first_name={patientFirstName(encounter.patient)}
+            organization_name={organization.name}
+          />
+        </div>
+      ),
+    }
   },
 )
 

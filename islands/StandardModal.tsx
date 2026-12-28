@@ -50,10 +50,12 @@ export function StandardModal({ open, afterLeave, children }: {
 }
 
 // A titled form whose fields scroll between its title and its footer's buttons
-export function StandardModalForm({ id, title, subtitle, footer, onSubmit, children }: {
+export function StandardModalForm({ id, title, subtitle, above_footer, footer, onSubmit, children }: {
   id?: string
   title: ComponentChildren
   subtitle?: ComponentChildren
+  // Stays in view while the fields scroll
+  above_footer?: ComponentChildren
   footer: ComponentChildren
   onSubmit(): void
   children: ComponentChildren
@@ -74,6 +76,7 @@ export function StandardModalForm({ id, title, subtitle, footer, onSubmit, child
       <div className='overflow-y-auto flex-1 px-6 pb-4 flex flex-col gap-5'>
         {children}
       </div>
+      {above_footer && <div className='border-t border-gray-200 px-6 py-2.5 shadow-[0px_-4px_12px_0px_#00000014]'>{above_footer}</div>}
       <div className='flex gap-3 border-t border-gray-100 px-6 py-4'>
         {footer}
       </div>

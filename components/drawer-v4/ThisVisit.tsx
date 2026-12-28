@@ -1,10 +1,5 @@
 import { hyphenate } from '../../util/hyphenate.ts'
-import {
-  RenderedEvaluationRelativeToHealthWorker,
-  RenderedFindingRelativeToHealthWorker,
-  RenderedSidebarWorkflow,
-  RenderedSidebarWorkflowStep,
-} from '../../types.ts'
+import { RenderedEvaluationRelativeToHealthWorker, RenderedSidebarWorkflow } from '../../types.ts'
 import { Header } from './Header.tsx'
 import { section_class_name } from './sectionClassName.ts'
 import { WorkflowStep } from './WorkflowStep.tsx'
@@ -12,6 +7,7 @@ import { Workflow } from '../../db.d.ts'
 import capitalize from '../../util/capitalize.ts'
 import { NoFindings } from './NoFindings.tsx'
 import { RecordChips } from './RecordChips.tsx'
+import { divideRoutineFindings } from '../../shared/routine_findings.ts'
 import { prettyStepName } from '../../shared/workflow.ts'
 import { RoutineRecordsSummary } from '../../islands/RoutineRecordsSummary.tsx'
 import { pluralize } from '../../util/pluralize.ts'
@@ -22,19 +18,6 @@ function WorkflowHeading({ workflow }: { workflow: string }) {
       {capitalize(workflow)}
     </h3>
   )
-}
-
-type FindingRecord = RenderedSidebarWorkflowStep['records'][number]
-
-function isFinding(record: FindingRecord): record is RenderedFindingRelativeToHealthWorker {
-  return record.type === 'finding'
-}
-
-function isRoutine(record: FindingRecord): boolean {
-  if (!isFinding(record)) return false
-  const is_measurement = record.value?.type === 'measurement'
-  if (is_measurement) return record.score === null || record.score === 0
-  return record.score === 0
 }
 
 function RolledUpWorkflowSection(
@@ -54,19 +37,7 @@ function RolledUpWorkflowSection(
     )
   }
 
-  const routine_measurements: FindingRecord[] = []
-  const routine_assessments: FindingRecord[] = []
-  const other_records: FindingRecord[] = []
-
-  for (const record of all_records) {
-    if (!isRoutine(record)) {
-      other_records.push(record)
-    } else if (isFinding(record) && record.value?.type === 'measurement') {
-      routine_measurements.push(record)
-    } else {
-      routine_assessments.push(record)
-    }
-  }
+  const { routine_measurements, routine_assessments, other_records } = divideRoutineFindings(all_records)
 
   return (
     <section id={`patient-drawer-workflow-section-${hyphenate(workflow.workflow)}`}>

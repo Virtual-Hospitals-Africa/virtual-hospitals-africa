@@ -240,7 +240,7 @@ export function toDisplayableRecord(node: Lang['measurement' | 'finding'] | ToBe
   }
 }
 
-function snomedConceptDisplay(name: string): string {
+export function snomedConceptDisplay(name: string): string {
   return name
     .replace(' (severity modifier)', '') // Oddly SNOMED puts (severity modifier) in _on top of_ (qualifier value)
     .replace(' (contextual qualifier)', '')
