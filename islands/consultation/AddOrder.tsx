@@ -1,8 +1,8 @@
 import { useSignal } from '@preact/signals'
-import { CancelSave } from '../../components/consultation/CancelSave.tsx'
 import { PillRadios } from '../../components/consultation/PillRadios.tsx'
 import { PriorityPill } from '../../components/consultation/PriorityPill.tsx'
 import { Button } from '../../components/library/Button.tsx'
+import { CancelSave } from '../../components/library/modals/CancelSave.tsx'
 import {
   ORDER_PRIORITIES,
   ORDER_TYPE_LABELS,
@@ -153,7 +153,7 @@ export default function AddOrder({ search_route, orders_route, save_route, editi
           order.value = toOrder(orderable)
         }}
       />
-      <StandardModal open={!!order.value}>
+      <StandardModal open={!!order.value} onClose={() => order.value = null}>
         {order.value && (
           <OrderModalContents
             order={order.value}

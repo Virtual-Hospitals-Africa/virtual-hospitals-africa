@@ -18,15 +18,21 @@ type FindingModalProps = {
 export function FindingModal(
   { finding, selected_finding_site, onSave, onChange, onClose }: FindingModalProps,
 ) {
+  function discard() {
+    onSave(RemoveFindingSymbol)
+    onClose()
+  }
+
   return (
-    <StandardModal open={!!finding}>
+    // One only just checked is unchecked again
+    <StandardModal open={!!finding} onClose={finding?.just_checked ? discard : onClose}>
       {finding && (
         <FindingModalContents
           {...finding}
           selected_finding_site={selected_finding_site}
           onSave={onSave}
           onChange={onChange}
-          onClose={onClose}
+          onDiscard={discard}
         />
       )}
     </StandardModal>

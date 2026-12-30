@@ -23,6 +23,39 @@ export function canEditDuringConsultation(
     record.as_part_of_procedure.specific_snomed_concept_id === CONSULTATION.id
 }
 
+// A finding is of the patient, so whoever sees it was entered in error can remove it, unlike an evaluation
+export function canRemoveDuringConsultation(
+  record: RenderedFindingRelativeToHealthWorker,
+  encounter: RenderedPatientEncounter,
+) {
+  return record.patient_encounter_id === encounter.patient_encounter_id
+}
+
+type FindingWithDiastolic = {
+  finding: RenderedFindingRelativeToHealthWorker
+  diastolic: RenderedFindingRelativeToHealthWorker | null
+}
+
+// A blood pressure is known by its systolic half, so comes with its diastolic
+async function withDiastolic(
+  trx: TrxOrDbOrQueryCreator,
+  { encounter }: RecordSearch,
+  finding: RenderedFindingRelativeToHealthWorker,
+): Promise<FindingWithDiastolic> {
+  if (finding.specific_snomed_concept_id !== VITAL_MEASUREMENTS_SNOMED_CONCEPTS.blood_pressure_systolic.id) {
+    return { finding, diastolic: null }
+  }
+
+  const diastolics = await patient_findings.findAll(trx, {
+    patient_id: encounter.patient.id,
+    patient_encounter_id: encounter.patient_encounter_id,
+    specific_snomed_concept_id: VITAL_MEASUREMENTS_SNOMED_CONCEPTS.blood_pressure_diastolic.id,
+  })
+  const diastolic = diastolics.find((diastolic) => takenTogether(finding, diastolic))
+  assertOr404(diastolic, `No diastolic blood pressure was recorded with ${finding.id}`)
+  return { finding, diastolic: { ...diastolic, provider: finding.provider } }
+}
+
 export const consultation_findings = {
   // Those recorded absent this encounter
   async negatives(
@@ -51,25 +84,14 @@ export const consultation_findings = {
     const [hydrated] = await patient_record_providers.hydrateIntermediateRecords(trx, { records: [finding], health_worker_id })
     return exists(hydrated)
   },
-  // The finding to be edited. A blood pressure is known by its systolic half, so comes with its diastolic.
-  async getEditable(
-    trx: TrxOrDbOrQueryCreator,
-    { encounter, health_worker_id, record_id }: RecordSearch,
-  ): Promise<{ finding: RenderedFindingRelativeToHealthWorker; diastolic: RenderedFindingRelativeToHealthWorker | null }> {
-    const finding = await consultation_findings.get(trx, { encounter, health_worker_id, record_id })
-    assertOr403(canEditDuringConsultation(finding, encounter), 'Only a finding you recorded during this consultation can be edited')
-
-    if (finding.specific_snomed_concept_id !== VITAL_MEASUREMENTS_SNOMED_CONCEPTS.blood_pressure_systolic.id) {
-      return { finding, diastolic: null }
-    }
-
-    const diastolics = await patient_findings.findAll(trx, {
-      patient_id: encounter.patient.id,
-      patient_encounter_id: encounter.patient_encounter_id,
-      specific_snomed_concept_id: VITAL_MEASUREMENTS_SNOMED_CONCEPTS.blood_pressure_diastolic.id,
-    })
-    const diastolic = diastolics.find((diastolic) => takenTogether(finding, diastolic))
-    assertOr404(diastolic, `No diastolic blood pressure was recorded with ${record_id}`)
-    return { finding, diastolic: { ...diastolic, provider: finding.provider } }
+  async getEditable(trx: TrxOrDbOrQueryCreator, search: RecordSearch): Promise<FindingWithDiastolic> {
+    const finding = await consultation_findings.get(trx, search)
+    assertOr403(canEditDuringConsultation(finding, search.encounter), 'Only a finding you recorded during this consultation can be edited')
+    return withDiastolic(trx, search, finding)
+  },
+  async getRemovable(trx: TrxOrDbOrQueryCreator, search: RecordSearch): Promise<FindingWithDiastolic> {
+    const finding = await consultation_findings.get(trx, search)
+    assertOr403(canRemoveDuringConsultation(finding, search.encounter), 'Only a finding recorded during this visit can be removed')
+    return withDiastolic(trx, search, finding)
   },
 }

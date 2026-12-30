@@ -15,6 +15,11 @@ export const DiagnosisSchema = z.object({
 
 export type DiagnosisPostBody = z.input<typeof DiagnosisSchema>
 
+// Those the health worker made themself, the only ones they can remove. They differ with another's by making their own.
+export function ownDiagnoses({ history }: RenderedDiagnosisWithHistory) {
+  return history.filter(({ provider }) => provider?.is_me)
+}
+
 export type EvidenceOption = {
   id: string
   name: string

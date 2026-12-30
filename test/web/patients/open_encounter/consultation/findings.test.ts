@@ -62,6 +62,38 @@ describeParallel('/app/organizations/[organization_id]/patients/[patient_id]/ope
     const $by_nurse = await shcp.fetchCheerio(hrefOf($findings, 'Blood pressure: 120/80 mmHg'))
     assert($by_nurse('.record-panel').text().includes('Blood pressure: 120/80 mmHg'))
     assertEquals($by_nurse('#edit-finding').length, 0)
+    assertEquals($by_nurse('#remove-finding').text(), 'Remove')
+  })
+
+  itParallel('removes a finding of the health worker', async () => {
+    const { get, post, postClinicalFinding } = await setupConsultation()
+    const cough_id = await postClinicalFinding({ s_expression: COUGH })
+    assertEquals(pills(await get('findings'), 'consultation'), ['Cough'])
+
+    await post(`findings/${cough_id}/remove`)
+    assertEquals(pills(await get('findings'), 'consultation'), [])
+  })
+
+  itParallel("removes the nurse's blood pressure, both halves of it", async () => {
+    const consultation = await setupConsultation()
+    const { $findings, get, post } = consultation
+    const before_removal = await measurementCount(consultation)
+    const record_id = hrefOf($findings, 'Blood pressure: 120/80 mmHg').split('/').pop()
+
+    await post(`findings/${record_id}/remove`)
+    assertEquals(await measurementCount(consultation), before_removal - 2)
+    const $after = await get('findings')
+    assert(!$after('form#findings').text().includes('Blood pressure'))
+  })
+
+  itParallel("refuses to remove another patient's finding", async () => {
+    const [consultation, other_consultation] = await Promise.all([setupConsultation(), setupConsultation()])
+    const others_finding_id = await other_consultation.postClinicalFinding({ s_expression: COUGH })
+
+    const response = await consultation.postRaw(`findings/${others_finding_id}/remove`)
+    await response.body?.cancel()
+    assertEquals(response.status, 404)
+    assertEquals(pills(await other_consultation.get('findings'), 'consultation'), ['Cough'])
   })
 
   itParallel("does not show another patient's finding", async () => {

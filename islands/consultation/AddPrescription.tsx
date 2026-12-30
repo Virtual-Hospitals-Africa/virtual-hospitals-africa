@@ -1,6 +1,6 @@
 import { useSignal } from '@preact/signals'
-import { CancelSave } from '../../components/consultation/CancelSave.tsx'
 import { Button } from '../../components/library/Button.tsx'
+import { CancelSave } from '../../components/library/modals/CancelSave.tsx'
 import { isPrescriptionFrequency, PrescriptionFrequencies } from '../../shared/medications.ts'
 import {
   DURATION_UNITS,
@@ -247,7 +247,7 @@ export default function AddPrescription({ search_route, prescriptions_route, sav
           prescription.value = toPrescribe(medication)
         }}
       />
-      <StandardModal open={!!prescription.value}>
+      <StandardModal open={!!prescription.value} onClose={() => prescription.value = null}>
         {prescription.value && (
           <PrescriptionModalContents
             prescription={prescription.value}

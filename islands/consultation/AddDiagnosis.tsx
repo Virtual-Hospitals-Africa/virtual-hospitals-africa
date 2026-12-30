@@ -1,8 +1,8 @@
 import { useSignal } from '@preact/signals'
-import { CancelSave } from '../../components/consultation/CancelSave.tsx'
 import { CertaintyPill } from '../../components/consultation/CertaintyPill.tsx'
 import { PillRadios } from '../../components/consultation/PillRadios.tsx'
 import { Button } from '../../components/library/Button.tsx'
+import { CancelSave } from '../../components/library/modals/CancelSave.tsx'
 import type { DiagnosisCertainty } from '../../db.d.ts'
 import { CERTAINTIES, DiagnosisPostBody, EvidenceOption, EvidenceOptions } from '../../shared/consultation/diagnosis_form.ts'
 import cls from '../../util/cls.ts'
@@ -16,6 +16,8 @@ export type DiagnosisToEnter = {
   name: string
   certainty: DiagnosisCertainty | null
   evidence_record_ids: string[]
+  // Absent when the health worker has not made this diagnosis themself, so has nothing to remove
+  remove_route?: string
 }
 
 type AddDiagnosisProps = {
@@ -52,13 +54,15 @@ function EvidenceCheckbox({ id, name, detail, checked, onToggle }: EvidenceOptio
   )
 }
 
-function DiagnosisModalContents({ diagnosis, evidence_options, patient_first_name, onSave, onCancel }: {
+function DiagnosisModalContents({ diagnosis, evidence_options, patient_first_name, onSave, onCancel, onRemove }: {
   diagnosis: DiagnosisToEnter
   evidence_options: EvidenceOptions
   patient_first_name: string
   onSave(body: DiagnosisPostBody): void
   onCancel(): void
+  onRemove(remove_route: string): void
 }) {
+  const { remove_route } = diagnosis
   const certainty = useSignal(diagnosis.certainty)
   const evidence_record_ids = useSignal(diagnosis.evidence_record_ids)
   const tab = useSignal<keyof EvidenceOptions>('this_visit')
@@ -96,7 +100,9 @@ function DiagnosisModalContents({ diagnosis, evidence_options, patient_first_nam
           }}
         />
       }
-      footer={<CancelSave save_id='diagnosis-modal-save' onCancel={onCancel} />}
+      footer={remove_route
+        ? <CancelSave save_id='diagnosis-modal-save' onRemove={() => onRemove(remove_route)} removing={`your diagnosis of ${diagnosis.name}`} />
+        : <CancelSave save_id='diagnosis-modal-save' onCancel={onCancel} />}
     >
       <PillRadios
         legend='Certainty'
@@ -171,7 +177,7 @@ export default function AddDiagnosis(
             { snomed_concept_id: id, name, certainty: null, evidence_record_ids: [] }
         }}
       />
-      <StandardModal open={!!diagnosis.value}>
+      <StandardModal open={!!diagnosis.value} onClose={() => diagnosis.value = null}>
         {diagnosis.value && (
           <DiagnosisModalContents
             diagnosis={diagnosis.value}
@@ -179,6 +185,7 @@ export default function AddDiagnosis(
             patient_first_name={patient_first_name}
             onSave={(body) => save(save_route, body)}
             onCancel={() => diagnosis.value = null}
+            onRemove={(remove_route) => save(remove_route, {})}
           />
         )}
       </StandardModal>

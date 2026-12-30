@@ -151,11 +151,6 @@ export function OpenEncounterWorkflowLayout({
           compact_mobile && 'max-md:bg-white',
           // Reserves the collapsed sheet so the workflow actions stay above it.
           workflow !== 'registration' && 'max-md:pb-[calc(4.625rem+env(safe-area-inset-bottom))]',
-          compact_mobile && 'max-md:bg-white',
-          // Reserves the fixed action bar so the last field stays above it.
-          'max-md:pb-[calc(var(--bottom-bar-h)+env(safe-area-inset-bottom))]',
-          // Two rows of buttons rather than one
-          'has-[.stacked-buttons]:[--bottom-bar-h:6rem]',
         )}
       >
         <div
@@ -171,8 +166,6 @@ export function OpenEncounterWorkflowLayout({
             'h-16 mt-auto flex flex-row items-center',
             emergency_action && !compact_mobile && 'max-md:gap-2! max-md:px-4!',
             compact_mobile && 'max-md:h-auto! max-md:border-0! max-md:bg-transparent! max-md:px-2 max-md:pt-0 max-md:pb-2',
-            'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:h-[calc(var(--bottom-bar-h)+env(safe-area-inset-bottom))] max-md:pb-[env(safe-area-inset-bottom)] max-md:gap-2! max-md:px-4!',
-            compact_mobile && 'max-md:px-2!',
           )}
         >
           {emergency_action && !compact_mobile && (

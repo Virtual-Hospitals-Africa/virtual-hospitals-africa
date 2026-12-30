@@ -1,8 +1,10 @@
 import { Dialog, DialogTitle, Transition } from '@headlessui/react'
 import { ComponentChildren, Fragment } from 'preact'
 import { ChevronRightIcon } from '../../components/library/icons/heroicons/outline.tsx'
+import { ModalCloseButton } from '../StandardModal.tsx'
 
-// A few choices rising from the bottom of the screen, over a page which dims behind them
+// A few choices rising from the bottom of the screen, over a page which dims behind them. As with
+// a StandardModal, a click outside does nothing.
 export function Sheet({ open, title, onClose, children }: {
   open: boolean
   title: string
@@ -11,7 +13,7 @@ export function Sheet({ open, title, onClose, children }: {
 }) {
   return (
     <Transition.Root show={open} as={Fragment}>
-      <Dialog className='relative z-50' onClose={onClose}>
+      <Dialog className='relative z-50' onClose={() => {}}>
         <Transition.Child
           as={Fragment}
           enter='ease-out duration-200'
@@ -33,9 +35,10 @@ export function Sheet({ open, title, onClose, children }: {
             leaveFrom='translate-y-0'
             leaveTo='translate-y-full'
           >
-            <Dialog.Panel className='w-full max-w-xl rounded-t-2xl bg-white px-4 pb-6 pt-2 shadow-xl md:rounded-2xl'>
+            <Dialog.Panel className='relative w-full max-w-xl rounded-t-2xl bg-white px-4 pb-6 pt-2 shadow-xl md:rounded-2xl'>
+              <ModalCloseButton onClose={onClose} />
               <div className='mx-auto h-1 w-9 rounded-full bg-gray-400 md:hidden' />
-              <DialogTitle className='pb-2 pt-4 text-base font-semibold leading-[22px] text-gray-800'>{title}</DialogTitle>
+              <DialogTitle className='pb-2 pr-10 pt-4 text-base font-semibold leading-[22px] text-gray-800'>{title}</DialogTitle>
               {children}
             </Dialog.Panel>
           </Transition.Child>

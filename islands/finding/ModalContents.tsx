@@ -1,6 +1,5 @@
 import { useComputed, useSignal, useSignalEffect } from '@preact/signals'
-import { Button } from '../../components/library/Button.tsx'
-import { PaperAirplaneIcon } from '../../components/library/icons/heroicons/outline.tsx'
+import { CancelSave } from '../../components/library/modals/CancelSave.tsx'
 import { EnteredFinding, FindingModalMetadata, FindingSiteSnomedConcept, Maybe, RenderedSnomedConcept } from '../../types.ts'
 import { FindingSite } from './FindingSite.tsx'
 import { PainLevelSelect } from './PainLevel.tsx'
@@ -14,7 +13,6 @@ import compact from '../../util/compact.ts'
 import { PAIN_LEVELS, PainLevel } from '../../shared/pain_levels.ts'
 import { exists } from '../../util/exists.ts'
 import { parseWithSchema } from '../../shared/s_expression.ts'
-import { RemoveFindingSymbol } from './RemoveFindingSymbol.tsx'
 import { parseSExpressionAsInsertableFinding } from '../../shared/parseSExpressionAsInsertableFinding.ts'
 import { higherPriority } from '../../shared/priorities.ts'
 import { findingFullDisplay } from '../../shared/patient_records.ts'
@@ -34,15 +32,15 @@ function eventDatetime({ attributes }: { attributes: Lang['attribute'][] }, { na
 }
 
 export function FindingModalContents(
-  { metadata, selected_finding_site, entered, just_checked, onSave, onChange, onClose }: {
+  { metadata, selected_finding_site, entered, just_checked, onSave, onChange, onDiscard }: {
     metadata: FindingModalMetadata
     selected_finding_site?: FindingSiteSnomedConcept
     entered: EnteredFinding
     just_checked: boolean
-    onSave(finding: EnteredFinding | typeof RemoveFindingSymbol): void
+    onSave(finding: EnteredFinding): void
     // Called with the finding as currently entered: once on open and again on every edit
     onChange?(finding: EnteredFinding): void
-    onClose(): void
+    onDiscard(): void
   },
 ) {
   const node = parseSExpressionAsInsertableFinding(entered.s_expression)
@@ -194,30 +192,9 @@ export function FindingModalContents(
     <StandardModalForm
       title={metadata.display}
       onSubmit={() => onSave(entered_finding.value)}
-      footer={
-        <>
-          <Button
-            variant={just_checked ? 'tertiary' : 'semidestructive'}
-            className='flex-1'
-            type='button'
-            onClick={() => {
-              onSave(RemoveFindingSymbol)
-              onClose()
-            }}
-          >
-            {just_checked ? 'Cancel' : 'Remove'}
-          </Button>
-          <Button
-            id='finding-modal-save'
-            variant='primary'
-            className='flex-1'
-            type='submit'
-            left_icon={<PaperAirplaneIcon className='h-4 w-4' />}
-          >
-            Save
-          </Button>
-        </>
-      }
+      footer={just_checked
+        ? <CancelSave save_id='finding-modal-save' onCancel={onDiscard} />
+        : <CancelSave save_id='finding-modal-save' onRemove={onDiscard} removing={metadata.display} />}
     >
       <PainLevelSelect
         value={pain_level.value}

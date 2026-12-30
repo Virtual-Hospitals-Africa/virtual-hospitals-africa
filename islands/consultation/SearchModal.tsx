@@ -1,6 +1,5 @@
 import { DialogTitle } from '@headlessui/react'
 import { Spinner } from '../../components/library/Spinner.tsx'
-import { XMarkIcon } from '../../components/library/icons/heroicons/outline.tsx'
 import capitalize from '../../util/capitalize.ts'
 import { SearchInput } from '../form/inputs/search.tsx'
 import { StandardModal } from '../StandardModal.tsx'
@@ -18,11 +17,10 @@ type SearchModalProps<T extends SearchModalResult> = {
   placeholder: string
   search_route: string
   onSelect(result: T): void
-  onClose(): void
 }
 
 function SearchModalContents<T extends SearchModalResult>(
-  { title, placeholder, search_route, onSelect, onClose }: SearchModalProps<T>,
+  { title, placeholder, search_route, onSelect }: SearchModalProps<T>,
 ) {
   const { search, loading, loadMore, setQuery, ...async_search } = useAsyncSearch<T>({
     search_route,
@@ -34,14 +32,6 @@ function SearchModalContents<T extends SearchModalResult>(
 
   return (
     <div className='flex flex-col h-[80vh] px-6 pt-8 pb-4 gap-4'>
-      <button
-        type='button'
-        aria-label='Close'
-        className='absolute right-4 top-4 flex size-8 items-center justify-center text-gray-400 hover:text-gray-600'
-        onClick={onClose}
-      >
-        <XMarkIcon className='size-5' />
-      </button>
       <DialogTitle className='text-xl font-bold text-gray-900 text-center'>{title}</DialogTitle>
       <SearchInput
         name={null}
@@ -83,9 +73,9 @@ function SearchModalContents<T extends SearchModalResult>(
 }
 
 // Finds one thing to add, whose details are then asked for elsewhere
-export function SearchModal<T extends SearchModalResult>({ open, ...props }: SearchModalProps<T> & { open: boolean }) {
+export function SearchModal<T extends SearchModalResult>({ open, onClose, ...props }: SearchModalProps<T> & { open: boolean; onClose(): void }) {
   return (
-    <StandardModal open={open}>
+    <StandardModal open={open} onClose={onClose}>
       {open && <SearchModalContents {...props} />}
     </StandardModal>
   )

@@ -6,10 +6,11 @@ import db from '../../../../../db/db.ts'
 import { diagnoses } from '../../../../../db/models/diagnoses.ts'
 import { events } from '../../../../../db/models/events.ts'
 import { patient_evaluations } from '../../../../../db/models/patient_evaluations.ts'
+import { patient_procedures } from '../../../../../db/models/patient_procedures.ts'
 import { system_diagnosis_rules } from '../../../../../db/models/system_diagnosis_rules.ts'
 import { diagnosisToEvaluation } from '../../../../../shared/diagnosis.ts'
 import { parseExpressionExpectingAtom } from '../../../../../shared/s_expression.ts'
-import { ASTHMA } from '../../../../../shared/snomed_concepts.ts'
+import { ASTHMA, CONSULTATION } from '../../../../../shared/snomed_concepts.ts'
 import type { DiagnosisCertainty } from '../../../../../db.d.ts'
 import { exists } from '../../../../../util/exists.ts'
 import { describeParallel, itParallel } from '../../../../_helpers/testParallel.ts'
@@ -33,6 +34,29 @@ async function diagnoseBySystem({ patient_id, patient_encounter_id }: Consultati
       certainty_qualifier: 'possible',
     }),
     rule_id,
+  })
+  await events.allProcessedForEncounter(db, { patient_encounter_id })
+  return record_id
+}
+
+async function diagnoseByNurse({ nurse, patient_id, patient_encounter_id }: Consultation) {
+  const employment_id = nurse.health_worker.employee_id
+  const { procedure_id } = await patient_procedures.ensureForWorkflowStep(db, {
+    patient_id,
+    patient_encounter_id,
+    employment_id,
+    procedure: { create_with_specific_snomed_concept_id: CONSULTATION.id },
+  })
+  const { record_id } = await diagnoses.insertOne(db, {
+    patient_id,
+    patient_encounter_id,
+    patient_age_determination: 'adult',
+    evidence_record_ids: [],
+    diagnosis_node: diagnosisToEvaluation({
+      snomed_concept: { atom: 'snomed_concept', name: ASTHMA.name, category: ASTHMA.category },
+      certainty_qualifier: 'possible',
+    }),
+    author: { by_system: false, employment_id, procedure_id },
   })
   await events.allProcessedForEncounter(db, { patient_encounter_id })
   return record_id
@@ -106,6 +130,36 @@ describeParallel('/app/organizations/[organization_id]/patients/[patient_id]/ope
     const [first, second] = changes
     assert(first?.startsWith('PossibleSystem · '), first)
     assert(second?.startsWith('ProbableYou · '), second)
+  })
+
+  itParallel('removes every certainty the health worker gave, leaving that of the nurse', async () => {
+    const consultation = await setupConsultation()
+    const { get, post } = consultation
+    const nurse_record_id = await diagnoseByNurse(consultation)
+    await save(consultation, { certainty: 'probable' })
+    await save(consultation, { certainty: 'definite' })
+    assertEquals((await asthmaRecords(consultation)).length, 3)
+
+    const current_id = exists(asthmaRow(await get('diagnoses')).attr('href')).split('/').pop()
+    await post(`diagnoses/${current_id}/remove`)
+
+    assertEquals((await asthmaRecords(consultation)).map(({ id }) => id), [nurse_record_id])
+    const $row = asthmaRow(await get('diagnoses'))
+    assertEquals($row.find('.certainty-pill').text(), 'Possible')
+    assertEquals($row.find('s').length, 0)
+  })
+
+  itParallel('refuses to remove a diagnosis only made by the nurse or the system', async () => {
+    const [by_nurse, by_system] = await Promise.all([setupConsultation(), setupConsultation()])
+    const [nurse_record_id, system_record_id] = await Promise.all([diagnoseByNurse(by_nurse), diagnoseBySystem(by_system, [])])
+    const responses = await Promise.all([
+      by_nurse.postRaw(`diagnoses/${nurse_record_id}/remove`),
+      by_system.postRaw(`diagnoses/${system_record_id}/remove`),
+    ])
+    await Promise.all(responses.map((response) => response.body?.cancel()))
+    assertEquals(responses.map(({ status }) => status), [403, 403])
+    assertEquals((await asthmaRecords(by_nurse)).map(({ id }) => id), [nurse_record_id])
+    assertEquals((await asthmaRecords(by_system)).map(({ id }) => id), [system_record_id])
   })
 
   itParallel('makes no record when saved without changes', async () => {

@@ -4,6 +4,7 @@ import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
 import { YesNoQuestion } from '../form/inputs/yes_no.tsx'
 import { Button } from '../../components/library/Button.tsx'
 import { LocalTime } from '../LocalTime.tsx'
+import { ModalCloseButton } from '../StandardModal.tsx'
 import { showAlertMessage } from '../alert/AlertListener.tsx'
 import type { ActiveConditionRecord, CommonConditionAnswers, CommonConditionKey, Existence, Maybe } from '../../types.ts'
 
@@ -98,11 +99,12 @@ export function CommonConditionQuestion({
         most_recent_finding={most_recent_finding}
         stack_on_mobile={stack_on_mobile}
       />
-      <Dialog open={confirming.value} onClose={close} className='relative z-50'>
+      <Dialog open={confirming.value} onClose={() => {}} className='relative z-50'>
         <div className='fixed inset-0 bg-gray-500/75' aria-hidden='true' />
         <div className='fixed inset-0 z-10 flex items-center justify-center p-4'>
-          <DialogPanel className='w-full max-w-lg rounded-lg bg-white p-6 shadow-xl' data-resolve-condition={name}>
-            <DialogTitle className='text-base font-semibold text-gray-900'>Has {label} resolved?</DialogTitle>
+          <DialogPanel className='relative w-full max-w-lg rounded-lg bg-white p-6 shadow-xl' data-resolve-condition={name}>
+            <ModalCloseButton onClose={close} />
+            <DialogTitle className='pr-8 text-base font-semibold text-gray-900'>Has {label} resolved?</DialogTitle>
             <p className='mt-2 text-sm text-gray-600'>
               It was recorded at an earlier visit. Mark each of these resolved to answer No:
             </p>

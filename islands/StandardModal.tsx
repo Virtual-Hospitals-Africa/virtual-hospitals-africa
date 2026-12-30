@@ -1,13 +1,30 @@
 import { Dialog, DialogTitle, Transition } from '@headlessui/react'
 import { ComponentChildren, Fragment } from 'preact'
+import { XMarkIcon } from '../components/library/icons/heroicons/outline.tsx'
+
+// The X at the top right of a dialog's panel, which must be positioned
+export function ModalCloseButton({ onClose }: { onClose(): void }) {
+  return (
+    <button
+      type='button'
+      aria-label='Close'
+      className='absolute right-4 top-4 flex size-8 items-center justify-center text-gray-400 hover:text-gray-600'
+      onClick={onClose}
+    >
+      <XMarkIcon className='size-5' />
+    </button>
+  )
+}
 
 /*
   A modal over the page, which dims behind it. Dismissing it (a click outside, Escape) does
   nothing: it closes only through its own buttons, so what was entered in it isn't lost to a
   stray click. Its contents are usually a StandardModalForm.
 */
-export function StandardModal({ open, afterLeave, children }: {
+export function StandardModal({ open, onClose, afterLeave, children }: {
   open: boolean
+  // Called by the X at the top right, leaving everything as it was before the modal opened
+  onClose(): void
   // Once it has finished animating closed
   afterLeave?(): void
   children: ComponentChildren
@@ -39,6 +56,7 @@ export function StandardModal({ open, afterLeave, children }: {
               leaveTo='opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95'
             >
               <Dialog.Panel className='relative w-full max-w-2xl transform overflow-hidden rounded-2xl bg-white shadow-xl transition-all'>
+                <ModalCloseButton onClose={onClose} />
                 {children}
               </Dialog.Panel>
             </Transition.Child>
@@ -69,7 +87,7 @@ export function StandardModalForm({ id, title, subtitle, above_footer, footer, o
         onSubmit()
       }}
     >
-      <div className='px-6 pt-8 pb-4 text-center'>
+      <div className='px-12 pt-8 pb-4 text-center'>
         <DialogTitle className='text-xl font-bold text-gray-900'>{title}</DialogTitle>
         {subtitle && <p className='mt-1 text-sm text-gray-500'>{subtitle}</p>}
       </div>

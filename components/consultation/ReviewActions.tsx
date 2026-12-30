@@ -62,7 +62,7 @@ export function ReviewActions({ request, outcome, request_review_route, waiting_
     )
   }
   return (
-    <div className='stacked-buttons flex gap-2 max-md:w-full max-md:flex-wrap md:gap-6'>
+    <div className='flex gap-2 max-md:w-full max-md:flex-wrap md:gap-6'>
       <AskAnother variant='tertiary' />
       <StepButton id='move-to-waiting-room' type='submit' formaction={waiting_room_route} variant='tertiary'>
         Move to waiting room

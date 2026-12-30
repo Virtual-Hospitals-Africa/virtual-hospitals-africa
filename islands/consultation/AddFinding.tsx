@@ -1,6 +1,6 @@
 import { useSignal } from '@preact/signals'
-import { CancelSave } from '../../components/consultation/CancelSave.tsx'
 import { Button } from '../../components/library/Button.tsx'
+import { CancelSave } from '../../components/library/modals/CancelSave.tsx'
 import { ClinicalFindingPostBody } from '../../shared/clinical_finding_post.ts'
 import { ConsultationMeasurementPostBody, ConsultationMeasurementSearchResult, consultationMeasurementUnits } from '../../shared/consultation/measurements.ts'
 import { EnteredFinding, SnomedWarningSignSearchResult } from '../../types.ts'
@@ -53,10 +53,11 @@ function MeasurementField({ id, label, value, units }: { id: string; label: stri
   )
 }
 
-function MeasurementModalContents({ measurement, onSave, onCancel }: {
+function MeasurementModalContents({ measurement, onSave, onCancel, onRemove }: {
   measurement: MeasurementToEnter
   onSave(body: ConsultationMeasurementPostBody): void
   onCancel(): void
+  onRemove(record_id: string): void
 }) {
   const { vital, name, record_id } = measurement
   const units = consultationMeasurementUnits(vital)
@@ -75,7 +76,9 @@ function MeasurementModalContents({ measurement, onSave, onCancel }: {
         })
         onSave({ ...entered, vital, altered_record_id: record_id })
       }}
-      footer={<CancelSave save_id='measurement-modal-save' onCancel={onCancel} />}
+      footer={record_id
+        ? <CancelSave save_id='measurement-modal-save' onRemove={() => onRemove(record_id)} removing={name} />
+        : <CancelSave save_id='measurement-modal-save' onCancel={onCancel} />}
     >
       {vital === 'blood_pressure'
         ? (
@@ -91,8 +94,8 @@ function MeasurementModalContents({ measurement, onSave, onCancel }: {
 
 /*
   Adds a finding: one is searched for, then its details are asked for, in the finding modal or, for a
-  measurement, as its value. Editing opens on those details, and saving replaces the record.
-  The findings page is then loaded anew, showing what was saved.
+  measurement, as its value. Editing opens on those details, and saving replaces the record while
+  removing it marks it as entered in error. The findings page is then loaded anew, as it now stands.
 */
 export default function AddFinding(
   { search_route, findings_route, clinical_finding_route, measurement_route, editing }: AddFindingProps,
@@ -108,10 +111,15 @@ export default function AddFinding(
     },
   })
 
+  function remove(record_id: string) {
+    save(`${findings_route}/${record_id}/remove`, {})
+  }
+
   function onSaveFinding(entered: EnteredFinding | typeof RemoveFindingSymbol) {
     const to_enter = finding.value
     if (!to_enter) return
     if (entered === RemoveFindingSymbol) {
+      if (to_enter.record_id) remove(to_enter.record_id)
       finding.value = null
       return
     }
@@ -151,17 +159,18 @@ export default function AddFinding(
         finding={finding.value && {
           metadata: asFindingModalMetadata(finding.value.sign),
           entered: finding.value.entered,
-          just_checked: true,
+          just_checked: !finding.value.record_id,
         }}
         onSave={onSaveFinding}
         onClose={() => finding.value = null}
       />
-      <StandardModal open={!!measurement.value}>
+      <StandardModal open={!!measurement.value} onClose={() => measurement.value = null}>
         {measurement.value && (
           <MeasurementModalContents
             measurement={measurement.value}
             onSave={(body) => save(measurement_route, body)}
             onCancel={() => measurement.value = null}
+            onRemove={remove}
           />
         )}
       </StandardModal>
