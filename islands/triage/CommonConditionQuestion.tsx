@@ -1,9 +1,10 @@
 import { ComponentChild } from 'preact'
 import { type Signal, useComputed, useSignal } from '@preact/signals'
-import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
+import { DialogTitle } from '@headlessui/react'
 import { YesNoQuestion } from '../form/inputs/yes_no.tsx'
 import { Button } from '../../components/library/Button.tsx'
 import { LocalTime } from '../LocalTime.tsx'
+import { StandardModal } from '../StandardModal.tsx'
 import { showAlertMessage } from '../alert/AlertListener.tsx'
 import type { ActiveConditionRecord, CommonConditionAnswers, CommonConditionKey, Existence, Maybe } from '../../types.ts'
 
@@ -98,49 +99,41 @@ export function CommonConditionQuestion({
         most_recent_finding={most_recent_finding}
         stack_on_mobile={stack_on_mobile}
       />
-      <Dialog open={confirming.value} onClose={close} className='relative z-50'>
-        <div className='fixed inset-0 bg-gray-500/75' aria-hidden='true' />
-        <div className='fixed inset-0 z-10 flex items-center justify-center p-4'>
-          <DialogPanel className='w-full max-w-lg rounded-lg bg-white p-6 shadow-xl' data-resolve-condition={name}>
-            <DialogTitle className='text-base font-semibold text-gray-900'>Has {label} resolved?</DialogTitle>
-            <p className='mt-2 text-sm text-gray-600'>
-              It was recorded at an earlier visit. Mark each of these resolved to answer No:
-            </p>
-            <ul className='mt-3 flex flex-col gap-2 text-sm text-gray-900'>
-              {earlier_active_records.map((record) => {
-                const is_resolved = resolved_record_ids.value.includes(record.id)
-                return (
-                  <li key={record.id} className='flex flex-row items-center justify-between gap-3' data-resolve-record={record.id}>
-                    <span>
-                      {record.displays.full}{' '}
-                      <span className='text-gray-500'>
-                        <LocalTime timestamp={record.created_at} expected_time_range='past' preceding_past_participle='recorded' />
-                      </span>
+      <StandardModal open={confirming.value} onClose={close}>
+        <div className='p-6' data-resolve-condition={name}>
+          <DialogTitle className='pr-8 text-base font-semibold text-gray-900'>Has {label} resolved?</DialogTitle>
+          <p className='mt-2 text-sm text-gray-600'>
+            It was recorded at an earlier visit. Mark each of these resolved to answer No:
+          </p>
+          <ul className='mt-3 flex flex-col gap-2 text-sm text-gray-900'>
+            {earlier_active_records.map((record) => {
+              const is_resolved = resolved_record_ids.value.includes(record.id)
+              return (
+                <li key={record.id} className='flex flex-row items-center justify-between gap-3' data-resolve-record={record.id}>
+                  <span>
+                    {record.displays.full}{' '}
+                    <span className='text-gray-500'>
+                      <LocalTime timestamp={record.created_at} expected_time_range='past' preceding_past_participle='recorded' />
                     </span>
-                    {is_resolved ? <span className='shrink-0 text-gray-500'>Resolved</span> : (
-                      <Button
-                        type='button'
-                        variant='primary'
-                        size='sm'
-                        className='shrink-0'
-                        disabled={!!saving_record_id.value}
-                        onClick={() => resolve(record)}
-                      >
-                        Mark resolved
-                      </Button>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-            <div className='mt-5 flex flex-row-reverse'>
-              <Button type='button' variant='tertiary' size='sm' disabled={!!saving_record_id.value} onClick={close}>
-                Close
-              </Button>
-            </div>
-          </DialogPanel>
+                  </span>
+                  {is_resolved ? <span className='shrink-0 text-gray-500'>Resolved</span> : (
+                    <Button
+                      type='button'
+                      variant='primary'
+                      size='sm'
+                      className='shrink-0'
+                      disabled={!!saving_record_id.value}
+                      onClick={() => resolve(record)}
+                    >
+                      Mark resolved
+                    </Button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
         </div>
-      </Dialog>
+      </StandardModal>
     </>
   )
 }

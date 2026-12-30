@@ -1,4 +1,11 @@
-import { OpenEncounterWorkflowPostContext } from '../../../../../../../../types.ts'
+import { DiagnosisList, diagnosisName } from '../../../../../../../../components/consultation/Diagnoses.tsx'
+import { StepHeading } from '../../../../../../../../components/library/StepHeading.tsx'
+import { diagnoses } from '../../../../../../../../db/models/diagnoses.ts'
+import AddDiagnosis, { DiagnosisToEnter } from '../../../../../../../../islands/consultation/AddDiagnosis.tsx'
+import { evidenceOptions, ownDiagnoses } from '../../../../../../../../shared/consultation/diagnosis_form.ts'
+import { patientFirstName } from '../../../../../../../../shared/consultation/patient_first_name.ts'
+import { OpenEncounterWorkflowGetContext, OpenEncounterWorkflowPostContext, RenderedDiagnosisWithHistory } from '../../../../../../../../types.ts'
+import { assertOr404 } from '../../../../../../../../util/assertOr.ts'
 import { completeAndProceedToNextStep, OpenEncounterWorkflowPage } from '../_middleware.tsx'
 
 export const handler = {
@@ -9,11 +16,48 @@ export const handler = {
   },
 }
 
+function asDiagnosisToEnter(diagnosis: RenderedDiagnosisWithHistory, diagnoses_route: string): DiagnosisToEnter {
+  return {
+    snomed_concept_id: diagnosis.current.specific_snomed_concept_id,
+    name: diagnosisName(diagnosis),
+    certainty: diagnosis.certainty,
+    evidence_record_ids: diagnosis.evidence.map(({ id }) => id),
+    remove_route: ownDiagnoses(diagnosis).length ? `${diagnoses_route}/${diagnosis.current.id}/remove` : undefined,
+  }
+}
+
+function diagnosisBeingEdited(url: URL, diagnoses: RenderedDiagnosisWithHistory[], diagnoses_route: string) {
+  const record_id = url.searchParams.get('edit')
+  if (!record_id) return null
+  const diagnosis = diagnoses.find(({ history }) => history.some(({ id }) => id === record_id))
+  assertOr404(diagnosis, `No diagnosis ${record_id} was made during this encounter`)
+  return asDiagnosisToEnter(diagnosis, diagnoses_route)
+}
+
 export default OpenEncounterWorkflowPage(
-  function DiagnosesPage(
-    _ctx,
+  async function DiagnosesPage(
+    ctx: OpenEncounterWorkflowGetContext,
   ) {
-    return <p>TODO</p>
+    const { trx, encounter, health_worker_id, open_encounter_pathname, this_visit_findings, patient_history } = ctx.state
+    const this_visit_diagnoses = await diagnoses.getWithHistory(trx, { encounter, health_worker_id })
+    const diagnoses_route = `${open_encounter_pathname}/consultation/diagnoses`
+
+    return (
+      <div className='flex flex-col gap-3'>
+        <StepHeading title='Diagnoses'>
+          <AddDiagnosis
+            search_route='/app/snomed/finding-like?category=disorder'
+            diagnoses_route={diagnoses_route}
+            save_route={`${diagnoses_route}/save`}
+            patient_first_name={patientFirstName(encounter.patient)}
+            evidence_options={evidenceOptions({ this_visit_findings, patient_history, diagnoses: this_visit_diagnoses })}
+            diagnosed={this_visit_diagnoses.map((diagnosis) => asDiagnosisToEnter(diagnosis, diagnoses_route))}
+            editing={diagnosisBeingEdited(ctx.url, this_visit_diagnoses, diagnoses_route)}
+          />
+        </StepHeading>
+        <DiagnosisList diagnoses={this_visit_diagnoses} diagnoses_route={diagnoses_route} />
+      </div>
+    )
   },
 )
 

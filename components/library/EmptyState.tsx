@@ -7,7 +7,7 @@ import { PlusButton } from './PlusButton.tsx'
 type EmptyStateProps = {
   className?: string
   header: string
-  explanation: string | string[]
+  explanation?: string | string[]
   icon?: JSX.Element
   Icon?: typeof PlusIcon
   button?: {
@@ -20,7 +20,7 @@ type EmptyStateProps = {
 export function EmptyState({
   className,
   header,
-  explanation,
+  explanation = [],
   icon,
   Icon,
   button,

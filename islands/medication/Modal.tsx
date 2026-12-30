@@ -2,9 +2,8 @@ import { Signal, useComputed, useSignal } from '@preact/signals'
 import { useEffect, useMemo } from 'preact/hooks'
 import { StandardModal, StandardModalForm } from '../StandardModal.tsx'
 import { AddSchedule, ScheduleFields, useSchedules } from './Schedule.tsx'
-import { Button } from '../../components/library/Button.tsx'
 import FormGrid from '../../components/library/FormGrid.tsx'
-import { PlusIcon } from '../../components/library/icons/heroicons/mini.tsx'
+import { CancelSave } from '../../components/library/modals/CancelSave.tsx'
 import { Select } from '../form/inputs/select.tsx'
 import { TextInput } from '../form/inputs/text.tsx'
 import { TextArea } from '../form/inputs/textarea.tsx'
@@ -352,22 +351,11 @@ function MedicationModalContents({ product: picked, before, patient_conditions, 
       subtitle={picked.brand?.detail}
       onSubmit={() => onEntered(entered())}
       footer={
-        <>
-          <Button variant='tertiary' className='flex-1' type='button' onClick={onCancel}>
-            Cancel
-          </Button>
-          {before ? <Button id='medication-modal-save' variant='primary' className='flex-1' type='submit'>Save</Button> : (
-            <Button
-              id='medication-modal-add'
-              variant='primary'
-              className='flex-1'
-              type='submit'
-              left_icon={<PlusIcon className='h-4 w-4' />}
-            >
-              Add
-            </Button>
-          )}
-        </>
+        <CancelSave
+          save_id={before ? 'medication-modal-save' : 'medication-modal-add'}
+          save_text={before ? 'Save' : 'Add'}
+          onCancel={onCancel}
+        />
       }
     >
       <FormGrid columns={2}>
@@ -461,6 +449,7 @@ export function MedicationModal({ open, to_enter, patient_conditions, onEntered 
   return (
     <StandardModal
       open={open.value}
+      onClose={() => open.value = false}
       afterLeave={() => {
         if (!open.value) to_enter.value = null
       }}

@@ -1,8 +1,7 @@
-import { Dialog, Transition } from '@headlessui/react'
 import { useEffect } from 'preact/hooks'
 import { effect, useSignal } from '@preact/signals'
 import { assert } from 'std/assert/assert.ts'
-import { Fragment } from 'preact'
+import { StandardModal } from './StandardModal.tsx'
 
 const video_id = 'nrEloCfycjk'
 const video_quality = 'hd1440'
@@ -131,44 +130,11 @@ export default function DemoVideo() {
   })
 
   return (
-    <Transition.Root show={open.value} as={Fragment}>
-      <Dialog
-        className='relative z-10'
-        onClose={() => globalThis.location.hash = ''}
-      >
-        <Transition.Child
-          as={Fragment}
-          enter='ease-out duration-300'
-          enterFrom='opacity-0'
-          enterTo='opacity-100'
-          leave='ease-in duration-200'
-          leaveFrom='opacity-100'
-          leaveTo='opacity-0'
-        >
-          <div className='fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75' />
-        </Transition.Child>
-
-        <div className='fixed inset-0 z-10 w-screen overflow-y-auto'>
-          <div className='flex items-center justify-center min-h-full p-4 text-center sm:p-0'>
-            <Transition.Child
-              as={Fragment}
-              enter='ease-out duration-300'
-              enterFrom='opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95'
-              enterTo='opacity-100 translate-y-0 sm:scale-100'
-              leave='ease-in duration-200'
-              leaveFrom='opacity-100 translate-y-0 sm:scale-100'
-              leaveTo='opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95'
-            >
-              <Dialog.Panel className='relative max-h-screen transition-all transform rounded-lg shadow-xl max-w-screen'>
-                <div
-                  id='youtube_demo_iframe'
-                  className='embed-responsive-item'
-                />
-              </Dialog.Panel>
-            </Transition.Child>
-          </div>
-        </div>
-      </Dialog>
-    </Transition.Root>
+    <StandardModal open={open.value} onClose={() => globalThis.location.hash = ''}>
+      {/* The player takes the place of the div within */}
+      <div className='px-4 pb-4 pt-14 [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full'>
+        <div id='youtube_demo_iframe' />
+      </div>
+    </StandardModal>
   )
 }

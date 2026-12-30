@@ -191,9 +191,22 @@ export function tomorrowISOInJohannesburg() {
   return stringifyJustDate(parseDateTime(date))
 }
 
-export function nowDatetimeLocalInJohannesburg(): string {
-  const { year, month, day, hour, minute } = parseDateTime(new Date())
+export function datetimeLocalInJohannesburg(date: Date): string {
+  const { year, month, day, hour, minute } = parseDateTime(date)
   return `${year}-${padMonth(month)}-${padMonthDay(day)}T${padTime(parseInt(hour))}:${padTime(parseInt(minute))}`
+}
+
+export function nowDatetimeLocalInJohannesburg(): string {
+  return datetimeLocalInJohannesburg(new Date())
+}
+
+// The value of a datetime-local input, which browsers give without seconds when those are zero
+export const datetime_local_regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/
+
+export function datetimeLocalToJohannesburg(datetime_local: string): string {
+  assert(datetime_local_regex.test(datetime_local), `Expected a datetime-local value: ${datetime_local}`)
+  const has_seconds = datetime_local.length > 'YYYY-MM-DDTHH:MM'.length
+  return `${datetime_local}${has_seconds ? '' : ':00'}+02:00`
 }
 
 export function yesterdayAtNoonInJohannesburg(): string {

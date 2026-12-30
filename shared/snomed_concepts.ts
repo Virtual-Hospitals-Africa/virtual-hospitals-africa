@@ -471,6 +471,16 @@ export const TAKING_PATIENT_VITAL_SIGNS_ASSESSMENT = asConcept({
   name: 'Taking patient vital signs assessment',
   category: 'procedure' as const,
 })
+export const CONSULTATION = asConcept({
+  id: '11429006',
+  name: 'Consultation',
+  category: 'procedure' as const,
+})
+export const DIAGNOSTIC_ASSESSMENT = asConcept({
+  id: '165197003',
+  name: 'Diagnostic assessment',
+  category: 'procedure' as const,
+})
 export const EVALUATION_PROCEDURE = asConcept({
   id: '386053000',
   name: 'Evaluation procedure',

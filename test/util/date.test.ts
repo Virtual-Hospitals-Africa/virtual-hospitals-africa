@@ -1,8 +1,26 @@
 import { assertEquals } from 'std/assert/assert_equals.ts'
-import { formatJohannesburg, inclusiveDuration, inclusiveEndDate, prettyPatientDateOfBirth } from '../../util/date.ts'
+import {
+  datetimeLocalInJohannesburg,
+  datetimeLocalToJohannesburg,
+  formatJohannesburg,
+  inclusiveDuration,
+  inclusiveEndDate,
+  prettyPatientDateOfBirth,
+} from '../../util/date.ts'
 import { describe, it } from 'std/testing/bdd.ts'
 
 describe('date', () => {
+  describe('datetimeLocalToJohannesburg', () => {
+    it('gives the moment entered in a datetime-local input, with or without seconds', () => {
+      assertEquals(datetimeLocalToJohannesburg('2026-12-01T09:30'), '2026-12-01T09:30:00+02:00')
+      assertEquals(datetimeLocalToJohannesburg('2026-12-01T09:30:15'), '2026-12-01T09:30:15+02:00')
+    })
+
+    it('is undone by datetimeLocalInJohannesburg', () => {
+      assertEquals(datetimeLocalInJohannesburg(new Date(datetimeLocalToJohannesburg('2026-12-01T00:05'))), '2026-12-01T00:05')
+    })
+  })
+
   describe('prettyPatientDateOfBirth', () => {
     it('formats a date, day first', () => {
       const dob = prettyPatientDateOfBirth('1990-03-01')

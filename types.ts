@@ -2871,6 +2871,16 @@ export type RenderedEvaluationRelativeToHealthWorker = RenderedRecordRelativeToH
   score?: never
 }>
 
+export type RenderedDiagnosisWithHistory = {
+  current: RenderedEvaluationRelativeToHealthWorker
+  certainty: DiagnosisCertainty
+  // The current diagnosis and those of the same concept it superseded, newest first
+  history: RenderedEvaluationRelativeToHealthWorker[]
+  // The last certainty the concept was diagnosed at, if it was ever another
+  previous_certainty: DiagnosisCertainty | null
+  evidence: RenderedEvaluationRelativeToHealthWorker['destination_relations']
+}
+
 export type RenderedFindingRelativeToHealthWorker = RenderedRecordRelativeToHealthWorkerDef<'finding', {
   score: number | null
   existence: Existence

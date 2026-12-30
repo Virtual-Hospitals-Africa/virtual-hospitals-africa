@@ -1,7 +1,8 @@
 import { useSignal } from '@preact/signals'
+import { useMemo } from 'preact/hooks'
 import { Maybe } from '../../types.ts'
 import { assert } from 'std/assert/assert.ts'
-import { nowDatetimeLocalInJohannesburg, rfc3339_regex } from '../../util/date.ts'
+import { datetimeLocalInJohannesburg, datetimeLocalToJohannesburg, nowDatetimeLocalInJohannesburg, rfc3339_regex } from '../../util/date.ts'
 import { CheckboxInput } from '../form/inputs/checkbox.tsx'
 import { DatetimeInput } from '../form/inputs/datetime.tsx'
 import { Reveal } from '../../components/library/Reveal.tsx'
@@ -25,13 +26,18 @@ export function OnsetRow({
   if (dates?.resolved) {
     assert(rfc3339_regex.test(dates.resolved))
   }
-  const onset = useSignal(dates?.onset)
-  const resolved = useSignal(dates?.resolved)
-  const ongoing = useSignal(!dates?.resolved)
+  // The inputs work in local time without a timezone, the dates given and called back with have one
+  const initial = useMemo(() => ({
+    onset: dates?.onset && datetimeLocalInJohannesburg(new Date(dates.onset)),
+    resolved: dates?.resolved && datetimeLocalInJohannesburg(new Date(dates.resolved)),
+  }), [])
+  const onset = useSignal(initial.onset)
+  const resolved = useSignal(initial.resolved)
+  const ongoing = useSignal(!initial.resolved)
   const callback = () => {
     onChange?.({
-      onset: onset.value || null,
-      resolved: resolved.value || null,
+      onset: onset.value ? datetimeLocalToJohannesburg(onset.value) : null,
+      resolved: resolved.value && !ongoing.value ? datetimeLocalToJohannesburg(resolved.value) : null,
     })
   }
 
@@ -59,6 +65,7 @@ export function OnsetRow({
         checked={ongoing.value}
         onInput={(e) => {
           ongoing.value = e.currentTarget.checked
+          callback()
         }}
       />
       {/* Resolved only applies once the finding is no longer ongoing, so it slides out below the checkbox */}

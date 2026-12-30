@@ -8,6 +8,8 @@ import mapEntries from '../util/mapEntries.ts'
 import {
   BODY_MEASUREMENT,
   CHART_EVALUATION_BY_HEALTHCARE_PROFESSIONAL,
+  CONSULTATION,
+  DIAGNOSTIC_ASSESSMENT,
   DISPENSING_MEDICATION,
   EMERGENCY_EXAMINATION_FOR_TRIAGE,
   ENCOUNTER_FOR_PROBLEM,
@@ -147,6 +149,10 @@ export const WORKFLOW_STEP_SNOMED_CONCEPTS: Partial<
     'additional_tasks_and_investigations': EVALUATION_PROCEDURE,
     // 'assign_priority': '',
   },
+  consultation: {
+    'findings': CONSULTATION,
+    'diagnoses': DIAGNOSTIC_ASSESSMENT,
+  },
 }
 
 export const SNOMED_CONCEPT_IDS_TO_WORKFLOW_NAMES: Record<string, string> = {}
@@ -217,6 +223,7 @@ export function canPerform(
 }
 
 export function prettyStepName(step: string) {
+  if (step === 'close_visit') return 'Close Consultation'
   return capitalize(step).replace(' And ', ' & ')
 }
 

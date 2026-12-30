@@ -4,6 +4,7 @@ import { ButtonsContainer } from '../islands/form/buttons.tsx'
 import capitalize from '../util/capitalize.ts'
 import { PatientDrawerV4 } from '../islands/Drawer.tsx'
 import { Button } from './library/Button.tsx'
+import { StepButton } from './library/StepButton.tsx'
 
 import { ArrowRightIcon } from './library/icons/heroicons/solid.tsx'
 import HealthWorkerContentsWithSidebarAndDrawer from './library/layout/HealthWorkerContentsWithSidebarAndDrawer.tsx'
@@ -67,7 +68,8 @@ export function OpenEncounterWorkflowLayout({
 } & PatientDrawerV4Props): JSX.Element {
   const account = employee ? employeeDisplay(employee) : null
   const emergency_action = employee ? `/app/organizations/${employee.organization_id}/patients/start-emergency-escalation` : null
-  const triage_mobile = workflow === 'triage'
+  const compact_mobile = workflow === 'triage' || workflow === 'consultation'
+  const submit_id = `${hyphenate(workflow)}-submit`
   return (
     <HealthWorkerContentsWithSidebarAndDrawer
       url={url}
@@ -89,7 +91,7 @@ export function OpenEncounterWorkflowLayout({
               action={emergency_action}
               className='hidden'
             />
-            {triage_mobile && (
+            {compact_mobile && (
               <button
                 type='submit'
                 form={MOBILE_EMERGENCY_FORM_ID}
@@ -102,7 +104,7 @@ export function OpenEncounterWorkflowLayout({
           </>
         )
         : undefined}
-      compact_mobile={triage_mobile}
+      compact_mobile={compact_mobile}
       sidebar={
         <StepsSidebar
           url={url}
@@ -140,7 +142,7 @@ export function OpenEncounterWorkflowLayout({
           params={params}
           nav_links={nav_links}
           steps_completed={steps_completed}
-          compact={triage_mobile}
+          compact={compact_mobile}
         />
       )}
       <ContainerTag
@@ -148,7 +150,7 @@ export function OpenEncounterWorkflowLayout({
         id={id}
         className={cls(
           'h-full flex flex-col max-md:h-auto max-md:min-h-0 max-md:flex-1',
-          triage_mobile && 'max-md:bg-white',
+          compact_mobile && 'max-md:bg-white',
           // Reserves the collapsed sheet so the workflow actions stay above it.
           workflow !== 'registration' && 'max-md:pb-[calc(4.625rem+env(safe-area-inset-bottom))]',
         )}
@@ -156,7 +158,7 @@ export function OpenEncounterWorkflowLayout({
         <div
           className={cls(
             'px-4 flex-1 overflow-y-auto flex flex-col gap-8',
-            triage_mobile && 'max-md:min-w-0 max-md:bg-white max-md:px-2! max-md:pt-4 max-md:pb-2',
+            compact_mobile && 'max-md:min-w-0 max-md:bg-white max-md:px-2! max-md:pt-4 max-md:pb-2',
           )}
         >
           {children}
@@ -164,30 +166,19 @@ export function OpenEncounterWorkflowLayout({
         <ButtonsContainer
           className={cls(
             'h-16 mt-auto flex flex-row items-center',
-            emergency_action && !triage_mobile && 'max-md:gap-2! max-md:px-4!',
-            triage_mobile && 'max-md:h-auto! max-md:border-0! max-md:bg-transparent! max-md:px-2 max-md:pt-0 max-md:pb-2',
+            emergency_action && !compact_mobile && 'max-md:gap-2! max-md:px-4!',
+            compact_mobile && 'max-md:h-auto! max-md:border-0! max-md:bg-transparent! max-md:px-2 max-md:pt-0 max-md:pb-2',
           )}
         >
-          {emergency_action && !triage_mobile && (
+          {emergency_action && !compact_mobile && (
             <div className='md:hidden [&_button]:px-3!'>
               <EmergencyCallButton form={MOBILE_EMERGENCY_FORM_ID} />
             </div>
           )}
-          {buttons || (
-            <Button
-              id={`${hyphenate(workflow)}-submit`}
-              type='submit'
-              size='xl'
-              onSubmit={onSubmit}
-              className={cls(
-                'primary-form-submit-button',
-                emergency_action && !triage_mobile && 'max-md:px-3!',
-                triage_mobile &&
-                  'max-md:h-9! max-md:w-full max-md:rounded-md! max-md:bg-indigo-700! max-md:px-4 max-md:text-[14px]! max-md:font-medium max-md:leading-5!',
-              )}
-            >
-              {next_step_text || (triage_mobile
-                ? (
+          {buttons !== undefined ? buttons : compact_mobile
+            ? (
+              <StepButton id={submit_id} type='submit' onSubmit={onSubmit} className='primary-form-submit-button'>
+                {next_step_text || (
                   <>
                     <span className='max-md:hidden flex gap-2 items-center'>
                       Next
@@ -195,15 +186,25 @@ export function OpenEncounterWorkflowLayout({
                     </span>
                     <span className='md:hidden'>Next →</span>
                   </>
-                )
-                : (
+                )}
+              </StepButton>
+            )
+            : (
+              <Button
+                id={submit_id}
+                type='submit'
+                size='xl'
+                onSubmit={onSubmit}
+                className={cls('primary-form-submit-button', emergency_action && 'max-md:px-3!')}
+              >
+                {next_step_text || (
                   <span className='flex gap-2 items-center'>
                     Next
                     <ArrowRightIcon />
                   </span>
-                ))}
-            </Button>
-          )}
+                )}
+              </Button>
+            )}
         </ButtonsContainer>
       </ContainerTag>
     </HealthWorkerContentsWithSidebarAndDrawer>
