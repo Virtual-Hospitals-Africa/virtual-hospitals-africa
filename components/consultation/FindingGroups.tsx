@@ -1,4 +1,3 @@
-import { ComponentChildren } from 'preact'
 import { LocalTime } from '../../islands/LocalTime.tsx'
 import { divideRoutineFindings, FindingRecord } from '../../shared/routine_findings.ts'
 import { RenderedSidebarWorkflow } from '../../types.ts'
@@ -10,8 +9,8 @@ import sortBy from '../../util/sortBy.ts'
 import uniq from '../../util/uniq.ts'
 import last from '../../util/last.ts'
 import { recordChipClassName } from '../drawer-v4/recordChipClassName.ts'
+import { Disclosure } from '../library/Disclosure.tsx'
 import { EmptyState } from '../library/EmptyState.tsx'
-import { ChevronDownIcon } from '../library/icons/heroicons/outline.tsx'
 
 function FindingPills({ records, findings_route }: { records: FindingRecord[]; findings_route: string }) {
   return (
@@ -54,18 +53,6 @@ function FindingGroup({ workflow, title, records, findings_route }: {
   )
 }
 
-function RolledUpFindings({ id, summary, children }: { id: string; summary: string; children: ComponentChildren }) {
-  return (
-    <details id={id} className='group'>
-      <summary className='flex cursor-pointer list-none items-center gap-1.5 py-1 text-sm font-medium leading-5 text-gray-800 [&::-webkit-details-marker]:hidden'>
-        {summary}
-        <ChevronDownIcon className='size-3.5 text-indigo-700 transition-transform group-open:rotate-180' />
-      </summary>
-      <div className='pt-1'>{children}</div>
-    </details>
-  )
-}
-
 /*
   The findings of this encounter. Everything found during the consultation shows, while the routine
   and negative findings of the workflows before it are rolled up.
@@ -86,7 +73,7 @@ export function FindingGroups({ this_visit_findings, negatives, findings_route }
   const routine_assessments = before_consultation.flatMap((workflow) => workflow.routine_assessments)
 
   if (!workflows.some(({ records }) => records.length) && !negatives.length) {
-    return <EmptyState header='No findings yet' explanation='' />
+    return <EmptyState header='No findings yet' />
   }
 
   return (
@@ -102,28 +89,28 @@ export function FindingGroups({ this_visit_findings, negatives, findings_route }
         />
       ))}
       {!!routine_measurements.length && (
-        <RolledUpFindings
+        <Disclosure
           id='findings-routine-measurements'
           summary={`${routine_measurements.length} routine ${pluralize('measurement', routine_measurements.length)}`}
         >
           <FindingPills records={routine_measurements} findings_route={findings_route} />
-        </RolledUpFindings>
+        </Disclosure>
       )}
       {!!routine_assessments.length && (
-        <RolledUpFindings
+        <Disclosure
           id='findings-routine-assessments'
           summary={`${routine_assessments.length} routine ${pluralize('assessment', routine_assessments.length)}`}
         >
           <FindingPills records={routine_assessments} findings_route={findings_route} />
-        </RolledUpFindings>
+        </Disclosure>
       )}
       {!!negatives.length && (
-        <RolledUpFindings
+        <Disclosure
           id='findings-group-negative'
           summary={`${negatives.length} negative ${pluralize('finding', negatives.length)}`}
         >
           <FindingPills records={negatives} findings_route={findings_route} />
-        </RolledUpFindings>
+        </Disclosure>
       )}
     </div>
   )

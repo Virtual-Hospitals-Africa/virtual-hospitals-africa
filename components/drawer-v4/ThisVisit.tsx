@@ -9,7 +9,7 @@ import { NoFindings } from './NoFindings.tsx'
 import { RecordChips } from './RecordChips.tsx'
 import { divideRoutineFindings } from '../../shared/routine_findings.ts'
 import { prettyStepName } from '../../shared/workflow.ts'
-import { RoutineRecordsSummary } from '../../islands/RoutineRecordsSummary.tsx'
+import { Disclosure } from '../library/Disclosure.tsx'
 import { pluralize } from '../../util/pluralize.ts'
 
 function WorkflowHeading({ workflow }: { workflow: string }) {
@@ -44,18 +44,20 @@ function RolledUpWorkflowSection(
       <WorkflowHeading workflow={workflow.workflow} />
       <div className='box-border content-center flex flex-wrap gap-1 items-center justify-start px-px py-0 shrink-0 w-full'>
         {routine_measurements.length > 0 && (
-          <RoutineRecordsSummary
-            label={`${routine_measurements.length} routine ${pluralize('measurement', routine_measurements.length)}`}
-            records={routine_measurements}
-            organization_id={organization_id}
-          />
+          <Disclosure
+            summary={`${routine_measurements.length} routine ${pluralize('measurement', routine_measurements.length)}`}
+            className='px-4'
+          >
+            <RecordChips records={routine_measurements} organization_id={organization_id} />
+          </Disclosure>
         )}
         {routine_assessments.length > 0 && (
-          <RoutineRecordsSummary
-            label={`${routine_assessments.length} routine ${pluralize('assessment', routine_assessments.length)}`}
-            records={routine_assessments}
-            organization_id={organization_id}
-          />
+          <Disclosure
+            summary={`${routine_assessments.length} routine ${pluralize('assessment', routine_assessments.length)}`}
+            className='px-4'
+          >
+            <RecordChips records={routine_assessments} organization_id={organization_id} />
+          </Disclosure>
         )}
         <RecordChips records={other_records} organization_id={organization_id} />
       </div>

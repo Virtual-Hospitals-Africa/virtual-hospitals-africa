@@ -1,5 +1,5 @@
-import { BackLink } from '../../../../../../../../../components/consultation/StepHeading.tsx'
-import { StepButton } from '../../../../../../../../../components/consultation/StepButton.tsx'
+import { BackLink } from '../../../../../../../../../components/library/BackLink.tsx'
+import { StepButton } from '../../../../../../../../../components/library/StepButton.tsx'
 import { RecordPanel } from '../../../../../../../../../components/library/RecordPanel.tsx'
 import { canEditDuringConsultation, canRemoveDuringConsultation, consultation_findings } from '../../../../../../../../../db/models/consultation_findings.ts'
 import RemoveFinding from '../../../../../../../../../islands/consultation/RemoveFinding.tsx'

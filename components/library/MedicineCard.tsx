@@ -2,7 +2,7 @@ import { JSX, SVGAttributes } from 'preact'
 import { MedicineGroupWithPermissions, RecommendedMedicineOptionWithPermissions, TaskPermissions } from '../../types.ts'
 import { Schedule } from '../RecommendedMedication.tsx'
 import { CheckCircleIcon, ExclamationCircleIcon, XCircleIcon } from './icons/heroicons/mini.tsx'
-import { ChevronDownIcon } from './icons/heroicons/mini.tsx'
+import { Disclosure } from './Disclosure.tsx'
 import cls from '../../util/cls.ts'
 import { hyphenate } from '../../util/hyphenate.ts'
 import Avatar from './Avatar.tsx'
@@ -146,14 +146,8 @@ export default function MedicineCard(
       {/* Footer */}
       <div class='flex items-start justify-between border-t border-gray-200 px-3 py-3'>
         {/* More info toggle */}
-        <details class='group flex-1'>
-          <summary class='flex items-center gap-1.5 py-1 cursor-pointer text-xs font-medium text-gray-500 list-none [&::-webkit-details-marker]:hidden'>
-            <ChevronDownIcon className='w-4 h-4 transition-transform group-open:rotate-180' />
-            More info
-          </summary>
-
-          {/* Expanded content */}
-          <div class='flex flex-col gap-3 pt-3'>
+        <Disclosure summary='More info' className='flex-1'>
+          <div class='flex flex-col gap-3 pt-2'>
             {/* Dose schedules per form/option */}
             {group.forms.map((form) => (
               <div key={form.form_route} class='flex flex-col gap-1.5' data-form-route={hyphenate(form.form_route)}>
@@ -198,7 +192,7 @@ export default function MedicineCard(
               </div>
             )}
           </div>
-        </details>
+        </Disclosure>
 
         {/* Right side of footer */}
         {prescribable

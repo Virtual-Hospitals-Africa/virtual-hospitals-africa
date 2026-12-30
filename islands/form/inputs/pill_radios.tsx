@@ -1,5 +1,5 @@
 import { ComponentChildren } from 'preact'
-import cls from '../../util/cls.ts'
+import cls from '../../../util/cls.ts'
 
 // Chooses one of a few options, each shown as a coloured pill
 export function PillRadios<Option extends string>({ legend, name, options, value, onSelect, renderPill }: {

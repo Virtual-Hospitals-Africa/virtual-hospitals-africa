@@ -1,9 +1,26 @@
 import { Dialog, DialogTitle, Transition } from '@headlessui/react'
 import { ComponentChildren, Fragment } from 'preact'
 import { XMarkIcon } from '../components/library/icons/heroicons/outline.tsx'
+import cls from '../util/cls.ts'
 
-// The X at the top right of a dialog's panel, which must be positioned
-export function ModalCloseButton({ onClose }: { onClose(): void }) {
+const PLACEMENTS = {
+  center: {
+    scroller: 'overflow-y-auto',
+    container: 'items-center p-4',
+    hidden: 'opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95',
+    shown: 'opacity-100 translate-y-0 sm:scale-100',
+    panel: 'max-w-2xl rounded-2xl',
+  },
+  bottom: {
+    scroller: 'overflow-hidden',
+    container: 'h-full items-end md:items-center',
+    hidden: 'translate-y-full',
+    shown: 'translate-y-0',
+    panel: 'max-w-xl rounded-t-2xl md:rounded-2xl',
+  },
+}
+
+function ModalCloseButton({ onClose }: { onClose(): void }) {
   return (
     <button
       type='button'
@@ -21,14 +38,17 @@ export function ModalCloseButton({ onClose }: { onClose(): void }) {
   nothing: it closes only through its own buttons, so what was entered in it isn't lost to a
   stray click. Its contents are usually a StandardModalForm.
 */
-export function StandardModal({ open, onClose, afterLeave, children }: {
+export function StandardModal({ open, placement = 'center', onClose, afterLeave, children }: {
   open: boolean
+  // At the bottom, it rises from the edge of a phone's screen
+  placement?: keyof typeof PLACEMENTS
   // Called by the X at the top right, leaving everything as it was before the modal opened
   onClose(): void
   // Once it has finished animating closed
   afterLeave?(): void
   children: ComponentChildren
 }) {
+  const { scroller, container, hidden, shown, panel } = PLACEMENTS[placement]
   return (
     <Transition.Root show={open} as={Fragment} afterLeave={afterLeave}>
       <Dialog className='relative z-50' onClose={() => {}}>
@@ -44,18 +64,18 @@ export function StandardModal({ open, onClose, afterLeave, children }: {
           <div className='fixed inset-0 bg-gray-500/75 transition-opacity' />
         </Transition.Child>
 
-        <div className='fixed inset-0 z-10 overflow-y-auto'>
-          <div className='flex min-h-full items-center justify-center p-4'>
+        <div className={cls('fixed inset-0 z-10', scroller)}>
+          <div className={cls('flex min-h-full justify-center', container)}>
             <Transition.Child
               as={Fragment}
               enter='ease-out duration-300'
-              enterFrom='opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95'
-              enterTo='opacity-100 translate-y-0 sm:scale-100'
+              enterFrom={hidden}
+              enterTo={shown}
               leave='ease-in duration-200'
-              leaveFrom='opacity-100 translate-y-0 sm:scale-100'
-              leaveTo='opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95'
+              leaveFrom={shown}
+              leaveTo={hidden}
             >
-              <Dialog.Panel className='relative w-full max-w-2xl transform overflow-hidden rounded-2xl bg-white shadow-xl transition-all'>
+              <Dialog.Panel className={cls('relative w-full transform overflow-hidden bg-white shadow-xl transition-all', panel)}>
                 <ModalCloseButton onClose={onClose} />
                 {children}
               </Dialog.Panel>

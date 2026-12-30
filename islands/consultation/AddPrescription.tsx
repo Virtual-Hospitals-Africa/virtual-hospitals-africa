@@ -18,8 +18,8 @@ import { Select } from '../form/inputs/select.tsx'
 import { TextInput } from '../form/inputs/text.tsx'
 import { TextArea } from '../form/inputs/textarea.tsx'
 import { StandardModal, StandardModalForm } from '../StandardModal.tsx'
-import { SearchModal } from './SearchModal.tsx'
-import { useSave } from './useSave.ts'
+import { SearchModal } from '../SearchModal.tsx'
+import { useSave } from '../useSave.ts'
 
 type AddPrescriptionProps = {
   search_route: string
@@ -203,14 +203,16 @@ function PrescriptionModalContents({ prescription, today, onSave, onCancel }: {
           onChange={(changed) => changeSchedule(index, changed)}
         />
       ))}
-      <button
+      <Button
         type='button'
         id='prescription-add-schedule'
-        className='w-max text-sm font-medium leading-5 text-gray-600 hover:text-gray-800'
+        variant='ghostlink'
+        size='sm'
+        className='w-max'
         onClick={() => schedules.value = [...schedules.value, blank_schedule]}
       >
         + Add schedule
-      </button>
+      </Button>
       <TextInput
         name={null}
         id='prescription-form-taken-for'

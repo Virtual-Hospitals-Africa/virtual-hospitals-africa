@@ -1,16 +1,16 @@
 import { useSignal } from '@preact/signals'
 import { ReviewerCard } from '../../components/consultation/ReviewerCard.tsx'
+import { RecordRow } from '../../components/library/RecordRow.tsx'
 import { Spinner } from '../../components/library/Spinner.tsx'
-import { ChevronRightIcon } from '../../components/library/icons/heroicons/outline.tsx'
+import { TabList } from '../../components/library/TabList.tsx'
 import type { Reviewer, ReviewerTab, SpecialtyResult } from '../../shared/consultation/reviews.ts'
-import cls from '../../util/cls.ts'
 import { SearchInput } from '../form/inputs/search.tsx'
 import useAsyncSearch from '../useAsyncSearch.tsx'
 
-const TABS: { tab: ReviewerTab; label: string }[] = [
-  { tab: 'people', label: 'People' },
-  { tab: 'facilities', label: 'Facilities' },
-  { tab: 'specialties', label: 'Specialties' },
+const TABS: { key: ReviewerTab; label: string }[] = [
+  { key: 'people', label: 'People' },
+  { key: 'facilities', label: 'Facilities' },
+  { key: 'specialties', label: 'Specialties' },
 ]
 
 function isReviewer(result: Reviewer | SpecialtyResult): result is Reviewer {
@@ -58,42 +58,20 @@ export default function ReviewerSearch({ search_route, reviewers_route, suggeste
       )}
       {searching && (
         <>
-          <div role='tablist' aria-label='Results' className='flex border-b border-gray-200'>
-            {TABS.map((option) => (
-              <button
-                key={option.tab}
-                type='button'
-                role='tab'
-                id={`reviewers-tab-${option.tab}`}
-                aria-selected={tab.value === option.tab}
-                onClick={() => tab.value = option.tab}
-                className={cls(
-                  '-mb-px flex-1 border-b-2 py-2 text-sm font-medium leading-5',
-                  tab.value === option.tab ? 'border-indigo-700 text-indigo-700' : 'border-transparent text-gray-400',
-                )}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <TabList label='Results' id_prefix='reviewers-tab' tabs={TABS} selected={tab.value} onSelect={(key) => tab.value = key} full_width />
           <div role='tabpanel' id='reviewer-results' aria-labelledby={`reviewers-tab-${tab.value}`} aria-live='polite' className='flex flex-col gap-2'>
             {results.map((result) =>
               isReviewer(result) ? <ReviewerCard key={result.id} reviewer={result} href={hrefOf(result)} /> : (
-                <button
+                <RecordRow
                   key={result.id}
-                  type='button'
-                  className='specialty-result flex items-center gap-3 rounded-lg border border-gray-200 px-4 py-3 text-left hover:bg-gray-50'
+                  className='specialty-result'
+                  title={result.name}
+                  subtitle={result.description}
                   onClick={() => {
                     tab.value = 'people'
                     setQuery(result.name)
                   }}
-                >
-                  <span className='flex flex-1 flex-col gap-0.5'>
-                    <span className='text-sm font-medium leading-5 text-gray-800'>{result.name}</span>
-                    <span className='text-xs text-gray-600'>{result.description}</span>
-                  </span>
-                  <ChevronRightIcon className='size-5 text-indigo-700' />
-                </button>
+                />
               )
             )}
             {loading && <Spinner className='mx-auto my-4 text-indigo-700' aria-hidden='true' />}

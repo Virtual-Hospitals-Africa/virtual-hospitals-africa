@@ -7,6 +7,8 @@ import type { RenderedDiagnosisWithHistory } from '../../types.ts'
 import capitalize from '../../util/capitalize.ts'
 import compact from '../../util/compact.ts'
 import { todayISOInJohannesburg } from '../../util/date.ts'
+import { OutlinedCard } from '../library/OutlinedCard.tsx'
+import { StepHeading } from '../library/StepHeading.tsx'
 import { diagnosisName, evidenceSummary } from './Diagnoses.tsx'
 import { medicationSummary } from './Medications.tsx'
 import { orderSummary } from './Orders.tsx'
@@ -16,8 +18,7 @@ type SummaryItem = { id: string; title: string; detail: ComponentChildren }
 function SummarySection({ id, title, items }: { id: string; title: string; items: SummaryItem[] }) {
   if (!items.length) return null
   return (
-    <section id={id} className='flex flex-col gap-2.5 rounded-lg border border-gray-200 bg-white p-4 md:max-w-xl'>
-      <h3 className='text-base font-semibold leading-[22px] text-gray-800'>{title}</h3>
+    <OutlinedCard id={id} title={title} className='gap-2.5'>
       <ul className='flex flex-col gap-2.5'>
         {items.map((item) => (
           <li key={item.id} className='flex flex-col gap-0.5'>
@@ -26,7 +27,7 @@ function SummarySection({ id, title, items }: { id: string; title: string; items
           </li>
         ))}
       </ul>
-    </section>
+    </OutlinedCard>
   )
 }
 
@@ -54,10 +55,10 @@ export function ConsultationSummary({ findings, diagnoses, medications, orders, 
 }) {
   return (
     <div className='flex flex-col gap-2'>
-      <header className='px-2 pb-1 md:px-0 md:pt-4'>
-        <h2 className='text-base font-semibold leading-[22px] text-gray-800'>Summary of this consultation</h2>
-        <p className='text-xs text-gray-600'>{longDate(todayISOInJohannesburg())} · {health_worker_name} · {organization_name}</p>
-      </header>
+      <StepHeading
+        title='Summary of this consultation'
+        subtitle={`${longDate(todayISOInJohannesburg())} · ${health_worker_name} · ${organization_name}`}
+      />
       <SummarySection id='summary-findings' title='Findings' items={findings.map(findingItem)} />
       <SummarySection id='summary-diagnoses' title='Diagnoses' items={diagnoses.map(diagnosisItem)} />
       <SummarySection

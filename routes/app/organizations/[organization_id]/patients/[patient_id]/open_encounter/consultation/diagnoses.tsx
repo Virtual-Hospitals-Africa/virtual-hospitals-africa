@@ -1,5 +1,5 @@
 import { DiagnosisList, diagnosisName } from '../../../../../../../../components/consultation/Diagnoses.tsx'
-import { StepHeading } from '../../../../../../../../components/consultation/StepHeading.tsx'
+import { StepHeading } from '../../../../../../../../components/library/StepHeading.tsx'
 import { diagnoses } from '../../../../../../../../db/models/diagnoses.ts'
 import AddDiagnosis, { DiagnosisToEnter } from '../../../../../../../../islands/consultation/AddDiagnosis.tsx'
 import { evidenceOptions, ownDiagnoses } from '../../../../../../../../shared/consultation/diagnosis_form.ts'

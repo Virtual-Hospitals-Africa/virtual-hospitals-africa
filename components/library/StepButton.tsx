@@ -1,5 +1,5 @@
 import cls from '../../util/cls.ts'
-import { Button, ButtonProps } from '../library/Button.tsx'
+import { Button, ButtonProps } from './Button.tsx'
 
 // A button in the bar at the bottom of a step, sharing its width on mobile with any others there
 export function StepButton({ className, variant = 'primary', ...props }: ButtonProps) {

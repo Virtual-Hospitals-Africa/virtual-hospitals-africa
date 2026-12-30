@@ -1,9 +1,10 @@
 import { DialogTitle } from '@headlessui/react'
-import { Spinner } from '../../components/library/Spinner.tsx'
-import capitalize from '../../util/capitalize.ts'
-import { SearchInput } from '../form/inputs/search.tsx'
-import { StandardModal } from '../StandardModal.tsx'
-import useAsyncSearch from '../useAsyncSearch.tsx'
+import { Button } from '../components/library/Button.tsx'
+import { Spinner } from '../components/library/Spinner.tsx'
+import capitalize from '../util/capitalize.ts'
+import { SearchInput } from './form/inputs/search.tsx'
+import { StandardModal } from './StandardModal.tsx'
+import useAsyncSearch from './useAsyncSearch.tsx'
 
 export type SearchModalResult = {
   id?: string
@@ -64,7 +65,7 @@ function SearchModalContents<T extends SearchModalResult>(
         {no_results && <li className='px-1 py-2.5 text-sm text-gray-500'>No results</li>}
         {loadMore && (
           <li>
-            <button type='button' className='px-1 py-2.5 text-sm font-medium text-indigo-700' onClick={loadMore}>Show more</button>
+            <Button type='button' variant='ghostlink' size='sm' className='mx-1' onClick={loadMore}>Show more</Button>
           </li>
         )}
       </ul>

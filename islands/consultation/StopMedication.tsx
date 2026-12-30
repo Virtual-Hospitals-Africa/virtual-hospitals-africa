@@ -1,7 +1,7 @@
 import { useSignal } from '@preact/signals'
-import { StepButton } from '../../components/consultation/StepButton.tsx'
+import { StepButton } from '../../components/library/StepButton.tsx'
 import { ConfirmModal } from '../ConfirmModal.tsx'
-import { useSave } from './useSave.ts'
+import { useSave } from '../useSave.ts'
 
 export default function StopMedication({ patient_medication_id, title, patient_first_name, stop_route, prescriptions_route }: {
   patient_medication_id: string

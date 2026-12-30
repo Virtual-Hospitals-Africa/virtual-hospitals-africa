@@ -1,5 +1,5 @@
 import { useSignal } from '@preact/signals'
-import { showAlertMessage } from '../alert/AlertListener.tsx'
+import { showAlertMessage } from './alert/AlertListener.tsx'
 
 // Posts what was entered in a modal, then loads the page responded with or, failing that, the one listing it
 export function useSave({ then_visit, onFailure }: { then_visit: string; onFailure(): void }) {

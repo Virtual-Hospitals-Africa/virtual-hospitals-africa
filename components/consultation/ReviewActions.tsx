@@ -1,15 +1,12 @@
 import type { ReviewOutcome, ReviewRequest } from '../../shared/consultation/reviews.ts'
 import { path } from '../../util/path.ts'
 import type { ButtonVariant } from '../library/Button.tsx'
-import { StepButton } from './StepButton.tsx'
+import { StepButton } from '../library/StepButton.tsx'
+import { ConsultationSubmit } from './ConsultationSubmit.tsx'
 
 function askAnotherText({ type, joined_at }: ReviewRequest) {
   if (type === 'in_person') return 'Refer elsewhere'
   return type === 'urgent_video_call' && !joined_at ? 'Call someone else' : 'Ask someone else'
-}
-
-function Next({ variant }: { variant?: ButtonVariant }) {
-  return <StepButton id='consultation-submit' type='submit' variant={variant}>Next →</StepButton>
 }
 
 // What can be done about a request as it stands
@@ -29,7 +26,7 @@ export function ReviewActions({ request, outcome, request_review_route, waiting_
     return (
       <>
         <AskAnother variant='tertiary' />
-        <Next />
+        <ConsultationSubmit />
       </>
     )
   }
@@ -38,7 +35,7 @@ export function ReviewActions({ request, outcome, request_review_route, waiting_
     if (type === 'urgent_video_call') return <AskAnother />
     return (
       <>
-        <Next variant='tertiary' />
+        <ConsultationSubmit variant='tertiary' />
         <AskAnother />
       </>
     )
@@ -52,12 +49,12 @@ export function ReviewActions({ request, outcome, request_review_route, waiting_
       </>
     )
   }
-  if (outcome === 'confirmed') return <Next />
+  if (outcome === 'confirmed') return <ConsultationSubmit />
   if (type === 'in_person') {
     return (
       <>
         <AskAnother variant='tertiary' />
-        <Next />
+        <ConsultationSubmit />
       </>
     )
   }
@@ -68,7 +65,7 @@ export function ReviewActions({ request, outcome, request_review_route, waiting_
         Move to waiting room
       </StepButton>
       <div className='flex max-md:w-full'>
-        <Next />
+        <ConsultationSubmit />
       </div>
     </div>
   )

@@ -5,7 +5,8 @@ import { ADVICE_FOR_PATIENT, BRING_TO_APPOINTMENT, Reviewer, reviewerWhere, Revi
 import type { RenderedDiagnosisWithHistory } from '../../types.ts'
 import { todayISOInJohannesburg } from '../../util/date.ts'
 import { Button } from '../library/Button.tsx'
-import { Card, CardText } from './Card.tsx'
+import { CardText, OutlinedCard } from '../library/OutlinedCard.tsx'
+import { StepHeading } from '../library/StepHeading.tsx'
 import { diagnosisName } from './Diagnoses.tsx'
 
 export type ReviewOfCase = { request: ReviewRequest; reviewer: Reviewer; outcome: ReviewOutcome }
@@ -35,26 +36,26 @@ function ReviewNote({ review: { request, reviewer, outcome }, organization_name,
   const has_advice = outcome === 'confirmed' && (type === 'chart_review' || !!joined_at)
   if (has_advice) {
     return (
-      <Card id='discharge-advice' title={`Advice from ${reviewer.name}`}>
+      <OutlinedCard id='discharge-advice' title={`Advice from ${reviewer.name}`}>
         {ADVICE_FOR_PATIENT.map((line) => <CardText key={line}>{line}</CardText>)}
-      </Card>
+      </OutlinedCard>
     )
   }
   if (outcome === 'confirmed' && type !== 'urgent_video_call') {
     const in_person = type === 'in_person'
     return (
-      <Card id='discharge-appointment' title='Your appointment'>
+      <OutlinedCard id='discharge-appointment' title='Your appointment'>
         {slot && <CardText>{slotDisplay(slot)}</CardText>}
         <CardText>{in_person ? reviewerWhere(reviewer) : `Video call with ${reviewer.name}, at ${organization_name}`}</CardText>
         {in_person && <CardText>{BRING_TO_APPOINTMENT}</CardText>}
-      </Card>
+      </OutlinedCard>
     )
   }
   return (
-    <Card id='discharge-waiting' title='Waiting for a response'>
+    <OutlinedCard id='discharge-waiting' title='Waiting for a response'>
       <CardText>We have asked {reviewer.name} to review your case.</CardText>
       <CardText>We will contact you when they answer.</CardText>
-    </Card>
+    </OutlinedCard>
   )
 }
 
@@ -93,7 +94,7 @@ function Instructions({ id, title, instructions }: {
 }) {
   if (!instructions.length) return null
   return (
-    <Card id={id} title={title}>
+    <OutlinedCard id={id} title={title}>
       <ul className='flex flex-col gap-3 text-sm leading-5 text-gray-600'>
         {instructions.map((item) => (
           <li key={item.id} className='flex flex-col'>
@@ -102,7 +103,7 @@ function Instructions({ id, title, instructions }: {
           </li>
         ))}
       </ul>
-    </Card>
+    </OutlinedCard>
   )
 }
 
@@ -123,15 +124,12 @@ export function DischargeNotes({ patient_name, organization_name, review, diagno
 
   return (
     <div className='flex flex-col gap-2'>
-      <header className='px-2 pb-1 md:px-0 md:pt-4'>
-        <h2 className='text-base font-semibold leading-[22px] text-gray-800'>Discharge notes</h2>
-        <p className='text-xs text-gray-600'>For {patient_name} · {longDate(todayISOInJohannesburg())}</p>
-      </header>
+      <StepHeading title='Discharge notes' subtitle={`For ${patient_name} · ${longDate(todayISOInJohannesburg())}`} />
       {review && <ReviewNote review={review} organization_name={organization_name} request_review_route={request_review_route} />}
       {!!found.length && (
-        <Card id='discharge-found' title='What we found'>
+        <OutlinedCard id='discharge-found' title='What we found'>
           {found.map((diagnosis) => <CardText key={diagnosis.current.id}>{whatWeFound(diagnosis)}</CardText>)}
-        </Card>
+        </OutlinedCard>
       )}
       <Instructions
         id='discharge-medicines'

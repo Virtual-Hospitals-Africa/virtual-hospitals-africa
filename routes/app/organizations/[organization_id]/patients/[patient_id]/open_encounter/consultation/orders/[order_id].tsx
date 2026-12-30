@@ -1,6 +1,6 @@
 import { OrderDetails } from '../../../../../../../../../components/consultation/Orders.tsx'
-import { BackLink } from '../../../../../../../../../components/consultation/StepHeading.tsx'
-import { StepButton } from '../../../../../../../../../components/consultation/StepButton.tsx'
+import { BackLink } from '../../../../../../../../../components/library/BackLink.tsx'
+import { StepButton } from '../../../../../../../../../components/library/StepButton.tsx'
 import { orders } from '../../../../../../../../../db/models/dummy/orders.ts'
 import { OpenEncounterWorkflowGetContext } from '../../../../../../../../../types.ts'
 import { assertOr404 } from '../../../../../../../../../util/assertOr.ts'

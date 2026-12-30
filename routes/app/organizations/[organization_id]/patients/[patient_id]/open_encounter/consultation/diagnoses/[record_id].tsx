@@ -1,6 +1,6 @@
 import { DiagnosisDetails } from '../../../../../../../../../components/consultation/Diagnoses.tsx'
-import { BackLink } from '../../../../../../../../../components/consultation/StepHeading.tsx'
-import { StepButton } from '../../../../../../../../../components/consultation/StepButton.tsx'
+import { BackLink } from '../../../../../../../../../components/library/BackLink.tsx'
+import { StepButton } from '../../../../../../../../../components/library/StepButton.tsx'
 import { diagnoses } from '../../../../../../../../../db/models/diagnoses.ts'
 import { OpenEncounterWorkflowGetContext } from '../../../../../../../../../types.ts'
 import { assertOr404 } from '../../../../../../../../../util/assertOr.ts'

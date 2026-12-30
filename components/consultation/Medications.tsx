@@ -4,15 +4,15 @@ import compact from '../../util/compact.ts'
 import Badge from '../library/Badge.tsx'
 import { EmptyState } from '../library/EmptyState.tsx'
 import { RecordPanel } from '../library/RecordPanel.tsx'
-import { DetailLines, DetailsPanel } from './DetailsPanel.tsx'
-import { RecordRow, RecordRows } from './RecordRow.tsx'
+import { DetailLines, DetailsPanel } from '../library/DetailsPanel.tsx'
+import { RecordRow, RecordRows } from '../library/RecordRow.tsx'
 
 export function medicationSummary({ stopped_at, schedule, self_reported }: ConsultationMedication) {
   return compact([stopped_at ? 'Stopped today' : schedule, self_reported ? 'Self-reported' : 'Prescribed today']).join(' · ')
 }
 
 export function MedicationList({ medications, prescriptions_route }: { medications: ConsultationMedication[]; prescriptions_route: string }) {
-  if (!medications.length) return <EmptyState header='No prescriptions yet' explanation='' />
+  if (!medications.length) return <EmptyState header='No prescriptions yet' />
   return (
     <RecordRows>
       {medications.map((medication) => (
@@ -44,5 +44,9 @@ export function MedicationDetails({ medication, organization_id }: { medication:
     )
   }
   if (!prescribed) return null
-  return <DetailsPanel title={title} done='Prescribed' during='Prescriptions' lines={lines} {...prescribed} />
+  return (
+    <DetailsPanel title={title} done='Prescribed' during='Prescriptions' {...prescribed} in_page>
+      <DetailLines lines={lines} />
+    </DetailsPanel>
+  )
 }

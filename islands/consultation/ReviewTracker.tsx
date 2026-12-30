@@ -1,6 +1,7 @@
 import { useSignal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
 import { reviewerRole } from '../../components/consultation/ReviewerCard.tsx'
+import { OutlinedCard } from '../../components/library/OutlinedCard.tsx'
 import { Reviewer, reviewProgress, ReviewRequest, ReviewStep } from '../../shared/consultation/reviews.ts'
 import cls from '../../util/cls.ts'
 
@@ -39,7 +40,7 @@ export default function ReviewTracker({ request, reviewer, server_now }: {
   }, [])
 
   return (
-    <section id='review-tracker' className='flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 md:max-w-xl'>
+    <OutlinedCard id='review-tracker' className='gap-3'>
       <div className='flex items-start justify-between gap-4'>
         <div className='flex flex-col gap-0.5'>
           <h3 className='text-sm font-medium leading-5 text-gray-800'>{reviewer.name}</h3>
@@ -60,6 +61,6 @@ export default function ReviewTracker({ request, reviewer, server_now }: {
           </li>
         ))}
       </ol>
-    </section>
+    </OutlinedCard>
   )
 }

@@ -1,26 +1,24 @@
 import type { DiagnosisCertainty } from '../../db.d.ts'
 import capitalize from '../../util/capitalize.ts'
 import cls from '../../util/cls.ts'
+import Badge, { BadgeColor } from '../library/Badge.tsx'
 
-const CERTAINTY_COLORS: Record<DiagnosisCertainty, string> = {
-  definite: 'bg-green-100 text-green-800',
-  probable: 'bg-teal-100 text-teal-800',
-  equivocal: 'bg-blue-100 text-blue-800',
-  possible: 'bg-purple-100 text-purple-800',
-  improbable: 'bg-gray-100 text-gray-600',
+const CERTAINTY_COLORS: Record<DiagnosisCertainty, BadgeColor> = {
+  definite: 'green',
+  probable: 'teal',
+  equivocal: 'blue',
+  possible: 'purple',
+  improbable: 'gray',
 }
 
 export function CertaintyPill({ certainty, superseded = false }: { certainty: DiagnosisCertainty; superseded?: boolean }) {
-  const Element = superseded ? 's' : 'span'
   return (
-    <Element
-      className={cls(
-        'certainty-pill w-max rounded-[60px] px-4 py-0.5 text-xs font-medium leading-5',
-        CERTAINTY_COLORS[certainty],
-        superseded && 'opacity-55',
-      )}
-    >
-      {capitalize(certainty)}
-    </Element>
+    <Badge
+      as={superseded ? 's' : 'span'}
+      size='sm'
+      color={CERTAINTY_COLORS[certainty]}
+      content={capitalize(certainty)}
+      classNames={cls('certainty-pill', superseded && 'opacity-55')}
+    />
   )
 }

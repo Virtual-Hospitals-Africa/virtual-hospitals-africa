@@ -1,5 +1,5 @@
 import { OrderList } from '../../../../../../../../components/consultation/Orders.tsx'
-import { StepHeading } from '../../../../../../../../components/consultation/StepHeading.tsx'
+import { StepHeading } from '../../../../../../../../components/library/StepHeading.tsx'
 import { orders } from '../../../../../../../../db/models/dummy/orders.ts'
 import AddOrder from '../../../../../../../../islands/consultation/AddOrder.tsx'
 import { ConsultationOrder, orderBeingEdited } from '../../../../../../../../shared/consultation/orders.ts'

@@ -1,25 +1,15 @@
 import { useSignal } from '@preact/signals'
-import { PillRadios } from '../../components/consultation/PillRadios.tsx'
-import { PriorityPill } from '../../components/consultation/PriorityPill.tsx'
 import { Button } from '../../components/library/Button.tsx'
 import { CancelSave } from '../../components/library/modals/CancelSave.tsx'
-import {
-  ORDER_PRIORITIES,
-  ORDER_TYPE_LABELS,
-  ORDER_TYPES,
-  Orderable,
-  OrderPostBody,
-  OrderToEnter,
-  OrderType,
-  toOrder,
-} from '../../shared/consultation/orders.ts'
+import { ORDER_TYPE_LABELS, ORDER_TYPES, Orderable, OrderPostBody, OrderToEnter, OrderType, toOrder } from '../../shared/consultation/orders.ts'
 import { Select } from '../form/inputs/select.tsx'
 import { TextInput } from '../form/inputs/text.tsx'
 import { TextArea } from '../form/inputs/textarea.tsx'
 import { StandardModal, StandardModalForm } from '../StandardModal.tsx'
-import { SearchModal } from './SearchModal.tsx'
-import { Sheet, SheetOption } from './Sheet.tsx'
-import { useSave } from './useSave.ts'
+import { SearchModal } from '../SearchModal.tsx'
+import { Sheet, SheetOption } from '../Sheet.tsx'
+import { useSave } from '../useSave.ts'
+import { PriorityRadios } from './PriorityRadios.tsx'
 
 type AddOrderProps = {
   search_route: string
@@ -68,14 +58,7 @@ function OrderModalContents({ order, onSave, onCancel }: {
             <option value=''>Select</option>
             {specimens.map((option) => <option key={option} value={option} selected={option === specimen.value}>{option}</option>)}
           </Select>
-          <PillRadios
-            legend='Priority'
-            name='priority'
-            options={ORDER_PRIORITIES}
-            value={priority.value}
-            onSelect={(option) => priority.value = option}
-            renderPill={(option) => <PriorityPill priority={option} />}
-          />
+          <PriorityRadios value={priority.value} onSelect={(option) => priority.value = option} />
         </>
       )}
       {type === 'diagnostic_test' && (

@@ -1,7 +1,7 @@
 import { useSignal } from '@preact/signals'
-import { StepButton } from '../../components/consultation/StepButton.tsx'
+import { StepButton } from '../../components/library/StepButton.tsx'
 import type { ReviewType } from '../../shared/consultation/reviews.ts'
-import { Sheet, SheetOption } from './Sheet.tsx'
+import { Sheet, SheetOption } from '../Sheet.tsx'
 
 export default function ChooseReviewType({ ask_route, reviewer_id, patient_first_name }: {
   ask_route: string

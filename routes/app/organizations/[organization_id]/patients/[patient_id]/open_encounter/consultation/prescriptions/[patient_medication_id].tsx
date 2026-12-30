@@ -1,6 +1,6 @@
 import { MedicationDetails } from '../../../../../../../../../components/consultation/Medications.tsx'
-import { BackLink } from '../../../../../../../../../components/consultation/StepHeading.tsx'
-import { StepButton } from '../../../../../../../../../components/consultation/StepButton.tsx'
+import { BackLink } from '../../../../../../../../../components/library/BackLink.tsx'
+import { StepButton } from '../../../../../../../../../components/library/StepButton.tsx'
 import { consultation_medications } from '../../../../../../../../../db/models/consultation_medications.ts'
 import StopMedication from '../../../../../../../../../islands/consultation/StopMedication.tsx'
 import { patientFirstName } from '../../../../../../../../../shared/consultation/patient_first_name.ts'

@@ -77,7 +77,7 @@ describe('the consultation in the browser', () => {
     await click('#add-diagnosis')
     await searchFor('Search diagnoses', 'asthma', 'Asthma')
     await choose('certainty', 'possible')
-    await click('::-p-xpath(//label[contains(@class, "evidence-option")][.//span[normalize-space()="Cough"]])')
+    await click('::-p-xpath(//label[@data-checkbox-list-item][.//span[normalize-space()="Cough"]])')
     await clickThrough('#diagnosis-modal-save')
     assert((await textOf('.record-row')).includes('Cough'))
 

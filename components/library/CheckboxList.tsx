@@ -11,7 +11,7 @@ export type CheckboxListItem = {
 }
 
 /*
-  A list of checkboxes, one column on smaller screens and two from xl up.
+  A list of checkboxes, one column on smaller screens and, unless given columns={1}, two from xl up.
 
   Checking an item calls onCheck. Unchecking, or clicking the label of a checked item, calls
   onOpenChecked when given so the caller can confirm before anything is removed, mirroring
@@ -20,6 +20,7 @@ export type CheckboxListItem = {
 export function CheckboxList<Item extends CheckboxListItem>({
   id,
   items,
+  columns = 2,
   onCheck,
   onUncheck,
   onOpenChecked,
@@ -27,6 +28,7 @@ export function CheckboxList<Item extends CheckboxListItem>({
 }: {
   id?: string
   items: Item[]
+  columns?: 1 | 2
   onCheck(item: Item): void
   onUncheck?(item: Item): void
   onOpenChecked?(item: Item): void
@@ -35,7 +37,7 @@ export function CheckboxList<Item extends CheckboxListItem>({
   return (
     <div id={id} className='checkbox-list flex flex-col gap-2'>
       {children}
-      <div className='grid grid-cols-1 xl:grid-cols-2 gap-x-6'>
+      <div className={cls('grid grid-cols-1 gap-x-6', columns === 2 && 'xl:grid-cols-2')}>
         {items.map((item) => (
           <label
             key={item.id}

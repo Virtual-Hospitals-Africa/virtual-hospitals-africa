@@ -31,7 +31,7 @@ describeParallel('/app/organizations/[organization_id]/patients/[patient_id]/ope
 
     const $details = await get(`orders/${ORDERED_GENEXPERT_ID}`)
     const details = $details('.details-panel').text()
-    for (const shown of ['Ordered by:', 'Type:Laboratory', 'Specimen:Sputum', 'Priority:Non-urgent', 'Cough for 3 weeks']) {
+    for (const shown of ['Ordered by:', 'Type: Laboratory', 'Specimen: Sputum', 'Priority: Non-urgent', 'Cough for 3 weeks']) {
       assert(details.includes(shown), details)
     }
     assertEquals($details('#edit-order').text(), 'Edit')

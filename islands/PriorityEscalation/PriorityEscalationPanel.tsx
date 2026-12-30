@@ -4,7 +4,7 @@ import Avatar from '../../components/library/Avatar.tsx'
 import Badge from '../../components/library/Badge.tsx'
 import { Button } from '../../components/library/Button.tsx'
 import { BuildingOffice2Icon, XMarkIcon } from '../../components/library/icons/heroicons/outline.tsx'
-import { ChevronDownIcon } from '../../components/library/icons/heroicons/mini.tsx'
+import { Disclosure } from '../../components/library/Disclosure.tsx'
 import OnlineIndicator from '../../components/library/OnlineIndicator.tsx'
 import { Maybe, Priority, RenderedEmployeeWithPresenceAndSeniority, RenderedOrganization } from '../../types.ts'
 import { employeeDisplay } from '../../util/healthWorkerDisplay.ts'
@@ -224,12 +224,11 @@ export function PriorityEscalationPanel(
                   </button>
                 )}
                 {!!remaining_candidates.length && (
-                  <details className='group rounded-lg border border-gray-300 bg-white px-4 py-3 shadow-sm max-md:min-w-0'>
-                    <summary className='flex items-center gap-1.5 py-1 cursor-pointer text-sm font-medium text-gray-900 list-none [&::-webkit-details-marker]:hidden'>
-                      <ChevronDownIcon className='w-4 h-4 transition-transform group-open:rotate-180' />
-                      More people at this facility
-                    </summary>
-                    <div className='flex flex-col gap-2 pt-3'>
+                  <Disclosure
+                    summary='More people at this facility'
+                    className='rounded-lg border border-gray-300 bg-white px-4 py-3 shadow-sm max-md:min-w-0'
+                  >
+                    <div className='flex flex-col gap-2 pt-2'>
                       {remaining_candidates.map((candidate) => (
                         <button
                           key={candidate.employee_id}
@@ -241,7 +240,7 @@ export function PriorityEscalationPanel(
                         </button>
                       ))}
                     </div>
-                  </details>
+                  </Disclosure>
                 )}
               </>
             )}

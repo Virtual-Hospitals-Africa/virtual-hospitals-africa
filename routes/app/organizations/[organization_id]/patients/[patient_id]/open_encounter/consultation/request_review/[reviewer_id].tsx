@@ -1,5 +1,6 @@
 import { reviewerRole } from '../../../../../../../../../components/consultation/ReviewerCard.tsx'
-import { BackLink } from '../../../../../../../../../components/consultation/StepHeading.tsx'
+import { BackLink } from '../../../../../../../../../components/library/BackLink.tsx'
+import { OutlinedCard } from '../../../../../../../../../components/library/OutlinedCard.tsx'
 import { reviewers } from '../../../../../../../../../db/models/dummy/reviewers.ts'
 import ChooseReviewType from '../../../../../../../../../islands/consultation/ChooseReviewType.tsx'
 import { patientFirstName } from '../../../../../../../../../shared/consultation/patient_first_name.ts'
@@ -39,8 +40,7 @@ export default OpenEncounterWorkflowPage(
       children: (
         <div className='flex flex-col gap-3'>
           <BackLink href={request_review_route}>Results</BackLink>
-          <section id='reviewer' aria-label={`${name}, ${reviewerRole(reviewer)}`} className='rounded-lg border border-gray-200 bg-white p-4 md:max-w-xl'>
-            <h3 className='pb-3 text-base font-semibold leading-[22px] text-gray-800'>{name}</h3>
+          <OutlinedCard id='reviewer' label={`${name}, ${reviewerRole(reviewer)}`} title={name} className='gap-3'>
             <dl className='flex flex-col gap-2.5'>
               <Detail label='Specialty' value={role ?? specialty} />
               <Detail label='Facility' value={`${facility} · ${distance_km} km`} />
@@ -48,7 +48,7 @@ export default OpenEncounterWorkflowPage(
               <Detail label='New patients' value={accepting_new_patients ? 'Accepting' : 'Not accepting'} />
               <Detail label='Typical response' value={typical_response} />
             </dl>
-          </section>
+          </OutlinedCard>
         </div>
       ),
     }

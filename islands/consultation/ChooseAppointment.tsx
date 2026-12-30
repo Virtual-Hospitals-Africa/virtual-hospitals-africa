@@ -1,7 +1,7 @@
 import { useSignal } from '@preact/signals'
 import { useRef } from 'preact/hooks'
-import { StepButton } from '../../components/consultation/StepButton.tsx'
-import { Sheet, SheetOption } from './Sheet.tsx'
+import { StepButton } from '../../components/library/StepButton.tsx'
+import { Sheet, SheetOption } from '../Sheet.tsx'
 
 // Completes the page's form by asking whether to book an appointment
 export default function ChooseAppointment() {

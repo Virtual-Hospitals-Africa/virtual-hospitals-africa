@@ -1,15 +1,16 @@
 import { useSignal } from '@preact/signals'
 import { CertaintyPill } from '../../components/consultation/CertaintyPill.tsx'
-import { PillRadios } from '../../components/consultation/PillRadios.tsx'
+import { PillRadios } from '../form/inputs/pill_radios.tsx'
 import { Button } from '../../components/library/Button.tsx'
+import { CheckboxList } from '../../components/library/CheckboxList.tsx'
 import { CancelSave } from '../../components/library/modals/CancelSave.tsx'
+import { TabList } from '../../components/library/TabList.tsx'
 import type { DiagnosisCertainty } from '../../db.d.ts'
-import { CERTAINTIES, DiagnosisPostBody, EvidenceOption, EvidenceOptions } from '../../shared/consultation/diagnosis_form.ts'
-import cls from '../../util/cls.ts'
+import { CERTAINTIES, DiagnosisPostBody, EvidenceOptions } from '../../shared/consultation/diagnosis_form.ts'
 import { SearchInput } from '../form/inputs/search.tsx'
 import { StandardModal, StandardModalForm } from '../StandardModal.tsx'
-import { SearchModal } from './SearchModal.tsx'
-import { useSave } from './useSave.ts'
+import { SearchModal } from '../SearchModal.tsx'
+import { useSave } from '../useSave.ts'
 
 export type DiagnosisToEnter = {
   snomed_concept_id: string
@@ -36,24 +37,6 @@ const EVIDENCE_TABS = [
   { key: 'history' as const, label: 'History' },
 ]
 
-function EvidenceCheckbox({ id, name, detail, checked, onToggle }: EvidenceOption & { checked: boolean; onToggle(): void }) {
-  return (
-    <label className='evidence-option flex cursor-pointer items-start gap-3 px-1 py-2.5'>
-      <input
-        type='checkbox'
-        value={id}
-        checked={checked}
-        onInput={onToggle}
-        className='size-5 shrink-0 rounded border-gray-500 text-indigo-700 focus:ring-indigo-700'
-      />
-      <span className='flex flex-col gap-0.5'>
-        <span className='text-sm font-medium leading-5 text-gray-600'>{name}</span>
-        {detail && <span className='text-xs text-gray-500'>{detail}</span>}
-      </span>
-    </label>
-  )
-}
-
 function DiagnosisModalContents({ diagnosis, evidence_options, patient_first_name, onSave, onCancel, onRemove }: {
   diagnosis: DiagnosisToEnter
   evidence_options: EvidenceOptions
@@ -71,7 +54,7 @@ function DiagnosisModalContents({ diagnosis, evidence_options, patient_first_nam
   const query = history_search.value.trim().toLowerCase()
   const options = tab.value === 'history' ? evidence_options.history.filter(({ name }) => name.toLowerCase().includes(query)) : evidence_options.this_visit
 
-  function toggle(id: string) {
+  function toggle({ id }: { id: string }) {
     const without = evidence_record_ids.value.filter((record_id) => record_id !== id)
     const was_checked = without.length < evidence_record_ids.value.length
     evidence_record_ids.value = was_checked ? without : [...without, id]
@@ -115,34 +98,15 @@ function DiagnosisModalContents({ diagnosis, evidence_options, patient_first_nam
       <section className='flex min-h-64 flex-col gap-2'>
         <div className='flex items-center justify-between'>
           <h3 className='text-sm font-semibold leading-5 text-gray-900'>Evidence</h3>
-          <div role='tablist' aria-label='Evidence' className='flex'>
-            {EVIDENCE_TABS.map(({ key, label }) => (
-              <button
-                key={key}
-                type='button'
-                role='tab'
-                id={`evidence-tab-${key}`}
-                aria-selected={tab.value === key}
-                onClick={() => tab.value = key}
-                className={cls(
-                  'border-b-2 px-3 py-2 text-sm font-medium leading-5',
-                  tab.value === key ? 'border-indigo-700 text-gray-800' : 'border-transparent text-gray-400',
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <TabList label='Evidence' id_prefix='evidence-tab' tabs={EVIDENCE_TABS} selected={tab.value} onSelect={(key) => tab.value = key} />
         </div>
         <div role='tabpanel' aria-labelledby={`evidence-tab-${tab.value}`}>
-          {options.map((option) => (
-            <EvidenceCheckbox
-              key={option.id}
-              {...option}
-              checked={evidence_record_ids.value.includes(option.id)}
-              onToggle={() => toggle(option.id)}
-            />
-          ))}
+          <CheckboxList
+            columns={1}
+            items={options.map(({ id, name, detail }) => ({ id, label: name, description: detail, checked: evidence_record_ids.value.includes(id) }))}
+            onCheck={toggle}
+            onUncheck={toggle}
+          />
           {!options.length && <p className='px-1 py-2.5 text-sm text-gray-500'>Nothing recorded</p>}
         </div>
       </section>

@@ -1,5 +1,5 @@
 import { MedicationList } from '../../../../../../../../components/consultation/Medications.tsx'
-import { StepHeading } from '../../../../../../../../components/consultation/StepHeading.tsx'
+import { StepHeading } from '../../../../../../../../components/library/StepHeading.tsx'
 import { consultation_medications } from '../../../../../../../../db/models/consultation_medications.ts'
 import AddPrescription from '../../../../../../../../islands/consultation/AddPrescription.tsx'
 import type { ConsultationMedication } from '../../../../../../../../shared/consultation/prescriptions.ts'

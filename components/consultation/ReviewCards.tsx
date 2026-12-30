@@ -1,23 +1,23 @@
 import { ADVICE, BRING_TO_APPOINTMENT, declinedReason, Reviewer, reviewerWhere, ReviewOutcome, ReviewRequest } from '../../shared/consultation/reviews.ts'
 import { slotDisplay } from '../../shared/consultation/dates.ts'
 import { LocalTime } from '../../islands/LocalTime.tsx'
-import { Card, CardText } from './Card.tsx'
+import { CardText, OutlinedCard } from '../library/OutlinedCard.tsx'
 
 export function AdviceCard({ reviewer }: { reviewer: Reviewer }) {
   return (
-    <Card id='review-advice' title={`From ${reviewer.name}`}>
+    <OutlinedCard id='review-advice' title={`From ${reviewer.name}`}>
       {ADVICE.map((line) => <CardText key={line}>{line}</CardText>)}
-    </Card>
+    </OutlinedCard>
   )
 }
 
 export function JoinedCall({ reviewer, joined_at }: { reviewer: Reviewer; joined_at: string }) {
   return (
-    <Card id='review-call' title={`Video call with ${reviewer.name}`}>
+    <OutlinedCard id='review-call' title={`Video call with ${reviewer.name}`}>
       <CardText>
         <LocalTime timestamp={joined_at} expected_time_range='any' /> · 6 minutes
       </CardText>
-    </Card>
+    </OutlinedCard>
   )
 }
 
@@ -34,34 +34,34 @@ export function OutcomeCard({ request: { type, slot }, reviewer, outcome, patien
   if (outcome === 'declined') {
     if (type === 'chart_review') return null
     return (
-      <Card id={id} title={`From ${reviewer.office}`}>
+      <OutlinedCard id={id} title={`From ${reviewer.office}`}>
         <CardText>{declinedReason(reviewer)}</CardText>
-      </Card>
+      </OutlinedCard>
     )
   }
   if (outcome === 'waiting') {
     if (type === 'chart_review') return null
     const waiting_for = `Waiting for ${reviewer.office} to confirm`
-    if (!slot) return <Card id={id} title={waiting_for}>{null}</Card>
+    if (!slot) return <OutlinedCard id={id} title={waiting_for}>{null}</OutlinedCard>
     return (
-      <Card id={id} title={`Requested for ${slotDisplay(slot)}`}>
+      <OutlinedCard id={id} title={`Requested for ${slotDisplay(slot)}`}>
         <CardText>{waiting_for}</CardText>
-      </Card>
+      </OutlinedCard>
     )
   }
   if (type === 'chart_review') return <AdviceCard reviewer={reviewer} />
   if (type === 'in_person') {
     return (
-      <Card id={id} title={slot ? slotDisplay(slot) : `${reviewer.name} is expecting ${patient_first_name}`}>
+      <OutlinedCard id={id} title={slot ? slotDisplay(slot) : `${reviewer.name} is expecting ${patient_first_name}`}>
         <CardText>{reviewerWhere(reviewer)}</CardText>
         <CardText>{BRING_TO_APPOINTMENT}</CardText>
-      </Card>
+      </OutlinedCard>
     )
   }
   return (
-    <Card id={id} title={slot ? slotDisplay(slot) : 'Call confirmed'}>
+    <OutlinedCard id={id} title={slot ? slotDisplay(slot) : 'Call confirmed'}>
       <CardText>Video call with {reviewer.name}</CardText>
       <CardText>{patient_first_name} returns to {organization_name} for the call</CardText>
-    </Card>
+    </OutlinedCard>
   )
 }

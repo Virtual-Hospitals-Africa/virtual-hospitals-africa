@@ -1,7 +1,7 @@
 import { useSignal } from '@preact/signals'
-import { StepButton } from '../../components/consultation/StepButton.tsx'
+import { StepButton } from '../../components/library/StepButton.tsx'
 import { RemoveConfirmModal } from '../ConfirmModal.tsx'
-import { useSave } from './useSave.ts'
+import { useSave } from '../useSave.ts'
 
 // Removes a finding that is not the health worker's to edit, from the page about it
 export default function RemoveFinding({ removing, recorded_by, remove_route, findings_route }: {

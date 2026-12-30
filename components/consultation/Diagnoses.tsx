@@ -6,10 +6,11 @@ import { exists } from '../../util/exists.ts'
 import { employeeDisplay } from '../../util/healthWorkerDisplay.ts'
 import last from '../../util/last.ts'
 import { recordChipClassName } from '../drawer-v4/recordChipClassName.ts'
+import Badge from '../library/Badge.tsx'
 import { EmptyState } from '../library/EmptyState.tsx'
 import { RecordPanel } from '../library/RecordPanel.tsx'
 import { CertaintyPill } from './CertaintyPill.tsx'
-import { RecordRow, RecordRows } from './RecordRow.tsx'
+import { RecordRow, RecordRows } from '../library/RecordRow.tsx'
 
 function madeBy({ provider }: RenderedEvaluationRelativeToHealthWorker, { me }: { me: 'you' | 'You' }) {
   if (!provider) return me === 'You' ? 'System' : 'the system'
@@ -48,7 +49,7 @@ export function DiagnosisCertaintyChange({ certainty, previous_certainty }: Rend
 }
 
 export function DiagnosisList({ diagnoses, diagnoses_route }: { diagnoses: RenderedDiagnosisWithHistory[]; diagnoses_route: string }) {
-  if (!diagnoses.length) return <EmptyState header='No diagnoses yet' explanation='' />
+  if (!diagnoses.length) return <EmptyState header='No diagnoses yet' />
   return (
     <RecordRows>
       {diagnoses.map((diagnosis) => (
@@ -114,11 +115,7 @@ export function DiagnosisDetails({ diagnosis, findings, organization_id, finding
                     {finding.displays.full}
                   </a>
                 )
-                : (
-                  <span key={evidence.id} className='rounded-[60px] bg-gray-100 px-4 py-0.5 text-sm text-gray-600'>
-                    {evidence.displays.full}
-                  </span>
-                )
+                : <Badge key={evidence.id} as='span' content={evidence.displays.full} classNames='px-4! font-normal!' />
             })}
           </div>
         </>

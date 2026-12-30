@@ -9,8 +9,8 @@ import { asEntered, asFindingModalMetadata } from '../finding/modal_metadata.ts'
 import { RemoveFindingSymbol } from '../finding/RemoveFindingSymbol.tsx'
 import { TextInput } from '../form/inputs/text.tsx'
 import { StandardModal, StandardModalForm } from '../StandardModal.tsx'
-import { SearchModal } from './SearchModal.tsx'
-import { useSave } from './useSave.ts'
+import { SearchModal } from '../SearchModal.tsx'
+import { useSave } from '../useSave.ts'
 
 type FindingToEnter = {
   sign: SnomedWarningSignSearchResult

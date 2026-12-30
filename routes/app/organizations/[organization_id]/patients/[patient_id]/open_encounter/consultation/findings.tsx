@@ -1,5 +1,5 @@
 import { FindingGroups } from '../../../../../../../../components/consultation/FindingGroups.tsx'
-import { StepHeading } from '../../../../../../../../components/consultation/StepHeading.tsx'
+import { StepHeading } from '../../../../../../../../components/library/StepHeading.tsx'
 import { brief_history } from '../../../../../../../../db/models/brief_history.ts'
 import { consultation_findings } from '../../../../../../../../db/models/consultation_findings.ts'
 import { snomed_warning_signs } from '../../../../../../../../db/models/snomed_warning_signs.ts'

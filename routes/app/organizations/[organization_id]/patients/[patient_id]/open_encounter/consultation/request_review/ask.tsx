@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import { postHandler } from '../../../../../../../../../backend/postHandler.ts'
 import { ReviewerCard } from '../../../../../../../../../components/consultation/ReviewerCard.tsx'
-import { BackLink, StepHeading } from '../../../../../../../../../components/consultation/StepHeading.tsx'
-import { StepButton } from '../../../../../../../../../components/consultation/StepButton.tsx'
+import { ConsultationSubmit } from '../../../../../../../../../components/consultation/ConsultationSubmit.tsx'
+import { BackLink } from '../../../../../../../../../components/library/BackLink.tsx'
+import { StepHeading } from '../../../../../../../../../components/library/StepHeading.tsx'
 import { reviewers } from '../../../../../../../../../db/models/dummy/reviewers.ts'
 import ChooseAppointment from '../../../../../../../../../islands/consultation/ChooseAppointment.tsx'
 import PrioritySelection from '../../../../../../../../../islands/consultation/PrioritySelection.tsx'
@@ -87,10 +88,6 @@ const REASON_LABELS: Record<ReviewType, string> = {
   in_person: 'Reason for referral',
 }
 
-function SubmitButton({ children }: { children: string }) {
-  return <StepButton id='consultation-submit' type='submit'>{children}</StepButton>
-}
-
 export default OpenEncounterWorkflowPage(
   async function AskForReviewPage(
     ctx: OpenEncounterWorkflowGetContext,
@@ -103,7 +100,7 @@ export default OpenEncounterWorkflowPage(
     if (picking_slot) {
       const booking = type === 'in_person'
       return {
-        buttons: <SubmitButton>{booking ? 'Send referral' : 'Next →'}</SubmitButton>,
+        buttons: <ConsultationSubmit>{booking ? 'Send referral' : 'Next →'}</ConsultationSubmit>,
         children: (
           <div className='flex flex-col gap-3'>
             {booking
@@ -117,7 +114,7 @@ export default OpenEncounterWorkflowPage(
     }
 
     return {
-      buttons: type === 'in_person' ? <ChooseAppointment /> : <SubmitButton>Send request</SubmitButton>,
+      buttons: type === 'in_person' ? <ChooseAppointment /> : <ConsultationSubmit>Send request</ConsultationSubmit>,
       children: (
         <div className='flex flex-col gap-3'>
           <BackLink href={reviewer_route}>{reviewer.name}</BackLink>

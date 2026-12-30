@@ -1,4 +1,5 @@
 import { useSignal } from '@preact/signals'
+import { OutlinedCard } from '../../components/library/OutlinedCard.tsx'
 import { dayOfMonth, monthAndYear, shortWeekday, weekdayAndDay } from '../../shared/consultation/dates.ts'
 import cls from '../../util/cls.ts'
 
@@ -13,8 +14,7 @@ export default function SlotPicker({ days, times }: { days: string[]; times: str
   const day = useSignal(days.at(0) ?? '')
   const time = useSignal<string | null>(null)
   return (
-    <section id='slot-picker' className='flex flex-col gap-4 rounded-lg border border-gray-200 bg-white p-4 md:max-w-xl'>
-      <h3 className='text-sm font-medium leading-5 text-gray-800'>{monthAndYear(day.value)}</h3>
+    <OutlinedCard id='slot-picker' title={monthAndYear(day.value)} className='gap-4'>
       <div role='radiogroup' aria-label='Day' className='grid grid-cols-5 gap-2'>
         {days.map((option) => (
           <label key={option} className={slotOptionClassName(option === day.value)}>
@@ -51,6 +51,6 @@ export default function SlotPicker({ days, times }: { days: string[]; times: str
           </label>
         ))}
       </div>
-    </section>
+    </OutlinedCard>
   )
 }
