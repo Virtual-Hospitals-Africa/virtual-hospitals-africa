@@ -66,12 +66,14 @@ function MetadataRow({ Icon, label, children }: { Icon: typeof UserIcon; label: 
   )
 }
 
-function MessagingRecordPanel({ record, organization_id }: RecordPanelProps) {
+function MessagingRecordPanel({ record, organization_id, patient_id }: RecordPanelProps & { patient_id: string }) {
   const { provider, as_part_of_procedure } = record
   const done = record.type === 'finding' ? 'Recorded' : 'Evaluated'
   const { date_display, time_display } = formatDateTime(record.created_at)
+  // The draft starts with the patient picked and the record mentioned
+  const draft_params = new URLSearchParams({ patient_id, mention: record.id })
   // You can't message yourself, so a message about your own record starts without a recipient
-  const message_target = provider && !provider.is_me ? `?targets.employee.${provider.employee_id}=true` : ''
+  if (provider && !provider.is_me) draft_params.set(`targets.employee.${provider.employee_id}`, 'true')
 
   return (
     <div className='record-panel flex w-74 flex-col gap-2.5 rounded-lg border border-gray-200 bg-white p-3 shadow-lg'>
@@ -134,7 +136,7 @@ function MessagingRecordPanel({ record, organization_id }: RecordPanelProps) {
         <Button
           variant='secondary'
           size='sm'
-          href={`/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}${message_target}`}
+          href={`/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}?${draft_params}`}
           left_icon={<ChatBubbleLeftIcon className='w-4 h-4 text-indigo-700' />}
         >
           Message
@@ -144,11 +146,11 @@ function MessagingRecordPanel({ record, organization_id }: RecordPanelProps) {
   )
 }
 
-// Whether the patient drawer is beside a message
-export const InMessaging = createContext(false)
+// The patient whose drawer is beside a message, or null outside of messaging
+export const MessagingPatientId = createContext<string | null>(null)
 
 // The details of a record clicked on, in messaging's design when beside a message
 export function RecordPanelInContext(props: RecordPanelProps) {
-  const in_messaging = useContext(InMessaging)
-  return in_messaging ? <MessagingRecordPanel {...props} /> : <RecordPanel {...props} />
+  const patient_id = useContext(MessagingPatientId)
+  return patient_id ? <MessagingRecordPanel {...props} patient_id={patient_id} /> : <RecordPanel {...props} />
 }

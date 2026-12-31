@@ -17,7 +17,7 @@ import { drawerMentionOptions, patientDrawerProps } from '../../../../../../back
 import { PatientDrawerV4 } from '../../../../../../islands/Drawer.tsx'
 import { parseMessageBody } from '../../../../../../backend/message_body.ts'
 import { assertSenderMayWrite } from '../../../../../../backend/message_contents.ts'
-import { messageBodyFromText } from '../../../../../../shared/message_body.ts'
+import { messageBodyFromMention, messageBodyFromText } from '../../../../../../shared/message_body.ts'
 
 // Each targets row submits the targets selected in it, as a list of rendered targets
 const SelectedTargetsSchema = z.array(z.object({
@@ -41,9 +41,11 @@ const MessageTargetsSchema = z.object(
     regions: SelectedTargetsSchema,
     organizations: SelectedTargetsSchema,
     health_workers: SelectedTargetsSchema,
-  } satisfies { [c in MessageTargetCategory]: ZodTypeAny },
-).transform((by_category) => {
-  const targets: { [t in MessageTargetType]?: string[] } = {}
+    // Links to a new draft name its recipients as targets.employee.<id>=true
+    employee: z.record(z.string().uuid(), z.literal(true)).default({}),
+  } satisfies { [c in MessageTargetCategory | 'employee']: ZodTypeAny },
+).transform(({ employee, ...by_category }) => {
+  const targets: { [t in MessageTargetType]?: string[] } = { employee: Object.keys(employee) }
   for (const { target_type, id } of Object.values(by_category).flat()) {
     targets[target_type] = [...targets[target_type] ?? [], id]
   }
@@ -148,9 +150,10 @@ export default HealthWorkerHomePage(
     const message_draft_id = getRequiredUUIDParam(ctx, 'message_draft_id')
 
     // Try to load existing draft
-    const draft = (await message_drafts.findById(ctx.state.trx, {
+    const saved_draft = await message_drafts.findById(ctx.state.trx, {
       draft_id: message_draft_id,
-    })) || (
+    })
+    const draft = saved_draft || (
       await draftFromFormValues(ctx)
     )
 
@@ -164,14 +167,19 @@ export default HealthWorkerHomePage(
       health_worker_id,
       organization_employment,
     })
+    const mention_options = drawerMentionOptions(drawer_props)
+
+    // A link to a new draft can name one of the patient's findings for it to start by mentioning
+    const mention_id = ctx.url.searchParams.get('mention')
+    const mentioned = !saved_draft && mention_options.find(({ id }) => id === mention_id)
 
     return {
       children: (
         <MessageDraft
-          draft={draft}
+          draft={mentioned ? { ...draft, body: messageBodyFromMention(mentioned) } : draft}
           patient={drawer_props.patient}
           patient_priority={drawer_props.priority?.name ?? null}
-          mention_options={drawerMentionOptions(drawer_props)}
+          mention_options={mention_options}
         />
       ),
       drawer: <PatientDrawerV4 {...drawer_props} in_messaging />,

@@ -2,7 +2,7 @@ import { PatientDrawerBottomSheet } from '../components/drawer-v4/PatientDrawerB
 import { DrawerCareTeam } from '../components/drawer-v4/CareTeam.tsx'
 import { DrawerHistory } from '../components/drawer-v4/History.tsx'
 import { DrawerThisVisit } from '../components/drawer-v4/ThisVisit.tsx'
-import { InMessaging } from '../components/messaging/MessagingRecordPanel.tsx'
+import { MessagingPatientId } from '../components/messaging/MessagingRecordPanel.tsx'
 import { PatientDrawerV4Props, RenderedPatient } from '../types.ts'
 import capitalize from '../util/capitalize.ts'
 import compact from '../util/compact.ts'
@@ -49,7 +49,7 @@ export function PatientDrawerV4({
   in_messaging = false,
 }: PatientDrawerV4Props & { in_messaging?: boolean }) {
   return (
-    <InMessaging.Provider value={in_messaging}>
+    <MessagingPatientId.Provider value={in_messaging ? patient.id : null}>
       <PatientDrawerBottomSheet
         patient_name={patient.name}
         patient_detail={summaryDetail(patient)}
@@ -78,6 +78,6 @@ export function PatientDrawerV4({
           <DrawerCareTeam care_team={care_team} organization_id={organization_id} patient_id={patient.id} />
         </div>
       </PatientDrawerBottomSheet>
-    </InMessaging.Provider>
+    </MessagingPatientId.Provider>
   )
 }

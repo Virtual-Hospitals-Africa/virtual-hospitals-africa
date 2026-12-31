@@ -20,6 +20,11 @@ export function messageBodyFromText(text: string): MessageBody {
   }
 }
 
+// Ends in a space, ready to type after
+export function messageBodyFromMention(attrs: MessageMentionAttrs): MessageBody {
+  return { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'mention', attrs }, { type: 'text', text: ' ' }] }] }
+}
+
 export const MENTION_DRAG_TYPE = 'application/x-vha-mention'
 
 // A patient record as something a message can mention. Evaluations are diagnoses; the rest are findings.

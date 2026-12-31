@@ -298,7 +298,6 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
       const panel = await page.$eval('.record-panel', (element) => ({
         text: element.textContent ?? '',
         badge_classes: element.querySelector('.rounded-full')?.className ?? '',
-        message_href: element.querySelector('a')?.getAttribute('href') ?? '',
       }))
       await page.keyboard.press('Escape')
       await page.waitForSelector('.record-panel', { hidden: true })
@@ -308,15 +307,27 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
     const theirs = await openPanel('record-chip-chest-pain')
     assert(theirs.badge_classes.includes(priorityColors('Very urgent').text), theirs.badge_classes)
     assert(/[A-Z][a-z]{2}\s\d{1,2}, \d{4}, \d{1,2}:\d{2}\s[AP]M/.test(theirs.text), theirs.text)
-    assert(theirs.message_href.startsWith(drafts_url))
-    assert(theirs.message_href.endsWith(`?targets.employee.${colleague.employee_id}=true`), theirs.message_href)
 
-    // A message about your own finding has no recipient yet, as you can't message yourself
     const own = await openPanel('record-chip-muscle-weakness')
     assert(own.badge_classes.includes(priorityColors('Emergency').text), own.badge_classes)
-    assert(isUUID(own.message_href.replace(drafts_url, '')), own.message_href)
-    const response = await page.goto(`${route}${own.message_href}`, { waitUntil: 'networkidle2' })
-    assertEquals(response?.status(), 200)
+
+    // Message starts a draft about the same patient that mentions the finding, to whoever recorded it.
+    // Your own finding leaves the recipient to pick, as you can't message yourself.
+    const draftFrom = async (chip_id: string) => {
+      await page.click(`#patient-drawer #${chip_id} button`)
+      const message_link = await page.waitForSelector('.record-panel a')
+      await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), message_link!.click()])
+      await page.waitForSelector('#message-editor .ProseMirror')
+      if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/draft-from-${chip_id}.png` })
+      const fieldValue = (name: string) => page.$eval(`[name="${name}"]`, (input) => (input as HTMLInputElement).value).catch(() => null)
+      return {
+        patient_id: await fieldValue('patient_id'),
+        mentions: (await mentionsIn(page)).map(({ attrs }) => attrs?.label),
+        recipients: JSON.parse(await fieldValue('targets.health_workers') || '[]').map(({ id }: { id: string }) => id),
+      }
+    }
+    assertEquals(await draftFrom('record-chip-chest-pain'), { patient_id, mentions: ['Chest pain'], recipients: [colleague.employee_id] })
+    assertEquals(await draftFrom('record-chip-muscle-weakness'), { patient_id, mentions: ['Muscle weakness'], recipients: [] })
 
     // Outside of messaging, the same chip keeps the app's usual details
     const encounter_url = `/app/organizations/${organization_id}/patients/${patient_id}/open_encounter`
