@@ -95,6 +95,20 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
       assertEquals(await rows(), expected)
     )
 
+  const isRead = async (message_id: string, participant_id: string) =>
+    !!await db.selectFrom('message_reads')
+      .where('message_id', '=', message_id)
+      .where('participant_id', '=', participant_id)
+      .select('id')
+      .executeTakeFirst()
+  async function waitUntilRead(message_id: string, participant_id: string) {
+    const give_up_at = Date.now() + LIVE.timeout
+    while (!await isRead(message_id, participant_id)) {
+      assert(Date.now() < give_up_at, 'not read in time')
+      await new Promise((resolve) => setTimeout(resolve, LIVE.polling))
+    }
+  }
+
   it('keeps the inbox and the Messaging bubble up to date as colleagues write', async () => {
     const { me, colleague, startThread } = await setUp()
     const gloves = await startThread(me.health_worker.employee_id, colleague.employee_id, 'We are low on gloves')
@@ -161,12 +175,7 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
     assertEquals(await shownMessages(), ['We are low on gloves', 'Ordered more'])
 
     // Read as it arrived, so the bubble doesn't count the thread you're looking at
-    const read = await db.selectFrom('message_reads')
-      .where('message_id', '=', answer_id)
-      .where('participant_id', '=', sender_participant_id)
-      .select('id')
-      .executeTakeFirst()
-    assert(read, 'read by me as it arrived')
+    await waitUntilRead(answer_id, sender_participant_id)
     assertEquals(await bubble(), null)
 
     // A message in another thread raises the bubble, and stays out of this one
@@ -190,6 +199,41 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
 
     assertEquals(page_errors, [])
   })
+
+  it('leaves a message unread in a thread left open in the background, and reads it when you come back', async () => {
+    const { me, colleague, startThread } = await setUp()
+    const { thread_id, recipient_participant_ids, sender_participant_id } = await startThread(
+      me.health_worker.employee_id,
+      colleague.employee_id,
+      'We are low on gloves',
+    )
+    await goAndListen(`/app/messaging/threads/${thread_id}`)
+
+    const other_tab = await browser.newPage()
+    try {
+      await other_tab.bringToFront()
+      await page.waitForFunction(() => !document.hasFocus(), LIVE)
+      const { id: answer_id } = await messages.send(db, {
+        thread_id,
+        sender_participant_id: recipient_participant_ids[0]!,
+        contents: messageContentsFromText('Ordered more'),
+        body_text: 'Ordered more',
+      })
+      await page.waitForFunction(() => document.querySelector('#thread-messages')?.textContent?.includes('Ordered more'), LIVE)
+      await waitForBubble('1')
+      // Long enough that reading it as it arrived would have happened
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      assertEquals(await isRead(answer_id, sender_participant_id), false)
+
+      await page.bringToFront()
+      await waitForBubble(null)
+      await waitUntilRead(answer_id, sender_participant_id)
+    } finally {
+      await other_tab.close()
+    }
+    assertEquals(page_errors, [])
+  })
+
   // Forms are sent by static/scripts/general.js, which swaps the next page into the same document, so the
   // thread page that sending a draft lands on must still listen for its own thread
   it('shows replies live in a thread just started from a draft', async () => {

@@ -23,7 +23,7 @@ function hear(event: MessagingEvent) {
   for (const { listener } of listeners) listener(event)
 }
 
-// The page's thread, which the server sends in full and marks read as it arrives
+// The page's thread, which the server sends in full
 function openThreadId(): string | undefined {
   return location.pathname.match(/^\/app\/messaging\/threads\/([0-9a-f-]{36})$/)?.[1]
 }
@@ -52,6 +52,54 @@ export function onMessagingEvent(listener: Listener): () => void {
   const entry = { listener, page }
   listeners.push(entry)
   return () => listeners = listeners.filter((other) => other !== entry)
+}
+
+// Whether the viewer is looking at this page, rather than at another tab or window with this one left open
+function isLookedAt(): boolean {
+  return document.visibilityState === 'visible' && document.hasFocus()
+}
+
+// A message for the viewer in the thread they're looking at, which is read as it arrives, so never counts as unread
+export function isReadOnArrival(event: MessagingEvent): boolean {
+  return event.type === 'message' && !!event.in_open_thread && !event.in_open_thread.message.read_by_me_at && isLookedAt()
+}
+
+// Marks the page's thread read as messages arrive in it, or once the viewer comes back to the page
+export function readThreadWhenLookedAt(thread_id: string): () => void {
+  const page = document.body
+  let has_unread = false
+
+  async function read() {
+    // Islands of a page swapped away never unmount, and mustn't read a thread no longer shown
+    if (document.body !== page) return stop()
+    if (!has_unread || !isLookedAt()) return
+    has_unread = false
+    const form = new FormData()
+    form.set('action', 'mark_read')
+    form.set('thread_ids', JSON.stringify([thread_id]))
+    const response = await fetch('/app/messaging/inbox', { method: 'POST', body: form, headers: { accept: 'application/json' } }).catch(() => null)
+    if (!response?.ok) {
+      // Tried again with the next message, or when the viewer next comes back
+      has_unread = true
+      return
+    }
+    const { unread_count }: { unread_count: number } = await response.json()
+    if (document.body === page) announceUnreadCount(unread_count)
+  }
+
+  const stopListening = onMessagingEvent((event) => {
+    if (event.type !== 'message' || !event.in_open_thread || event.in_open_thread.message.read_by_me_at) return
+    has_unread = true
+    read()
+  })
+  function stop() {
+    stopListening()
+    globalThis.removeEventListener('focus', read)
+    document.removeEventListener('visibilitychange', read)
+  }
+  globalThis.addEventListener('focus', read)
+  document.addEventListener('visibilitychange', read)
+  return stop
 }
 
 // A change made on this page, such as marking threads read, told to the rest of it

@@ -1,6 +1,6 @@
 import { useEffect } from 'preact/hooks'
 import { useSignal } from '@preact/signals'
-import { connectMessagingEvents, onMessagingEvent } from '../util/messaging_events.ts'
+import { connectMessagingEvents, isReadOnArrival, onMessagingEvent } from '../util/messaging_events.ts'
 import cls from '../util/cls.ts'
 
 // How many inbox conversations have something unread, kept live. It opens the page's connection for messages.
@@ -15,6 +15,7 @@ export function MessagingBubble({ count, after, className }: {
   useEffect(() => {
     connectMessagingEvents(after)
     return onMessagingEvent((event) => {
+      if (isReadOnArrival(event)) return
       if (event.type === 'unread' || event.type === 'message') unread_count.value = event.unread_count
     })
   }, [])

@@ -12,8 +12,9 @@ type SentMessage = { id: string; thread_id: string }
 
 /**
  * Server-sent events for one page: each message sent in the viewer's threads, for the inbox and the Messaging
- * link's bubble, and in full for the thread the page shows (?open_thread_id=), which the viewer reads as it arrives;
- * the unread count whenever what the viewer has read changes; and threads whose patient's priority may have changed.
+ * link's bubble, and in full for the thread the page shows (?open_thread_id=), which the page marks read once the
+ * viewer is looking at it, as only the page can tell; the unread count whenever what the viewer has read changes;
+ * and threads whose patient's priority may have changed.
  * The page passes the newest message it knew of when rendered as ?after=, and EventSource sends Last-Event-ID
  * when it reconnects, so messages sent while it wasn't listening arrive too.
  */
@@ -40,9 +41,6 @@ export const handler = {
     // What the page should hear of these messages, all sent in the viewer's threads
     async function eventsFor(sent: SentMessage[]): Promise<{ id: string; event: MessagingEvent }[]> {
       const in_open_thread = sent.filter(({ thread_id }) => thread_id === open_thread_id)
-      // The viewer is looking at the thread, so has read what arrives in it
-      if (in_open_thread.length) await message_threads.markRead(trx, { thread_ids: [open_thread_id!], employee_ids })
-
       const [threads, unread_count, open_thread] = await Promise.all([
         message_threads.getForHealthWorker(trx, health_worker, { archived: 'any', thread_ids: [...new Set(sent.map(({ thread_id }) => thread_id))] }),
         message_threads.countUnread(trx, { employee_ids }),

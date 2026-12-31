@@ -11,7 +11,7 @@ import { MessageBodyView } from '../../components/messaging/MessageBodyView.tsx'
 import type { MessageMentionAttrs } from '../../shared/message_body.ts'
 import { type LinkedRecord, messageContentsFromDocument } from '../../shared/message_contents.ts'
 import { ReplyEditor, type SentReply } from '../messaging/drafts/MessageEditor.tsx'
-import { onMessagingEvent } from '../../util/messaging_events.ts'
+import { onMessagingEvent, readThreadWhenLookedAt } from '../../util/messaging_events.ts'
 
 // As in iMessage, a time is shown above a message that comes a while after the one before it,
 // and messages one person sends in a row are grouped, with their avatar beside the last of them
@@ -156,6 +156,9 @@ export function ChatThread(
         ? messages.value.map((m) => m.id === message.id ? { ...message, status: 'sent', reply: m.reply } : m)
         : [...messages.value, message]
     }), [])
+
+  useEffect(() => readThreadWhenLookedAt(thread.id), [])
+
   const scroller = useRef<HTMLDivElement>(null)
   const has_scrolled = useRef(false)
 
