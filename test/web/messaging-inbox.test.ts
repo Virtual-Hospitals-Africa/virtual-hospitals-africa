@@ -9,6 +9,11 @@ import { addTestEmployee, addTestEmployeeWithSession } from '../_helpers/employe
 import { createTestOrganization } from '../_helpers/organizations.ts'
 import { message_threads } from '../../db/models/message_threads.ts'
 import { messages } from '../../db/models/messages.ts'
+import { message_drafts } from '../../db/models/message_drafts.ts'
+import { triageOn } from '../_helpers/triage.ts'
+import { addEmployeeToEncounterForTest, insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
+import { messageBodyFromText } from '../../shared/message_body.ts'
+import generateUUID from '../../util/uuid.ts'
 import { messageContentsFromText } from '../../shared/message_contents.ts'
 
 describe('inbox', { sanitizeResources: false, sanitizeOps: false }, () => {
@@ -116,6 +121,75 @@ describe('inbox', { sanitizeResources: false, sanitizeOps: false }, () => {
     assertEquals(archived_at, null)
 
     if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/inbox.png` })
+    assertEquals(page_errors, [])
+  })
+
+  it('lists your saved drafts under Drafts, each opening where you left off, until sent', async () => {
+    const { id: organization_id } = await createTestOrganization(db)
+    const me = await addTestEmployeeWithSession(db, { role: 'nurse', specialty: 'Primary care', organization_id })
+    const colleague = await addTestEmployee(db, { role: 'doctor', organization_id })
+    const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+    const { patient_id, patient_encounter_id } = encounter
+    await addEmployeeToEncounterForTest(db, { patient_encounter_id, employment_id: me.health_worker.employee_id })
+    await triageOn(db, encounter, 'Very urgent', '(clinical_finding (snomed_concept "Chest pain" "finding"))')
+    const { name: patient_name } = await db.selectFrom('patients').where('id', '=', patient_id).select('name').executeTakeFirstOrThrow()
+    // Someone else's draft is theirs alone
+    await message_drafts.save(db, {
+      message_draft_id: generateUUID(),
+      employment_id: colleague.employee_id,
+      body: messageBodyFromText('Not for you'),
+      priority: 'Urgent',
+    })
+    // Picking a patient saves a draft before anything is written in it
+    await message_drafts.save(db, { message_draft_id: generateUUID(), employment_id: me.health_worker.employee_id, body: messageBodyFromText(''), patient_id })
+
+    const { hostname } = new URL(route)
+    await page.setCookie(
+      { name: 'session_id', value: me.session_id, domain: hostname },
+      { name: 'health_worker_id', value: me.health_worker.id, domain: hostname },
+    )
+    const draft_path = `/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}`
+    await page.goto(`${route}${draft_path}?patient_id=${patient_id}&targets.employee.${colleague.employee_id}=true`, { waitUntil: 'networkidle2' })
+    const editor = '#message-editor .ProseMirror'
+    await page.waitForSelector(editor)
+    await page.click(editor)
+    await page.keyboard.type('Can you see this patient?')
+    await Promise.all([
+      page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).pathname === draft_path && response.ok()),
+      page.click('#message-draft-save'),
+    ])
+
+    const drafts = () =>
+      page.$$eval('a.draft-row', (rows) =>
+        rows.map((row) => ({
+          to: row.querySelector('.thread-with')?.textContent,
+          patient: row.querySelector('.thread-patient')?.textContent,
+          preview: row.querySelector('.thread-preview')?.textContent,
+          very_urgent: !!row.textContent?.replace(/\s/g, ' ').includes('Very urgent'),
+        })))
+    await page.goto(`${route}/app/messaging`, { waitUntil: 'networkidle2' })
+    assertEquals(await page.$eval('#messages-tab-drafts', (tab) => tab.textContent), 'Drafts2')
+    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), page.click('#messages-tab-drafts')])
+    const blank = { to: 'No recipients yet', patient: `Patient:${patient_name}`, preview: 'Empty message', very_urgent: true }
+    assertEquals(await drafts(), [
+      { ...blank, to: `Dr. ${colleague.name}`, preview: 'Can you see this patient?' },
+      blank,
+    ])
+    if (Deno.env.get('SCREENSHOT_DIR')) {
+      await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/drafts.png` })
+      await page.setViewport({ width: 375, height: 812 })
+      await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/drafts-phone.png` })
+      await page.setViewport({ width: 1400, height: 1000 })
+    }
+
+    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), page.click(`a.draft-row[href="${draft_path}"]`)])
+    await page.waitForSelector(editor)
+    assertEquals(await page.$eval(editor, (element) => element.textContent), 'Can you see this patient?')
+
+    // Once sent it's a conversation rather than a draft
+    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), page.click('button[value="send_message"]')])
+    await page.goto(`${route}/app/messaging?view=drafts`, { waitUntil: 'networkidle2' })
+    assertEquals(await drafts(), [blank])
     assertEquals(page_errors, [])
   })
 })

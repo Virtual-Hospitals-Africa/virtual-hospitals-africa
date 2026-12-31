@@ -162,9 +162,9 @@ function renderedMessage(
 
 // An admin thread's priority is set by its sender. A patient thread's is that of the patient's
 // open encounter, read live so it reflects any upgrade or downgrade since the thread started.
-async function threadPriority(
+export async function threadPriority(
   trx: TrxOrDbOrQueryCreator,
-  { patient_id, manual_priority }: Pick<IntermediateMessageThread, 'patient_id' | 'manual_priority'>,
+  { patient_id, manual_priority }: { patient_id: string | null; manual_priority: MessagePriority | null },
 ): Promise<Priority | null> {
   if (!patient_id) return manual_priority
   const open_encounter = await patient_encounters.getFirstOpen(trx, { patient_id })

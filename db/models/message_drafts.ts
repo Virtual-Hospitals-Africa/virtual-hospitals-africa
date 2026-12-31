@@ -3,9 +3,13 @@ import { DB, MessagePriority } from '../../db.d.ts'
 import { BY_TARGET_UUID } from '../../shared/message_targets.ts'
 import { RenderedMessageDraft, RenderedMessageTarget, TrxOrDbOrQueryCreator } from '../../types.ts'
 import entries from '../../util/entries.ts'
+import compact from '../../util/compact.ts'
+import { promiseProps } from '../../util/promiseProps.ts'
 import { pMap } from '../../util/inParallel.ts'
 import { blankSelection, jsonArrayFrom, success_true } from '../helpers.ts'
 import { QueryResult } from './_base.ts'
+import { threadPriority } from './message_threads.ts'
+import { patients } from './patients.ts'
 import { message_targets } from './message_targets.ts'
 import type { MessageBody } from '../../shared/message_body.ts'
 
@@ -40,7 +44,36 @@ function baseQuery(trx: TrxOrDbOrQueryCreator) {
 type IntermediateDraftResult = QueryResult<typeof baseQuery>
 type IntermediateTargetResult = IntermediateDraftResult['targets'][number]
 
+function renderTargets(trx: TrxOrDbOrQueryCreator, targets: IntermediateTargetResult[]): Promise<RenderedMessageTarget[]> {
+  return pMap(targets, (t) => message_targets.getTarget(trx, t))
+}
+
 export const message_drafts = {
+  // The viewer's own drafts, last worked on first, with the priority each would be sent at
+  async getForEmployees(trx: TrxOrDbOrQueryCreator, { employee_ids }: { employee_ids: string[] }) {
+    const drafts = await baseQuery(trx)
+      .where('message_drafts.employment_id', 'in', employee_ids)
+      .orderBy('message_drafts.updated_at', 'desc')
+      .execute()
+    const patient_ids = [...new Set(compact(drafts.map(({ patient_id }) => patient_id)))]
+    const draft_patients = patient_ids.length ? await patients.getByIds(trx, patient_ids, { include_incomplete_registration: true }) : []
+
+    return pMap(drafts, async (draft) => ({
+      ...draft,
+      patient: draft_patients.find(({ id }) => id === draft.patient_id) ?? null,
+      ...await promiseProps({
+        targets: renderTargets(trx, draft.targets),
+        priority: threadPriority(trx, { patient_id: draft.patient_id, manual_priority: draft.priority }),
+      }),
+    }))
+  },
+  async countForEmployees(trx: TrxOrDbOrQueryCreator, { employee_ids }: { employee_ids: string[] }): Promise<number> {
+    const { count } = await trx.selectFrom('message_drafts')
+      .where('employment_id', 'in', employee_ids)
+      .select((eb) => eb.fn.countAll().as('count'))
+      .executeTakeFirstOrThrow()
+    return Number(count)
+  },
   async findById(
     trx: TrxOrDbOrQueryCreator,
     { draft_id }: { draft_id: string },
@@ -51,14 +84,9 @@ export const message_drafts = {
 
     if (!draft) return
 
-    const targets: RenderedMessageTarget[] = await pMap(
-      draft.targets,
-      (t) => message_targets.getTarget(trx, t),
-    )
-
     return {
       ...draft,
-      targets,
+      targets: await renderTargets(trx, draft.targets),
     }
   },
   removeById(

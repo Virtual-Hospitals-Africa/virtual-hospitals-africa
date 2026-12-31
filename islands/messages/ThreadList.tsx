@@ -2,15 +2,13 @@ import { JSX } from 'preact'
 import { useSignal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
 import { announceUnread, onMessagingEvent } from '../../util/messaging_events.ts'
-import cls from '../../util/cls.ts'
 import { RenderedMessageThreadWithMostRecentMessage, UnreadSummary } from '../../types.ts'
 import { Button } from '../../components/library/Button.tsx'
 import { ArchiveBoxIcon, EnvelopeIcon, EnvelopeOpenIcon, InboxArrowDownIcon, PlusIcon } from '../../components/library/icons/heroicons/outline.tsx'
-import PriorityBadge from '../../components/PriorityBadge.tsx'
-import Avatar from '../../components/library/Avatar.tsx'
-import { initials } from '../../util/initials.ts'
+import { InboxRow } from '../../components/messaging/InboxRow.tsx'
+import { InboxView } from '../../components/messaging/InboxTabs.tsx'
 
-type ThreadListView = 'inbox' | 'archived'
+type ThreadListView = Exclude<InboxView, 'drafts'>
 
 type ThreadListProps = {
   threads: RenderedMessageThreadWithMostRecentMessage[]
@@ -38,32 +36,6 @@ const READ_BUTTONS: { action: InboxAction; title: string; icon: JSX.Element }[] 
 const VIEW_BUTTONS: Record<ThreadListView, { action: InboxAction; title: string; icon: JSX.Element }[]> = {
   inbox: [{ action: 'archive', title: 'Archive', icon: <ArchiveBoxIcon className='h-4 w-4' /> }, ...READ_BUTTONS],
   archived: [{ action: 'unarchive', title: 'Move to inbox', icon: <InboxArrowDownIcon className='h-4 w-4' /> }, ...READ_BUTTONS],
-}
-
-const VIEW_TABS: { view: ThreadListView; label: string; href: string }[] = [
-  { view: 'inbox', label: 'Inbox', href: '/app/messaging' },
-  { view: 'archived', label: 'Archived', href: '/app/messaging?view=archived' },
-]
-
-function ViewTabs({ view }: { view: ThreadListView }): JSX.Element {
-  return (
-    <nav className='flex gap-6 border-b px-2' aria-label='Messages'>
-      {VIEW_TABS.map((tab) => (
-        <a
-          key={tab.view}
-          id={`messages-tab-${tab.view}`}
-          href={tab.href}
-          aria-current={tab.view === view ? 'page' : undefined}
-          className={cls(
-            '-mb-px border-b-2 py-2 text-sm font-medium',
-            tab.view === view ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700',
-          )}
-        >
-          {tab.label}
-        </a>
-      ))}
-    </nav>
-  )
 }
 
 // Act on the selected threads. Without a selection there is nothing to act on.
@@ -103,14 +75,6 @@ function otherParticipants({ participants }: RenderedMessageThreadWithMostRecent
   return others.length ? others : participants.filter((participant) => participant.is_me)
 }
 
-// The time for today's messages, the date for older ones
-function sentAt(at: Date): string {
-  const date = new Date(at)
-  return date.toDateString() === new Date().toDateString()
-    ? date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-    : date.toLocaleDateString([], { day: 'numeric', month: 'short' })
-}
-
 function SingleThread({
   thread,
   isSelected,
@@ -124,43 +88,31 @@ function SingleThread({
   const [first_other] = others
   const with_name = others.every(({ is_me }) => is_me) ? 'You' : others.map(({ display }) => display).join(', ')
   return (
-    <a href={`/app/messaging/threads/${thread.id}`} className={cls('thread-row block', unread && 'unread')}>
-      <div className='flex items-center gap-3 border-b px-2 py-2.5 hover:bg-gray-100'>
+    <InboxRow
+      href={`/app/messaging/threads/${thread.id}`}
+      className='thread-row'
+      checkbox={
         <input
           onInput={toggleSelection}
           checked={isSelected}
           type='checkbox'
           className='border-gray-300 text-indigo-600 focus:ring-indigo-600 w-4 h-4 border-1 rounded-sm'
         />
-        {first_other && <Avatar size='lg' src={first_other.avatar_url} initials={initials(first_other.display)} className='thread-avatar' />}
-        <div className='min-w-0 flex-1'>
-          <div className='flex items-baseline justify-between gap-3'>
-            <span className={cls('thread-with truncate text-gray-900', unread ? 'font-bold' : 'font-medium')}>
-              {with_name}
-            </span>
-            <span className={cls('flex shrink-0 items-center gap-1.5 text-xs', unread ? 'font-semibold text-indigo-600' : 'text-gray-500')}>
-              {sentAt(most_recent_message.created_at)}
-              {unread && <span className='size-2 rounded-full bg-indigo-600' aria-label='Unread' />}
-            </span>
-          </div>
-          <div className='mt-0.5 flex items-center gap-2'>
-            {patient && (
-              // Labelled, so the patient isn't mistaken for someone in the conversation
-              <span className='thread-patient inline-flex max-w-64 shrink-0 items-center gap-1 rounded-full bg-indigo-50 px-2 py-px text-xs text-indigo-700'>
-                <span className='text-indigo-500'>Patient:</span>
-                <span className='truncate font-medium'>{patient.name ?? 'Unnamed patient'}</span>
-              </span>
-            )}
-            <span className={cls('thread-preview min-w-0 flex-1 truncate text-sm', unread ? 'font-medium text-gray-900' : 'text-gray-600')}>
-              {most_recent_message.sender.is_me && <span className='text-gray-500'>You:</span>}
-              {most_recent_message.sender.is_me && ' '}
-              {most_recent_message.body_text}
-            </span>
-            {priority && <PriorityBadge priority={priority} />}
-          </div>
-        </div>
-      </div>
-    </a>
+      }
+      person={first_other}
+      with_name={with_name}
+      at={most_recent_message.created_at}
+      patient={patient}
+      preview={
+        <>
+          {most_recent_message.sender.is_me && <span className='text-gray-500'>You:</span>}
+          {most_recent_message.sender.is_me && ' '}
+          {most_recent_message.body_text}
+        </>
+      }
+      priority={priority}
+      unread={unread}
+    />
   )
 }
 
@@ -210,7 +162,6 @@ export default function ThreadList(
 
   return (
     <>
-      <ViewTabs view={view} />
       <div className='h-16 px-2 flex items-center justify-between border-b'>
         <div className='flex items-center'>
           <input
