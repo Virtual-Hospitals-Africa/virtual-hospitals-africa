@@ -87,13 +87,13 @@ export function readThreadWhenLookedAt(thread_id: string): () => void {
     if (document.body === page) announceUnread(unread)
   }
 
-  const stopListening = onMessagingEvent((event) => {
+  const stop_listening = onMessagingEvent((event) => {
     if (event.type !== 'message' || !event.in_open_thread || event.in_open_thread.message.read_by_me_at) return
     has_unread = true
     read()
   })
   function stop() {
-    stopListening()
+    stop_listening()
     globalThis.removeEventListener('focus', read)
     document.removeEventListener('visibilitychange', read)
   }
