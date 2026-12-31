@@ -70,6 +70,22 @@ export function DraftAutosave({ already_saved }: { already_saved: boolean }) {
       checks_since_answered = 0
     }
 
+    // The page a link leads to may list this draft, so what was just written is saved before going there
+    async function onClick(event: MouseEvent) {
+      const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]')
+      const opens_elsewhere = event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+      if (!link || link.target || opens_elsewhere || !form.isConnected) return
+      const earlier = saving
+      if (!earlier) save()
+      if (!saving) return
+      event.preventDefault()
+      await saving
+      // Written since the save that was already on its way
+      if (earlier) save()
+      await saving
+      location.assign(link.href)
+    }
+
     const interval = setInterval(() => {
       // Submitting the form replaces the page without unloading it
       if (!form.isConnected) return stop()
@@ -86,12 +102,14 @@ export function DraftAutosave({ already_saved }: { already_saved: boolean }) {
     function stop() {
       clearInterval(interval)
       removeEventListener('pagehide', onLeave)
+      document.removeEventListener('click', onClick, true)
     }
 
     const starts = ['focusin', 'pointerdown', 'dragenter']
     starts.forEach((type) => form.addEventListener(type, begin, true))
     form.addEventListener('submit', onSubmit)
     addEventListener('pagehide', onLeave)
+    document.addEventListener('click', onClick, true)
     return () => {
       stop()
       starts.forEach((type) => form.removeEventListener(type, begin, true))

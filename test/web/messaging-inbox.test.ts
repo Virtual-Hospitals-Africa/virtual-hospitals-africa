@@ -232,6 +232,19 @@ describe('inbox', { sanitizeResources: false, sanitizeOps: false }, () => {
     await page.goto(`${route}/app/messaging`, { waitUntil: 'networkidle2' })
     assert(JSON.stringify(await saved(left.draft_id)).includes('Saved on leaving'))
 
+    // The page has a back button for phones and one for wider screens
+    const clickBack = async () => {
+      for (const back of await page.$$('#header-back')) if (await back.boundingBox()) return back.click()
+    }
+    // The back button goes to the drafts, showing what was typed just before
+    for (const text of ['Back 1', 'Back 2', 'Back 3', 'Back 4', 'Back 5']) {
+      const { draft_id } = await write(text)
+      await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), clickBack()])
+      assertEquals(new URL(page.url()).search, '?view=drafts')
+      assert((await previews()).includes(text), `${text} isn't listed: ${await previews()}`)
+      await db.deleteFrom('message_drafts').where('id', '=', draft_id).execute()
+    }
+
     // A sent message leaves no draft behind, even with a save on its way
     const sent = await write('Sent straight away')
     await page.evaluate(() => {
@@ -259,10 +272,37 @@ describe('inbox', { sanitizeResources: false, sanitizeOps: false }, () => {
 
     await page.goto(`${route}/app/messaging?view=drafts`, { waitUntil: 'networkidle2' })
     assertEquals(await previews(), ['Saved on leaving', 'Saved while writing'])
-    page.once('dialog', (dialog) => dialog.accept())
     await page.click('a.draft-row input[type="checkbox"]')
     if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/drafts-delete.png` })
-    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), page.click('#drafts-delete')])
+    // Asked first, and nothing else on the page can be used until it's answered
+    const modal = '#drafts-delete-modal'
+    await page.click('#drafts-delete')
+    await page.waitForSelector(modal)
+    await pause(400)
+    if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/drafts-delete-modal.png` })
+    await page.keyboard.press('Escape')
+    for (const selector of ['#messages-tab-inbox', 'a.draft-row', 'a[title="New message"]', 'a[href="/app/calendar"]']) {
+      const box = await (await page.$(selector))?.boundingBox()
+      assert(box, selector)
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    }
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab')
+      assert(await page.evaluate((modal) => !!document.activeElement?.closest('[role="dialog"]')?.querySelector(modal), modal), 'focus stays in the modal')
+    }
+    await pause(400)
+    assertEquals(new URL(page.url()).search, '?view=drafts')
+    assert(await page.$(modal), 'still asking')
+
+    const clickInModal = (text: string) =>
+      page.$$eval(`${modal} button`, (buttons, text) => buttons.find((button) => button.textContent === text)!.click(), text)
+    await clickInModal('Cancel')
+    await page.waitForSelector(modal, { hidden: true })
+    assertEquals(await previews(), ['Saved on leaving', 'Saved while writing'])
+
+    await page.click('#drafts-delete')
+    await page.waitForSelector(modal)
+    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), clickInModal('Delete')])
     assertEquals(await previews(), ['Saved while writing'])
     assertEquals(await page.$eval('#messages-tab-drafts', (tab) => tab.textContent), 'Drafts1')
     assertEquals(page_errors, [])

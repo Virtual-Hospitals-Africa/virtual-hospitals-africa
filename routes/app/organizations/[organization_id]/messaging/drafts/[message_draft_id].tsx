@@ -146,6 +146,8 @@ async function draftFromFormValues(
   }
 }
 
+const DRAFTS = { href: '/app/messaging?view=drafts', label: 'Drafts' }
+
 export default HealthWorkerHomePage(
   'Draft Message',
   async function DraftPage(
@@ -169,7 +171,7 @@ export default HealthWorkerHomePage(
     )
 
     if (!draft.patient_id) {
-      return { children: <MessageDraft draft={draft} already_saved={!!saved_draft} /> }
+      return { back: DRAFTS, children: <MessageDraft draft={draft} already_saved={!!saved_draft} /> }
     }
 
     const { health_worker_id, organization_employment } = ctx.state
@@ -185,6 +187,7 @@ export default HealthWorkerHomePage(
     const mentioned = !saved_draft && mention_options.find(({ id }) => id === mention_id)
 
     return {
+      back: DRAFTS,
       children: (
         <MessageDraft
           draft={mentioned ? { ...draft, body: messageBodyFromMention(mentioned) } : draft}

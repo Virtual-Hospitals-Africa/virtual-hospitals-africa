@@ -1,4 +1,7 @@
+import { DialogTitle } from '@headlessui/react'
 import { useSignal } from '@preact/signals'
+import { StandardModal } from '../StandardModal.tsx'
+import { Button } from '../../components/library/Button.tsx'
 import { pluralize } from '../../util/pluralize.ts'
 import { toggled } from '../../util/toggled.ts'
 import { InboxToolbar } from '../../components/messaging/InboxToolbar.tsx'
@@ -21,14 +24,16 @@ type ListedDraft = {
 // Messages you saved without sending, each opening where you left off
 export default function DraftList({ drafts, new_thread_href }: { drafts: ListedDraft[]; new_thread_href: string }) {
   const selected_ids = useSignal<Set<string>>(new Set())
+  const confirming = useSignal(false)
+  const deleting = useSignal(false)
+  const selected_count = selected_ids.value.size
 
   async function deleteSelected() {
-    const draft_ids = [...selected_ids.value]
-    if (!confirm(`Delete ${draft_ids.length} ${pluralize('draft', draft_ids.length)}? This can't be undone.`)) return
+    deleting.value = true
     const form = new FormData()
     form.set('action', 'delete')
-    form.set('draft_ids', JSON.stringify(draft_ids))
-    await fetch('/app/messaging/drafts', { method: 'POST', body: form, headers: { accept: 'application/json' } })
+    form.set('draft_ids', JSON.stringify([...selected_ids.value]))
+    await fetch('/app/messaging/drafts', { method: 'POST', body: form, headers: { accept: 'application/json' } }).catch(() => {})
     // The tab's count is outside this list, and whatever went wrong the server has the truth
     location.reload()
   }
@@ -38,7 +43,7 @@ export default function DraftList({ drafts, new_thread_href }: { drafts: ListedD
       <InboxToolbar
         ids={drafts.map(({ id }) => id)}
         selected_ids={selected_ids}
-        buttons={[{ id: 'drafts-delete', title: 'Delete', icon: <TrashIcon className='h-4 w-4' />, onClick: deleteSelected }]}
+        buttons={[{ id: 'drafts-delete', title: 'Delete', icon: <TrashIcon className='h-4 w-4' />, onClick: () => confirming.value = true }]}
         new_thread_href={new_thread_href}
       />
       {!drafts.length && <p className='px-2 py-10 text-center text-sm text-gray-500'>No drafts</p>}
@@ -59,6 +64,23 @@ export default function DraftList({ drafts, new_thread_href }: { drafts: ListedD
           priority={priority}
         />
       ))}
+      {/* TODO: use ConfirmModal, which this follows, once the consultation workflow brings it */}
+      <StandardModal open={confirming.value}>
+        <div id='drafts-delete-modal' className='flex flex-col gap-4 p-6'>
+          <DialogTitle className='text-base font-semibold text-gray-800'>
+            Delete {selected_count} {pluralize('draft', selected_count)}?
+          </DialogTitle>
+          <p className='text-sm text-gray-600'>This can't be undone.</p>
+          <div className='flex gap-2'>
+            <Button type='button' variant='tertiary' className='flex-1' disabled={deleting.value} onClick={() => confirming.value = false}>
+              Cancel
+            </Button>
+            <Button id='drafts-delete-confirm' type='button' variant='destructive' className='flex-1' disabled={deleting.value} onClick={deleteSelected}>
+              Delete
+            </Button>
+          </div>
+        </div>
+      </StandardModal>
     </>
   )
 }
