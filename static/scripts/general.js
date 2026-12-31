@@ -271,9 +271,10 @@ addEventListener('submit', function (event) {
     )
   }
 
+  var submitter_has_action = event.submitter && event.submitter.hasAttribute('formaction')
+
   // TODO: Add a loading indicator
-  // Not form.action, which is the element instead when a form has one named "action"
-  fetch(form.getAttribute('action') || location.href, {
+  fetch(submitter_has_action ? event.submitter.formAction : form.action, {
     method: 'POST',
     body: form_data,
   }).then(function (response) {

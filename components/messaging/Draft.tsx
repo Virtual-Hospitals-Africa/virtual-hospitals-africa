@@ -17,6 +17,10 @@ export type DraftProps = {
   mention_options?: MessageMentionAttrs[]
 }
 
+// Posts to this page. With buttons named "action", general.js can't read the form's own address,
+// as form.action is then the buttons, so each button says where it posts.
+const THIS_PAGE = '?'
+
 export default function MessageDraft({ draft = {}, patient, patient_priority = null, mention_options = [] }: DraftProps) {
   const priority = draft.priority ?? 'Emergency'
   const body = draft.body ?? messageBodyFromText('')
@@ -86,6 +90,7 @@ export default function MessageDraft({ draft = {}, patient, patient_priority = n
             <Button
               type='submit'
               name='action'
+              formaction={THIS_PAGE}
               value='save_draft'
               id={SAVE_DRAFT_BUTTON_ID}
               variant='secondary'
@@ -95,6 +100,7 @@ export default function MessageDraft({ draft = {}, patient, patient_priority = n
             <Button
               type='submit'
               name='action'
+              formaction={THIS_PAGE}
               value='send_message'
               variant='primary'
             >
