@@ -50,10 +50,23 @@ jobs:
       - name: Init logs directory
         run: mkdir -p logs/slow_queries
 
+      - name: Tune Postgres for test writes
+        run: |
+          PG=$(docker ps -q --filter ancestor=postgis/postgis:18-3.6 | head -n 1)
+          docker exec "$PG" psql -U runner -d vha_test -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET max_wal_size = '4GB';" -c "ALTER SYSTEM SET synchronous_commit = 'off';" -c "SELECT pg_reload_conf();"
+          docker exec "$PG" psql -U runner -d vha_test -c "SHOW max_wal_size;" -c "SHOW synchronous_commit;"
+
       - name: Build
         run: ${{ inputs.build }}
 
+      - name: Disk space before tests
+        run: |
+          df -h /
+          docker system df || true
+
       - name: ${{ inputs.run-step-name }}
+        env:
+          TEST_PARALLEL: 1
         run: ${{ inputs.run }}
 
       - name: Upload server logs on failure
