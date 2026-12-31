@@ -192,4 +192,79 @@ describe('inbox', { sanitizeResources: false, sanitizeOps: false }, () => {
     assertEquals(await drafts(), [blank])
     assertEquals(page_errors, [])
   })
+
+  it('saves a draft as you write it and as you leave, not once sent, and deletes those you select', async () => {
+    const { id: organization_id } = await createTestOrganization(db)
+    const me = await addTestEmployeeWithSession(db, { role: 'nurse', specialty: 'Primary care', organization_id })
+    const colleague = await addTestEmployeeWithSession(db, { role: 'doctor', organization_id })
+    const { hostname } = new URL(route)
+    await page.setCookie(
+      { name: 'session_id', value: me.session_id, domain: hostname },
+      { name: 'health_worker_id', value: me.health_worker.id, domain: hostname },
+    )
+    const editor = '#message-editor .ProseMirror'
+    async function write(text: string) {
+      const draft_id = generateUUID()
+      const path = `/app/organizations/${organization_id}/messaging/drafts/${draft_id}`
+      await page.goto(`${route}${path}?targets.employee.${colleague.health_worker.employee_id}=true`, { waitUntil: 'networkidle2' })
+      await page.waitForSelector(editor)
+      await page.click(editor)
+      if (text) await page.keyboard.type(text)
+      return { draft_id, path }
+    }
+    const waitUntilSaved = () => page.waitForFunction(() => document.querySelector('#draft-autosave-status')?.textContent === 'Saved to drafts')
+    const saved = async (draft_id: string) => (await db.selectFrom('message_drafts').where('id', '=', draft_id).select('body').executeTakeFirst())?.body
+    const previews = () => page.$$eval('a.draft-row .thread-preview', (elements) => elements.map((element) => element.textContent))
+    const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+    // Opened and clicked in, but not written in
+    const untouched = await write('')
+    await pause(2500)
+    assertEquals(await saved(untouched.draft_id), undefined)
+
+    const written = await write('Saved while writing')
+    await waitUntilSaved()
+    assert(JSON.stringify(await saved(written.draft_id)).includes('Saved while writing'))
+    if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/draft-autosaved.png` })
+
+    // Left straight after typing, before the next save was due
+    const left = await write('Saved on leaving')
+    await page.goto(`${route}/app/messaging`, { waitUntil: 'networkidle2' })
+    assert(JSON.stringify(await saved(left.draft_id)).includes('Saved on leaving'))
+
+    // A sent message leaves no draft behind, even with a save on its way
+    const sent = await write('Sent straight away')
+    await page.evaluate(() => {
+      const radios = [...document.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
+      radios.find((radio) => radio.textContent === 'No patient')!.click()
+    })
+    await page.waitForSelector('[name="priority"]')
+    await page.waitForRequest((request) => request.method() === 'POST' && request.url().endsWith(sent.path))
+    await Promise.all([page.waitForSelector('#thread-messages'), page.click('button[value="send_message"]')])
+    await pause(2500)
+    assertEquals(await saved(sent.draft_id), undefined)
+
+    // Someone else can neither open a draft nor save over it
+    for (const init of [undefined, { method: 'POST', body: new URLSearchParams({ action: 'autosave' }) }]) {
+      const response = await colleague.fetch(written.path, init)
+      await response.body?.cancel()
+      assertEquals(response.status, 404)
+    }
+    const others = await colleague.fetch('/app/messaging/drafts', {
+      method: 'POST',
+      body: new URLSearchParams({ action: 'delete', draft_ids: JSON.stringify([written.draft_id]) }),
+    })
+    await others.body?.cancel()
+    assert(await saved(written.draft_id), 'only yours are deleted')
+
+    await page.goto(`${route}/app/messaging?view=drafts`, { waitUntil: 'networkidle2' })
+    assertEquals(await previews(), ['Saved on leaving', 'Saved while writing'])
+    page.once('dialog', (dialog) => dialog.accept())
+    await page.click('a.draft-row input[type="checkbox"]')
+    if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/drafts-delete.png` })
+    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), page.click('#drafts-delete')])
+    assertEquals(await previews(), ['Saved while writing'])
+    assertEquals(await page.$eval('#messages-tab-drafts', (tab) => tab.textContent), 'Drafts1')
+    assertEquals(page_errors, [])
+  })
 })

@@ -3,9 +3,10 @@ import { useSignal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
 import { announceUnread, onMessagingEvent } from '../../util/messaging_events.ts'
 import { RenderedMessageThreadWithMostRecentMessage, UnreadSummary } from '../../types.ts'
-import { Button } from '../../components/library/Button.tsx'
-import { ArchiveBoxIcon, EnvelopeIcon, EnvelopeOpenIcon, InboxArrowDownIcon, PlusIcon } from '../../components/library/icons/heroicons/outline.tsx'
+import { ArchiveBoxIcon, EnvelopeIcon, EnvelopeOpenIcon, InboxArrowDownIcon } from '../../components/library/icons/heroicons/outline.tsx'
+import { toggled } from '../../util/toggled.ts'
 import { InboxRow } from '../../components/messaging/InboxRow.tsx'
+import { InboxToolbar } from '../../components/messaging/InboxToolbar.tsx'
 import { InboxView } from '../../components/messaging/InboxTabs.tsx'
 
 type ThreadListView = Exclude<InboxView, 'drafts'>
@@ -38,31 +39,6 @@ const VIEW_BUTTONS: Record<ThreadListView, { action: InboxAction; title: string;
   archived: [{ action: 'unarchive', title: 'Move to inbox', icon: <InboxArrowDownIcon className='h-4 w-4' /> }, ...READ_BUTTONS],
 }
 
-// Act on the selected threads. Without a selection there is nothing to act on.
-function MessageControllers({ view, disabled, act }: { view: ThreadListView; disabled: boolean; act(action: InboxAction): void }): JSX.Element {
-  return (
-    <div className='flex items-center'>
-      <span className='bg-gray-300 h-6 w-[.5px] mx-3'></span>
-      <div className='flex items-center space-x-2'>
-        {VIEW_BUTTONS[view].map(({ action, title, icon }) => (
-          <button
-            key={action}
-            id={`inbox-${action}`}
-            type='button'
-            disabled={disabled}
-            onClick={() => act(action)}
-            // Labelled in words: an envelope alone doesn't say whether it marks read or unread
-            className='inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 px-2.5 py-1 border border-gray-300 rounded-lg shadow hover:bg-gray-200 transition duration-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
-          >
-            {icon}
-            {title}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 type SingleMessageProps = {
   thread: RenderedMessageThreadWithMostRecentMessage
   isSelected: boolean
@@ -91,14 +67,8 @@ function SingleThread({
     <InboxRow
       href={`/app/messaging/threads/${thread.id}`}
       className='thread-row'
-      checkbox={
-        <input
-          onInput={toggleSelection}
-          checked={isSelected}
-          type='checkbox'
-          className='border-gray-300 text-indigo-600 focus:ring-indigo-600 w-4 h-4 border-1 rounded-sm'
-        />
-      }
+      is_selected={isSelected}
+      toggleSelection={toggleSelection}
       person={first_other}
       with_name={with_name}
       at={most_recent_message.created_at}
@@ -121,7 +91,6 @@ export default function ThreadList(
 ): JSX.Element {
   const threads = useSignal(initial_threads)
   const selected_ids = useSignal<Set<string>>(new Set())
-  const all_selected = !!threads.value.length && threads.value.every(({ id }) => selected_ids.value.has(id))
 
   // A message in a thread brings it to the top of the inbox, and out of the archived threads.
   // A thread changed otherwise, as by its patient's priority, is shown afresh where it is.
@@ -162,26 +131,12 @@ export default function ThreadList(
 
   return (
     <>
-      <div className='h-16 px-2 flex items-center justify-between border-b'>
-        <div className='flex items-center'>
-          <input
-            checked={all_selected}
-            type='checkbox'
-            aria-label='Select all'
-            className='border-gray-300 text-indigo-600 focus:ring-indigo-600 w-4 h-4 border-1 rounded-sm'
-            onInput={() => selected_ids.value = new Set(all_selected ? [] : threads.value.map(({ id }) => id))}
-          />
-          <MessageControllers view={view} disabled={!selected_ids.value.size} act={act} />
-        </div>
-        <Button
-          href={new_thread_href}
-          title='New message'
-          aria-label='New message'
-          className='!px-2'
-        >
-          <PlusIcon className='h-5 w-5' />
-        </Button>
-      </div>
+      <InboxToolbar
+        ids={threads.value.map(({ id }) => id)}
+        selected_ids={selected_ids}
+        buttons={VIEW_BUTTONS[view].map(({ action, ...button }) => ({ ...button, id: `inbox-${action}`, onClick: () => act(action) }))}
+        new_thread_href={new_thread_href}
+      />
       {!threads.value.length && (
         <p className='px-2 py-10 text-center text-sm text-gray-500'>
           {view === 'archived' ? 'No archived conversations' : 'No conversations yet'}
@@ -192,11 +147,7 @@ export default function ThreadList(
           key={thread.id}
           thread={thread}
           isSelected={selected_ids.value.has(thread.id)}
-          toggleSelection={() => {
-            const new_selected = new Set(selected_ids.value)
-            new_selected.has(thread.id) ? new_selected.delete(thread.id) : new_selected.add(thread.id)
-            selected_ids.value = new_selected
-          }}
+          toggleSelection={() => selected_ids.value = toggled(selected_ids.value, thread.id)}
         />
       ))}
     </>

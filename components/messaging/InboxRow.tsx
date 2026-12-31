@@ -1,6 +1,7 @@
 import { ComponentChildren } from 'preact'
 import Avatar from '../library/Avatar.tsx'
 import PriorityBadge from '../PriorityBadge.tsx'
+import { INBOX_CHECKBOX_CLASS } from './InboxToolbar.tsx'
 import cls from '../../util/cls.ts'
 import { initials } from '../../util/initials.ts'
 import { Maybe } from '../../types.ts'
@@ -15,10 +16,11 @@ function shortTime(at: Date): string {
 }
 
 // A conversation or a draft in the inbox. Rendered in an island, so its time is in the reader's timezone.
-export function InboxRow({ href, className, checkbox, person, with_name, at, patient, preview, priority, unread = false }: {
+export function InboxRow({ href, className, is_selected, toggleSelection, person, with_name, at, patient, preview, priority, unread = false }: {
   href: string
   className: string
-  checkbox?: ComponentChildren
+  is_selected: boolean
+  toggleSelection(): void
   // Stands for everyone in it
   person?: { display: string; avatar_url?: Maybe<string> }
   with_name: ComponentChildren
@@ -31,7 +33,7 @@ export function InboxRow({ href, className, checkbox, person, with_name, at, pat
   return (
     <a href={href} className={cls(className, 'block', unread && 'unread')}>
       <div className='flex items-center gap-3 border-b px-2 py-2.5 hover:bg-gray-100'>
-        {checkbox}
+        <input onInput={toggleSelection} checked={is_selected} type='checkbox' aria-label='Select' className={INBOX_CHECKBOX_CLASS} />
         <Avatar size='lg' src={person?.avatar_url} initials={person && initials(person.display)} className='thread-avatar' />
         <div className='min-w-0 flex-1'>
           <div className='flex items-baseline justify-between gap-3'>

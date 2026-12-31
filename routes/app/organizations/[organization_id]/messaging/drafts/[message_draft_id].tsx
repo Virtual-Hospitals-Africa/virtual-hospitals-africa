@@ -10,7 +10,7 @@ import { MessageTargetType } from '../../../../../../db.d.ts'
 import { parseRequest } from '../../../../../../backend/parseForm.ts'
 import { OrganizationContext } from '../../../../../../types.ts'
 import { message_threads } from '../../../../../../db/models/message_threads.ts'
-import { assertOr400 } from '../../../../../../util/assertOr.ts'
+import { assertOr400, assertOr404 } from '../../../../../../util/assertOr.ts'
 import redirect from '../../../../../../util/redirect.ts'
 import { MessageTargetCategory } from '../../../../../../shared/message_targets.ts'
 import { drawerMentionOptions, patientDrawerProps } from '../../../../../../backend/patient_drawer.ts'
@@ -68,6 +68,8 @@ const MessageDraftSchema = z.object({
   ]).optional(),
   action: z.enum([
     'save_draft',
+    // As save_draft, while it's being written, so without loading the page again
+    'autosave',
     'send_message',
   ]),
   // Absent when no recipients have been picked yet
@@ -82,8 +84,10 @@ export const handler = postHandler(
     const message_draft_id = getRequiredUUIDParam(ctx, 'message_draft_id')
     const employment_id = ctx.state.organization_employment.employment_id
 
+    assertOr404(await message_drafts.isOpenTo(ctx.state.trx, { draft_id: message_draft_id, employment_id }), `No draft ${message_draft_id}`)
+
     const { action, body: { body }, ...draft } = form_values
-    if (action === 'save_draft') {
+    if (action !== 'send_message') {
       await message_drafts.save(
         ctx.state.trx,
         {
@@ -93,7 +97,7 @@ export const handler = postHandler(
           employment_id,
         },
       )
-      return redirect(ctx.url.pathname)
+      return action === 'autosave' ? new Response(null, { status: 204 }) : redirect(ctx.url.pathname)
     }
 
     // Only individual health workers receive messages for now. Regions and facilities
@@ -149,6 +153,13 @@ export default HealthWorkerHomePage(
   ) {
     const message_draft_id = getRequiredUUIDParam(ctx, 'message_draft_id')
 
+    assertOr404(
+      await message_drafts.isOpenTo(ctx.state.trx, {
+        draft_id: message_draft_id,
+        employment_id: ctx.state.organization_employment.employment_id,
+      }),
+      `No draft ${message_draft_id}`,
+    )
     // Try to load existing draft
     const saved_draft = await message_drafts.findById(ctx.state.trx, {
       draft_id: message_draft_id,
@@ -158,7 +169,7 @@ export default HealthWorkerHomePage(
     )
 
     if (!draft.patient_id) {
-      return { children: <MessageDraft draft={draft} /> }
+      return { children: <MessageDraft draft={draft} already_saved={!!saved_draft} /> }
     }
 
     const { health_worker_id, organization_employment } = ctx.state
@@ -177,6 +188,7 @@ export default HealthWorkerHomePage(
       children: (
         <MessageDraft
           draft={mentioned ? { ...draft, body: messageBodyFromMention(mentioned) } : draft}
+          already_saved={!!saved_draft}
           patient={drawer_props.patient}
           patient_priority={drawer_props.priority?.name ?? null}
           mention_options={mention_options}

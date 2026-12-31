@@ -89,6 +89,22 @@ export const message_drafts = {
       targets: await renderTargets(trx, draft.targets),
     }
   },
+  // Of these drafts, only those the viewer wrote
+  remove(trx: TrxOrDbOrQueryCreator, { draft_ids, employee_ids }: { draft_ids: string[]; employee_ids: string[] }) {
+    return trx.deleteFrom('message_drafts')
+      .where('id', 'in', draft_ids)
+      .where('employment_id', 'in', employee_ids)
+      .execute()
+  },
+  // Whether the draft may be opened and saved by this employee: it's theirs, or not saved yet
+  async isOpenTo(trx: TrxOrDbOrQueryCreator, { draft_id, employment_id }: { draft_id: string; employment_id: string }): Promise<boolean> {
+    const someone_elses = await trx.selectFrom('message_drafts')
+      .where('id', '=', draft_id)
+      .where('employment_id', '!=', employment_id)
+      .select('id')
+      .executeTakeFirst()
+    return !someone_elses
+  },
   removeById(
     trx: TrxOrDbOrQueryCreator,
     draft_id: string,

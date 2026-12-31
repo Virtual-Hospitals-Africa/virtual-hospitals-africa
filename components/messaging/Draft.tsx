@@ -4,12 +4,15 @@ import { Button } from '../library/Button.tsx'
 import MessageEditor from '../../islands/messaging/drafts/MessageEditor.tsx'
 import { TargetsRow } from '../../islands/messaging/drafts/TargetsRow.tsx'
 import { groupByCategory } from '../../shared/message_targets.ts'
+import { DraftAutosave } from '../../islands/messaging/drafts/DraftAutosave.tsx'
 import { DraftSubject, SAVE_DRAFT_BUTTON_ID } from '../../islands/messaging/drafts/DraftSubject.tsx'
 import { Priority } from '../../shared/priorities.ts'
 import { messageBodyFromText, MessageMentionAttrs } from '../../shared/message_body.ts'
 
 export type DraftProps = {
   draft?: Partial<RenderedMessageDraft>
+  // Rather than a new one, kept only once something is written in it
+  already_saved: boolean
   patient?: RenderedPatient
   // The live priority of the patient's open encounter, shown in place of choosing one
   patient_priority?: Priority | null
@@ -21,7 +24,7 @@ export type DraftProps = {
 // as form.action is then the buttons, so each button says where it posts.
 const THIS_PAGE = '?'
 
-export default function MessageDraft({ draft = {}, patient, patient_priority = null, mention_options = [] }: DraftProps) {
+export default function MessageDraft({ draft = {}, already_saved, patient, patient_priority = null, mention_options = [] }: DraftProps) {
   const priority = draft.priority ?? 'Emergency'
   const body = draft.body ?? messageBodyFromText('')
 
@@ -87,6 +90,7 @@ export default function MessageDraft({ draft = {}, patient, patient_priority = n
 
           {/* Action Buttons */}
           <div class='flex justify-end gap-3 px-6 py-4'>
+            <DraftAutosave already_saved={already_saved} />
             <Button
               type='submit'
               name='action'

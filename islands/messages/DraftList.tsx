@@ -1,5 +1,8 @@
-import { Button } from '../../components/library/Button.tsx'
-import { PlusIcon } from '../../components/library/icons/heroicons/outline.tsx'
+import { useSignal } from '@preact/signals'
+import { pluralize } from '../../util/pluralize.ts'
+import { toggled } from '../../util/toggled.ts'
+import { InboxToolbar } from '../../components/messaging/InboxToolbar.tsx'
+import { TrashIcon } from '../../components/library/icons/heroicons/outline.tsx'
 import { InboxRow } from '../../components/messaging/InboxRow.tsx'
 import { Priority } from '../../shared/priorities.ts'
 import { Maybe } from '../../types.ts'
@@ -17,19 +20,35 @@ type ListedDraft = {
 
 // Messages you saved without sending, each opening where you left off
 export default function DraftList({ drafts, new_thread_href }: { drafts: ListedDraft[]; new_thread_href: string }) {
+  const selected_ids = useSignal<Set<string>>(new Set())
+
+  async function deleteSelected() {
+    const draft_ids = [...selected_ids.value]
+    if (!confirm(`Delete ${draft_ids.length} ${pluralize('draft', draft_ids.length)}? This can't be undone.`)) return
+    const form = new FormData()
+    form.set('action', 'delete')
+    form.set('draft_ids', JSON.stringify(draft_ids))
+    await fetch('/app/messaging/drafts', { method: 'POST', body: form, headers: { accept: 'application/json' } })
+    // The tab's count is outside this list, and whatever went wrong the server has the truth
+    location.reload()
+  }
+
   return (
     <>
-      <div className='h-16 px-2 flex items-center justify-end border-b'>
-        <Button href={new_thread_href} title='New message' aria-label='New message' className='!px-2'>
-          <PlusIcon className='h-5 w-5' />
-        </Button>
-      </div>
+      <InboxToolbar
+        ids={drafts.map(({ id }) => id)}
+        selected_ids={selected_ids}
+        buttons={[{ id: 'drafts-delete', title: 'Delete', icon: <TrashIcon className='h-4 w-4' />, onClick: deleteSelected }]}
+        new_thread_href={new_thread_href}
+      />
       {!drafts.length && <p className='px-2 py-10 text-center text-sm text-gray-500'>No drafts</p>}
       {drafts.map(({ id, href, recipients, patient, priority, body_text, updated_at }) => (
         <InboxRow
           key={id}
           href={href}
           className='draft-row'
+          is_selected={selected_ids.value.has(id)}
+          toggleSelection={() => selected_ids.value = toggled(selected_ids.value, id)}
           person={recipients.find(() => true)}
           with_name={recipients.length
             ? recipients.map(({ display }) => display).join(', ')
