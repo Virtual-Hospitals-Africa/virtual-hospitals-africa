@@ -34,6 +34,11 @@ describe('matchActiveLink', () => {
     assertEquals(activeTitle('/app/organizations/:organization_id/inventory/history'), 'Inventory')
   })
 
+  it('highlights Messaging on the inbox and on a draft', () => {
+    assertEquals(activeTitle('/app/messaging'), 'Messaging')
+    assertEquals(activeTitle('/app/organizations/:organization_id/messaging/drafts/:message_draft_id'), 'Messaging')
+  })
+
   it('highlights Organizations on the organization index and list', () => {
     assertEquals(activeTitle('/app/organizations/:organization_id'), 'Organizations')
     assertEquals(activeTitle('/app/organizations'), 'Organizations')

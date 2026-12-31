@@ -269,8 +269,13 @@ const TARGET_GETTERS = {
   ) => Promise<RenderedMessageTargets[T]>)
 }
 
+type TargetSearch = {
+  search: string
+  excluding_health_worker_id?: string
+}
+
 const MESSAGE_CATEGORY_SEARCH = {
-  async regions(trx: TrxOrDbOrQueryCreator, search: string): Promise<
+  async regions(trx: TrxOrDbOrQueryCreator, { search }: TargetSearch): Promise<
     Array<
       | RenderedMessageTargets['locality']
       | RenderedMessageTargets['administrative_area_level_1']
@@ -338,7 +343,7 @@ const MESSAGE_CATEGORY_SEARCH = {
       })),
     ]
   },
-  async organizations(trx: TrxOrDbOrQueryCreator, search: string): Promise<
+  async organizations(trx: TrxOrDbOrQueryCreator, { search }: TargetSearch): Promise<
     Array<
       | RenderedMessageTargets['organization']
       | RenderedMessageTargets['organization_category']
@@ -361,13 +366,13 @@ const MESSAGE_CATEGORY_SEARCH = {
     // TODO, decide whether to do category results here too
     return organization_results
   },
-  async health_workers(trx: TrxOrDbOrQueryCreator, search: string): Promise<
+  async health_workers(trx: TrxOrDbOrQueryCreator, { search, excluding_health_worker_id }: TargetSearch): Promise<
     Array<
       | RenderedMessageTargets['role']
       | RenderedMessageTargets['employee']
     >
   > {
-    const employees_search = await employees.search(trx, { search }, {
+    const employees_search = await employees.search(trx, { search, excluding_health_worker_id }, {
       rows_per_page: 20,
     })
 
@@ -431,8 +436,8 @@ export const message_targets = {
   >(
     trx: TrxOrDbOrQueryCreator,
     target_category: TargetCategory,
-    { search }: { search: string },
+    opts: TargetSearch,
   ): Promise<RenderedMessageTarget[]> {
-    return MESSAGE_CATEGORY_SEARCH[target_category](trx, search)
+    return MESSAGE_CATEGORY_SEARCH[target_category](trx, opts)
   },
 }

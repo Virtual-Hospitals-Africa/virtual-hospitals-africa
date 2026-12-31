@@ -43,6 +43,31 @@ describeParallel('/app/messaging', () => {
     assert(isUUID(path.at(-1)))
   })
 
+  itParallel('offers colleagues but not yourself as recipients', async () => {
+    const { id: organization_id } = await createTestOrganization(db)
+    const sender = await addTestEmployeeWithSession(db, { role: 'nurse', organization_id })
+    const colleague = await addTestEmployee(db, { role: 'doctor', organization_id })
+
+    async function recipientsNamed(name: string): Promise<string[]> {
+      const response = await sender.fetchOk(
+        `/app/messaging/targets?message_target_category=health_workers&search=${encodeURIComponent(name)}`,
+        { headers: { accept: 'application/json' } },
+      )
+      const { results } = await response.json()
+      return results.map((target: { id: string }) => target.id)
+    }
+
+    assert((await recipientsNamed(colleague.name)).includes(colleague.employee_id))
+    assert(!(await recipientsNamed(sender.health_worker.name)).includes(sender.health_worker.employee_id))
+  })
+
+  itParallel('highlights Messages in the phone footer on a draft', async () => {
+    const { id: organization_id } = await createTestOrganization(db)
+    const { fetchCheerio } = await addTestEmployeeWithSession(db, { role: 'nurse', organization_id })
+    const $ = await fetchCheerio(`/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}`)
+    assertEquals($('a[aria-current="page"]').text().trim(), 'Messages')
+  })
+
   itParallel(
     'sending a draft to a colleague starts a thread with both of them in it and opens it',
     async () => {

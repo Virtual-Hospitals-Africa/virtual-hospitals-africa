@@ -15,7 +15,11 @@ const MOBILE_FOOTER_ITEMS = [
     route: '/app/organizations/:organization_id/waiting_room',
     active_routes: ['/app/organizations/:organization_id'],
   },
-  { source_title: 'Messaging', label: 'Messages' },
+  {
+    source_title: 'Messaging',
+    label: 'Messages',
+    active_routes: ['/app/organizations/:organization_id/messaging'],
+  },
   {
     source_title: 'Calendar',
     label: 'Calendar',

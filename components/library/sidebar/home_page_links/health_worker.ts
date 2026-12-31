@@ -49,6 +49,7 @@ export function practitionerHomePageNavLinks({
     { route: '/app/calendar', title: 'Calendar', Icon: CalendarDaysIcon },
     {
       route: '/app/messaging',
+      active_routes: ['/app/organizations/:organization_id/messaging'],
       title: 'Messaging',
       Icon: ChatBubbleLeftRightIcon,
       unread_messages,
