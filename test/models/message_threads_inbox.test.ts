@@ -84,6 +84,43 @@ describeParallel('db/models/message_threads.ts inbox actions', () => {
     assertEquals((await inboxOf(sender))?.most_recent_message.read_by_me_at, null)
   })
 
+  itParallel('counts every unread message, at the highest priority of the conversations they are in', async () => {
+    const { thread_id, sender, recipient, opts } = await setup()
+    const unread = () => message_threads.unreadSummary(db, { employee_ids: [recipient.employee_id] })
+    assertEquals(await unread(), { unread_count: 1, highest_priority: 'Urgent' })
+    // The sender has read their own
+    assertEquals(await message_threads.unreadSummary(db, { employee_ids: [sender.employee_id] }), { unread_count: 0, highest_priority: null })
+
+    const { id: sender_participant_id } = await db.selectFrom('message_thread_participants')
+      .where('thread_id', '=', thread_id)
+      .where('row_id', '=', sender.employee_id)
+      .select('id')
+      .executeTakeFirstOrThrow()
+    const body_text = 'And masks'
+    await messages.send(db, { thread_id, sender_participant_id, contents: messageContentsFromText(body_text), body_text })
+    assertEquals(await unread(), { unread_count: 2, highest_priority: 'Urgent' })
+
+    const emergency = await message_threads.create(db, {
+      sender: { table_name: 'employment', row_id: sender.employee_id },
+      recipients: [{ table_name: 'employment', row_id: recipient.employee_id }],
+      subject: { manual_priority: 'Emergency' },
+      initial_message: { contents: messageContentsFromText('Power is out'), body_text: 'Power is out' },
+    })
+    assertEquals(await unread(), { unread_count: 3, highest_priority: 'Emergency' })
+
+    await message_threads.markRead(db, { ...opts(recipient), thread_ids: [emergency.thread_id] })
+    assertEquals(await unread(), { unread_count: 2, highest_priority: 'Urgent' })
+
+    // Marked unread, only its latest message is
+    await message_threads.markRead(db, opts(recipient))
+    assertEquals(await unread(), { unread_count: 0, highest_priority: null })
+    await message_threads.markUnread(db, opts(recipient))
+    assertEquals(await unread(), { unread_count: 1, highest_priority: 'Urgent' })
+
+    await message_threads.archive(db, opts(recipient))
+    assertEquals(await unread(), { unread_count: 0, highest_priority: null })
+  })
+
   itParallel("does nothing to a thread you aren't in", async () => {
     const { recipient, outsider, inboxOf, opts } = await setup()
     await message_threads.archive(db, { ...opts(recipient), employee_ids: [outsider.employee_id] })

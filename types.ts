@@ -1623,8 +1623,11 @@ export type GoogleAddressComponentType =
   | 'administrative_area_level_1'
   | 'country'
 
-// The Messaging link's bubble: unread conversations, and where its live updates pick up from
-export type UnreadMessages = { count: number; after: string | null }
+// Unread messages, and the highest priority of the conversations they're in
+export type UnreadSummary = { unread_count: number; highest_priority: Priority | null }
+
+// The Messaging link's bubble, and the newest message when the page was rendered, which its live updates pick up after
+export type UnreadMessages = UnreadSummary & { after: string | null }
 
 export type LinkProps = {
   href: string
@@ -2279,16 +2282,15 @@ export type RenderedMessageThreadWithMostRecentMessage =
 
 // What a page hears live about the viewer's messages
 export type MessagingEvent =
-  // How many inbox threads have something the viewer hasn't read, for the Messaging link's bubble
-  | { type: 'unread'; unread_count: number }
+  // What the viewer hasn't read, for the Messaging link's bubble
+  | { type: 'unread' } & UnreadSummary
   | {
     type: 'message'
-    unread_count: number
     // The thread as the inbox lists it, with this or a later message as its most recent
     thread: RenderedMessageThreadWithMostRecentMessage
     // When the page is the thread's own: the message, and the records it links to as this reader sees them
     in_open_thread?: { message: RenderedMessage; linked_records: Record<string, LinkedRecord> }
-  }
+  } & UnreadSummary
   // A thread to show afresh where it's listed, without moving it, as when its patient's priority changes
   | { type: 'thread_changed'; thread: RenderedMessageThreadWithMostRecentMessage }
 

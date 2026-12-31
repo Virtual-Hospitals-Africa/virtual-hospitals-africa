@@ -106,8 +106,7 @@ export function MobileHomepageFooter({
                   <Icon className='size-6!' active={active} />
                   {item.source_title === 'Messaging' && unread_messages && (
                     <MessagingBubble
-                      count={unread_messages.count}
-                      after={unread_messages.after}
+                      {...unread_messages}
                       className='absolute -top-1.5 left-4 h-4 min-w-4 px-1 text-[10px]'
                     />
                   )}

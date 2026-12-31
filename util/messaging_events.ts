@@ -1,4 +1,4 @@
-import type { MessagingEvent } from '../types.ts'
+import type { MessagingEvent, UnreadSummary } from '../types.ts'
 
 // One connection per page, shared by everything on it that shows messages: the Messaging link's bubble,
 // the inbox, and the open thread. Opened by the bubble, which every logged-in page has.
@@ -83,8 +83,8 @@ export function readThreadWhenLookedAt(thread_id: string): () => void {
       has_unread = true
       return
     }
-    const { unread_count }: { unread_count: number } = await response.json()
-    if (document.body === page) announceUnreadCount(unread_count)
+    const unread: UnreadSummary = await response.json()
+    if (document.body === page) announceUnread(unread)
   }
 
   const stopListening = onMessagingEvent((event) => {
@@ -103,6 +103,6 @@ export function readThreadWhenLookedAt(thread_id: string): () => void {
 }
 
 // A change made on this page, such as marking threads read, told to the rest of it
-export function announceUnreadCount(unread_count: number) {
-  hear({ type: 'unread', unread_count })
+export function announceUnread({ unread_count, highest_priority }: UnreadSummary) {
+  hear({ type: 'unread', unread_count, highest_priority })
 }

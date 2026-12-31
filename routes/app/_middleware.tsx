@@ -212,7 +212,7 @@ export function HealthWorkerHomePage<
 
     // Counted once the page has rendered, as opening a thread reads it
     const unread_messages: UnreadMessages | undefined = employee_ids.length && !(rendered instanceof Response)
-      ? { count: await message_threads.countUnread(trx, { employee_ids }), after: messages_after }
+      ? { ...await message_threads.unreadSummary(trx, { employee_ids }), after: messages_after }
       : undefined
 
     let drawer: JSX.Element | undefined

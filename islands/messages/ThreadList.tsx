@@ -1,9 +1,9 @@
 import { JSX } from 'preact'
 import { useSignal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
-import { announceUnreadCount, onMessagingEvent } from '../../util/messaging_events.ts'
+import { announceUnread, onMessagingEvent } from '../../util/messaging_events.ts'
 import cls from '../../util/cls.ts'
-import { RenderedMessageThreadWithMostRecentMessage } from '../../types.ts'
+import { RenderedMessageThreadWithMostRecentMessage, UnreadSummary } from '../../types.ts'
 import { Button } from '../../components/library/Button.tsx'
 import { ArchiveBoxIcon, EnvelopeIcon, EnvelopeOpenIcon, InboxArrowDownIcon, PlusIcon } from '../../components/library/icons/heroicons/outline.tsx'
 import PriorityBadge from '../../components/PriorityBadge.tsx'
@@ -196,8 +196,8 @@ export default function ThreadList(
     const response = await fetch('/app/messaging/inbox', { method: 'POST', body: form, headers: { accept: 'application/json' } })
     // Whatever went wrong, the page as the server has it is the truth
     if (!response.ok) return location.reload()
-    const { unread_count }: { unread_count: number } = await response.json()
-    announceUnreadCount(unread_count)
+    const unread: UnreadSummary = await response.json()
+    announceUnread(unread)
 
     const acted_on = (thread: RenderedMessageThreadWithMostRecentMessage) => thread_ids.includes(thread.id)
     const read_by_me_at = action === 'mark_read' ? new Date() : null

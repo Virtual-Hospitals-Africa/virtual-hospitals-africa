@@ -10,6 +10,7 @@ import {
   RenderedMessageThreadWithAllMessages,
   RenderedMessageThreadWithMostRecentMessage,
   TrxOrDbOrQueryCreator,
+  UnreadSummary,
 } from '../../types.ts'
 import { jsonArrayFrom, success_true } from '../helpers.ts'
 import { employees } from './employees.ts'
@@ -26,7 +27,7 @@ import { pMap } from '../../util/inParallel.ts'
 import zip from '../../util/zip.ts'
 import { patient_encounters } from './patient_encounters.ts'
 import { patients } from './patients.ts'
-import type { Priority } from '../../shared/priorities.ts'
+import { higherPriority, type Priority } from '../../shared/priorities.ts'
 import type { MessageContents } from '../../shared/message_contents.ts'
 
 function baseQuery(
@@ -432,10 +433,12 @@ export const message_threads = base({
       )
       .execute()
   },
-  // How many inbox threads have a latest message the viewer hasn't read, as the Messaging link's bubble shows
-  async countUnread(trx: TrxOrDbOrQueryCreator, { employee_ids }: { employee_ids: string[] }): Promise<number> {
-    if (!employee_ids.length) return 0
-    const { count } = await trx.selectFrom('message_thread_participants as me')
+  // The messages the viewer hasn't read in the threads their inbox shows as unread, and the highest priority
+  // among those threads, as the Messaging link's bubble shows
+  async unreadSummary(trx: TrxOrDbOrQueryCreator, { employee_ids }: { employee_ids: string[] }): Promise<UnreadSummary> {
+    if (!employee_ids.length) return { unread_count: 0, highest_priority: null }
+    const unread_threads = await trx.selectFrom('message_thread_participants as me')
+      .innerJoin('message_threads', 'message_threads.id', 'me.thread_id')
       .innerJoinLateral(
         (eb) =>
           eb.selectFrom('messages')
@@ -446,10 +449,12 @@ export const message_threads = base({
             .as('latest'),
         (join) => join.onTrue(),
       )
+      .innerJoin('messages as unread', 'unread.thread_id', 'me.thread_id')
       .where('me.table_name', '=', 'employment')
       .where('me.row_id', 'in', employee_ids)
       // Archived threads stay out of the inbox until someone writes in them again
       .where((eb) => eb.or([eb('me.archived_at', 'is', null), eb('latest.created_at', '>', eb.ref('me.archived_at'))]))
+      // A thread is unread while its latest message is
       .where((eb) =>
         eb.not(eb.exists(
           eb.selectFrom('message_reads')
@@ -458,9 +463,27 @@ export const message_threads = base({
             .select('message_reads.id'),
         ))
       )
-      .select((eb) => eb.fn.count<string>('me.thread_id').distinct().as('count'))
-      .executeTakeFirstOrThrow()
-    return Number(count)
+      .where((eb) =>
+        eb.not(eb.exists(
+          eb.selectFrom('message_reads')
+            .whereRef('message_reads.message_id', '=', 'unread.id')
+            .whereRef('message_reads.participant_id', '=', 'me.id')
+            .select('message_reads.id'),
+        ))
+      )
+      .groupBy(['message_threads.id', 'message_threads.patient_id', 'message_threads.manual_priority'])
+      .select((eb) => [
+        'message_threads.patient_id',
+        'message_threads.manual_priority',
+        eb.fn.count<string>('unread.id').distinct().as('unread_count'),
+      ])
+      .execute()
+
+    const priorities = await pMap(unread_threads, (thread) => threadPriority(trx, thread))
+    return {
+      unread_count: unread_threads.reduce((total, { unread_count }) => total + Number(unread_count), 0),
+      highest_priority: priorities.reduce<Priority | null>((highest, priority) => higherPriority(highest, priority) ?? null, null),
+    }
   },
   // The newest message in any of the viewer's threads, as where a page's live updates pick up from
   async newestMessageId(trx: TrxOrDbOrQueryCreator, { employee_ids }: { employee_ids: string[] }): Promise<string | null> {

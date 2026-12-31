@@ -13,7 +13,7 @@ type SentMessage = { id: string; thread_id: string }
 /**
  * Server-sent events for one page: each message sent in the viewer's threads, for the inbox and the Messaging
  * link's bubble, and in full for the thread the page shows (?open_thread_id=), which the page marks read once the
- * viewer is looking at it, as only the page can tell; the unread count whenever what the viewer has read changes;
+ * viewer is looking at it, as only the page can tell; the unread count and its priority whenever either changes;
  * and threads whose patient's priority may have changed.
  * The page passes the newest message it knew of when rendered as ?after=, and EventSource sends Last-Event-ID
  * when it reconnects, so messages sent while it wasn't listening arrive too.
@@ -41,9 +41,9 @@ export const handler = {
     // What the page should hear of these messages, all sent in the viewer's threads
     async function eventsFor(sent: SentMessage[]): Promise<{ id: string; event: MessagingEvent }[]> {
       const in_open_thread = sent.filter(({ thread_id }) => thread_id === open_thread_id)
-      const [threads, unread_count, open_thread] = await Promise.all([
+      const [threads, unread, open_thread] = await Promise.all([
         message_threads.getForHealthWorker(trx, health_worker, { archived: 'any', thread_ids: [...new Set(sent.map(({ thread_id }) => thread_id))] }),
-        message_threads.countUnread(trx, { employee_ids }),
+        message_threads.unreadSummary(trx, { employee_ids }),
         in_open_thread.length ? message_threads.getOneForHealthWorker(trx, health_worker, open_thread_id!) : null,
       ])
       const open_messages = open_thread?.messages.filter(({ id }) => in_open_thread.some((sent) => sent.id === id)) ?? []
@@ -57,7 +57,7 @@ export const handler = {
         const message = open_messages.find((message) => message.id === id)
         return [{
           id,
-          event: { type: 'message', unread_count, thread, in_open_thread: message && { message, linked_records } },
+          event: { type: 'message', ...unread, thread, in_open_thread: message && { message, linked_records } },
         }]
       })
     }
@@ -95,21 +95,22 @@ export const handler = {
           for (const { id, event } of await eventsFor(sent)) send(event, id)
         }
 
-        async function sendUnreadCount() {
-          send({ type: 'unread', unread_count: await message_threads.countUnread(trx, { employee_ids }) })
+        async function sendUnread() {
+          send({ type: 'unread', ...await message_threads.unreadSummary(trx, { employee_ids }) })
         }
 
         // The thread as read or unread now, and the count with it
         async function sendReadsChanged(thread_id: string) {
           const [thread] = await message_threads.getForHealthWorker(trx, health_worker, { archived: 'any', thread_ids: [thread_id] })
           if (thread) send({ type: 'thread_changed', thread })
-          await sendUnreadCount()
+          await sendUnread()
         }
 
-        // Threads about the patient, with their priority as it stands now
+        // Threads about the patient, with their priority as it stands now, which may color the bubble too
         async function sendPatientThreads(patient_id: string) {
           const threads = await message_threads.getForHealthWorker(trx, health_worker, { archived: 'any', patient_id })
           for (const thread of threads) send({ type: 'thread_changed', thread })
+          await sendUnread()
         }
 
         function onNotice(notice: MessagingNotice) {
@@ -129,7 +130,7 @@ export const handler = {
         ctx.req.signal.addEventListener('abort', close)
 
         // The count as it stands now, as the page may have been rendered a while ago, then whatever was sent since
-        enqueue(sendUnreadCount)
+        enqueue(sendUnread)
         enqueue(sendNewMessages)
       },
       cancel() {

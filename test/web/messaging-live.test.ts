@@ -15,6 +15,7 @@ import { messageBodyFromText } from '../../shared/message_body.ts'
 import generateUUID from '../../util/uuid.ts'
 import { addEmployeeToEncounterForTest, insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest } from '../_helpers/workflows.ts'
 import { triageOn } from '../_helpers/triage.ts'
+import { type Priority, priorityColors } from '../../shared/priorities.ts'
 import { patient_encounters } from '../../db/models/patient_encounters.ts'
 
 // How long something may take to arrive live. Checked on a timer rather than on animation frames,
@@ -127,10 +128,21 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
     await waitForRows(['Ordered more (unread)'])
     await waitForBubble('1')
 
+    // Another in the same conversation counts too
+    await messages.send(db, {
+      thread_id: gloves.thread_id,
+      sender_participant_id: gloves.recipient_participant_ids[0],
+      contents: messageContentsFromText('They come Monday'),
+      body_text: 'They come Monday',
+    })
+    await waitForRows(['They come Monday (unread)'])
+    await waitForBubble('2')
+
     // A colleague starts a new conversation with you, which goes on top
     await startThread(colleague.employee_id, me.health_worker.employee_id, 'Can you cover Friday?')
-    await waitForRows(['Can you cover Friday? (unread)', 'Ordered more (unread)'])
-    await waitForBubble('2')
+    await waitForRows(['Can you cover Friday? (unread)', 'They come Monday (unread)'])
+    await waitForBubble('3')
+    if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/inbox-unread.png` })
 
     // Marking one read here lowers the bubble too
     await page.click('a.thread-row:last-child input[type="checkbox"]')
@@ -143,7 +155,7 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
     // Shown as rendered on the next visit
     await goAndListen('/app/messaging')
     assertEquals(await bubble(), '1')
-    assertEquals(await rows(), ['Can you cover Friday? (unread)', 'Ordered more'])
+    assertEquals(await rows(), ['Can you cover Friday? (unread)', 'They come Monday'])
     assertEquals(event_streams.length, 1, 'one stream for the page')
 
     if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/inbox-live.png` })
@@ -304,13 +316,13 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
     assertEquals(page_errors, [])
   })
 
-  it("updates a patient thread's priority in the inbox as the patient is triaged, without moving it", async () => {
+  it("updates a patient thread's priority in the inbox, and the bubble's color, as the patient is triaged, without moving it", async () => {
     const { me, colleague, startThread, organization_id } = await setUp()
     const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
     await triageOn(db, encounter, 'Urgent', '(clinical_finding (snomed_concept "Bite - wound" "disorder"))')
     const { thread_id } = await message_threads.create(db, {
-      sender: { table_name: 'employment', row_id: me.health_worker.employee_id },
-      recipients: [{ table_name: 'employment', row_id: colleague.employee_id }],
+      sender: { table_name: 'employment', row_id: colleague.employee_id },
+      recipients: [{ table_name: 'employment', row_id: me.health_worker.employee_id }],
       subject: { patient_id: encounter.patient_id },
       initial_message: { contents: messageContentsFromText('Thoughts on this patient?'), body_text: 'Thoughts on this patient?' },
     })
@@ -330,11 +342,22 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
         patient_row,
         text,
       )
+    // The color of the patient's priority, or gray without one
+    const waitForBubbleColor = (priority: Priority | null) =>
+      page.waitForFunction(
+        (selector, color) => !!document.querySelector(selector)?.classList.contains(color),
+        LIVE,
+        BUBBLE,
+        priorityColors(priority).bg,
+      )
     assert((await priority()).includes('Urgent'))
+    await waitForBubbleColor('Urgent')
 
     const emergency = await triageOn(db, encounter, 'Emergency', '(clinical_finding (snomed_concept "Muscle weakness" "finding"))')
     await waitForPriority('Emergency')
-    assertEquals(await rows(), ['You: We are low on gloves', 'You: Thoughts on this patient?'])
+    await waitForBubbleColor('Emergency')
+    if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/inbox-emergency.png` })
+    assertEquals(await rows(), ['You: We are low on gloves', 'Thoughts on this patient? (unread)'])
 
     // Entered in error, the emergency no longer stands
     await markFindingEnteredInError(db, {
@@ -344,12 +367,14 @@ describe('live messaging', { sanitizeResources: false, sanitizeOps: false }, () 
       ...emergency,
     })
     await waitForPriority('Urgent')
+    await waitForBubbleColor('Urgent')
     assert(!(await priority()).includes('Emergency'))
 
     // A closed encounter gives no priority
     await patient_encounters.close(db, { patient_encounter_id: encounter.patient_encounter_id })
     await waitForPriority(null)
-    assertEquals(await rows(), ['You: We are low on gloves', 'You: Thoughts on this patient?'])
+    await waitForBubbleColor(null)
+    assertEquals(await rows(), ['You: We are low on gloves', 'Thoughts on this patient? (unread)'])
     assertEquals(page_errors, [])
   })
 })

@@ -24,7 +24,7 @@ export function NavItem({
         {Icon && <Icon className='w-5' active={active} />}
         <SidebarNavItemText>{title}</SidebarNavItemText>
         {typeof count === 'number' && <NotificationBubble count={count} priority={notification_priority ?? null} />}
-        {unread_messages && <MessagingBubble count={unread_messages.count} after={unread_messages.after} className='ml-auto' />}
+        {unread_messages && <MessagingBubble {...unread_messages} className='ml-auto' />}
       </SidebarNavItemAnchor>
     </li>
   )
