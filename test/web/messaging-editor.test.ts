@@ -11,6 +11,8 @@ import { addEmployeeToEncounterForTest, insertPatientSeekingTreatmentWithEmploye
 import { patient_findings } from '../../db/models/patient_findings.ts'
 import { markEnteredInError } from '../../db/models/patient_records_base.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
+import { priorityColors } from '../../shared/priorities.ts'
+import { triageOn } from '../_helpers/triage.ts'
 import { messageBodyFromText } from '../../shared/message_body.ts'
 import generateUUID, { isUUID } from '../../util/uuid.ts'
 
@@ -259,6 +261,62 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
     await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), page.click('#header-back')])
     assertEquals(new URL(page.url()).pathname, '/app/messaging')
 
+    assertEquals(page_errors, [])
+  })
+
+  it("shows a finding's priority, record date and a Message button when its chip is clicked, whoever recorded it", async () => {
+    const { id: organization_id } = await createTestOrganization(db)
+    const me = await addTestEmployeeWithSession(db, { role: 'nurse', specialty: 'Primary care', organization_id })
+    const employment_id = me.health_worker.employee_id
+    const encounter = await insertPatientSeekingTreatmentWithEmployeeAndCompleteRegistrationForTest(db, organization_id)
+    const { patient_id, patient_encounter_id, employee: colleague } = encounter
+    await addEmployeeToEncounterForTest(db, { patient_encounter_id, employment_id })
+    const { id: patient_encounter_employee_id } = await db.selectFrom('patient_encounter_employees')
+      .where('patient_encounter_id', '=', patient_encounter_id)
+      .where('employment_id', '=', employment_id)
+      .select('id')
+      .executeTakeFirstOrThrow()
+
+    await triageOn(db, encounter, 'Very urgent', '(clinical_finding (snomed_concept "Chest pain" "finding"))')
+    const mine = { ...encounter, employee: { ...colleague, patient_encounter_employee_id, employee_id: employment_id } }
+    await triageOn(db, mine, 'Emergency', '(clinical_finding (snomed_concept "Muscle weakness" "finding"))')
+
+    const { hostname } = new URL(route)
+    await page.setCookie(
+      { name: 'session_id', value: me.session_id, domain: hostname },
+      { name: 'health_worker_id', value: me.health_worker.id, domain: hostname },
+    )
+    await page.setViewport({ width: 1400, height: 1000 })
+    const drafts_url = `/app/organizations/${organization_id}/messaging/drafts/`
+    await page.goto(`${route}${drafts_url}${generateUUID()}?patient_id=${patient_id}`, { waitUntil: 'networkidle2' })
+
+    const openPanel = async (chip_id: string) => {
+      await page.click(`#patient-drawer #${chip_id} button`)
+      await page.waitForSelector('.record-panel')
+      if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/${chip_id}.png` })
+      if (Deno.env.get('SCREENSHOT_DIR')) await (await page.$('.record-panel'))?.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/${chip_id}-panel.png` })
+      const panel = await page.$eval('.record-panel', (element) => ({
+        text: element.textContent ?? '',
+        badge_classes: element.querySelector('.rounded-full')?.className ?? '',
+        message_href: element.querySelector('a')?.getAttribute('href') ?? '',
+      }))
+      await page.keyboard.press('Escape')
+      await page.waitForSelector('.record-panel', { hidden: true })
+      return panel
+    }
+
+    const theirs = await openPanel('record-chip-chest-pain')
+    assert(theirs.badge_classes.includes(priorityColors('Very urgent').text), theirs.badge_classes)
+    assert(/[A-Z][a-z]{2}\s\d{1,2}, \d{4}, \d{1,2}:\d{2}\s[AP]M/.test(theirs.text), theirs.text)
+    assert(theirs.message_href.startsWith(drafts_url))
+    assert(theirs.message_href.endsWith(`?targets.employee.${colleague.employee_id}=true`), theirs.message_href)
+
+    // A message about your own finding has no recipient yet, as you can't message yourself
+    const own = await openPanel('record-chip-muscle-weakness')
+    assert(own.badge_classes.includes(priorityColors('Emergency').text), own.badge_classes)
+    assert(isUUID(own.message_href.replace(drafts_url, '')), own.message_href)
+    const response = await page.goto(`${route}${own.message_href}`, { waitUntil: 'networkidle2' })
+    assertEquals(response?.status(), 200)
     assertEquals(page_errors, [])
   })
 
