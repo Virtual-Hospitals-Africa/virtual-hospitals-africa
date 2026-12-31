@@ -174,7 +174,7 @@ export default HealthWorkerHomePage(
           mention_options={drawerMentionOptions(drawer_props)}
         />
       ),
-      drawer: <PatientDrawerV4 {...drawer_props} />,
+      drawer: <PatientDrawerV4 {...drawer_props} in_messaging />,
     }
   },
 )

@@ -1,5 +1,5 @@
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react'
-import { RecordPanel } from '../components/library/RecordPanel.tsx'
+import { RecordPanelInContext } from '../components/messaging/MessagingRecordPanel.tsx'
 import { Priority, RenderedEvaluationRelativeToHealthWorker } from '../types.ts'
 import { PRIORITY_COLORS } from '../shared/priorities.ts'
 import cls from '../util/cls.ts'
@@ -26,7 +26,7 @@ export function PriorityChipWithPopover({
         {priority}
       </PopoverButton>
       <PopoverPanel anchor={{ to: 'bottom start', gap: 8, padding: 8 }} className='panel z-50 transition duration-100 ease-out'>
-        <RecordPanel record={priority_evaluation} organization_id={organization_id} />
+        <RecordPanelInContext record={priority_evaluation} organization_id={organization_id} />
       </PopoverPanel>
     </Popover>
   )

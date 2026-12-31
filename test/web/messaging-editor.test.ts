@@ -317,6 +317,14 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
     assert(isUUID(own.message_href.replace(drafts_url, '')), own.message_href)
     const response = await page.goto(`${route}${own.message_href}`, { waitUntil: 'networkidle2' })
     assertEquals(response?.status(), 200)
+
+    // Outside of messaging, the same chip keeps the app's usual details
+    const encounter_url = `/app/organizations/${organization_id}/patients/${patient_id}/open_encounter`
+    await me.fetchOk(`${encounter_url}/start-workflow/triage`, { method: 'POST' }, { cancel_response_body: true })
+    await page.goto(`${route}${encounter_url}/triage/warning_signs`, { waitUntil: 'networkidle2' })
+    const in_triage = await openPanel('record-chip-chest-pain')
+    assert(in_triage.text.includes('Priority: Very urgent'), in_triage.text)
+    assertEquals(in_triage.badge_classes, '')
     assertEquals(page_errors, [])
   })
 

@@ -1,6 +1,6 @@
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react'
 import { MedicationRow } from '../components/library/MedicationRow.tsx'
-import { RecordPanel } from '../components/library/RecordPanel.tsx'
+import { RecordPanelInContext } from '../components/messaging/MessagingRecordPanel.tsx'
 import { RenderedPatientMedication } from '../types.ts'
 
 // A medication on record, in a list of them. Clicking it shows its record, as a record chip does.
@@ -13,7 +13,7 @@ export function MedicationListItem(
         <MedicationRow in_full={medication.in_full} lines={medication.lines} />
       </PopoverButton>
       <PopoverPanel anchor={{ to: 'bottom start', gap: 8, padding: 8 }} className='panel z-50 transition duration-100 ease-out'>
-        <RecordPanel record={medication} organization_id={organization_id} />
+        <RecordPanelInContext record={medication} organization_id={organization_id} />
       </PopoverPanel>
     </Popover>
   )

@@ -1,16 +1,13 @@
-import { ComponentChildren } from 'preact'
+import { LocalTime } from '../../islands/LocalTime.tsx'
 import { organizationOf } from '../../shared/employees.ts'
 import { RecordValueLink, RenderedRecordRelativeToHealthWorker } from '../../types.ts'
-import { formatDateTime } from '../../util/date.ts'
 import { employeeDisplay } from '../../util/healthWorkerDisplay.ts'
 import generateUUID from '../../util/uuid.ts'
-import PriorityBadge from '../PriorityBadge.tsx'
 import { Button } from './Button.tsx'
 import {
   BuildingOffice2Icon,
   CalendarIcon,
   ChatBubbleLeftIcon,
-  ClipboardDocumentListIcon,
   CpuChipIcon,
   UserIcon,
   // XMarkIcon,
@@ -23,13 +20,13 @@ function AdditionalContextLine({ left, right, separator }: AdditionalContextLine
 
   return (
     <li className='flex flex-col gap-1'>
-      <p className='text-sm text-gray-500 wrap-anywhere'>
-        <span className='text-sm text-gray-500'>
+      <p className='text-sm text-gray-600'>
+        <span className='text-sm text-gray-600'>
           {left}
           {separator}
         </span>
         {typeof right === 'string'
-          ? <span className='text-sm text-gray-900'>{right}</span>
+          ? <span className='text-sm font-medium text-gray-900'>{right}</span>
           : (
             <a href={right.href} target='_blank' rel='noopener noreferrer' className='text-sm font-medium text-indigo-600 hover:underline'>
               {right.title}
@@ -57,98 +54,129 @@ function AdditionalContext({ context }: { context: AdditionalContextLineProps[] 
   )
 }
 
-// The label is for screen readers and on hover. The icon and the value say it to everyone else
-function MetadataRow({ Icon, label, children }: { Icon: typeof UserIcon; label: string; children: ComponentChildren }) {
-  return (
-    <div className='flex items-start gap-2' title={label}>
-      <dt className='flex h-5 shrink-0 items-center'>
-        <Icon className='w-3.5 h-3.5 text-gray-400' aria-hidden='true' />
-        <span className='sr-only'>{label}</span>
-      </dt>
-      <dd className='min-w-0 text-sm leading-5 text-gray-600 wrap-anywhere'>{children}</dd>
-    </div>
-  )
-}
-
 export function RecordPanel(
   { record, organization_id }: {
     record: RenderedRecordRelativeToHealthWorker
     organization_id: string
   },
 ) {
-  const { provider, as_part_of_procedure } = record
-  const done = record.type === 'finding' ? 'Recorded' : 'Evaluated'
-  const { date_display, time_display } = formatDateTime(record.created_at)
-  // You can't message yourself, so a message about your own record starts without a recipient
-  const message_target = provider && !provider.is_me ? `?targets.employee.${provider.employee_id}=true` : ''
-
   return (
-    <div className='record-panel flex w-74 flex-col gap-2.5 rounded-lg border border-gray-200 bg-white p-3 shadow-lg'>
-      {/* A title too long to share the line with the priority pushes it onto the next */}
-      <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-1'>
-        <h3 className='min-w-0 text-base font-semibold leading-6 text-gray-900 wrap-anywhere'>
-          {record.displays.full}
-        </h3>
-        {record.priority && <PriorityBadge priority={record.priority} />}
+    <div className='record-panel bg-gray-50 border border-gray-200 rounded-lg p-4 w-74'>
+      <div className='flex flex-col gap-2'>
+        {/* Title with close button */}
+        <div className='flex items-start justify-between'>
+          <div className='flex-1'>
+            <h3 className='text-lg font-semibold leading-6 text-red-800'>
+              {record.displays.full}
+            </h3>
+          </div>
+        </div>
+
+        {/* Details section */}
+        <div className='flex flex-col gap-2'>
+          {/* Provider info */}
+          <div className='flex flex-col gap-1'>
+            <p className='text-xs text-gray-600'>{record.type === 'finding' ? 'Recorded' : 'Evaluated'} by:</p>
+
+            {/* Provider name */}
+            <div className='flex gap-1.5 items-center'>
+              {record.provider
+                ? (
+                  <>
+                    <UserIcon className='w-4 h-4 text-indigo-700' />
+                    <p className='text-sm font-medium text-gray-900'>
+                      {employeeDisplay(record.provider).display}
+                    </p>
+                  </>
+                )
+                : (
+                  <>
+                    <CpuChipIcon className='w-4 h-4 text-indigo-700' />
+                    <p className='text-sm font-medium text-gray-900'>
+                      System
+                    </p>
+                  </>
+                )}
+            </div>
+
+            {/* Procedure context */}
+            {record.as_part_of_procedure && (
+              <div className='flex gap-1.5 items-center'>
+                <div className='w-4 h-4'>
+                  <svg
+                    className='w-full h-full text-indigo-700'
+                    viewBox='0 0 16 16'
+                    fill='currentColor'
+                  >
+                    <path d='M8 2a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-1 0v-11A.5.5 0 0 1 8 2z' />
+                    <path d='M2 8a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 2 8z' />
+                  </svg>
+                </div>
+                <p className='text-sm font-medium text-gray-900'>
+                  during {record.as_part_of_procedure.specific_snomed_concept_name}
+                </p>
+              </div>
+            )}
+
+            {/* Organization */}
+            {record.provider && (
+              <div className='flex gap-1.5 items-center'>
+                <BuildingOffice2Icon className='w-4 h-4 text-indigo-700' />
+                <p className='text-sm font-medium text-gray-900'>
+                  at {organizationOf(record.provider).name}
+                </p>
+              </div>
+            )}
+
+            {/* Date */}
+            <div className='flex gap-1.5 items-center'>
+              <CalendarIcon className='w-4 h-4 text-indigo-700' />
+              <p className='text-sm font-medium text-gray-900'>
+                <LocalTime
+                  timestamp={record.created_at}
+                  expected_time_range='past'
+                />
+              </p>
+            </div>
+
+            {/* Message */}
+            {record.provider && !record.provider.is_me && (
+              <Button
+                variant='secondary'
+                href={`/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}?targets.employee.${record.provider.employee_id}=true`}
+                left_icon={<ChatBubbleLeftIcon className='w-4 h-4 text-indigo-700' />}
+              >
+                Message
+              </Button>
+            )}
+          </div>
+          <AdditionalContext
+            context={[
+              ...(record.priority ? [{ left: 'Priority', right: record.priority, separator: ': ' }] : []),
+              ...record.attributes.map((attribute) => ({
+                left: attribute.displays.finding,
+                right: attribute.displays.value,
+                separator: ': ',
+              })),
+              ...record.evaluations.map((evaluation) => ({
+                left: evaluation.displays.finding,
+                right: evaluation.displays.value,
+                separator: ': ',
+              })),
+              ...record.destination_relations.map((destination_relation) => ({
+                left: destination_relation.displays.full,
+                right: destination_relation.relation_name,
+                separator: ' → ',
+              })),
+              ...('source_relations' in record ? record.source_relations || [] : []).map((source_relation) => ({
+                left: source_relation.relation_name,
+                right: source_relation.displays.full,
+                separator: ': ',
+              })),
+            ]}
+          />
+        </div>
       </div>
-
-      <hr className='border-gray-200' />
-
-      <dl className='flex flex-col gap-1'>
-        <MetadataRow Icon={provider ? UserIcon : CpuChipIcon} label={`${done} by`}>
-          <span aria-hidden='true' className='text-gray-500'>{`${done} by `}</span>
-          <span className='text-gray-900'>{provider ? employeeDisplay(provider).display : 'System'}</span>
-        </MetadataRow>
-        {as_part_of_procedure && (
-          <MetadataRow Icon={ClipboardDocumentListIcon} label='Procedure'>
-            {as_part_of_procedure.specific_snomed_concept_name}
-          </MetadataRow>
-        )}
-        {provider && (
-          <MetadataRow Icon={BuildingOffice2Icon} label='Facility'>
-            {organizationOf(provider).name}
-          </MetadataRow>
-        )}
-        <MetadataRow Icon={CalendarIcon} label={`${done} at`}>
-          {date_display}, {time_display}
-        </MetadataRow>
-      </dl>
-
-      <AdditionalContext
-        context={[
-          ...record.attributes.map((attribute) => ({
-            left: attribute.displays.finding,
-            right: attribute.displays.value,
-            separator: ': ',
-          })),
-          ...record.evaluations.map((evaluation) => ({
-            left: evaluation.displays.finding,
-            right: evaluation.displays.value,
-            separator: ': ',
-          })),
-          ...record.destination_relations.map((destination_relation) => ({
-            left: destination_relation.displays.full,
-            right: destination_relation.relation_name,
-            separator: ' → ',
-          })),
-          ...('source_relations' in record ? record.source_relations || [] : []).map((source_relation) => ({
-            left: source_relation.relation_name,
-            right: source_relation.displays.full,
-            separator: ': ',
-          })),
-        ]}
-      />
-
-      {provider && (
-        <Button
-          variant='secondary'
-          size='sm'
-          href={`/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}${message_target}`}
-          left_icon={<ChatBubbleLeftIcon className='w-4 h-4 text-indigo-700' />}
-        >
-          Message
-        </Button>
-      )}
     </div>
   )
 }

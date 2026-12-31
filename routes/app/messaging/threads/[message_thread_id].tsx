@@ -98,7 +98,7 @@ export default HealthWorkerHomePage(
           linked_records={linked_records}
         />
       ),
-      drawer: <PatientDrawerV4 {...drawer_props} />,
+      drawer: <PatientDrawerV4 {...drawer_props} in_messaging />,
     }
   },
 )
