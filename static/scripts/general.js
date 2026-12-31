@@ -271,8 +271,10 @@ addEventListener('submit', function (event) {
     )
   }
 
+  var submitter_has_action = event.submitter && event.submitter.hasAttribute('formaction')
+
   // TODO: Add a loading indicator
-  fetch(form.action, {
+  fetch(submitter_has_action ? event.submitter.formAction : form.action, {
     method: 'POST',
     body: form_data,
   }).then(function (response) {

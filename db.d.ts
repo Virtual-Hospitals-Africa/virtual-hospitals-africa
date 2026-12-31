@@ -105,8 +105,6 @@ export type MedicationFrequency =
   | 'tm'
   | 'tw'
 
-export type MessageConcerningType = 'patient' | 'patient_record'
-
 export type MessagePriority = 'Emergency' | 'Non-urgent' | 'Urgent' | 'Very urgent'
 
 export type MessageTargetType =
@@ -860,21 +858,13 @@ export interface Medications {
   updated_at: Generated<Timestamp>
 }
 
-export interface MessageDraftConcerning {
-  concerning_type: MessageConcerningType
-  concerning_uuid: string
-  created_at: Generated<Timestamp>
-  id: Generated<string>
-  message_draft_id: string
-  updated_at: Generated<Timestamp>
-}
-
 export interface MessageDrafts {
-  body: string
+  body: Json
   created_at: Generated<Timestamp>
   employment_id: string
   id: Generated<string>
-  priority: MessagePriority
+  patient_id: string | null
+  priority: MessagePriority | null
   updated_at: Generated<Timestamp>
 }
 
@@ -897,7 +887,8 @@ export interface MessageReads {
 }
 
 export interface Messages {
-  body: string
+  body: Json
+  body_text: string
   created_at: Generated<Timestamp>
   id: Generated<string>
   is_from_system: Generated<boolean>
@@ -907,6 +898,7 @@ export interface Messages {
 }
 
 export interface MessageThreadParticipants {
+  archived_at: Timestamp | null
   created_at: Generated<Timestamp>
   id: Generated<string>
   row_id: string
@@ -918,15 +910,8 @@ export interface MessageThreadParticipants {
 export interface MessageThreads {
   created_at: Generated<Timestamp>
   id: Generated<string>
-  updated_at: Generated<Timestamp>
-}
-
-export interface MessageThreadSubjects {
-  created_at: Generated<Timestamp>
-  id: Generated<string>
-  row_id: string
-  table_name: string
-  thread_id: string
+  manual_priority: MessagePriority | null
+  patient_id: string | null
   updated_at: Generated<Timestamp>
 }
 
@@ -2033,12 +2018,10 @@ export interface DB {
   medication_ingredients: MedicationIngredients
   medication_recalls: MedicationRecalls
   medications: Medications
-  message_draft_concerning: MessageDraftConcerning
   message_draft_targets: MessageDraftTargets
   message_drafts: MessageDrafts
   message_reads: MessageReads
   message_thread_participants: MessageThreadParticipants
-  message_thread_subjects: MessageThreadSubjects
   message_threads: MessageThreads
   messages: Messages
   organization_consumables: OrganizationConsumables

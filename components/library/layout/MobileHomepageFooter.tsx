@@ -1,6 +1,7 @@
 import { assert } from 'std/assert/assert.ts'
 import type { Priority } from '../../../shared/priorities.ts'
-import type { LinkDef, RenderedEmployee } from '../../../types.ts'
+import type { LinkDef, RenderedEmployee, UnreadMessages } from '../../../types.ts'
+import { MessagingBubble } from '../../../islands/MessagingBubble.tsx'
 import { EmergencyIcon } from '../icons/mobile_footer.tsx'
 import { practitionerHomePageNavLinks } from '../sidebar/home_page_links/health_worker.ts'
 import { replaceParams } from '../../../util/replaceParams.ts'
@@ -14,7 +15,11 @@ const MOBILE_FOOTER_ITEMS = [
     route: '/app/organizations/:organization_id/waiting_room',
     active_routes: ['/app/organizations/:organization_id'],
   },
-  { source_title: 'Messaging', label: 'Messages' },
+  {
+    source_title: 'Messaging',
+    label: 'Messages',
+    active_routes: ['/app/organizations/:organization_id/messaging'],
+  },
   {
     source_title: 'Calendar',
     label: 'Calendar',
@@ -50,6 +55,7 @@ export function MobileHomepageFooter({
   tutorial,
   health_worker_notification_count,
   health_worker_notification_priority,
+  unread_messages,
 }: {
   route: string
   params: Record<string, string>
@@ -58,6 +64,7 @@ export function MobileHomepageFooter({
   tutorial?: boolean
   health_worker_notification_count: number
   health_worker_notification_priority: Priority | null
+  unread_messages?: UnreadMessages
 }) {
   const nav_links = practitionerHomePageNavLinks({
     health_worker_notification_count,
@@ -99,7 +106,15 @@ export function MobileHomepageFooter({
                   active ? 'font-semibold text-indigo-700' : 'font-normal text-gray-600',
                 )}
               >
-                <Icon className='size-6!' active={active} />
+                <span className='relative'>
+                  <Icon className='size-6!' active={active} />
+                  {item.source_title === 'Messaging' && unread_messages && (
+                    <MessagingBubble
+                      {...unread_messages}
+                      className='absolute -top-1.5 left-4 h-4 min-w-4 px-1 text-[10px]'
+                    />
+                  )}
+                </span>
                 {item.label}
               </a>
             </li>

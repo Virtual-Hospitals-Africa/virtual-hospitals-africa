@@ -41,7 +41,7 @@ export default function PriorityDropdown(
           />
 
           {/* Dropdown menu */}
-          <div class='absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-20'>
+          <div class='absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black/5 z-20'>
             <div class='py-1' role='menu'>
               {remove(PRIORITIES, 'Deceased', 'Normal').map((p) => {
                 const colors = PRIORITY_COLORS[p]

@@ -154,13 +154,17 @@ export default function useAsyncSearch<
     search,
     search_route,
     results: search.pages.flatMap((page) => page.results),
+    // An unchanged query keeps its results: clearing them would not search again,
+    // as happens when picking an option before typing anything
     setQuery: (query: string) =>
-      setSearch((search) => ({
-        ...search,
-        query,
-        page: 1,
-        pages: [],
-        has_next_page: false,
-      })),
+      setSearch((search) =>
+        search.query === query ? search : {
+          ...search,
+          query,
+          page: 1,
+          pages: [],
+          has_next_page: false,
+        }
+      ),
   }
 }

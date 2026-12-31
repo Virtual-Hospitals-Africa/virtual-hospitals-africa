@@ -1,9 +1,10 @@
 import { Context } from 'fresh'
 import { deleteCookie, getCookies, setCookie } from 'std/http/cookie.ts'
-import { LoggedInHealthWorker, LoggedInHealthWorkerContext } from '../../types.ts'
+import { LoggedInHealthWorker, LoggedInHealthWorkerContext, UnreadMessages } from '../../types.ts'
 import { health_workers } from '../../db/models/health_workers.ts'
 import { employees } from '../../db/models/employees.ts'
 import { notifications } from '../../db/models/notifications.ts'
+import { message_threads } from '../../db/models/message_threads.ts'
 import { sessions } from '../../db/models/sessions.ts'
 import redirect from '../../util/redirect.ts'
 import { warning } from '../../util/alerts.ts'
@@ -16,6 +17,7 @@ import { attachTrx } from '../../backend/attachTrx.ts'
 import { assert } from 'std/assert/assert.ts'
 import { defaultOrganizationId } from '../../shared/defaultOrganizationId.ts'
 import { HealthWorkerHomePageLayout } from '../../components/library/layout/HealthWorkerHomePage.tsx'
+import type { HeaderBack } from '../../components/library/Header.tsx'
 import { MobileHomepageFooter } from '../../components/library/layout/MobileHomepageFooter.tsx'
 import { getHealthWorkerCookie, getSessionCookie, session_key } from '../../shared/session_cookie.ts'
 import { __local_storage__ } from '../../backend/local_storage.ts'
@@ -143,6 +145,10 @@ export function getLoggedInHealthWorker(
 type RenderedSeparately = {
   drawer?: JSX.Element
   title?: string
+  // The page fills the height below the header rather than scrolling, as a chat does with its reply box at the bottom
+  fill_height?: boolean
+  // Where the page's back button goes, e.g. from a conversation to the inbox
+  back?: HeaderBack
   children: JSX.Element
 }
 
@@ -183,6 +189,10 @@ export function HealthWorkerHomePage<
       title = undefined as any
     }
 
+    // Live updates pick up after the newest message before the page reads any, so none falls between the two
+    const employee_ids = health_worker.organizations.map((e: { employment_id: string }) => e.employment_id)
+    const messages_after = await message_threads.newestMessageId(trx, { employee_ids })
+
     let { rendered, health_worker_notification_count, health_worker_notification_priority } = await promiseProps({
       rendered: Promise.resolve(
         render!(ctx),
@@ -200,12 +210,25 @@ export function HealthWorkerHomePage<
       ),
     })
 
+    // Counted once the page has rendered, as opening a thread reads it
+    const unread_messages: UnreadMessages | undefined = employee_ids.length && !(rendered instanceof Response)
+      ? { ...await message_threads.unreadSummary(trx, { employee_ids }), after: messages_after }
+      : undefined
+
     let drawer: JSX.Element | undefined
+    let fill_height = false
+    let back: HeaderBack | undefined
     if (rendered instanceof Response) {
       return rendered
     }
     if ('drawer' in rendered) {
       drawer = rendered.drawer
+    }
+    if ('fill_height' in rendered) {
+      fill_height = !!rendered.fill_height
+    }
+    if ('back' in rendered) {
+      back = rendered.back
     }
     if ('title' in rendered) {
       title = rendered.title as string
@@ -232,7 +255,10 @@ export function HealthWorkerHomePage<
         params={params}
         health_worker_notification_count={health_worker_notification_count}
         health_worker_notification_priority={health_worker_notification_priority}
+        unread_messages={unread_messages}
         drawer={drawer}
+        fill_height={fill_height}
+        back={back}
         footer={
           <MobileHomepageFooter
             route={ctx.route!}
@@ -241,6 +267,7 @@ export function HealthWorkerHomePage<
             employee={employee}
             health_worker_notification_count={health_worker_notification_count}
             health_worker_notification_priority={health_worker_notification_priority}
+            unread_messages={unread_messages}
           />
         }
       >

@@ -1,13 +1,21 @@
 import { JSX } from 'preact'
 import { useSignal } from '@preact/signals'
-import cls from '../../util/cls.ts'
-import { RenderedMessageThreadWithMostRecentMessage } from '../../types.ts'
-import { Button } from '../../components/library/Button.tsx'
-import { PlusIcon } from '../../components/library/icons/heroicons/outline.tsx'
+import { useEffect } from 'preact/hooks'
+import { announceUnread, onMessagingEvent } from '../../util/messaging_events.ts'
+import { RenderedMessageThreadWithMostRecentMessage, UnreadSummary } from '../../types.ts'
+import { ArchiveBoxIcon, EnvelopeIcon, EnvelopeOpenIcon, InboxArrowDownIcon } from '../../components/library/icons/heroicons/outline.tsx'
+import { toggled } from '../../util/toggled.ts'
+import { InboxRow } from '../../components/messaging/InboxRow.tsx'
+import { InboxToolbar } from '../../components/messaging/InboxToolbar.tsx'
+import { InboxView } from '../../components/messaging/InboxTabs.tsx'
+
+type ThreadListView = Exclude<InboxView, 'drafts'>
 
 type ThreadListProps = {
   threads: RenderedMessageThreadWithMostRecentMessage[]
   new_thread_href: string
+  // The inbox, or the threads you archived
+  view: ThreadListView
 }
 
 // function MessageContent(content: string): JSX.Element {
@@ -18,77 +26,17 @@ type ThreadListProps = {
 //   )
 // }
 
-function MessageControllers(): JSX.Element {
-  return (
-    <div className='flex items-center'>
-      <span className='bg-gray-300 h-6 w-[.5px] mx-3'></span>
-      <div className='flex items-center space-x-2'>
-        <button
-          type='button'
-          title='Delete'
-          className='text-gray-700 px-2 py-1 border border-gray-300 rounded-lg shadow hover:bg-gray-200 transition duration-100'
-        >
-          <svg
-            xmlns='http://www.w3.org/2000/svg'
-            className='h-5 w-5'
-            fill='none'
-            viewBox='0 0 24 24'
-            stroke='currentColor'
-          >
-            <path
-              stroke-linecap='round'
-              stroke-linejoin='round'
-              stroke-width='2'
-              d='M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16'
-            >
-            </path>
-          </svg>
-        </button>
-        <button
-          type='button'
-          title='Mark As Read'
-          className='text-gray-700 px-2 py-1 border border-gray-300 rounded-lg shadow hover:bg-gray-200 transition duration-100'
-        >
-          <svg
-            xmlns='http://www.w3.org/2000/svg'
-            className='h-5 w-5'
-            fill='none'
-            viewBox='0 0 24 24'
-            stroke='currentColor'
-          >
-            <path
-              stroke-linecap='round'
-              stroke-linejoin='round'
-              stroke-width='2'
-              d='M3 19v-8.93a2 2 0 01.89-1.664l7-4.666a2 2 0 012.22 0l7 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76'
-            >
-            </path>
-          </svg>
-        </button>
-        <button
-          type='button'
-          title='Mark As Unread'
-          className='text-gray-700 px-2 py-1 border border-gray-300 rounded-lg shadow hover:bg-gray-200 transition duration-100'
-        >
-          <svg
-            xmlns='http://www.w3.org/2000/svg'
-            className='h-5 w-5'
-            fill='none'
-            viewBox='0 0 24 24'
-            stroke='currentColor'
-          >
-            <path
-              stroke-linecap='round'
-              stroke-linejoin='round'
-              stroke-width='2'
-              d='M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'
-            >
-            </path>
-          </svg>
-        </button>
-      </div>
-    </div>
-  )
+type InboxAction = 'archive' | 'unarchive' | 'mark_read' | 'mark_unread'
+
+const READ_BUTTONS: { action: InboxAction; title: string; icon: JSX.Element }[] = [
+  { action: 'mark_read', title: 'Mark read', icon: <EnvelopeOpenIcon className='h-4 w-4' /> },
+  { action: 'mark_unread', title: 'Mark unread', icon: <EnvelopeIcon className='h-4 w-4' /> },
+]
+
+// In the inbox a thread can be archived; once archived, it can be moved back
+const VIEW_BUTTONS: Record<ThreadListView, { action: InboxAction; title: string; icon: JSX.Element }[]> = {
+  inbox: [{ action: 'archive', title: 'Archive', icon: <ArchiveBoxIcon className='h-4 w-4' /> }, ...READ_BUTTONS],
+  archived: [{ action: 'unarchive', title: 'Move to inbox', icon: <InboxArrowDownIcon className='h-4 w-4' /> }, ...READ_BUTTONS],
 }
 
 type SingleMessageProps = {
@@ -97,94 +45,109 @@ type SingleMessageProps = {
   toggleSelection(): void
 }
 
+// The people you're talking with. In a thread with only yourself, that's you.
+function otherParticipants({ participants }: RenderedMessageThreadWithMostRecentMessage) {
+  const others = participants.filter((participant) => !participant.is_me)
+  return others.length ? others : participants.filter((participant) => participant.is_me)
+}
+
 function SingleThread({
   thread,
   isSelected,
   toggleSelection,
 }: SingleMessageProps): JSX.Element {
-  console.log(thread)
+  const { most_recent_message, patient, priority } = thread
+  // Messages you write are read by you as you send them, so only marking one unread makes it so
+  const unread = !most_recent_message.read_by_me_at
+  const others = otherParticipants(thread)
+  // The first person you're talking with stands for the thread
+  const [first_other] = others
+  const with_name = others.every(({ is_me }) => is_me) ? 'You' : others.map(({ display }) => display).join(', ')
   return (
-    <a href={`/app/messaging/threads/${thread.id}`}>
-      <summary
-        className={cls(
-          'marker:content-[""] [&::-webkit-details-marker]:hidden',
-          thread.most_recent_message.read_by_me_at && 'bg-gray-100',
-        )}
-      >
-        <div className='flex items-center border-y hover:bg-gray-200 px-2'>
-          <input
-            onInput={toggleSelection}
-            checked={isSelected}
-            type='checkbox'
-            className='border-gray-300 text-indigo-600 focus:ring-indigo-600 w-4 h-4 border-1 rounded-sm'
-          />
-
-          <div className='w-full flex items-center justify-between p-1 my-1 cursor-pointer'>
-            <div className='flex items-center'>
-              <span className='w-56 ml-2 pr-2 truncate'>
-                {thread.most_recent_message.sender.display}
-              </span>
-              <span className='w-96 text-gray-600 text-sm truncate'>
-                {thread.most_recent_message.body}
-              </span>
-            </div>
-            <div className='w-32 flex items-center justify-end'>
-              <span x-show='!messageHover' className='text-sm text-gray-500'>
-                {new Date(thread.most_recent_message.created_at)
-                  .toLocaleDateString()}
-              </span>
-            </div>
-          </div>
-        </div>
-      </summary>
-    </a>
+    <InboxRow
+      href={`/app/messaging/threads/${thread.id}`}
+      className='thread-row'
+      is_selected={isSelected}
+      toggleSelection={toggleSelection}
+      person={first_other}
+      with_name={with_name}
+      at={most_recent_message.created_at}
+      patient={patient}
+      preview={
+        <>
+          {most_recent_message.sender.is_me && <span className='text-gray-500'>You:</span>}
+          {most_recent_message.sender.is_me && ' '}
+          {most_recent_message.body_text}
+        </>
+      }
+      priority={priority}
+      unread={unread}
+    />
   )
 }
 
 export default function ThreadList(
-  { threads, new_thread_href }: ThreadListProps,
+  { threads: initial_threads, new_thread_href, view }: ThreadListProps,
 ): JSX.Element {
-  const is_select_all = useSignal<boolean>(false)
-  const selected = useSignal<Set<RenderedMessageThreadWithMostRecentMessage>>(
-    new Set(),
-  )
+  const threads = useSignal(initial_threads)
+  const selected_ids = useSignal<Set<string>>(new Set())
+
+  // A message in a thread brings it to the top of the inbox, and out of the archived threads.
+  // A thread changed otherwise, as by its patient's priority, is shown afresh where it is.
+  useEffect(() =>
+    onMessagingEvent((event) => {
+      if (event.type === 'message') {
+        const others = threads.value.filter(({ id }) => id !== event.thread.id)
+        threads.value = view === 'inbox'
+          ? [event.thread, ...others].sort((a, b) =>
+            new Date(b.most_recent_message.created_at).getTime() - new Date(a.most_recent_message.created_at).getTime()
+          )
+          : others
+      }
+      if (event.type === 'thread_changed') {
+        threads.value = threads.value.map((thread) => thread.id === event.thread.id ? event.thread : thread)
+      }
+    }), [])
+
+  async function act(action: InboxAction) {
+    const thread_ids = [...selected_ids.value]
+    const form = new FormData()
+    form.set('action', action)
+    form.set('thread_ids', JSON.stringify(thread_ids))
+    const response = await fetch('/app/messaging/inbox', { method: 'POST', body: form, headers: { accept: 'application/json' } })
+    // Whatever went wrong, the page as the server has it is the truth
+    if (!response.ok) return location.reload()
+    const unread: UnreadSummary = await response.json()
+    announceUnread(unread)
+
+    const acted_on = (thread: RenderedMessageThreadWithMostRecentMessage) => thread_ids.includes(thread.id)
+    const read_by_me_at = action === 'mark_read' ? new Date() : null
+    // Archived or moved back, the threads leave this list for the other
+    threads.value = action === 'archive' || action === 'unarchive'
+      ? threads.value.filter((thread) => !acted_on(thread))
+      : threads.value.map((thread) => acted_on(thread) ? { ...thread, most_recent_message: { ...thread.most_recent_message, read_by_me_at } } : thread)
+    selected_ids.value = new Set()
+  }
 
   return (
     <>
-      <div className='h-16 px-2 flex items-center justify-between border-b'>
-        <div className='flex items-center'>
-          <input
-            checked={is_select_all.value}
-            type='checkbox'
-            className='border-gray-300 text-indigo-600 focus:ring-indigo-600 w-4 h-4 border-1 rounded-sm'
-            onInput={() => {
-              const is_selected_all = is_select_all.value
-              is_select_all.value = !is_selected_all
-              selected.value = new Set(is_selected_all ? [] : threads)
-            }}
-          />
-          <MessageControllers />
-        </div>
-        <Button
-          href={new_thread_href}
-          title='New message'
-          aria-label='New message'
-          className='!px-2'
-        >
-          <PlusIcon className='h-5 w-5' />
-        </Button>
-      </div>
-      {threads.map((thread) => (
+      <InboxToolbar
+        ids={threads.value.map(({ id }) => id)}
+        selected_ids={selected_ids}
+        buttons={VIEW_BUTTONS[view].map(({ action, ...button }) => ({ ...button, id: `inbox-${action}`, onClick: () => act(action) }))}
+        new_thread_href={new_thread_href}
+      />
+      {!threads.value.length && (
+        <p className='px-2 py-10 text-center text-sm text-gray-500'>
+          {view === 'archived' ? 'No archived conversations' : 'No conversations yet'}
+        </p>
+      )}
+      {threads.value.map((thread) => (
         <SingleThread
           key={thread.id}
           thread={thread}
-          isSelected={selected.value.has(thread)}
-          toggleSelection={() => {
-            const new_selected = new Set(selected.value)
-            selected.value.has(thread) ? new_selected.delete(thread) : new_selected.add(thread)
-            selected.value = new_selected
-            is_select_all.value = selected.value.size === threads.length
-          }}
+          isSelected={selected_ids.value.has(thread.id)}
+          toggleSelection={() => selected_ids.value = toggled(selected_ids.value, thread.id)}
         />
       ))}
     </>

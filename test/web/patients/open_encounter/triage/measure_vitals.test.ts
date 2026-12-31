@@ -623,6 +623,7 @@ describeParallel('triage/measure_vitals', () => {
           },
           'priority': null,
           'score': 0,
+          'invalid_reason': null,
           'value': {
             'type': 'measurement',
             'value': '12',

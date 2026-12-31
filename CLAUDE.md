@@ -40,6 +40,7 @@ deno task db:codegen               # Regenerate db.d.ts types
 - **Naming**: `snake_case` for data, `camelCase` for functions, `PascalCase` for types
 - **S-expressions in TS**: Write a long s-expression as one multi-line template literal, indented like lisp. Never build it from strings joined with `+`. Parsing strips the whitespace; where the exact string matters (e.g. comparing to a stored `s_expression`), wrap it in `normalForm` from `shared/s_expression.ts`.
 - **Testing**: Database-first (only mock `external-clients/`)
+- **Keep it simple**: Only add a new file, component, prop or layer when it's necessary. First look for something existing to reuse, or put the code where it's used. Code should be easy to maintain.
 - **Migrations**: OK to modify existing migrations (no live users yet)
 
 ## Communication

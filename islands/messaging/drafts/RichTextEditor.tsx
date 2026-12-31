@@ -9,10 +9,7 @@ type RichTextEditorProps = {
 export default function RichTextEditor(
   { name, initial_value }: RichTextEditorProps,
 ) {
-  const [value, setValue] = useState(
-    initial_value ||
-      "I'm concerned because the patient is pregnant. Should they be on this medication?",
-  )
+  const [value, setValue] = useState(initial_value)
   const textarea_ref = useRef<HTMLTextAreaElement>(null)
   const editor_ref = useRef<HTMLDivElement>(null)
 

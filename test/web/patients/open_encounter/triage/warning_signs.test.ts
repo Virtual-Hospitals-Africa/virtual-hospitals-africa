@@ -539,6 +539,7 @@ describeParallel('triage/warning_signs', () => {
             },
             'priority': 'Emergency',
             'score': null,
+            'invalid_reason': null,
             'displays': {
               'finding': 'Seizure',
               'full': 'Seizure',

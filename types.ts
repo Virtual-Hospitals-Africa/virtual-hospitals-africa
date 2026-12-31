@@ -46,6 +46,8 @@ import type { MedicationInFull, MedicationLines, PrescriptionFrequency } from '.
 import { SEXED_RELATION_SNOMED_CONCEPT_IDS } from './shared/family.ts'
 import { TriageRoutePatientNextStep } from './shared/triage_route_patient.ts'
 import { AppliedDose, Medicine, ParsedPatientCase } from './shared/recommended_doses.ts'
+import type { MessageBody } from './shared/message_body.ts'
+import type { LinkedRecord, MessageContents } from './shared/message_contents.ts'
 export { type Department } from './shared/departments.ts'
 export { type DietFrequency } from './shared/diet.ts'
 export { type Priority } from './shared/priorities.ts'
@@ -1621,12 +1623,19 @@ export type GoogleAddressComponentType =
   | 'administrative_area_level_1'
   | 'country'
 
+// Unread messages, and the highest priority of the conversations they're in
+export type UnreadSummary = { unread_count: number; highest_priority: Priority | null }
+
+// The Messaging link's bubble, and the newest message when the page was rendered, which its live updates pick up after
+export type UnreadMessages = UnreadSummary & { after: string | null }
+
 export type LinkProps = {
   href: string
   title: string
   active: boolean
   count?: number
   notification_priority?: Priority | null
+  unread_messages?: UnreadMessages
   Icon?: (
     props: Omit<JSX.SVGAttributes<SVGSVGElement>, 'className'> & {
       active: boolean
@@ -1641,6 +1650,7 @@ export type LinkDef = {
   title: string
   count?: number
   notification_priority?: Priority | null
+  unread_messages?: UnreadMessages
   Icon?: (
     props: Omit<JSX.SVGAttributes<SVGSVGElement>, 'className'> & {
       active: boolean
@@ -2241,10 +2251,10 @@ export type RenderedMessageThreadBase = {
   updated_at: Date
   participant_id: string
   participants: RenderedMessageThreadParticipant[]
-  subjects: {
-    table_name: string
-    row_id: string
-  }[]
+  patient_id: string | null
+  manual_priority: MessagePriority | null
+  // Live for patient threads; null when the patient has no open encounter
+  priority: Priority | null
 }
 
 export type RenderedMessage = {
@@ -2253,7 +2263,8 @@ export type RenderedMessage = {
   id: string
   updated_at: Date
   thread_id: string
-  body: string
+  body: MessageContents
+  body_text: string
   sender: RenderedMessageSender
   read_by_others: {
     participant_id: string
@@ -2265,11 +2276,28 @@ export type RenderedMessageThreadWithMostRecentMessage =
   & RenderedMessageThreadBase
   & {
     most_recent_message: RenderedMessage
+    // Who a patient thread is about. Their name is null until registration records it.
+    patient: { id: string; name: string | null } | null
   }
 
+// What a page hears live about the viewer's messages
+export type MessagingEvent =
+  // What the viewer hasn't read, for the Messaging link's bubble
+  | { type: 'unread' } & UnreadSummary
+  | {
+    type: 'message'
+    // The thread as the inbox lists it, with this or a later message as its most recent
+    thread: RenderedMessageThreadWithMostRecentMessage
+    // When the page is the thread's own: the message, and the records it links to as this reader sees them
+    in_open_thread?: { message: RenderedMessage; linked_records: Record<string, LinkedRecord> }
+  } & UnreadSummary
+  // A thread to show afresh where it's listed, without moving it, as when its patient's priority changes
+  | { type: 'thread_changed'; thread: RenderedMessageThreadWithMostRecentMessage }
+
 export type RenderedMessageThreadWithAllMessages = RenderedMessageThreadBase & {
+  // The viewer's employment taking part in the thread, which decides the organization they see the patient from
+  my_employment_id: string
   messages: RenderedMessage[]
-  last_message_read_by_everyone_else_id?: string
 }
 
 export type HealthWorkerDisplay = {
@@ -2334,7 +2362,8 @@ export type MessageTargetEntities = {
 export type RenderedMessageTargets = {
   [TargetType in keyof MessageTargetEntities]:
     & {
-      id?: string
+      // The target's uuid (employee, organization) or value (region, role, category)
+      id: string
       target_type: TargetType
       target_category: MessageTargetCategory
       display: string
@@ -2348,19 +2377,13 @@ export type RenderedMessageTargets = {
 
 export type RenderedMessageTarget = RenderedMessageTargets[keyof RenderedMessageTargets]
 
-export type RenderedMessageDraftConcerning = {
-  id: string
-  table_name: 'patient' | 'patient_record'
-  target_uuid?: string | null
-  target_value?: unknown | null
-  display?: string
-}
-
 export type RenderedMessageDraft = {
   id: string
   employment_id: string
-  body: string
-  priority: MessagePriority
+  body: MessageBody
+  // The patient the message is about, whose priority is the thread's. Without one the sender picks a priority.
+  patient_id: string | null
+  priority: MessagePriority | null
   targets: RenderedMessageTarget[]
   created_at: Date
   updated_at: Date
@@ -2508,7 +2531,8 @@ export type PatientDrawerV4Props = {
   priority: RenderedPatientEncounter['priority']
   priority_evaluation: RenderedEvaluationRelativeToHealthWorker | null
   organization_id: string
-  current_workflow: Workflow
+  // None outside of a workflow, e.g. on a message about the patient, so every workflow is rolled up
+  current_workflow: Workflow | null
   this_visit_findings: RenderedSidebarWorkflow[]
   this_visit_diagnoses: RenderedEvaluationRelativeToHealthWorker[]
   patient_history: RenderedPatientHistory

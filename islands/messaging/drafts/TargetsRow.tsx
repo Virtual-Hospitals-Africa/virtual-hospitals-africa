@@ -1,5 +1,5 @@
 import { useSignal } from '@preact/signals'
-import { MessageTargetCategory } from '../../../shared/message_targets.ts'
+import { MessageTargetCategory, SEARCH_DEBOUNCE_MILLISECONDS } from '../../../shared/message_targets.ts'
 import AsyncSearch from '../../AsyncSearch.tsx'
 import { RenderedMessageTarget } from '../../../types.ts'
 
@@ -25,20 +25,17 @@ export function TargetsRow({
   const targets_signal = useSignal(targets)
 
   return (
-    <div class='flex items-center gap-2 px-6 py-3 border-b border-gray-200'>
-      <label class='text-sm text-gray-700 w-18 flex-shrink-0'>
-        {label}
-      </label>
-      <div class='flex flex-col gap-2 flex-1'>
-        <AsyncSearch
-          multi
-          signal={targets_signal}
-          name={`targets.${message_target_category}`}
-          placeholder={placeholders[message_target_category]}
-          search_route={`/app/messaging/targets?message_target_category=${message_target_category}`}
-          className='outline-none p-0'
-        />
-      </div>
+    <div class='flex items-center gap-2 px-6 pt-4'>
+      <span class='text-sm text-gray-700 w-18 flex-shrink-0'>{label}</span>
+      <AsyncSearch
+        multi
+        aria_label={label}
+        signal={targets_signal}
+        name={`targets.${message_target_category}`}
+        placeholder={placeholders[message_target_category]}
+        search_route={`/app/messaging/targets?message_target_category=${message_target_category}`}
+        debounce_milliseconds={SEARCH_DEBOUNCE_MILLISECONDS}
+      />
     </div>
   )
 }

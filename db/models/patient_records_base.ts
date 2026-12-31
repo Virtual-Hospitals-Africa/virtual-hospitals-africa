@@ -11,6 +11,8 @@ export const RECORD_NOW_INVALID = {
   ENTERED_IN_ERROR,
 }
 
+export type RecordInvalidReason = keyof typeof RECORD_NOW_INVALID
+
 type MarkInvalidSharedOpts =
   & {
     patient_id: string

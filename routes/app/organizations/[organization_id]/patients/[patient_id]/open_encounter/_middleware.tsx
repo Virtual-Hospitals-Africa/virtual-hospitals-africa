@@ -13,9 +13,8 @@ import {
   WorkflowGetState,
   WorkflowPostState,
 } from '../../../../../../../types.ts'
+import { fetchOpenEncounterDrawerState } from '../../../../../../../backend/patient_drawer.ts'
 import { patient_encounters } from '../../../../../../../db/models/patient_encounters.ts'
-import { groupRecordsByWorkflows } from '../../../../../../../db/models/this_visit_findings.ts'
-import { patient_history } from '../../../../../../../db/models/patient_history.ts'
 import { events } from '../../../../../../../db/models/events.ts'
 import { getRequiredUUIDParam } from '../../../../../../../util/getParam.ts'
 import capitalize from '../../../../../../../util/capitalize.ts'
@@ -50,21 +49,14 @@ import { presentWithPatient } from '../../../../../../../shared/patient_encounte
 import matching from '../../../../../../../util/matching.ts'
 import { HealthWorkerSidebarBottom } from '../../../../../../../components/library/HealthWorkerSidebarBottom.tsx'
 import { parseExpressionExpectingAtom } from '../../../../../../../shared/s_expression.ts'
-import { EVALUATION_ACTION, PROCEDURE, TRIAGE_INDEX } from '../../../../../../../shared/snomed_concepts.ts'
+import { PROCEDURE } from '../../../../../../../shared/snomed_concepts.ts'
 import { patientAgeDetermination } from '../../../../../../../shared/patient_age_determination.ts'
 import { completedPersonal } from '../../../../../../../shared/patient_registration.ts'
 import { OpenEncounterWorkflowLayout } from '../../../../../../../components/OpenEncounterWorkflowLayout.tsx'
 import { arrayIsNonEmpty } from '../../../../../../../util/arraySize.ts'
-import { diagnoses } from '../../../../../../../db/models/diagnoses.ts'
 import { timeMiddlewareCallNext } from '../../../../../../../backend/timeMiddleware.ts'
 import { awaitEventsProcessedBeforeRendering } from '../../../../../../../backend/awaitEventsProcessed.ts'
-import { patient_findings } from '../../../../../../../db/models/patient_findings.ts'
-import { patient_record_providers } from '../../../../../../../db/models/patient_record_providers.ts'
-import { buildPriorityRecord } from '../../../../../../../db/models/priority.ts'
-import { patient_evaluation_scores } from '../../../../../../../db/models/patient_evaluation_scores.ts'
-import { employees_presence } from '../../../../../../../db/models/employees_presence.ts'
 import { logToFileIfOnServer } from '../../../../../../../util/logToFileIfOnServer.ts'
-import { nearest_organizations } from '../../../../../../../db/models/nearest_organizations.ts'
 import { combineMutatively } from '../../../../../../../util/combine.ts'
 import { asResultAsync } from '../../../../../../../util/asResult.ts'
 import { Method } from 'fresh'
@@ -249,73 +241,24 @@ export const workflowHandler = timeMiddlewareCallNext(function workflowHandlerIn
  * The patient drawer is rendered on every workflow page but no POST handler reads
  * any of this, so it is fetched here rather than in workflowHandler.
  */
-async function fetchWorkflowGetState(
+function fetchWorkflowGetState(
   ctx: OpenEncounterWorkflowPostContext,
 ): Promise<Omit<WorkflowGetState, keyof WorkflowPostState>> {
-  const { trx, encounter, health_worker_id, organization, organization_employment, workflow, step, workflow_status } = ctx.state
+  const { trx, encounter, health_worker_id, organization_employment, workflow, step, workflow_status } = ctx.state
   const { workflow_snomed_concept, workflow_step_snomed_concept } = ctx.state
 
-  const fetched = await promiseProps({
-    hydrated_findings: patient_findings.findAll(trx, {
-      patient_id: encounter.patient.id,
-      patient_encounter_id: encounter.patient_encounter_id,
-    }).then((records) =>
-      patient_record_providers.hydrateIntermediateRecords(
-        trx,
-        { records, health_worker_id, encounter },
-      )
-    ),
-    this_visit_diagnoses: diagnoses.get(trx, {
-      encounter,
-      health_worker_id,
-    }),
-    total_scores: patient_evaluation_scores.findAll(
-      trx,
-      {
-        patient_id: encounter.patient.id,
-        patient_encounter_id: encounter.patient_encounter_id,
-        s_expression: `(evaluation ${EVALUATION_ACTION.s_expression} ${TRIAGE_INDEX.s_expression})`,
-      },
-    ),
-    patient_history: patient_history.get(trx, {
-      encounter,
-      health_worker_id,
-      patient_id: encounter.patient.id,
-    }),
-    escalation_candidates: employees_presence.getAllAtOrganization(trx, {
-      organization_id: organization.id,
-      excluding_health_worker: {
-        health_worker_id: health_worker_id,
-        at_work: true,
-        seniority_order: organization_employment.seniority_order,
-      },
-    }),
-    nearest_hospital: nearest_organizations.nearestHospital(organization),
-  })
-
-  const this_visit_findings = groupRecordsByWorkflows(
-    {
-      encounter,
-      records: fetched.hydrated_findings,
-      current_workflow_state: {
-        workflow,
-        step,
-        workflow_snomed_concept,
-        workflow_step_snomed_concept,
-        workflow_status,
-      },
+  return fetchOpenEncounterDrawerState(trx, {
+    encounter,
+    health_worker_id,
+    organization_employment,
+    current_workflow_state: {
+      workflow,
+      step,
+      workflow_snomed_concept,
+      workflow_step_snomed_concept,
+      workflow_status,
     },
-  )
-
-  return {
-    this_visit_findings,
-    this_visit_diagnoses: fetched.this_visit_diagnoses,
-    priority_evaluation: encounter.priority &&
-      buildPriorityRecord(encounter.priority, fetched.hydrated_findings, fetched.this_visit_diagnoses, fetched.total_scores),
-    patient_history: fetched.patient_history,
-    escalation_candidates: fetched.escalation_candidates,
-    nearest_hospital: fetched.nearest_hospital,
-  }
+  })
 }
 
 async function findPatientOpenEncounter(
