@@ -7,6 +7,7 @@ import { initials } from '../../util/initials.ts'
 import { useSignal } from '@preact/signals'
 import { useEffect, useRef } from 'preact/hooks'
 import PriorityBadge from '../../components/PriorityBadge.tsx'
+import { MessagingPatientId } from '../../components/messaging/MessagingRecordPanel.tsx'
 import { MessageBodyView } from '../../components/messaging/MessageBodyView.tsx'
 import type { MessageMentionAttrs } from '../../shared/message_body.ts'
 import { type LinkedRecord, messageContentsFromDocument } from '../../shared/message_contents.ts'
@@ -59,9 +60,10 @@ function messageRows(messages: ShownMessage[]): MessageRow[] {
 }
 
 // TODO support system messages
-function SingleMessage({ row: { message, time_label, starts_group, ends_group }, linked_records, retry }: {
+function SingleMessage({ row: { message, time_label, starts_group, ends_group }, linked_records, organization_id, retry }: {
   row: MessageRow
   linked_records: Record<string, LinkedRecord>
+  organization_id?: string
   retry(): void
 }) {
   const { is_me } = message.sender
@@ -84,7 +86,12 @@ function SingleMessage({ row: { message, time_label, starts_group, ends_group },
               message.status === 'sending' && 'opacity-70',
             )}
           >
-            <MessageBodyView contents={message.body} linked_records={linked_records} tone={is_me ? 'on_dark' : 'on_light'} />
+            <MessageBodyView
+              contents={message.body}
+              linked_records={linked_records}
+              organization_id={organization_id}
+              tone={is_me ? 'on_dark' : 'on_light'}
+            />
           </div>
           {message.status === 'sending' && <div className='mt-1 text-xs text-gray-400'>Sending…</div>}
           {message.status === 'failed' && (
@@ -123,12 +130,14 @@ function postReply(id: string, { body }: SentReply): Promise<boolean> {
 }
 
 export function ChatThread(
-  { thread, mention_options = [], linked_records = {} }: {
+  { thread, mention_options = [], linked_records = {}, organization_id }: {
     thread: RenderedMessageThreadWithAllMessages
     // What a reply can @mention, from the patient's records
     mention_options?: MessageMentionAttrs[]
     // The records the thread's messages link to, as they stand now
     linked_records?: Record<string, LinkedRecord>
+    // Where the reader works, for a thread about a patient, whose linked records open when clicked
+    organization_id?: string
   },
 ) {
   // Records linked by messages that arrived live, as the server looked them up for this reader
@@ -218,14 +227,17 @@ export function ChatThread(
       <div className='flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-gray-50'>
         <div ref={scroller} className='min-h-0 flex-1 overflow-y-auto overscroll-contain'>
           <div id='thread-messages' className='flex flex-col px-4 pt-2 pb-4'>
-            {messageRows(messages.value).map((row) => (
-              <SingleMessage
-                key={row.message.id}
-                row={row}
-                linked_records={shown_records}
-                retry={() => row.message.reply && send(row.message.reply, row.message.id)}
-              />
-            ))}
+            <MessagingPatientId.Provider value={thread.patient_id}>
+              {messageRows(messages.value).map((row) => (
+                <SingleMessage
+                  key={row.message.id}
+                  row={row}
+                  linked_records={shown_records}
+                  organization_id={organization_id}
+                  retry={() => row.message.reply && send(row.message.reply, row.message.id)}
+                />
+              ))}
+            </MessagingPatientId.Provider>
           </div>
         </div>
         <ReplyEditor mention_options={mention_options} onSend={(reply) => send(reply)} />

@@ -48,7 +48,11 @@ export const handler = {
       ])
       const open_messages = open_thread?.messages.filter(({ id }) => in_open_thread.some((sent) => sent.id === id)) ?? []
       const linked_records = open_thread && open_messages.length
-        ? await linkedRecords(trx, { contents_of_messages: open_messages.map(({ body }) => body), employment_id: open_thread.my_employment_id })
+        ? await linkedRecords(trx, {
+          contents_of_messages: open_messages.map(({ body }) => body),
+          employment_id: open_thread.my_employment_id,
+          health_worker_id: health_worker.id,
+        })
         : {}
 
       return sent.flatMap(({ id, thread_id }) => {

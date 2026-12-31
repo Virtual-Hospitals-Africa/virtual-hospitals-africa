@@ -1,4 +1,5 @@
 import type { MessageBody } from './message_body.ts'
+import type { RenderedFindingRelativeToHealthWorker } from '../types.ts'
 
 /*
   What a sent message stores: plain blocks, with a patient record linked only by id, so it is looked up
@@ -25,6 +26,8 @@ export type LinkedRecord =
     label: string
     // As RecordInvalidReason in db/models/patient_records_base.ts, which shared code can't import
     invalid_reason: 'ENTERED_IN_ERROR' | 'ALTERED' | null
+    // What clicking the link shows. Absent until the server has looked the record up, as for a message still sending.
+    record?: RenderedFindingRelativeToHealthWorker
   }
   | { visible: false }
 

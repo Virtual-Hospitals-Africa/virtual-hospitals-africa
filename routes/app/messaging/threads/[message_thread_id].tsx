@@ -70,6 +70,7 @@ export default HealthWorkerHomePage(
     const linked_records = await linkedRecords(ctx.state.trx, {
       contents_of_messages: thread.messages.map(({ body }) => body),
       employment_id: thread.my_employment_id,
+      health_worker_id: ctx.state.health_worker.id,
     })
     const others = thread.participants.filter((participant) => !participant.is_me)
     const title = `Conversation with ${others.map((participant) => participant.display).join(', ')}`
@@ -96,6 +97,7 @@ export default HealthWorkerHomePage(
           thread={thread}
           mention_options={drawerMentionOptions(drawer_props)}
           linked_records={linked_records}
+          organization_id={drawer_props.organization_id}
         />
       ),
       drawer: <PatientDrawerV4 {...drawer_props} in_messaging />,

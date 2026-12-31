@@ -1,4 +1,5 @@
 import { RenderedRecordRelativeToHealthWorker } from '../../types.ts'
+import { hyphenate } from '../../util/hyphenate.ts'
 import { RecordChipWithPopover } from '../../islands/RecordChipWithPopover.tsx'
 
 export function RecordChips(
@@ -13,6 +14,7 @@ export function RecordChips(
       {records.map((record) => (
         <RecordChipWithPopover
           key={record.id}
+          id={'record-chip-' + hyphenate(record.displays.full)}
           record={record}
           organization_id={organization_id}
         />

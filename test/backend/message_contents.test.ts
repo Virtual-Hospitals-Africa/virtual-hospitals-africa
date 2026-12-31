@@ -10,6 +10,7 @@ import { addTestEmployee } from 'test/_helpers/employees.ts'
 import { patient_findings } from '../../db/models/patient_findings.ts'
 import { markAltered } from '../../db/models/patient_records_base.ts'
 import { assertSenderMayWrite, linkedRecords } from '../../backend/message_contents.ts'
+import type { LinkedRecord } from '../../shared/message_contents.ts'
 import { WORKFLOW_STEP_SNOMED_CONCEPTS } from '../../shared/workflow.ts'
 
 async function setup() {
@@ -43,25 +44,34 @@ async function setup() {
   }
 }
 
+// Shown with the record itself, for its details, by whoever recorded it: here, the reader
+function assertShown(linked: LinkedRecord | undefined, expected: { label: string; invalid_reason: string | null }) {
+  assert(linked?.visible && linked.record)
+  const { label, invalid_reason, record } = linked
+  assertEquals({ label, invalid_reason }, expected)
+  assertEquals(record.displays.full, expected.label)
+  assert(record.provider.is_me)
+}
+
 describeParallel('backend/message_contents.ts', () => {
   afterAll(() => db.destroy())
 
   itParallel('shows a reader with access the record as it stands', async () => {
     const { finding_id, contents_of_messages, employee } = await setup()
-    const records = await linkedRecords(db, { contents_of_messages, employment_id: employee.employee_id })
-    assertEquals(records[finding_id], { visible: true, label: 'Muscle weakness', invalid_reason: null })
+    const records = await linkedRecords(db, { contents_of_messages, employment_id: employee.employee_id, health_worker_id: employee.health_worker_id })
+    assertShown(records[finding_id], { label: 'Muscle weakness', invalid_reason: null })
   })
 
   itParallel('says when the record has since been altered', async () => {
     const { finding_id, contents_of_messages, employee, altered } = await setup()
     await altered()
-    const records = await linkedRecords(db, { contents_of_messages, employment_id: employee.employee_id })
-    assertEquals(records[finding_id], { visible: true, label: 'Muscle weakness', invalid_reason: 'ALTERED' })
+    const records = await linkedRecords(db, { contents_of_messages, employment_id: employee.employee_id, health_worker_id: employee.health_worker_id })
+    assertShown(records[finding_id], { label: 'Muscle weakness', invalid_reason: 'ALTERED' })
   })
 
   itParallel('gives a reader with no access to the patient nothing of the record', async () => {
     const { finding_id, contents_of_messages, stranger } = await setup()
-    const records = await linkedRecords(db, { contents_of_messages, employment_id: stranger.employee_id })
+    const records = await linkedRecords(db, { contents_of_messages, employment_id: stranger.employee_id, health_worker_id: stranger.id })
     assertEquals(records[finding_id], { visible: false })
   })
 

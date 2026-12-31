@@ -6,6 +6,8 @@ import { formatDateTime } from '../../util/date.ts'
 import { employeeDisplay } from '../../util/healthWorkerDisplay.ts'
 import generateUUID from '../../util/uuid.ts'
 import PriorityBadge from '../PriorityBadge.tsx'
+import cls from '../../util/cls.ts'
+import Badge from '../library/Badge.tsx'
 import { Button } from '../library/Button.tsx'
 import { RecordPanel } from '../library/RecordPanel.tsx'
 import { BuildingOffice2Icon, CalendarIcon, ChatBubbleLeftIcon, ClipboardDocumentListIcon, CpuChipIcon, UserIcon } from '../library/icons/heroicons/outline.tsx'
@@ -42,7 +44,7 @@ function keyOf(line: AdditionalContextLineProps) {
 }
 
 function AdditionalContext({ context }: { context: AdditionalContextLineProps[] }) {
-  if (!context.length) return null
+  if (context.every(({ right }) => right === null)) return null
   return (
     <>
       <hr className='border-gray-200' />
@@ -69,6 +71,9 @@ function MetadataRow({ Icon, label, children }: { Icon: typeof UserIcon; label: 
 function MessagingRecordPanel({ record, organization_id, patient_id }: RecordPanelProps & { patient_id: string }) {
   const { provider, as_part_of_procedure } = record
   const done = record.type === 'finding' ? 'Recorded' : 'Evaluated'
+  // Only a record linked in a message can be one that no longer stands
+  const invalid_reason = 'invalid_reason' in record ? record.invalid_reason : null
+  const entered_in_error = invalid_reason === 'ENTERED_IN_ERROR'
   const { date_display, time_display } = formatDateTime(record.created_at)
   // The draft starts with the patient picked and the record mentioned
   const draft_params = new URLSearchParams({ patient_id, mention: record.id })
@@ -79,10 +84,12 @@ function MessagingRecordPanel({ record, organization_id, patient_id }: RecordPan
     <div className='record-panel flex w-74 flex-col gap-2.5 rounded-lg border border-gray-200 bg-white p-3 shadow-lg'>
       {/* A title too long to share the line with the priority pushes it onto the next */}
       <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-1'>
-        <h3 className='min-w-0 text-base font-semibold leading-6 text-gray-900 wrap-anywhere'>
+        <h3 className={cls('min-w-0 text-base font-semibold leading-6 wrap-anywhere', entered_in_error ? 'text-gray-500 line-through' : 'text-gray-900')}>
           {record.displays.full}
         </h3>
-        {record.priority && <PriorityBadge priority={record.priority} />}
+        {entered_in_error && <Badge content='Entered in error' />}
+        {invalid_reason === 'ALTERED' && <Badge content='Updated' classNames='bg-amber-100 text-amber-800' />}
+        {record.priority && !invalid_reason && <PriorityBadge priority={record.priority} />}
       </div>
 
       <hr className='border-gray-200' />

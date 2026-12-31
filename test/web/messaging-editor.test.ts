@@ -153,6 +153,21 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
     // Mentions in your own message are solid white, to stand out on its indigo bubble
     const own_chip_classes = await page.$eval('#thread-messages .mention', (element) => element.className)
     assert(own_chip_classes.includes('bg-white'), own_chip_classes)
+    // A chip in a message opens the finding's details, as those in the drawer do
+    const openMessageChip = async () => {
+      await page.waitForSelector('#thread-messages button.mention')
+      await page.click('#thread-messages button.mention')
+      await page.waitForSelector('.record-panel')
+      const link = await page.$eval('.record-panel a', (a) => new URL((a as HTMLAnchorElement).href).searchParams.toString())
+      return new URLSearchParams(link)
+    }
+    const message_link = await openMessageChip()
+    assertEquals(message_link.get('patient_id'), patient_id)
+    assertEquals(message_link.get('mention'), muscle_weakness.findings.find(() => true)!.id)
+    assertEquals(message_link.get(`targets.employee.${employee.employee_id}`), 'true')
+    if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/thread-popover.png` })
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('.record-panel', { hidden: true })
     // The patient's drawer shows who the thread is about, so the thread has no rows of its own for them
     assertEquals(await page.$('#thread-subject'), null)
 
@@ -207,6 +222,20 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
     assertEquals(await page.$$eval('#thread-messages .mention', (elements) => elements.length), 4)
     if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/thread.png` })
 
+    // The chips just sent open too, once the server has looked them up, and drag into another reply
+    await page.waitForFunction(() => document.querySelectorAll('#thread-messages button.mention').length === 4)
+    const message_chip_box = await (await page.$('#thread-messages button.mention'))?.boundingBox()
+    const next_reply_box = await (await page.$(reply_box))?.boundingBox()
+    assert(message_chip_box && next_reply_box)
+    await Promise.race([
+      page.mouse.dragAndDrop(
+        { x: message_chip_box.x + message_chip_box.width / 2, y: message_chip_box.y + message_chip_box.height / 2 },
+        { x: next_reply_box.x + next_reply_box.width - 10, y: next_reply_box.y + next_reply_box.height / 2 },
+      ),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("the message's chip could not be dragged to the reply")), 5000)),
+    ])
+    assertEquals(await page.$$eval(`${reply_box} .mention`, (elements) => elements.length), 1)
+
     // They were saved, so they're there after a reload too
     await page.reload({ waitUntil: 'networkidle2' })
     assertEquals(await bubbles(), expected)
@@ -235,6 +264,9 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
     await page.reload({ waitUntil: 'networkidle2' })
     const recipient_chip_classes = await page.$eval('#thread-messages .mention', (element) => element.className)
     assert(recipient_chip_classes.includes('bg-gray-100'), recipient_chip_classes)
+    // Its details still open, for whoever it was sent to
+    await openMessageChip()
+    assert((await page.$eval('.record-panel', (panel) => panel.textContent))?.includes('Entered in error'))
     if (Deno.env.get('SCREENSHOT_DIR')) await page.screenshot({ path: `${Deno.env.get('SCREENSHOT_DIR')}/thread-recipient.png` })
     await page.setCookie(
       { name: 'session_id', value: sender.session_id, domain: hostname },

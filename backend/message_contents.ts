@@ -1,5 +1,6 @@
 import { TrxOrDbOrQueryCreator } from '../types.ts'
 import { patient_findings } from '../db/models/patient_findings.ts'
+import { patient_record_providers } from '../db/models/patient_record_providers.ts'
 import { patient_access } from '../db/models/patient_access.ts'
 import { LinkedRecord, linkedRecordIds, MessageContents } from '../shared/message_contents.ts'
 import { assertOr400, assertOr403 } from '../util/assertOr.ts'
@@ -11,7 +12,11 @@ import { assertOr400, assertOr403 } from '../util/assertOr.ts'
  */
 export async function linkedRecords(
   trx: TrxOrDbOrQueryCreator,
-  { contents_of_messages, employment_id }: { contents_of_messages: MessageContents[]; employment_id: string },
+  { contents_of_messages, employment_id, health_worker_id }: {
+    contents_of_messages: MessageContents[]
+    employment_id: string
+    health_worker_id: string
+  },
 ): Promise<Record<string, LinkedRecord>> {
   const ids = [...new Set(contents_of_messages.flatMap(linkedRecordIds))]
   if (!ids.length) return {}
@@ -21,10 +26,18 @@ export async function linkedRecords(
   const accessible = await Promise.all(patient_ids.map((patient_id) => patient_access.hasAccess(trx, { employment_id, patient_id })))
   const accessible_patient_ids = new Set(patient_ids.filter((_, i) => accessible.at(i)))
 
-  return Object.fromEntries(findings.map(({ id, patient_id, displays, invalid_reason }): [string, LinkedRecord] => [
-    id,
-    accessible_patient_ids.has(patient_id) ? { visible: true, label: displays.full, invalid_reason } : { visible: false },
-  ]))
+  const visible = await patient_record_providers.hydrateIntermediateRecords(trx, {
+    records: findings.filter(({ patient_id }) => accessible_patient_ids.has(patient_id)),
+    health_worker_id,
+  })
+
+  return {
+    ...Object.fromEntries(findings.map(({ id }): [string, LinkedRecord] => [id, { visible: false }])),
+    ...Object.fromEntries(visible.map((record): [string, LinkedRecord] => [
+      record.id,
+      { visible: true, label: record.displays.full, invalid_reason: record.invalid_reason, record },
+    ])),
+  }
 }
 
 /**
