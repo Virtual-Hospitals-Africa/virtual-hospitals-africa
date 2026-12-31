@@ -85,16 +85,15 @@ export function DraftSubject({ patient, patient_priority, initial_priority }: {
       </div>
 
       {about_patient.value && (
-        <div class='flex items-center gap-2 px-6 py-3 border-b border-gray-200'>
-          <label class='text-sm text-gray-700 w-18 flex-shrink-0'>
-            Patient
-          </label>
+        <div class='flex items-center gap-2 px-6 pt-4'>
+          <span class='text-sm text-gray-700 w-18 flex-shrink-0'>Patient</span>
           {patient_id.value && <input type='hidden' name='patient_id' value={patient_id.value} />}
           {searching.value || !patient
             ? (
               <div ref={search_ref} class='flex flex-1 items-center gap-2'>
                 <div class='flex-1'>
                   <PersonSearch
+                    aria_label='Patient'
                     search_route='/app/patients'
                     debounce_milliseconds={SEARCH_DEBOUNCE_MILLISECONDS}
                     placeholder='Search patients'
@@ -113,7 +112,7 @@ export function DraftSubject({ patient, patient_priority, initial_priority }: {
               </div>
             )
             : (
-              <div class='flex flex-1 items-center justify-between gap-2'>
+              <div class='flex min-h-12 flex-1 items-center justify-between gap-2 pl-3'>
                 <Person person={{ ...patient, name: patient.name ?? 'Unnamed patient' }} />
                 <Button type='button' variant='ghost' size='sm' onClick={() => searching.value = true}>
                   Change

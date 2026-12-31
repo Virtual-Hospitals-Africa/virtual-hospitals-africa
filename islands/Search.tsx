@@ -34,6 +34,8 @@ export type SearchPropsCommon<
   name?: string
   required?: boolean
   label?: Maybe<string>
+  // Names the input for screen readers when its visible label is rendered elsewhere
+  aria_label?: string
   just_name?: boolean
   is_async?: boolean
   addable?:
@@ -109,6 +111,7 @@ export default function Search<
   name,
   required,
   label,
+  aria_label,
   value,
   signal,
   multi,
@@ -272,6 +275,7 @@ export default function Search<
                     button_ref.current?.click()
                   }}
                   required={required}
+                  aria-label={aria_label}
                   aria-disabled={disabled}
                   readonly={readonly}
                   autoComplete='off'
@@ -284,7 +288,7 @@ export default function Search<
                 ref={input_ref}
                 name={search_field}
                 className={cls(
-                  'h-12 block w-full rounded-md bg-white py-1.5 pl-3 pr-12 text-black-900 outline -outline-offset-1 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 sm:text-sm/6 dark:bg-white/5 dark:focus:text-black-900',
+                  'h-12 block w-full rounded-md bg-white py-1.5 pl-3 pr-12 text-black-900 outline outline-current -outline-offset-1 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 sm:text-sm/6 dark:bg-white/5 dark:focus:text-black-900',
                   disabled && 'bg-gray-300',
                 )}
                 onChange={(event) => {
@@ -304,6 +308,7 @@ export default function Search<
                 value={selected_singular?.value?.name || undefined}
                 displayValue={(option: T | null | undefined) => option?.name ?? query}
                 required={required}
+                aria-label={aria_label}
                 aria-disabled={disabled}
                 readonly={readonly}
                 autoComplete='off'
@@ -350,7 +355,7 @@ export default function Search<
                 ref={options_ref}
                 key={options.length}
                 anchor={{ to: 'bottom start', padding: 8 }}
-                className='z-10 w-(--input-width) py-1 mt-1 overflow-auto text-base bg-white rounded-md shadow-lg max-h-56 ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm'
+                className='z-10 w-(--input-width) py-1 mt-1 overflow-auto text-base bg-white rounded-md shadow-lg max-h-56 ring-1 ring-black/5 focus:outline-none sm:text-sm'
               >
                 {all_options.map((option, index) => (
                   <ComboboxOption
@@ -360,7 +365,8 @@ export default function Search<
                     className={({ focus }: { focus: boolean }) =>
                       cls(
                         'relative cursor-default select-none py-2 pl-3 pr-9',
-                        focus ? 'bg-indigo-600 text-white' : 'text-gray-900',
+                        'text-gray-900',
+                        focus && 'bg-gray-100',
                       )}
                   >
                     {(
@@ -386,12 +392,7 @@ export default function Search<
                             option_description_field={option_description_field}
                           />
                           {use_selected && (
-                            <span
-                              className={cls(
-                                'absolute inset-y-0 right-0 flex items-center pr-4',
-                                focus ? 'text-white' : 'text-indigo-600',
-                              )}
-                            >
+                            <span className='absolute inset-y-0 right-0 flex items-center pr-4 text-indigo-600'>
                               <CheckIcon
                                 className='w-5 h-5'
                                 aria-hidden='true'

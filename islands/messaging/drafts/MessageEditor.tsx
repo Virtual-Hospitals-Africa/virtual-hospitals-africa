@@ -8,6 +8,8 @@ import { MENTION_DRAG_TYPE, MessageBody, MessageMentionAttrs } from '../../../sh
 import { MESSAGE_BODY_STARTER_KIT, MessageMention } from '../../../shared/message_body_extensions.ts'
 import { ListBulletIcon } from '../../../components/library/icons/heroicons/outline.tsx'
 import { ArrowUpIcon } from '../../../components/library/icons/heroicons/mini.tsx'
+import { MessageBodyView } from '../../../components/messaging/MessageBodyView.tsx'
+import { LinkedRecord, messageContentsFromDocument } from '../../../shared/message_contents.ts'
 import cls from '../../../util/cls.ts'
 import { FINDING_ICON_PATHS, MENTION_ICON_CLASS, mentionChipClassName } from '../../../components/messaging/mention_chip_style.ts'
 
@@ -203,6 +205,17 @@ function useMessageEditor({ initial_body, mention_options, class_name, onEnter }
 
 const EDITOR_LIST_CLASSES = '[&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5'
 
+const DRAFT_CLASSES = `min-h-[200px] px-4 py-3 text-sm focus:outline-none ${EDITOR_LIST_CLASSES}`
+
+// The records a draft mentions, by the labels it was written with
+function mentionedRecords(node: MessageBody): Record<string, LinkedRecord> {
+  const { id, label } = node.attrs ?? {}
+  return Object.assign(
+    node.type === 'mention' ? { [id]: { visible: true, label: label ?? id, invalid_reason: null } } : {},
+    ...(node.content ?? []).map(mentionedRecords),
+  )
+}
+
 /**
  * The message being written in a draft, as a TipTap document posted as JSON in a hidden input.
  */
@@ -214,7 +227,7 @@ export default function MessageEditor({ name, initial_body, mention_options }: {
   const { element, editor, version, menu } = useMessageEditor({
     initial_body,
     mention_options,
-    class_name: `min-h-[200px] px-4 py-3 text-sm focus:outline-none ${EDITOR_LIST_CLASSES}`,
+    class_name: DRAFT_CLASSES,
   })
 
   const toolbar_buttons = [
@@ -235,9 +248,9 @@ export default function MessageEditor({ name, initial_body, mention_options }: {
   ]
 
   return (
-    <div className='relative border border-gray-300 rounded-md' data-version={version}>
+    <div className='relative rounded-md outline-1 -outline-offset-1 focus-within:outline-2 focus-within:-outline-offset-2' data-version={version}>
       <input type='hidden' name={name} value={JSON.stringify(editor?.getJSON() ?? initial_body)} />
-      <div className='flex items-center gap-1 px-3 py-2 bg-gray-50 border-b border-gray-300 rounded-t-md'>
+      <div className='flex items-center gap-1 px-3 py-2 border-b border-gray-200'>
         {toolbar_buttons.map(({ title, label, active, run }) => (
           <button
             key={title}
@@ -255,6 +268,12 @@ export default function MessageEditor({ name, initial_body, mention_options }: {
         <span className='ml-auto text-xs text-gray-400'>Type @ to mention, or drag from the patient drawer</span>
       </div>
       <div ref={element} id='message-editor' />
+      {/* The editor only runs in the browser. Until it starts, this keeps the form from jumping and the text from blinking. */}
+      {!editor && (
+        <div id='message-editor-preview' className={DRAFT_CLASSES}>
+          <MessageBodyView contents={messageContentsFromDocument(initial_body)} linked_records={mentionedRecords(initial_body)} />
+        </div>
+      )}
       {menu}
     </div>
   )

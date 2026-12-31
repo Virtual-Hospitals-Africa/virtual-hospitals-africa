@@ -261,4 +261,55 @@ describe('message editor', { sanitizeResources: false, sanitizeOps: false }, () 
 
     assertEquals(page_errors, [])
   })
+
+  it('shows a saved draft at its full size before the editor starts, so the form does not jump when the page loads', async () => {
+    const { id: organization_id } = await createTestOrganization(db)
+    const sender = await addTestEmployeeWithSession(db, { role: 'nurse', organization_id })
+    const draft_url = `/app/organizations/${organization_id}/messaging/drafts/${generateUUID()}`
+    const paragraph = (...content: unknown[]) => ({ type: 'paragraph', content })
+    const draft = new FormData()
+    draft.set(
+      'body',
+      JSON.stringify({
+        type: 'doc',
+        content: [
+          paragraph({ type: 'text', text: 'Please  review ' }, { type: 'text', text: 'today', marks: [{ type: 'bold' }] }),
+          { type: 'paragraph' },
+          paragraph({ type: 'mention', attrs: { kind: 'finding', id: generateUUID(), label: 'Muscle weakness' } }),
+          ...Array.from({ length: 6 }, (_, i) => paragraph({ type: 'text', text: `Line ${i}` })),
+          { type: 'bulletList', content: ['One', 'Two'].map((text) => ({ type: 'listItem', content: [paragraph({ type: 'text', text })] })) },
+        ],
+      }),
+    )
+    draft.set('priority', 'Non-urgent')
+    draft.set('action', 'save_draft')
+    await sender.fetchOk(draft_url, { method: 'POST', body: draft }, { cancel_response_body: true })
+
+    const context = await browser.createBrowserContext()
+    const { hostname } = new URL(route)
+    await context.setCookie(
+      { name: 'session_id', value: sender.session_id, domain: hostname },
+      { name: 'health_worker_id', value: sender.health_worker.id, domain: hostname },
+    )
+
+    async function openDraft({ javascript }: { javascript: boolean }) {
+      const page = await context.newPage()
+      await page.setJavaScriptEnabled(javascript)
+      await page.goto(`${route}${draft_url}`, { waitUntil: 'networkidle2' })
+      const body = await page.waitForSelector(javascript ? '#message-editor .ProseMirror' : '#message-editor-preview')
+      const shown = await body!.evaluate((element) => ({
+        height: element.getBoundingClientRect().height,
+        // The editor breaks lines with paragraphs, and the server's view with line breaks
+        text: element.textContent!.replaceAll('\n', ''),
+      }))
+      return { shown, has_preview: !!(await page.$('#message-editor-preview')) }
+    }
+
+    const server_rendered = await openDraft({ javascript: false })
+    const with_editor = await openDraft({ javascript: true })
+    assertEquals(server_rendered.shown, with_editor.shown)
+    assert(server_rendered.shown.height > 200, 'Expected a draft taller than the smallest editor')
+    assertEquals(with_editor.has_preview, false)
+    await context.close()
+  })
 })
